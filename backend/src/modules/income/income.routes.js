@@ -6,9 +6,9 @@ const {
   updateIncome,
   downloadIncomeExcel,
   getIncomeOverview,
-} = require('../controllers/incomeController')
-const { protect } = require('../middleware/authMiddleware')
-const { apiLimiter } = require('../middleware/rateLimiter')
+} = require('./income.controller')
+const { protect } = require('../../middleware/auth')
+const { apiLimiter } = require('../../middleware/rateLimiter')
 
 const router = express.Router()
 

@@ -1,7 +1,7 @@
 const mongoose = require('mongoose')
-const { amountField, jsonTransform } = require('../utils/money')
+const { amountField, jsonTransform } = require('../../utils/money')
 
-const IncomeSchema = new mongoose.Schema(
+const ExpenseSchema = new mongoose.Schema(
   {
     userId: {
       type: mongoose.Schema.Types.ObjectId,
@@ -9,7 +9,7 @@ const IncomeSchema = new mongoose.Schema(
       required: true,
     },
     icon: { type: String },
-    source: { type: String, required: true }, //source of income
+    category: { type: String, required: true }, //Category
     amountCents: amountField, // integer cents; API exposes decimal `amount`
     date: { type: Date, default: Date.now },
   },
@@ -18,6 +18,6 @@ const IncomeSchema = new mongoose.Schema(
 
 // Index for optimizing dashboard queries
 // amountCents included so dashboard totals/windows are served from the index alone
-IncomeSchema.index({ userId: 1, date: -1, amountCents: 1 })
+ExpenseSchema.index({ userId: 1, date: -1, amountCents: 1 })
 
-module.exports = mongoose.model('Income', IncomeSchema)
+module.exports = mongoose.model('Expense', ExpenseSchema)

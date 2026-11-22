@@ -1,6 +1,6 @@
 const { toFile } = require('@imagekit/nodejs')
-const imagekit = require('../config/imageKit')
-const User = require('../models/User')
+const imagekit = require('../../config/imagekit')
+const User = require('./user.model')
 
 const MIME_TO_EXT = {
   'image/jpeg': 'jpg',

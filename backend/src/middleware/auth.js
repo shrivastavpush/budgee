@@ -1,6 +1,7 @@
 const jwt = require('jsonwebtoken')
 const mongoose = require('mongoose')
 const { allowedOrigins } = require('../config/origins')
+const { env } = require('../config/env')
 
 // Stateless JWT verification: no DB hit per request. Access tokens last 15m;
 // revocation/deleted users are enforced at refresh time (/auth/refresh).
@@ -12,7 +13,7 @@ exports.protect = (req, res, next) => {
   }
 
   try {
-    const decoded = jwt.verify(token, process.env.JWT_SECRET, {
+    const decoded = jwt.verify(token, env.jwtSecret, {
       algorithms: ['HS256'],
     })
     const id = decoded?.id

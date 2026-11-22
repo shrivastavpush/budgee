@@ -1,86 +1,118 @@
 # Budgee Backend: Changes & Roadmap
 
-Last updated: 2026-11-20. Scope: `backend/` (Express 5, Mongoose 9, JWT, ImageKit).
-Status: changes below are written but **not yet run or linted** (deps not installed, local Node v16).
+Last updated: 2026-11-22. Scope: `backend/` (Express 5, Mongoose 9, JWT, ImageKit).
+Status: restructured and smoke-tested on Node 22 **without a database** (see section 6). Not yet verified against a live MongoDB. Local default Node (v16) cannot run the dependencies; use Node 22 (`nvm use 22`).
 
-## 1. Done so far
+## 1. Structure and conventions
+```
+backend/
+  server.js                      entrypoint: validate env, connect, listen, graceful shutdown
+  scripts/                       migrate-amount-to-cents.js, check-nosql-sanitize.js
+  uploads/                       legacy avatar files (served at /uploads)
+  src/
+    app.js                       createApp(): middleware + routes + error handling (no listen)
+    routes/index.js              mounts module routers under /api/v1
+    config/                      env.js (only place that reads process.env), db, redis, origins, imagekit
+    middleware/                  auth (protect, requireTrustedOrigin), rateLimiter, sanitize, upload, errorHandler
+    modules/
+      auth/                      auth + upload controllers, routes, user.model
+      income/  expense/          controller, routes, model (thin wrappers over the factory)
+      transactions/              controller.factory (CRUD, export, overview), query helpers
+      dashboard/                 controller, routes
+    utils/                       money (cents/INR), tokens (JWT + refresh cookie), userResponse
+    jobs/keepAlive.js            Render keep-alive ping
+```
+- Config comes from `env` only. `app.js` has no side effects. Each feature owns its model, controller and routes.
+- Env is validated at boot (`validateEnv()` in `server.js`), not on import, so modules stay importable by scripts and tests.
+
+## 2. Done so far
 
 ### Performance
-- `authMiddleware.protect`: stateless JWT check (HS256), no DB lookup per request.
+- `protect` middleware: stateless JWT check (HS256), no DB lookup per request.
 - Dashboard: 6 aggregations reduced to 2 (one `$facet` per collection).
 - `.lean()` on list, update, delete and getUser queries. Stable sort `{date:-1,_id:-1}`.
-- Login: removed collation so the unique email index is used.
-- Indexes `{userId, date:-1, amount:1}` on Income and Expense (dashboard totals served from the index).
+- Indexes `{userId, date:-1, amountCents:1}` on Income and Expense, so dashboard totals and windows are served from the index.
+- Login: plain `$eq` lookup uses the unique email index. A second, collation-based lookup runs only when the first finds nothing (older accounts whose email was stored with different casing).
 
 ### Reliability
-- Duplicate email race returns 400 (Mongo code 11000).
+- Duplicate-email race returns 400 (Mongo code 11000).
 - No `error.message` leaked to clients (register, login, getUser, upload).
-- Malformed or oversized body and Multer errors return 400.
-- Graceful shutdown (SIGTERM, SIGINT) closes HTTP, Mongo and Redis. Keep-alive timeouts at 65s/66s.
-- `/health` endpoint checks Mongo connection.
+- Malformed or oversized bodies and Multer errors return 400, via the central `errorHandler`.
+- Graceful shutdown (SIGTERM, SIGINT) closes HTTP, Mongo and Redis. Keep-alive timeouts 65s/66s, request timeout 30s.
+- `unhandledRejection` is logged, `uncaughtException` exits so the process manager restarts.
+- `/health` checks the Mongo connection (503 when down).
+- Keep-alive ping drains responses and supports `http://` and `https://`.
 
-### Scalability and security
-- Mongo pool: `maxPoolSize` 50 (`MONGO_MAX_POOL`), `minPoolSize` 5, timeouts.
-- JSON body limit 10kb, `x-powered-by` disabled.
-- Rate limits: auth 20 failed per 15 min, API 600 per 15 min, upload 10 per hour. Redis store when `REDIS_URL` is set, otherwise in-memory.
-- Excel export: capped at 50k rows, formula-injection escaping.
-- Input limits: label max 100 chars, icon max 200.
-- `/auth/upload-image` now requires auth, validates magic bytes (PNG/JPEG), names files by user id, and saves `profileImageUrl` on the user. Register ignores client-supplied `profileImageUrl`.
-- Frontend signup now registers first, then uploads the photo.
+### Security
+- **Auth tokens:** 15-min access token (response body) plus 7-day refresh token in an httpOnly cookie (`SameSite=None; Secure` in production). `POST /auth/refresh` rotates the cookie and checks the user still exists. `POST /auth/logout` clears it. Refresh and logout reject untrusted `Origin` (CSRF defence). Optional env `JWT_REFRESH_SECRET`.
+- **NoSQL injection:** `mongo-sanitize` middleware on body, params and query. Auth queries use `{ $eq }` for email. IDs from JWT claims go through `toObjectId()` (plain valid ID strings only). `protect` rejects non-string or invalid ObjectId claims and refresh tokens used as access tokens.
+- **Login hardening:** dummy bcrypt compare when the email doesn't exist (timing), non-string email or password rejected, name 100, email 254, password 8-72 characters.
+- **CSP and headers:** Helmet with an explicit Content-Security-Policy for the JSON API (`default-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'`). `x-powered-by` disabled. JSON body limit 10kb.
+- **CORS:** allowlist (`CLIENT_URL`, Vercel URL, localhost only outside production). The blanket preflight handler that allowed any origin was removed.
+- **Secrets:** `JWT_SECRET` must be at least 32 characters or the server refuses to start.
+- **Rate limits:** auth 20 failed attempts per 15 min per IP (successes don't count), API 600 per 15 min, upload 10 per hour. Redis store when `REDIS_URL` is set (shared across instances), otherwise in-memory.
+- **Uploads:** `/auth/upload-image` requires auth, validates magic bytes (PNG/JPEG), 2MB limit, names files by user id, saves `profileImageUrl` on the user. Register ignores a client-supplied `profileImageUrl`. Uses the new `@imagekit/nodejs` SDK, created lazily so boot doesn't need ImageKit env vars.
+- **Excel export:** capped at 50k rows, formula-injection escaping.
+- **Input limits:** transaction label max 100 chars, icon max 200, amount max 1e12 rupees, date must be a string or number.
 
-### Frontend-dependent changes (2026-11-20)
-- **Short-lived tokens:** 15-min access token (body) + 7-day refresh token in httpOnly cookie (`SameSite=None; Secure` in production). New `POST /auth/refresh` (rotates cookie, checks user still exists) and `POST /auth/logout`. Refresh/logout reject untrusted `Origin`. Axios refreshes once on 401 and retries (`frontend/src/utils/axiosInstance.js`). Optional env `JWT_REFRESH_SECRET`.
-- **Money as integer cents:** stored as `amountCents`; API still returns/accepts decimal `amount`, so the frontend is unchanged. Helpers in `utils/money.js`. **Run `node backend/scripts/migrate-amount-to-cents.js` BEFORE deploying** (idempotent; legacy `amount` left in place for rollback).
-- **Export date range:** `?from=YYYY-MM-DD&to=YYYY-MM-DD` (inclusive) on both `downloadexcel` endpoints; From/To pickers in the income and expense lists.
+### Money and INR
+- Amounts are stored as integer paise in `amountCents`. The API still accepts and returns decimal `amount`, plus `currency: 'INR'` (see `utils/money.js`).
+- Dashboard sums run in cents and divide at the end.
+- Excel export: column "Amount (INR)" with an Indian-grouping number format (lakh/crore).
+- **Run `node backend/scripts/migrate-amount-to-cents.js` before deploying.** It is idempotent and leaves the legacy `amount` field in place for rollback.
+
+### Endpoints added or changed
+| Endpoint | Notes |
+|---|---|
+| `POST /auth/refresh`, `POST /auth/logout` | Refresh-cookie session |
+| `GET /income/overview?days=60`, `GET /expense/overview?days=30` | Daily totals (`[{date, amount}]`, bucketed in IST, max 365 days) for the overview charts, so charts cover the whole window, not one page |
+| `GET /income/downloadexcel`, `GET /expense/downloadexcel` | Optional `?from=YYYY-MM-DD&to=YYYY-MM-DD`, both inclusive. Invalid or reversed range returns 400 |
+| `POST /auth/upload-image` | Now authenticated |
+| `GET /health` | DB-aware health check |
 
 ### Cleanup
-- `controllers/transactionControllerFactory.js` replaces duplicated income and expense controllers.
+- Duplicated income and expense controllers replaced by `modules/transactions/transaction.controller.factory.js`.
+- Unused `utils/pagination.js` and `utils/transactionValidation.js` deleted (staged).
+- Restructured into `src/` feature modules (section 1).
 
-## 2. Pending manual steps
-- [ ] `git rm backend/utils/pagination.js backend/utils/transactionValidation.js` (unused).
-- [ ] `cd backend && npm i` (added `redis`, `rate-limit-redis` to package.json).
-- [ ] Run `npm run lint` and smoke-test: register, login, upload, CRUD, dashboard, export.
-- [ ] Check index build time on large collections before deploying the new `amount` index.
-- [ ] Run the cents migration script before deploying (see above), and verify counts.
+## 3. Pending manual steps
+- [ ] Remove the now-empty old folders `backend/{config,controllers,middleware,models,routes}` (`rmdir`).
+- [ ] Set `"engines": { "node": ">=20" }` in `backend/package.json` and make the host use Node 22.
+- [ ] Smoke-test against a real MongoDB: register, login, refresh, upload avatar (new ImageKit SDK), CRUD, dashboard, overview, export with and without range.
+- [ ] Run the cents migration script before deploying, and verify document counts.
+- [ ] Check index build time on large collections (new `amountCents` index).
+- [ ] Set `NODE_ENV=production` and `CLIENT_URL` on the API host, otherwise the refresh cookie won't be `SameSite=None; Secure` and CORS rejects the frontend.
 - [ ] Set `REDIS_URL` in production for shared rate limiting.
-- [ ] Untrack `frontend/.env` and `frontend/lint_output*.txt` (`git rm --cached`) and confirm `.env` has no secrets.
+- [ ] If OX still flags "Missing CSP Header" on `server.js`, mark it a false positive: Helmet and the CSP live in `src/app.js`.
 
-## 3. Known gaps
+## 4. Known gaps
 - No instant token revocation: access tokens live 15 min, refresh tokens 7 days (stateless; logout only clears the cookie). Add a `tokenVersion` to revoke.
-- Safari/ITP and other browsers that block third-party cookies can break refresh while the frontend (Vercel) and API (Render) are on different sites. Fix: serve both under one registrable domain or proxy `/api` through Vercel rewrites.
-- Dashboard totals still computed per request (index-covered). Slows at very large per-user volumes.
+- Safari and other browsers that block third-party cookies can break refresh while the frontend (Vercel) and API (Render) are on different sites. Fix: one registrable domain, or proxy `/api` through Vercel rewrites.
+- Dashboard totals are still computed per request (index-covered). Slows at very large per-user volumes.
 - Rate-limit store is per instance unless Redis is configured.
-- Access token still in localStorage (15-min XSS exposure). Route guards only check token presence.
-- `/uploads` static route kept for legacy files in `backend/uploads/`.
-- No automated tests.
-- README is out of date: recurring income, real-time updates and Chart.js are not implemented, PATCH endpoints are missing, Node 14+ is outdated.
-- Frontend naming typos: `ExpenseTransactoins.jsx`, `IncomeTransactoins.jsx`, `CustomAutBarChart.jsx`.
+- `/uploads` static route kept for legacy files. Helmet's default `Cross-Origin-Resource-Policy: same-origin` may block the frontend from loading them cross-origin.
+- `PATCH` requires all fields (full-replace semantics).
+- Money is integer paise but still a JS `Number` (safe up to roughly ₹9e13 in sums).
+- Production has no request/access logs (morgan is dev-only).
+- No automated tests (only `scripts/check-nosql-sanitize.js`).
 
-## 4. Roadmap (suggested order)
+## 5. Roadmap (suggested order)
 1. **Multi-instance deploy**: 2+ instances behind a load balancer (PM2 cluster or containers), `/ready` endpoint, paid host (no sleeping), remove keep-alive cron, CDN or reverse proxy in front.
-2. **Running totals**: `UserStats {userId, totalIncome, totalExpense}` updated with `$inc` on add, update and delete (use transactions or an outbox). Optional daily or monthly rollups for charts.
+2. **Running totals**: `UserStats {userId, totalIncome, totalExpense}` updated with `$inc` on add, update and delete (transactions or outbox). Optional daily or monthly rollups.
 3. **Redis caching**: dashboard cache per user (30-60s, invalidate on write), cached export, `tokenVersion` for revocation, `Cache-Control` on reads.
 4. **Cursor pagination** on `(date, _id)` instead of skip/limit.
 5. **Job queue** (BullMQ): Excel generation and image processing in workers, direct-to-ImageKit signed uploads, resize avatars.
 6. **Resilience**: timeouts, retries with backoff and circuit breaker for ImageKit and Redis (limiter fails open), idempotency keys on `POST /add`, request IDs.
 7. **Observability**: `pino` structured logs, Prometheus or Datadog metrics (p95, error rate, pool usage, event-loop lag), Sentry, OpenTelemetry, alerts.
-8. **Security**: 15-min access tokens plus httpOnly refresh cookie, zod/joi request validation, `engines` lock, Dockerfile, CI/CD with `npm audit`.
+8. **Validation and delivery**: zod/joi request schemas, `engines` lock, Dockerfile, CI/CD with `npm audit`.
 9. **Database**: replica set with secondary reads for list and dashboard, shard on hashed `userId` only when needed, archival or TTL policy, explicit index migrations (don't rely on `autoIndex` in production), slow-query review.
 10. **Quality**: supertest + mongodb-memory-server integration tests, k6/autocannon load test in CI.
-11. **Housekeeping**: refactor README, fix frontend filename typos, merge the transaction util helpers.
 
-## 5. Key files
-| Area | File |
-|---|---|
-| Server bootstrap, shutdown, health | `backend/server.js` |
-| DB pool config | `backend/config/db.js` |
-| Redis store for limiters | `backend/config/redis.js` |
-| Auth (JWT) | `backend/middleware/authMiddleware.js` |
-| Rate limits | `backend/middleware/rateLimiter.js` |
-| Shared CRUD + export | `backend/controllers/transactionControllerFactory.js` |
-| Dashboard aggregation | `backend/controllers/dashboardController.js` |
-| Upload | `backend/controllers/uploadController.js` |
-| Models and indexes | `backend/models/*.js` |
+## 6. Verification so far
+Booted `createApp()` on Node 22 with no database and checked: `/` 200, `/health` 503, unknown route 404, protected routes 401, refresh without cookie 401, logout from an untrusted origin 403, operator-object email or password on login 400, token sign/verify, CSP header present, ESLint with no errors, `scripts/check-nosql-sanitize.js` passes. Nothing has been run against a live MongoDB or ImageKit.
 
-## 6. Environment variables
-`MONGO_URI`, `JWT_SECRET` (required), `CLIENT_URL`, `PORT`, `IMAGEKIT_PUBLIC_KEY`, `IMAGEKIT_PRIVATE_KEY`, `IMAGEKIT_URL_ENDPOINT`, `RENDER_EXTERNAL_URL` (keep-alive), `NODE_ENV`, `JWT_REFRESH_SECRET` (optional), `MONGO_MAX_POOL` (optional), `REDIS_URL` (optional).
+## 7. Environment variables
+Required: `MONGO_URI`, `JWT_SECRET` (32+ characters).
+Optional: `PORT`, `NODE_ENV`, `CLIENT_URL`, `JWT_REFRESH_SECRET`, `IMAGEKIT_PRIVATE_KEY`, `RENDER_EXTERNAL_URL` (keep-alive), `MONGO_MAX_POOL`, `REDIS_URL`.
+
+See also: [frontend-improvements.md](frontend-improvements.md).

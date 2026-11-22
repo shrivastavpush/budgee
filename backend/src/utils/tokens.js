@@ -1,15 +1,15 @@
 const jwt = require('jsonwebtoken')
+const { env } = require('../config/env')
 
 const ACCESS_TTL = '15m'
 const REFRESH_TTL_MS = 7 * 24 * 60 * 60 * 1000
 const COOKIE_NAME = 'refreshToken'
 const COOKIE_PATH = '/api/v1/auth'
 
-const refreshSecret = () =>
-  process.env.JWT_REFRESH_SECRET || `${process.env.JWT_SECRET}:refresh`
+const refreshSecret = () => env.jwtRefreshSecret
 
 const signAccessToken = (id) =>
-  jwt.sign({ id, typ: 'access' }, process.env.JWT_SECRET, {
+  jwt.sign({ id, typ: 'access' }, env.jwtSecret, {
     expiresIn: ACCESS_TTL,
     algorithm: 'HS256',
   })
@@ -28,7 +28,7 @@ const verifyRefreshToken = (token) => {
 // Frontend (Vercel) and API (Render) are different sites in production,
 // so the cookie must be SameSite=None; Secure there.
 const cookieOptions = () => {
-  const prod = process.env.NODE_ENV === 'production'
+  const prod = env.isProd
   return {
     httpOnly: true,
     secure: prod,

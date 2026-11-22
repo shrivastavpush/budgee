@@ -1,5 +1,5 @@
-const Income = require('../models/Income')
-const factory = require('./transactionControllerFactory')
+const Income = require('./income.model')
+const factory = require('../transactions/transaction.controller.factory')
 
 const h = factory({
   Model: Income,

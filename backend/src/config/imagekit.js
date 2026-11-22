@@ -1,4 +1,5 @@
 const ImageKit = require('@imagekit/nodejs')
+const { env } = require('./env')
 
 let client
 
@@ -6,7 +7,7 @@ let client
 const getImageKit = () => {
   if (!client) {
     client = new ImageKit({
-      privateKey: process.env.IMAGEKIT_PRIVATE_KEY,
+      privateKey: env.imagekitPrivateKey,
     })
   }
   return client

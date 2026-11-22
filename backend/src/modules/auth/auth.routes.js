@@ -1,24 +1,21 @@
 const express = require('express')
-const {
-  protect,
-  requireTrustedOrigin,
-} = require('../middleware/authMiddleware')
-const upload = require('../middleware/uploadMiddleware')
+const { protect, requireTrustedOrigin } = require('../../middleware/auth')
+const upload = require('../../middleware/upload')
 
 const {
   authLimiter,
   apiLimiter,
   uploadLimiter,
-} = require('../middleware/rateLimiter')
+} = require('../../middleware/rateLimiter')
 const {
   registerUser,
   loginUser,
   getUserInfo,
   refreshToken,
   logoutUser,
-} = require('../controllers/authController')
+} = require('./auth.controller')
 
-const { uploadImage } = require('../controllers/uploadController')
+const { uploadImage } = require('./upload.controller')
 
 const router = express.Router()
 

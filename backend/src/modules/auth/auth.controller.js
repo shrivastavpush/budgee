@@ -1,13 +1,14 @@
-const User = require('../models/User')
+const mongoose = require('mongoose')
+const User = require('./user.model')
 const bcrypt = require('bcryptjs')
-const { toPublicUser } = require('../utils/userResponse')
+const { toPublicUser } = require('../../utils/userResponse')
 const {
   signAccessToken,
   verifyRefreshToken,
   setRefreshCookie,
   clearRefreshCookie,
   readRefreshCookie,
-} = require('../utils/tokens')
+} = require('../../utils/tokens')
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 const MIN_PASSWORD_LENGTH = 8
@@ -26,6 +27,12 @@ const issueSession = (res, user, status) => {
     token: signAccessToken(user._id),
   })
 }
+
+// Accept only a plain 24-hex string (never an object like { $ne: null }) from JWT claims.
+const toObjectId = (value) =>
+  typeof value === 'string' && mongoose.isValidObjectId(value)
+    ? new mongoose.Types.ObjectId(value)
+    : null
 
 const normalizeEmail = (email) => String(email).trim().toLowerCase()
 
@@ -65,7 +72,10 @@ exports.registerUser = async (req, res) => {
 
   try {
     const normalizedEmail = normalizeEmail(email)
-    const existingUser = await User.findOne({ email: normalizedEmail })
+    // $eq forces a literal match so a value can never be interpreted as an operator.
+    const existingUser = await User.findOne({
+      email: { $eq: normalizedEmail },
+    })
     if (existingUser) {
       return res.status(400).json({ message: 'Email already in use' })
     }
@@ -99,10 +109,12 @@ exports.loginUser = async (req, res) => {
 
   try {
     const normalizedEmail = normalizeEmail(email)
-    let user = await User.findOne({ email: normalizedEmail })
+    let user = await User.findOne({ email: { $eq: normalizedEmail } })
     if (!user) {
       // Older accounts may predate the schema's lowercase email normalization.
-      user = await User.findOne({ email: normalizedEmail }).collation({
+      user = await User.findOne({
+        email: { $eq: normalizedEmail },
+      }).collation({
         locale: 'en',
         strength: 2,
       })
@@ -122,7 +134,9 @@ exports.loginUser = async (req, res) => {
 
 exports.getUserInfo = async (req, res) => {
   try {
-    const user = await User.findById(req.user.id).select('-password').lean()
+    const user = await User.findById(toObjectId(req.user.id))
+      .select('-password')
+      .lean()
 
     if (!user) {
       return res.status(404).json({ message: 'User not found' })
@@ -150,7 +164,13 @@ exports.refreshToken = async (req, res) => {
     }
 
     // One DB read per refresh (every ~15 min) also catches deleted accounts.
-    const user = await User.findById(decoded.id).select('_id').lean()
+    const userId = toObjectId(decoded.id)
+    if (!userId) {
+      clearRefreshCookie(res)
+      return res.status(401).json({ message: 'Invalid refresh token' })
+    }
+
+    const user = await User.findById(userId).select('_id').lean()
     if (!user) {
       clearRefreshCookie(res)
       return res.status(401).json({ message: 'User not found' })

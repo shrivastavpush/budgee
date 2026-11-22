@@ -37,23 +37,23 @@ Budgee is a comprehensive personal finance management application designed to he
 - 📱 **Responsive Design**: Works seamlessly across all devices
 - 📊 **Data Visualization**: Interactive charts and graphs
 - 💾 **Data Export**: Excel export functionality
-- 🔄 **Real-time Updates**: Instant data synchronization
+- ₹ **INR First**: Indian Rupee formatting (lakh/crore grouping) and paise-accurate amounts
 
 ## ✨ Features
 
 ### Core Features
 
 - 🔐 **Secure User Authentication**
-  - JWT-based authentication
+  - Short-lived JWT access tokens with an httpOnly refresh cookie
   - Protected routes
-  - Secure password handling
+  - Secure password handling (bcrypt)
 - 👤 **Profile Management**
   - Custom profile image upload
   - User information management
 - 💰 **Income Management**
   - Add, edit, and delete income entries
   - Categorize income sources
-  - Track recurring income
+  - Daily overview chart across your whole history window
 - 💸 **Expense Tracking**
   - Category-based expense tracking
   - Custom categories support
@@ -65,7 +65,7 @@ Budgee is a comprehensive personal finance management application designed to he
 - 📥 **Data Export**
   - Excel export for income
   - Excel export for expenses
-  - Custom date range selection
+  - Optional From/To date range for exports
 
 ## 🛠️ Tech Stack
 
@@ -74,31 +74,31 @@ Budgee is a comprehensive personal finance management application designed to he
 - **Framework**: React.js with Vite
 - **Styling**: Tailwind CSS
 - **State Management**: React Context API
-- **Data Visualization**: Recharts, Chart.js
+- **Data Visualization**: Recharts
 - **HTTP Client**: Axios
-- **Routing**: React Router v6
+- **Routing**: React Router v7
 - **UI Components**: React Icons, Custom Components
-- **Date Handling**: Moment.js
-- **Authentication**: JWT
+- **Formatting**: `Intl` (en-IN) for INR amounts and dates
+- **Authentication**: JWT access token + httpOnly refresh cookie
 
 ### Backend
 
 - **Runtime**: Node.js
 - **Framework**: Express.js
 - **Database**: MongoDB with Mongoose
-- **Authentication**: JWT
-- **File Upload**: Multer
+- **Authentication**: JWT (15-min access token, 7-day refresh cookie)
+- **File Upload**: Multer, ImageKit
 - **Data Export**: XLSX
-- **Security**: CORS, Rate Limiting
+- **Security**: Helmet (CSP), CORS allowlist, rate limiting (optional Redis store), mongo-sanitize, hpp
 - **Environment**: dotenv
 
 ## 🚀 Getting Started
 
 ### Prerequisites
 
-- Node.js (v14 or higher)
-- MongoDB (v4.4 or higher)
-- npm (v6 or higher) or yarn (v1.22 or higher)
+- Node.js 20 or higher (22 recommended)
+- MongoDB 6 or higher
+- npm 9 or higher
 
 ### Installation
 
@@ -120,13 +120,17 @@ Budgee is a comprehensive personal finance management application designed to he
 
    ```
    MONGO_URI=your_mongodb_connection_string
-   JWT_SECRET=your_jwt_secret
+   JWT_SECRET=a_random_string_of_at_least_32_characters
    CLIENT_URL=http://localhost:5173
    PORT=8000
-   IMAGEKIT_PUBLIC_KEY=your_imagekit_public_key
    IMAGEKIT_PRIVATE_KEY=your_imagekit_private_key
-   IMAGEKIT_URL_ENDPOINT=your_imagekit_url_endpoint
+   # Optional
+   # NODE_ENV=production        (required in production for the refresh cookie)
+   # JWT_REFRESH_SECRET=...     (defaults to a value derived from JWT_SECRET)
+   # REDIS_URL=...              (shared rate limiting across instances)
    ```
+
+   If you have existing data from before the INR/paise change, run `node scripts/migrate-amount-to-cents.js` once before starting the new version.
 
 3. **Frontend Setup**
 
@@ -153,32 +157,59 @@ Budgee is a comprehensive personal finance management application designed to he
 
 ## 📚 API Documentation
 
+All routes are under `/api/v1` and, except register, login, refresh and logout, require `Authorization: Bearer <access token>`.
+
 ### Authentication Endpoints
 
-| Method | Endpoint                    | Description          |
-| ------ | --------------------------- | -------------------- |
-| POST   | `/api/v1/auth/register`     | Register a new user  |
-| POST   | `/api/v1/auth/login`        | Authenticate user    |
-| GET    | `/api/v1/auth/getUser`      | Get user information |
-| POST   | `/api/v1/auth/upload-image` | Upload profile image |
+| Method | Endpoint                    | Description                                          |
+| ------ | --------------------------- | ---------------------------------------------------- |
+| POST   | `/api/v1/auth/register`     | Register a new user (sets the refresh cookie)        |
+| POST   | `/api/v1/auth/login`        | Authenticate user (sets the refresh cookie)          |
+| POST   | `/api/v1/auth/refresh`      | Exchange the refresh cookie for a new access token   |
+| POST   | `/api/v1/auth/logout`       | Clear the refresh cookie                             |
+| GET    | `/api/v1/auth/getUser`      | Get user information                                 |
+| POST   | `/api/v1/auth/upload-image` | Upload profile image (authenticated, JPEG/PNG, 2 MB) |
 
 ### Income Endpoints
 
-| Method | Endpoint                       | Description              |
-| ------ | ------------------------------ | ------------------------ |
-| POST   | `/api/v1/income/add`           | Add new income           |
-| GET    | `/api/v1/income/get`           | Get all income entries   |
-| DELETE | `/api/v1/income/:id`           | Delete income entry      |
-| GET    | `/api/v1/income/downloadexcel` | Download income as Excel |
+| Method | Endpoint                       | Description                                                          |
+| ------ | ------------------------------ | -------------------------------------------------------------------- |
+| POST   | `/api/v1/income/add`           | Add new income                                                       |
+| GET    | `/api/v1/income/get`           | List income entries (`?page=&limit=`, default 20, max 100)           |
+| GET    | `/api/v1/income/overview`      | Daily totals for charts (`?days=`, default 30, max 365)              |
+| PATCH  | `/api/v1/income/:id`           | Update income entry                                                  |
+| DELETE | `/api/v1/income/:id`           | Delete income entry                                                  |
+| GET    | `/api/v1/income/downloadexcel` | Download income as Excel (optional `?from=YYYY-MM-DD&to=YYYY-MM-DD`) |
 
 ### Expense Endpoints
 
-| Method | Endpoint                        | Description                |
-| ------ | ------------------------------- | -------------------------- |
-| POST   | `/api/v1/expense/add`           | Add new expense            |
-| GET    | `/api/v1/expense/get`           | Get all expense entries    |
-| DELETE | `/api/v1/expense/:id`           | Delete expense entry       |
-| GET    | `/api/v1/expense/downloadexcel` | Download expenses as Excel |
+| Method | Endpoint                        | Description                                                           |
+| ------ | ------------------------------- | --------------------------------------------------------------------- |
+| POST   | `/api/v1/expense/add`           | Add new expense                                                       |
+| GET    | `/api/v1/expense/get`           | List expense entries (`?page=&limit=`, default 20, max 100)           |
+| GET    | `/api/v1/expense/overview`      | Daily totals for charts (`?days=`, default 30, max 365)               |
+| PATCH  | `/api/v1/expense/:id`           | Update expense entry                                                  |
+| DELETE | `/api/v1/expense/:id`           | Delete expense entry                                                  |
+| GET    | `/api/v1/expense/downloadexcel` | Download expenses as Excel (optional `?from=YYYY-MM-DD&to=YYYY-MM-DD`) |
+
+### Other Endpoints
+
+| Method | Endpoint            | Description                                                         |
+| ------ | ------------------- | ------------------------------------------------------------------- |
+| GET    | `/api/v1/dashboard` | Totals, 30-day expenses, 60-day income and recent transactions      |
+| GET    | `/health`           | Liveness and database check (503 when the database is unreachable) |
+
+Amounts are decimal rupees in the API (`amount`, e.g. `1234.56`) and stored as integer paise. Responses include `currency: "INR"`.
+
+## 🗂️ Project Structure
+
+```
+backend/   server.js and src/ (app, config, middleware, modules/{auth,income,expense,transactions,dashboard}, utils, jobs)
+frontend/  src/ (app, features/{auth,dashboard,income,expense,landing,theme}, shared/{charts,layouts,ui,utils})
+docs/      engineering notes: backend and frontend changes, known gaps and roadmaps
+```
+
+See [docs/backend-changes-and-roadmap.md](docs/backend-changes-and-roadmap.md) and [docs/frontend-improvements.md](docs/frontend-improvements.md) for details.
 
 ## 🤝 Contributing
 

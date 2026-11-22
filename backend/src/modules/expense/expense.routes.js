@@ -6,9 +6,9 @@ const {
   updateExpense,
   downloadExpenseExcel,
   getExpenseOverview,
-} = require('../controllers/expenseController')
-const { protect } = require('../middleware/authMiddleware')
-const { apiLimiter } = require('../middleware/rateLimiter')
+} = require('./expense.controller')
+const { protect } = require('../../middleware/auth')
+const { apiLimiter } = require('../../middleware/rateLimiter')
 
 const router = express.Router()
 

@@ -1,7 +1,7 @@
-const Income = require('../models/Income')
-const Expense = require('../models/Expense')
+const Income = require('../income/income.model')
+const Expense = require('../expense/expense.model')
 const { Types } = require('mongoose')
-const { fromCents, CURRENCY } = require('../utils/money')
+const { fromCents, CURRENCY } = require('../../utils/money')
 
 const WINDOW_TRANSACTION_LIMIT = 10
 const RECENT_TRANSACTION_LIMIT = 5

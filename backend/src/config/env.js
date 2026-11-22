@@ -1,0 +1,32 @@
+require('dotenv').config()
+
+const nodeEnv = process.env.NODE_ENV || 'development'
+
+// Single source of truth for configuration. Read env vars here, nowhere else.
+const env = Object.freeze({
+  nodeEnv,
+  isProd: nodeEnv === 'production',
+  isDev: nodeEnv === 'development',
+  port: Number(process.env.PORT) || 5000,
+  clientUrl: process.env.CLIENT_URL,
+  mongoUri: process.env.MONGO_URI,
+  mongoMaxPool: Number(process.env.MONGO_MAX_POOL) || 50,
+  redisUrl: process.env.REDIS_URL,
+  jwtSecret: process.env.JWT_SECRET,
+  jwtRefreshSecret:
+    process.env.JWT_REFRESH_SECRET || `${process.env.JWT_SECRET}:refresh`,
+  imagekitPrivateKey: process.env.IMAGEKIT_PRIVATE_KEY,
+  keepAliveUrl: process.env.RENDER_EXTERNAL_URL,
+})
+
+// Called once at boot (not on require) so modules stay importable in tests/scripts.
+const validateEnv = () => {
+  if (!env.jwtSecret || env.jwtSecret.length < 32) {
+    throw new Error('JWT_SECRET must be set and at least 32 characters')
+  }
+  if (!env.mongoUri) {
+    throw new Error('MONGO_URI is not set')
+  }
+}
+
+module.exports = { env, validateEnv }

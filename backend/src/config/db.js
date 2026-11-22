@@ -1,12 +1,9 @@
 const mongoose = require('mongoose')
+const { env } = require('./env')
 
 const connectDB = async () => {
-  if (!process.env.MONGO_URI) {
-    throw new Error('MONGO_URI is not set')
-  }
-
-  await mongoose.connect(process.env.MONGO_URI, {
-    maxPoolSize: Number(process.env.MONGO_MAX_POOL) || 50,
+  await mongoose.connect(env.mongoUri, {
+    maxPoolSize: env.mongoMaxPool,
     minPoolSize: 5,
     serverSelectionTimeoutMS: 10000,
     socketTimeoutMS: 45000,

@@ -1,8 +1,9 @@
 const https = require('https')
 const http = require('http')
+const { env } = require('../config/env')
 
-const setupCron = () => {
-  const backendUrl = process.env.RENDER_EXTERNAL_URL
+const startKeepAlive = () => {
+  const backendUrl = env.keepAliveUrl
 
   if (!backendUrl) {
     console.log(
@@ -37,4 +38,4 @@ const setupCron = () => {
   timer.unref()
 }
 
-module.exports = setupCron
+module.exports = startKeepAlive

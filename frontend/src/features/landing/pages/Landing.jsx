@@ -7,6 +7,7 @@ import { SplitText } from 'gsap/SplitText'
 import { useGSAP } from '@gsap/react'
 import {
   LuArrowRight,
+  LuPlus,
   LuCalendarDays,
   LuChartPie,
   LuDownload,
@@ -28,7 +29,7 @@ gsap.registerPlugin(ScrollTrigger, ScrollToPlugin, SplitText, useGSAP)
 const navLinks = [
   { href: '#features', label: 'Features' },
   { href: '#how', label: 'How it works' },
-  { href: '#privacy', label: 'Privacy' },
+  { href: '#faq', label: 'FAQ' },
 ]
 
 const features = [
@@ -69,11 +70,27 @@ const steps = [
   },
 ]
 
-const stats = [
-  { value: 60, suffix: ' days', label: 'income trend tracked' },
-  { value: 30, suffix: ' days', label: 'expense insights' },
-  { value: 100, suffix: '%', label: 'exportable data' },
-  { value: 0, prefix: '₹', label: 'cost to start' },
+const faqs = [
+  {
+    q: 'Is Budgee free?',
+    a: 'Creating an account is free. Sign up, add your first transaction, and see your dashboard in under a minute.',
+  },
+  {
+    q: 'What can I track?',
+    a: 'Income and expenses with categories and emoji, a live balance overview, 30-day expense and 60-day income trends, and a daily breakdown.',
+  },
+  {
+    q: 'How is my data protected?',
+    a: 'Sessions use short-lived access tokens with an httpOnly refresh cookie, and the API is rate-limited and input-sanitised.',
+  },
+  {
+    q: 'Can I export my data?',
+    a: 'Yes. Download your income and expense records for any date range whenever you like.',
+  },
+  {
+    q: 'Which currency does it use?',
+    a: 'Amounts are tracked in Indian rupees (₹).',
+  },
 ]
 
 const ticker = [
@@ -168,8 +185,55 @@ const PreviewCard = () => (
   </div>
 )
 
+const FaqItem = ({ q, a }) => {
+  const [open, setOpen] = useState(false)
+  const panel = useRef(null)
+  const icon = useRef(null)
+
+  const toggle = () => {
+    const next = !open
+    setOpen(next)
+    gsap.to(panel.current, {
+      height: next ? 'auto' : 0,
+      duration: 0.4,
+      ease: 'power3.inOut',
+    })
+    gsap.to(icon.current, {
+      rotation: next ? 45 : 0,
+      duration: 0.3,
+      ease: 'power2.out',
+    })
+  }
+
+  return (
+    <div
+      data-item
+      className="rounded-2xl border border-[var(--border)] bg-[var(--surface)]"
+    >
+      <button
+        type="button"
+        aria-expanded={open}
+        onClick={toggle}
+        className="flex w-full items-center justify-between gap-4 px-5 py-4 text-left font-semibold"
+      >
+        {q}
+        <span ref={icon} className="shrink-0 text-xl text-[var(--accent)]">
+          <LuPlus aria-hidden="true" />
+        </span>
+      </button>
+      <div ref={panel} className="h-0 overflow-hidden" aria-hidden={!open}>
+        <p className="px-5 pb-5 text-sm leading-6 text-[var(--text-secondary)]">
+          {a}
+        </p>
+      </div>
+    </div>
+  )
+}
+
 const Landing = () => {
   const [menuOpen, setMenuOpen] = useState(false)
+  const [activeId, setActiveId] = useState('')
+  const [showStickyCta, setShowStickyCta] = useState(false)
   const root = useRef(null)
   const { pathname } = useLocation()
   const navigate = useNavigate()
@@ -378,17 +442,23 @@ const Landing = () => {
           })
         })
 
-        // ---- Stats count-up ----
-        gsap.utils.toArray('[data-stat]').forEach((el) => {
-          const end = Number(el.dataset.stat)
-          const obj = { v: 0 }
-          gsap.to(obj, {
-            v: end,
-            duration: 1.6,
-            ease: 'power2.out',
-            scrollTrigger: { trigger: el, start: 'top 92%', once: true },
-            onUpdate: () => (el.textContent = Math.round(obj.v)),
+        // ---- Scroll-spy for nav + mobile sticky CTA ----
+        navLinks.forEach(({ href }) => {
+          ScrollTrigger.create({
+            trigger: href,
+            start: 'top 45%',
+            end: 'bottom 45%',
+            onToggle: (self) =>
+              setActiveId((cur) =>
+                self.isActive ? href : cur === href ? '' : cur
+              ),
           })
+        })
+        ScrollTrigger.create({
+          trigger: '[data-hero-section]',
+          start: 'bottom 20%',
+          onToggle: (self) => setShowStickyCta(self.isActive),
+          end: 'max',
         })
 
         // ---- Steps: scrubbed connector line + number pop ----
@@ -474,7 +544,12 @@ const Landing = () => {
                   key={l.href}
                   href={l.href}
                   onClick={(e) => scrollTo(e, l.href)}
-                  className="text-sm font-medium text-[var(--text-secondary)] transition-colors hover:text-[var(--text-primary)]"
+                  aria-current={activeId === l.href ? 'true' : undefined}
+                  className={`text-sm font-medium transition-colors hover:text-[var(--text-primary)] ${
+                    activeId === l.href
+                      ? 'text-[var(--accent)]'
+                      : 'text-[var(--text-secondary)]'
+                  }`}
                 >
                   {l.label}
                 </a>
@@ -574,6 +649,9 @@ const Landing = () => {
                     Sign in
                   </Link>
                 </div>
+                <p className="mt-4 text-sm text-[var(--text-subtle)]">
+                  Free to sign up · Export your data anytime
+                </p>
               </div>
             </div>
             <PreviewCard />
@@ -596,28 +674,6 @@ const Landing = () => {
             ))}
           </div>
         </div>
-
-        {/* Stats */}
-        <section data-reveal className="mx-auto max-w-6xl px-4 pt-20 sm:px-6">
-          <div className="grid grid-cols-2 gap-px overflow-hidden rounded-3xl border border-[var(--border)] bg-[var(--border)] md:grid-cols-4">
-            {stats.map((s) => (
-              <div
-                key={s.label}
-                data-item
-                className="bg-[var(--surface)] px-6 py-8 text-center"
-              >
-                <p className="text-3xl font-bold tracking-tight text-[var(--accent)] sm:text-4xl">
-                  {s.prefix}
-                  <span data-stat={s.value}>0</span>
-                  {s.suffix}
-                </p>
-                <p className="mt-1 text-sm text-[var(--text-secondary)]">
-                  {s.label}
-                </p>
-              </div>
-            ))}
-          </div>
-        </section>
 
         {/* Features (bento) */}
         <section
@@ -698,9 +754,27 @@ const Landing = () => {
           </div>
         </section>
 
+        {/* FAQ */}
+        <section
+          id="faq"
+          data-reveal
+          className="mx-auto max-w-3xl scroll-mt-24 px-4 pt-24 sm:px-6"
+        >
+          <div data-item className="text-center">
+            <p className="text-sm font-semibold text-[var(--accent)]">FAQ</p>
+            <h2 className="mt-2 text-3xl font-bold tracking-tight sm:text-5xl">
+              Questions, answered.
+            </h2>
+          </div>
+          <div className="mt-10 space-y-3">
+            {faqs.map((f) => (
+              <FaqItem key={f.q} {...f} />
+            ))}
+          </div>
+        </section>
+
         {/* CTA */}
         <section
-          id="privacy"
           data-reveal
           className="mx-auto max-w-6xl scroll-mt-24 px-4 py-24 sm:px-6"
         >
@@ -735,7 +809,7 @@ const Landing = () => {
         </section>
       </main>
 
-      <footer className="border-t border-[var(--border)] py-8">
+      <footer className="border-t border-[var(--border)] pb-24 pt-8 md:pb-8">
         <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-3 px-4 text-sm text-[var(--text-subtle)] sm:flex-row sm:px-6">
           <div className="flex items-center gap-2">
             <img src={Logo} alt="" className="h-6 w-6 object-contain" />
@@ -755,6 +829,16 @@ const Landing = () => {
           <p>© {new Date().getFullYear()} Budgee. All rights reserved.</p>
         </div>
       </footer>
+
+      <div
+        className={`fixed inset-x-0 bottom-0 z-30 border-t border-[var(--border)] bg-[color-mix(in_srgb,var(--surface)_92%,transparent)] p-3 backdrop-blur transition-transform duration-300 md:hidden ${
+          showStickyCta && !authMode ? 'translate-y-0' : 'translate-y-full'
+        }`}
+      >
+        <Link to="/signup" className={`${btnPrimary} w-full !py-3`}>
+          Get started free <LuArrowRight />
+        </Link>
+      </div>
 
       {authMode && (
         <AuthModal

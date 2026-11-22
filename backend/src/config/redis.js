@@ -1,13 +1,15 @@
 // Optional shared store for rate limiting across instances.
 // Enabled only when REDIS_URL is set; requires `redis` and `rate-limit-redis`.
+const { env } = require('./env')
+
 let client = null
 
 const getRedisClient = () => {
-  if (!process.env.REDIS_URL) return null
+  if (!env.redisUrl) return null
   if (client) return client
 
   const { createClient } = require('redis')
-  client = createClient({ url: process.env.REDIS_URL })
+  client = createClient({ url: env.redisUrl })
   client.on('error', (err) => console.error('Redis error:', err.message))
   client.connect().catch((err) => console.error('Redis connect:', err.message))
   return client
