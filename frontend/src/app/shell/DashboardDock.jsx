@@ -32,7 +32,7 @@ const DashboardDock = () => {
     <nav
       ref={nav}
       aria-label="Main navigation"
-      className="fixed bottom-5 left-1/2 z-40 flex -translate-x-1/2 items-center gap-1 rounded-full border border-border bg-card/90 p-1.5 shadow-xl backdrop-blur-md"
+      className="fixed bottom-[max(1.25rem,env(safe-area-inset-bottom))] left-1/2 z-40 flex -translate-x-1/2 items-center gap-1 rounded-full border border-border bg-card/90 p-1.5 shadow-xl backdrop-blur-md"
     >
       <span
         ref={pill}
@@ -43,9 +43,10 @@ const DashboardDock = () => {
         <NavLink
           key={id}
           to={path}
+          aria-label={label}
           className={({ isActive }) =>
             cn(
-              'relative z-10 flex items-center gap-2 rounded-full px-4 py-2.5 text-sm font-medium transition-colors outline-none focus-visible:ring-[3px] focus-visible:ring-ring/40',
+              'relative z-10 flex items-center gap-2 min-h-11 rounded-full px-4 py-2.5 text-sm font-medium transition-colors outline-none focus-visible:ring-[3px] focus-visible:ring-ring/40',
               isActive
                 ? 'text-primary-foreground'
                 : 'text-muted-foreground hover:text-foreground'

@@ -17,6 +17,7 @@ import { UserContext } from '@/features/auth/context/UserContextValue'
 import { useUserAuth } from '@/features/auth/hooks/useUserAuth'
 import { useIncome } from '@/features/income/hooks/useIncome'
 import { useExpense } from '@/features/expense/hooks/useExpense'
+import PrivacyToggle from '@/shared/privacy/PrivacyToggle'
 import ThemeControls from '@/features/theme/components/ThemeControls'
 import CharAvatar from '@/shared/ui/cards/CharAvatar'
 import QuickAddDialog from './QuickAddDialog'
@@ -158,6 +159,7 @@ const AppShell = ({ title, children }) => {
                 <LuPlus aria-hidden="true" />
                 <span className="hidden sm:inline">Add transaction</span>
               </Button>
+              <PrivacyToggle />
               <ThemeControls compact />
               <ProfileMenu />
             </div>
@@ -167,7 +169,7 @@ const AppShell = ({ title, children }) => {
         {user && (
           <main
             ref={mainRef}
-            className="mx-auto max-w-6xl px-4 pt-6 pb-32 sm:px-6 sm:pt-8"
+            className="mx-auto max-w-6xl px-4 pt-6 pb-[calc(8rem+env(safe-area-inset-bottom))] sm:px-6 sm:pt-8"
           >
             {children}
           </main>

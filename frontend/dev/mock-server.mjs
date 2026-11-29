@@ -81,7 +81,7 @@ const collection = (name, list, label) => ({
     }
   },
   [`GET /api/v1/${name}/overview`]: ({ query }) =>
-    overview(list, Number(query.get('days')) || 60),
+    overview(list, Number(query.get('days')) || 30),
   [`POST /api/v1/${name}/add`]: ({ body }) => {
     const item = {
       _id: `n${seq++}`,
@@ -132,10 +132,10 @@ const routes = {
         .filter((t) => new Date(t.date) >= Date.now() - 30 * DAY)
         .sort(byDate),
     },
-    last60DaysIncome: {
+    last30DaysIncome: {
       total: sum(incomes),
       transactions: incomes
-        .filter((t) => new Date(t.date) >= Date.now() - 60 * DAY)
+        .filter((t) => new Date(t.date) >= Date.now() - 30 * DAY)
         .sort(byDate),
     },
   }),
@@ -162,7 +162,14 @@ const mutate = (method, url, body) => {
 export const startMockServer = (port = 8787) =>
   new Promise((resolve) => {
     const server = http.createServer((req, res) => {
-      res.setHeader('Access-Control-Allow-Origin', req.headers.origin || '*')
+      const origin = req.headers.origin
+      if (
+        origin &&
+        /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin)
+      ) {
+        res.setHeader('Access-Control-Allow-Origin', origin)
+        res.setHeader('Vary', 'Origin')
+      }
       res.setHeader('Access-Control-Allow-Credentials', 'true')
       res.setHeader(
         'Access-Control-Allow-Headers',

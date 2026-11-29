@@ -6,7 +6,7 @@ import {
   LuPlus,
 } from '@/shared/utils/icons'
 import { prepareOverviewData } from '@/shared/utils/helper'
-import { formatINR } from '@/shared/utils/helper'
+import { usePrivacy } from '@/shared/privacy/usePrivacy'
 import { Button } from '@/shared/ui/primitives/button'
 import { Skeleton } from '@/shared/ui/primitives/skeleton'
 import {
@@ -28,19 +28,22 @@ import PageHeader from './PageHeader'
 import StatCard from './StatCard'
 import TransactionList from './TransactionList'
 
-const ExportPopover = ({ onDownload, disabled }) => {
+// Custom date range: filters the list on screen and drives the Excel export.
+const RangePopover = ({ onDownload, onFilter, disabled }) => {
   const [range, setRange] = useState({ from: '', to: '' })
+  const active = Boolean(range.from || range.to)
   return (
     <Popover>
       <PopoverTrigger asChild>
         <Button variant="outline" size="sm" disabled={disabled}>
-          <LuDownload aria-hidden="true" /> Export
+          <LuCalendarDays aria-hidden="true" />{' '}
+          {active ? 'Custom range' : 'Date range'}
         </Button>
       </PopoverTrigger>
       <PopoverContent>
-        <p className="text-sm font-semibold">Export to Excel</p>
+        <p className="text-sm font-semibold">Custom range</p>
         <p className="mt-0.5 text-xs text-muted-foreground">
-          Leave dates empty to export everything.
+          Show on screen or export to Excel. Leave empty for everything.
         </p>
         <div className="mt-4 grid grid-cols-2 gap-3">
           <div className="space-y-1.5">
@@ -66,9 +69,26 @@ const ExportPopover = ({ onDownload, disabled }) => {
             />
           </div>
         </div>
+        <div className="mt-4 grid grid-cols-2 gap-3">
+          <Button size="sm" onClick={() => onFilter(range)}>
+            Apply
+          </Button>
+          <Button
+            size="sm"
+            variant="outline"
+            disabled={!active}
+            onClick={() => {
+              setRange({ from: '', to: '' })
+              onFilter({})
+            }}
+          >
+            Clear
+          </Button>
+        </div>
         <Button
-          className="mt-4 w-full"
+          className="mt-3 w-full"
           size="sm"
+          variant="outline"
           onClick={() => onDownload(range)}
         >
           <LuDownload aria-hidden="true" /> Download
@@ -93,11 +113,13 @@ const TransactionsView = ({
   onEdit,
   onDelete,
   onDownload,
+  onFilter,
   chartTitle,
   chartDescription,
   emptyTitle,
   emptyText,
 }) => {
+  const { money } = usePrivacy()
   const chartData = useMemo(
     () =>
       prepareOverviewData(overview).map(({ month, amount }) => ({
@@ -119,7 +141,7 @@ const TransactionsView = ({
         description={description}
         actions={
           <>
-            <ExportPopover onDownload={onDownload} disabled={!items.length} />
+            <RangePopover onDownload={onDownload} onFilter={onFilter} />
             <Button size="sm" onClick={onAdd}>
               <LuPlus aria-hidden="true" /> Add {kind}
             </Button>
@@ -135,24 +157,23 @@ const TransactionsView = ({
           </>
         ) : (
           <>
-            <div className="grid content-start gap-4 lg:col-span-1">
+            <div className="grid grid-cols-2 content-start gap-4 lg:col-span-1 lg:grid-cols-1">
               <StatCard
                 icon={icon}
                 tone={kind}
-                label={`Total ${kind} (chart period)`}
-                value={formatINR(total)}
+                label={`Total ${kind} (last 30 days)`}
+                value={money(total)}
                 hint={`${overview?.length || 0} active days`}
               />
               <StatCard
                 icon={LuCalendarDays}
                 label="Average per active day"
-                value={formatINR(
-                  overview?.length ? total / overview.length : 0
-                )}
+                value={money(overview?.length ? total / overview.length : 0)}
               />
               <StatCard
                 icon={LuListOrdered}
                 label="Transactions"
+                className="col-span-2 lg:col-span-1"
                 value={String(pagination?.total ?? items.length)}
               />
             </div>

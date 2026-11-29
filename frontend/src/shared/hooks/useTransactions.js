@@ -2,6 +2,7 @@ import { useCallback, useRef, useState } from 'react'
 import toast from 'react-hot-toast'
 import axiosInstance from '../utils/axiosInstance'
 import { downloadFile } from '../utils/downloadUtils'
+import { invalidateDashboard } from '../utils/dashboardCache'
 
 const PAGE_SIZE = 20
 
@@ -19,6 +20,7 @@ export const useTransactions = ({
   const [pagination, setPagination] = useState(null)
   const [overview, setOverview] = useState([])
   const pageRef = useRef(1)
+  const rangeRef = useRef({}) // custom { from, to } filter for the list
   const listReqRef = useRef(0) // ignore out-of-order list responses
   const overviewReqRef = useRef(0)
 
@@ -32,7 +34,9 @@ export const useTransactions = ({
       setLoading(true)
       try {
         const get = (page) =>
-          axiosInstance.get(paths.list, { params: { page, limit: PAGE_SIZE } })
+          axiosInstance.get(paths.list, {
+            params: { page, limit: PAGE_SIZE, ...rangeRef.current },
+          })
         let response = await get(nextPage)
         let data = response.data?.data || []
         let currentPage = nextPage
@@ -106,6 +110,7 @@ export const useTransactions = ({
     }
     try {
       await axiosInstance.post(paths.add, payloadOf(values))
+      invalidateDashboard()
       toast.success(
         `${kind[0].toUpperCase()}${kind.slice(1)} added successfully`
       )
@@ -125,6 +130,7 @@ export const useTransactions = ({
     }
     try {
       await axiosInstance.patch(paths.update(id), payloadOf(values))
+      invalidateDashboard()
       toast.success(
         `${kind[0].toUpperCase()}${kind.slice(1)} updated successfully`
       )
@@ -138,8 +144,12 @@ export const useTransactions = ({
   }
 
   const remove = async (id) => {
+    // Optimistic: drop the row immediately, restore it if the request fails.
+    const snapshot = items
+    setItems((prev) => prev.filter((t) => t._id !== id))
     try {
       await axiosInstance.delete(paths.remove(id))
+      invalidateDashboard()
       toast.success(
         `${kind[0].toUpperCase()}${kind.slice(1)} deleted successfully`
       )
@@ -147,9 +157,18 @@ export const useTransactions = ({
       return true
     } catch (error) {
       console.error(`Error while deleting ${kind}`, error)
+      setItems(snapshot)
       toast.error(`Failed to delete ${kind}. Try again.`)
       return false
     }
+  }
+
+  const applyRange = ({ from, to } = {}) => {
+    rangeRef.current = {
+      ...(from && { from }),
+      ...(to && { to }),
+    }
+    return fetchDetails(1)
   }
 
   const downloadReport = ({ from, to } = {}) => {
@@ -170,5 +189,6 @@ export const useTransactions = ({
     edit,
     remove,
     downloadReport,
+    applyRange,
   }
 }

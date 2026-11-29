@@ -12,6 +12,7 @@ import axiosInstance from '../shared/utils/axiosInstance'
 import { API_PATHS } from '../shared/utils/apiPaths'
 import { Toaster } from 'react-hot-toast'
 import { ThemeProvider } from '../features/theme/context/ThemeProvider'
+import { PrivacyProvider } from '../shared/privacy/PrivacyProvider'
 
 const Landing = lazy(() => import('../features/landing/pages/Landing'))
 const Home = lazy(() => import('../features/dashboard/pages/Home'))
@@ -77,61 +78,63 @@ const DevAutoLogin = ({ children }) => {
 const App = () => {
   return (
     <ThemeProvider>
-      <UserProvider>
-        <Router>
-          <DevAutoLogin>
-            <Suspense fallback={<PageFallback />}>
-              <Routes>
-                <Route
-                  element={
-                    <PublicRoute>
-                      <Landing />
-                    </PublicRoute>
-                  }
-                >
-                  <Route path="/" />
-                  <Route path="/login" />
-                  <Route path="/signup" />
-                </Route>
-                <Route
-                  path="/dashboard"
-                  element={
-                    <PrivateRoute>
-                      <Home />
-                    </PrivateRoute>
-                  }
-                />
-                <Route
-                  path="/income"
-                  element={
-                    <PrivateRoute>
-                      <Income />
-                    </PrivateRoute>
-                  }
-                />
-                <Route
-                  path="/expense"
-                  element={
-                    <PrivateRoute>
-                      <Expense />
-                    </PrivateRoute>
-                  }
-                />
-                <Route path="*" element={<NotFound />} />
-              </Routes>
-            </Suspense>
-          </DevAutoLogin>
-        </Router>
+      <PrivacyProvider>
+        <UserProvider>
+          <Router>
+            <DevAutoLogin>
+              <Suspense fallback={<PageFallback />}>
+                <Routes>
+                  <Route
+                    element={
+                      <PublicRoute>
+                        <Landing />
+                      </PublicRoute>
+                    }
+                  >
+                    <Route path="/" />
+                    <Route path="/login" />
+                    <Route path="/signup" />
+                  </Route>
+                  <Route
+                    path="/dashboard"
+                    element={
+                      <PrivateRoute>
+                        <Home />
+                      </PrivateRoute>
+                    }
+                  />
+                  <Route
+                    path="/income"
+                    element={
+                      <PrivateRoute>
+                        <Income />
+                      </PrivateRoute>
+                    }
+                  />
+                  <Route
+                    path="/expense"
+                    element={
+                      <PrivateRoute>
+                        <Expense />
+                      </PrivateRoute>
+                    }
+                  />
+                  <Route path="*" element={<NotFound />} />
+                </Routes>
+              </Suspense>
+            </DevAutoLogin>
+          </Router>
 
-        <Toaster
-          toastOptions={{
-            className: '',
-            style: {
-              fontSize: '13px',
-            },
-          }}
-        />
-      </UserProvider>
+          <Toaster
+            toastOptions={{
+              className: '',
+              style: {
+                fontSize: '13px',
+              },
+            }}
+          />
+        </UserProvider>
+      </PrivacyProvider>
     </ThemeProvider>
   )
 }

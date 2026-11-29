@@ -2,18 +2,24 @@ import { useState, useCallback } from 'react'
 import axiosInstance from '../../../shared/utils/axiosInstance'
 import { API_PATHS } from '../../../shared/utils/apiPaths'
 import toast from 'react-hot-toast'
+import {
+  getDashboardCache,
+  isDashboardFresh,
+  setDashboardCache,
+} from '../../../shared/utils/dashboardCache'
 
 export const useDashboard = () => {
-  const [dashboardData, setDashboardData] = useState(null)
-  const [loading, setLoading] = useState(true)
+  const [dashboardData, setDashboardData] = useState(getDashboardCache)
+  const [loading, setLoading] = useState(() => !getDashboardCache())
 
   const fetchDashboardData = useCallback(async () => {
-    setLoading(true)
+    if (isDashboardFresh()) return
     try {
       const response = await axiosInstance.get(
         `${API_PATHS.DASHBOARD.GET_DATA}`
       )
       if (response.data) {
+        setDashboardCache(response.data)
         setDashboardData(response.data)
       }
     } catch (error) {

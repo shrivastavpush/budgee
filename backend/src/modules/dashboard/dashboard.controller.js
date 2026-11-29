@@ -56,7 +56,7 @@ exports.getDashboardData = async (req, res) => {
 
     const [[income = {}], [expense = {}]] = await Promise.all([
       Income.aggregate(
-        summary(userObjectId, new Date(now - 60 * DAY), incomeFields, 'income')
+        summary(userObjectId, new Date(now - 30 * DAY), incomeFields, 'income')
       ),
       Expense.aggregate(
         summary(
@@ -87,7 +87,7 @@ exports.getDashboardData = async (req, res) => {
         total: fromCents(expense.windowTotal?.[0]?.total),
         transactions: expense.windowTransactions || [],
       },
-      last60DaysIncome: {
+      last30DaysIncome: {
         total: fromCents(income.windowTotal?.[0]?.total),
         transactions: income.windowTransactions || [],
       },

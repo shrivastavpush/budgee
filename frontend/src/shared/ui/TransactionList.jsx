@@ -1,5 +1,6 @@
 import { LuTrash2, TbEdit, LuWalletMinimal } from '@/shared/utils/icons'
-import { formatINR, formatTransactionDate } from '@/shared/utils/helper'
+import { formatTransactionDate } from '@/shared/utils/helper'
+import { usePrivacy } from '@/shared/privacy/usePrivacy'
 import { cn } from '@/shared/lib/utils'
 import EmptyState from './EmptyState'
 
@@ -16,6 +17,7 @@ const TransactionList = ({
   emptyText,
   emptyAction,
 }) => {
+  const { money } = usePrivacy()
   if (!items?.length) {
     return (
       <EmptyState
@@ -61,7 +63,7 @@ const TransactionList = ({
             </div>
 
             {(onEdit || onDelete) && (
-              <div className="flex items-center gap-1 opacity-100 transition-opacity sm:opacity-0 sm:group-focus-within:opacity-100 sm:group-hover:opacity-100">
+              <div className="flex items-center gap-1 transition-opacity [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-focus-within:opacity-100 [@media(hover:hover)]:group-hover:opacity-100">
                 {onEdit && (
                   <button
                     type="button"
@@ -94,7 +96,7 @@ const TransactionList = ({
               )}
             >
               {isIncome ? '+' : '−'}
-              {formatINR(item.amount)}
+              {money(item.amount)}
             </p>
           </li>
         )

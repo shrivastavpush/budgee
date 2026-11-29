@@ -1,6 +1,8 @@
 import { Card } from '@/shared/ui/primitives/card'
 import { cn } from '@/shared/lib/utils'
 import Sparkline from '@/shared/charts/Sparkline'
+import RollingNumber from '@/shared/ui/RollingNumber'
+import { usePrivacy } from '@/shared/privacy/usePrivacy'
 
 const tones = {
   income: {
@@ -21,34 +23,41 @@ const StatCard = ({
   hint,
   tone = 'neutral',
   spark,
-}) => (
-  <Card
-    data-card
-    className="flex items-center gap-4 p-5 transition-shadow hover:shadow-md"
-  >
-    <span
+  className,
+}) => {
+  const { hidden } = usePrivacy()
+  return (
+    <Card
+      data-card
       className={cn(
-        'flex size-11 shrink-0 items-center justify-center rounded-xl text-xl',
-        tones[tone].chip
+        'flex flex-col items-start gap-3 p-4 transition-shadow hover:shadow-md sm:flex-row sm:items-center sm:gap-4 sm:p-5',
+        className
       )}
     >
-      <Icon aria-hidden="true" />
-    </span>
-    <div className="min-w-0 flex-1">
-      <p className="text-xs font-medium text-muted-foreground">{label}</p>
-      <p className="truncate text-xl font-semibold tracking-tight tabular-nums">
-        {value}
-      </p>
-      {hint && <p className="text-xs text-muted-foreground">{hint}</p>}
-    </div>
-    {spark && (
-      <Sparkline
-        data={spark}
-        color={tones[tone].color}
-        className="hidden h-9 w-24 shrink-0 sm:block"
-      />
-    )}
-  </Card>
-)
+      <span
+        className={cn(
+          'flex size-11 shrink-0 items-center justify-center rounded-xl text-xl',
+          tones[tone].chip
+        )}
+      >
+        <Icon aria-hidden="true" />
+      </span>
+      <div className="w-full min-w-0 flex-1">
+        <p className="text-xs font-medium text-muted-foreground">{label}</p>
+        <p className="truncate text-lg font-semibold tracking-tight tabular-nums sm:text-xl">
+          <RollingNumber value={value} />
+        </p>
+        {hint && <p className="text-xs text-muted-foreground">{hint}</p>}
+      </div>
+      {spark && !hidden && (
+        <Sparkline
+          data={spark}
+          color={tones[tone].color}
+          className="hidden h-9 w-24 shrink-0 sm:block"
+        />
+      )}
+    </Card>
+  )
+}
 
 export default StatCard

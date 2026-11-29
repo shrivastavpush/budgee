@@ -20,6 +20,8 @@ export {
   LuMonitor,
   LuPalette,
   LuChevronDown,
+  LuEye,
+  LuEyeOff,
   LuCheck,
   LuCalendarDays,
   LuListOrdered,

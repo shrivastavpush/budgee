@@ -27,7 +27,7 @@ router.post('/login', authLimiter, loginUser)
 // Local development only: never registered unless NODE_ENV=development and DEV_AUTH_BYPASS=true.
 if (env.devAuthBypass) {
   const { devLogin } = require('./dev.controller')
-  router.post('/dev-login', devLogin)
+  router.post('/dev-login', authLimiter, devLogin)
 }
 
 router.post('/refresh', apiLimiter, requireTrustedOrigin, refreshToken)
@@ -38,8 +38,8 @@ router.get('/getUser', apiLimiter, protect, getUserInfo)
 // Upload route with upload-specific rate limiting
 router.post(
   '/upload-image',
-  protect,
   uploadLimiter,
+  protect,
   upload.single('image'),
   uploadImage
 )

@@ -7,16 +7,18 @@ import {
   XAxis,
   YAxis,
 } from 'recharts'
-import { formatINR, formatINRCompact } from '@/shared/utils/helper'
+import { usePrivacy } from '@/shared/privacy/usePrivacy'
+import Private from '@/shared/privacy/Private'
 
 const ChartTooltip = ({ active, payload }) => {
+  const { money } = usePrivacy()
   if (!active || !payload?.length) return null
   const { label, amount } = payload[0].payload
   return (
     <div className="rounded-lg border border-border bg-card px-3 py-2 text-xs shadow-md">
       <p className="text-muted-foreground">{label}</p>
       <p className="mt-0.5 text-sm font-semibold tabular-nums text-foreground">
-        {formatINR(amount)}
+        {money(amount)}
       </p>
     </div>
   )
@@ -28,6 +30,7 @@ const reduceMotion = () =>
 
 // data: [{ label, amount }]
 const TrendBars = ({ data = [], color = 'var(--accent)', height = 260 }) => {
+  const { moneyCompact } = usePrivacy()
   if (!data.length) {
     return (
       <div
@@ -40,37 +43,42 @@ const TrendBars = ({ data = [], color = 'var(--accent)', height = 260 }) => {
   }
 
   return (
-    <ResponsiveContainer width="100%" height={height}>
-      <BarChart data={data} margin={{ top: 8, right: 4, left: -8, bottom: 0 }}>
-        <CartesianGrid vertical={false} stroke="var(--border)" />
-        <XAxis
-          dataKey="label"
-          tickLine={false}
-          axisLine={false}
-          tick={{ fontSize: 11, fill: 'var(--text-subtle)' }}
-          interval="preserveStartEnd"
-          minTickGap={24}
-        />
-        <YAxis
-          tickFormatter={formatINRCompact}
-          tickLine={false}
-          axisLine={false}
-          width={56}
-          tick={{ fontSize: 11, fill: 'var(--text-subtle)' }}
-        />
-        <Tooltip
-          content={<ChartTooltip />}
-          cursor={{ fill: 'var(--surface-muted)' }}
-        />
-        <Bar
-          dataKey="amount"
-          fill={color}
-          radius={[5, 5, 0, 0]}
-          maxBarSize={28}
-          isAnimationActive={!reduceMotion()}
-        />
-      </BarChart>
-    </ResponsiveContainer>
+    <Private>
+      <ResponsiveContainer width="100%" height={height}>
+        <BarChart
+          data={data}
+          margin={{ top: 8, right: 4, left: -8, bottom: 0 }}
+        >
+          <CartesianGrid vertical={false} stroke="var(--border)" />
+          <XAxis
+            dataKey="label"
+            tickLine={false}
+            axisLine={false}
+            tick={{ fontSize: 11, fill: 'var(--text-subtle)' }}
+            interval="preserveStartEnd"
+            minTickGap={24}
+          />
+          <YAxis
+            tickFormatter={moneyCompact}
+            tickLine={false}
+            axisLine={false}
+            width={56}
+            tick={{ fontSize: 11, fill: 'var(--text-subtle)' }}
+          />
+          <Tooltip
+            content={<ChartTooltip />}
+            cursor={{ fill: 'var(--surface-muted)' }}
+          />
+          <Bar
+            dataKey="amount"
+            fill={color}
+            radius={[5, 5, 0, 0]}
+            maxBarSize={28}
+            isAnimationActive={!reduceMotion()}
+          />
+        </BarChart>
+      </ResponsiveContainer>
+    </Private>
   )
 }
 

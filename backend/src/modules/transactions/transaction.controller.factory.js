@@ -68,8 +68,12 @@ module.exports = ({ Model, field, label, entity }) => {
     try {
       const userId = asObjectId(sanitize(req.user?.id))
       if (!userId) return res.status(401).json({ message: 'Unauthorized' })
-      const { page, limit, skip } = parsePageLimit(sanitize(req.query) || {})
+      const query = sanitize(req.query) || {}
+      const { page, limit, skip } = parsePageLimit(query)
+      const range = parseRange(query)
+      if (!range) return res.status(400).json({ message: 'Invalid date range' })
       const filter = { userId: { $eq: userId } }
+      if (Object.keys(range).length) filter.date = range
       const [data, total] = await Promise.all([
         Model.find(filter)
           .sort({ date: -1, _id: -1 })

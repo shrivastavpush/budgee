@@ -17,6 +17,7 @@ const IncomeView = () => {
     editIncome,
     deleteIncome,
     downloadIncomeReport,
+    applyRange,
     pagination,
     overview,
     fetchIncomeOverview,
@@ -75,8 +76,9 @@ const IncomeView = () => {
         onEdit={setEditing}
         onDelete={setDeletingId}
         onDownload={downloadIncomeReport}
+        onFilter={applyRange}
         chartTitle="Income trend"
-        chartDescription="Daily totals"
+        chartDescription="Daily totals, last 30 days"
         emptyTitle="No income yet"
         emptyText="Use Add income to record your first one."
       />

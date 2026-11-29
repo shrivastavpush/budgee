@@ -16,7 +16,7 @@ export const useIncome = () => {
     nameField: 'source',
     nameLabel: 'Source',
     paths,
-    overviewDays: 60,
+    overviewDays: 30,
   })
 
   return {
@@ -30,5 +30,6 @@ export const useIncome = () => {
     editIncome: t.edit,
     deleteIncome: t.remove,
     downloadIncomeReport: t.downloadReport,
+    applyRange: t.applyRange,
   }
 }

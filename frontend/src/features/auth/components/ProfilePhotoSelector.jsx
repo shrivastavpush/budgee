@@ -2,6 +2,9 @@ import { useRef, useState, useEffect } from 'react'
 import { LuUser, LuUpload, LuTrash } from '../../../shared/utils/icons'
 import { toast } from 'react-hot-toast'
 
+const safeImageSrc = (v) =>
+  typeof v === 'string' && /^(https?:\/\/|\/)/i.test(v) ? v : null
+
 const ProfilePhotoSelector = ({ image, setImage }) => {
   const [prevURL, setPrevURL] = useState(null)
 
@@ -75,7 +78,7 @@ const ProfilePhotoSelector = ({ image, setImage }) => {
       ) : (
         <div className="relative">
           <img
-            src={prevURL || (typeof image === 'string' ? image : null)}
+            src={prevURL || safeImageSrc(image)}
             alt="profile photo"
             className="w-20 h-20 rounded-full object-cover
                         "

@@ -16,6 +16,7 @@ import {
 import { Skeleton } from '@/shared/ui/primitives/skeleton'
 import { Badge } from '@/shared/ui/primitives/badge'
 import StatCard from '@/shared/ui/StatCard'
+import RollingNumber from '@/shared/ui/RollingNumber'
 import TransactionList from '@/shared/ui/TransactionList'
 import TrendBars from '@/shared/charts/TrendBars'
 import {
@@ -24,7 +25,8 @@ import {
   LuTrendingDown,
   LuTrendingUp,
 } from '@/shared/utils/icons'
-import { formatINR } from '@/shared/utils/helper'
+import { usePrivacy } from '@/shared/privacy/usePrivacy'
+import Private from '@/shared/privacy/Private'
 import { useDashboard } from '../hooks/useDashboard'
 import { dailyTotals, greeting, topBreakdown } from '../utils'
 import Breakdown from '../components/Breakdown'
@@ -49,6 +51,7 @@ const DashboardSkeleton = () => (
 const Overview = () => {
   const { user } = useContext(UserContext)
   const { openQuickAdd, refreshKey } = useShell()
+  const { money, hidden } = usePrivacy()
   const { dashboardData: data, loading, fetchDashboardData } = useDashboard()
   const root = useRef(null)
 
@@ -61,7 +64,7 @@ const Overview = () => {
     [data]
   )
   const incomes = useMemo(
-    () => data?.last60DaysIncome?.transactions ?? [],
+    () => data?.last30DaysIncome?.transactions ?? [],
     [data]
   )
   const spendTrend = useMemo(() => dailyTotals(expenses, 30), [expenses])
@@ -152,12 +155,14 @@ const Overview = () => {
                     Total balance
                   </p>
                   <p className="mt-1 text-4xl font-semibold tracking-tight tabular-nums sm:text-5xl">
-                    {formatINR(balance)}
+                    <RollingNumber value={money(balance)} />
                   </p>
                   <p className="mt-2 text-sm text-muted-foreground">
-                    {income > 0
-                      ? `You've kept ${savedPct}% of everything you've earned.`
-                      : 'Add your first income to see your balance grow.'}
+                    {hidden
+                      ? 'Amounts are hidden. Tap the eye to show them.'
+                      : income > 0
+                        ? `You've kept ${savedPct}% of everything you've earned.`
+                        : 'Add your first income to see your balance grow.'}
                   </p>
                 </div>
                 <div className="flex gap-2">
@@ -174,7 +179,7 @@ const Overview = () => {
                 </div>
               </div>
 
-              <div className="mt-8">
+              <Private className="mt-8">
                 <div
                   className="flex h-2 overflow-hidden rounded-full bg-[var(--expense-color)]/25"
                   role="img"
@@ -189,22 +194,22 @@ const Overview = () => {
                   <span>Income</span>
                   <span>Expenses</span>
                 </div>
-              </div>
+              </Private>
             </Card>
 
-            <div className="grid gap-4">
+            <div className="grid grid-cols-2 gap-4 lg:grid-cols-1">
               <StatCard
                 icon={LuTrendingUp}
                 tone="income"
                 label="Total income"
-                value={formatINR(income)}
+                value={money(income)}
                 spark={incomeTrend.map((d) => d.amount)}
               />
               <StatCard
                 icon={LuTrendingDown}
                 tone="expense"
                 label="Total expenses"
-                value={formatINR(expense)}
+                value={money(expense)}
                 spark={spendTrend.map((d) => d.amount)}
               />
             </div>
@@ -219,9 +224,12 @@ const Overview = () => {
                     Daily expenses, last 30 days
                   </CardDescription>
                 </div>
-                <div className="flex items-center gap-2">
-                  {weekDelta !== null && (
-                    <Badge variant={weekDelta > 0 ? 'expense' : 'income'}>
+                <div className="flex flex-wrap items-center justify-end gap-2">
+                  {weekDelta !== null && !hidden && (
+                    <Badge
+                      className="whitespace-nowrap"
+                      variant={weekDelta > 0 ? 'expense' : 'income'}
+                    >
                       {weekDelta > 0 ? '↑' : '↓'} {Math.abs(weekDelta)}% vs
                       prior 7 days
                     </Badge>
@@ -270,7 +278,7 @@ const Overview = () => {
             </Card>
             <Breakdown
               title="Income sources"
-              description="Last 60 days"
+              description="Last 30 days"
               items={topSources}
               barClass="bg-[var(--income-color)]"
             />

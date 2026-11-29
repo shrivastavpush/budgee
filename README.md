@@ -205,7 +205,7 @@ All routes are under `/api/v1` and, except register, login, refresh and logout, 
 
 | Method | Endpoint            | Description                                                        |
 | ------ | ------------------- | ------------------------------------------------------------------ |
-| GET    | `/api/v1/dashboard` | Totals, 30-day expenses, 60-day income and recent transactions     |
+| GET    | `/api/v1/dashboard` | Totals, 30-day income and expenses and recent transactions     |
 | GET    | `/health`           | Liveness and database check (503 when the database is unreachable) |
 
 Amounts are decimal rupees in the API (`amount`, e.g. `1234.56`) and stored as integer paise. Responses include `currency: "INR"`.

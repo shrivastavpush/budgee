@@ -40,7 +40,7 @@ const features = [
   },
   {
     title: 'See where your money actually goes',
-    text: 'A live balance overview plus 30-day expense and 60-day income trends turn raw entries into patterns you can act on.',
+    text: 'A live balance overview plus 30-day income and expense trends turn raw entries into patterns you can act on.',
     Mock: CategoriesMock,
   },
   {
@@ -66,7 +66,7 @@ const faqs = [
   },
   {
     q: 'What can I track?',
-    a: 'Income and expenses with categories and emoji, a live balance overview, 30-day expense and 60-day income trends, and a daily breakdown.',
+    a: 'Income and expenses with categories and emoji, a live balance overview, 30-day income and expense trends, and a daily breakdown.',
   },
   {
     q: 'How is my data protected?',
