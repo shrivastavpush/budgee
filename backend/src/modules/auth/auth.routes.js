@@ -16,12 +16,19 @@ const {
 } = require('./auth.controller')
 
 const { uploadImage } = require('./upload.controller')
+const { env } = require('../../config/env')
 
 const router = express.Router()
 
 // Auth routes with strict rate limiting and DB operation limiting
 router.post('/register', authLimiter, registerUser)
 router.post('/login', authLimiter, loginUser)
+
+// Local development only: never registered unless NODE_ENV=development and DEV_AUTH_BYPASS=true.
+if (env.devAuthBypass) {
+  const { devLogin } = require('./dev.controller')
+  router.post('/dev-login', devLogin)
+}
 
 router.post('/refresh', apiLimiter, requireTrustedOrigin, refreshToken)
 router.post('/logout', apiLimiter, requireTrustedOrigin, logoutUser)

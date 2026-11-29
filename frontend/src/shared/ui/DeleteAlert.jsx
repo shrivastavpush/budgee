@@ -1,20 +1,19 @@
-import React from 'react'
+import Button from './Button'
 
-const DeleteAlert = ({ message, onDelete }) => {
-  return (
-    <div>
-      <p className="text-sm">{message}</p>
-      <div className="flex items-center justify-end mt-6">
-        <button
-          type="button"
-          className="add-btn add-btn-fill"
-          onClick={onDelete}
-        >
-          Delete
-        </button>
-      </div>
+const DeleteAlert = ({ message, onDelete, onCancel }) => (
+  <div>
+    <p className="text-sm text-muted-foreground">{message}</p>
+    <div className="mt-6 flex justify-end gap-2">
+      {onCancel && (
+        <Button variant="outline" className="w-auto px-4" onClick={onCancel}>
+          Cancel
+        </Button>
+      )}
+      <Button variant="danger" className="w-auto px-4" onClick={onDelete}>
+        Delete
+      </Button>
     </div>
-  )
-}
+  </div>
+)
 
 export default DeleteAlert

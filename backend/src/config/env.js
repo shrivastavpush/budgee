@@ -7,6 +7,9 @@ const env = Object.freeze({
   nodeEnv,
   isProd: nodeEnv === 'production',
   isDev: nodeEnv === 'development',
+  // Local-only passwordless login. Requires NODE_ENV=development AND an explicit opt-in.
+  devAuthBypass:
+    nodeEnv === 'development' && process.env.DEV_AUTH_BYPASS === 'true',
   port: Number(process.env.PORT) || 5000,
   clientUrl: process.env.CLIENT_URL,
   mongoUri: process.env.MONGO_URI,

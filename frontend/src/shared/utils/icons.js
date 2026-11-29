@@ -12,25 +12,20 @@ export {
   LuTrash,
   LuImage,
   LuArrowRight,
-  LuUtensils,
   LuTrendingUp,
   LuTrendingDown,
   LuTrash2,
-  LuTrendingUpDown,
   LuSun,
   LuMoon,
   LuMonitor,
   LuPalette,
   LuChevronDown,
-  LuChartPie,
   LuCheck,
-  LuShieldCheck,
   LuCalendarDays,
+  LuListOrdered,
 } from 'react-icons/lu'
 
 export { HiOutlineMenu, HiOutlineX } from 'react-icons/hi'
-
-export { IoMdCard } from 'react-icons/io'
 
 export { FaRegEye, FaRegEyeSlash, FaGithub } from 'react-icons/fa'
 

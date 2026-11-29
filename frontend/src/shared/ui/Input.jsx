@@ -1,5 +1,7 @@
-import React, { useState } from 'react'
+import { useId, useState } from 'react'
 import { FaRegEye, FaRegEyeSlash } from '../utils/icons'
+import { Input as UIInput } from '@/shared/ui/primitives/input'
+import { Label } from '@/shared/ui/primitives/label'
 
 const Input = ({
   value,
@@ -11,66 +13,37 @@ const Input = ({
   min,
   ...rest
 }) => {
+  const id = useId()
   const [showPassword, setShowPassword] = useState(false)
-
-  const togglePassword = () => {
-    setShowPassword(!showPassword)
-  }
+  const isPassword = type === 'password'
 
   return (
-    <div className="flex flex-col">
-      <label className="mb-1 text-[13px] font-semibold text-[var(--text-secondary)]">
-        {label}
-      </label>
-
-      <div className="input-box">
-        <input
-          className="w-full bg-transparent text-[var(--text-primary)] outline-none"
+    <div className="mb-4 flex flex-col gap-1.5">
+      <Label htmlFor={id}>{label}</Label>
+      <div className="relative">
+        <UIInput
+          id={id}
           value={value}
-          onChange={(e) => onChange(e)}
+          onChange={onChange}
           placeholder={placeholder}
           step={step}
           min={min}
+          type={isPassword ? (showPassword ? 'text' : 'password') : type}
+          className={isPassword ? 'pr-11' : undefined}
           {...rest}
-          type={
-            type === 'password' ? (showPassword ? 'text' : 'password') : type
-          }
         />
-
-        {type === 'password' && (
-          <>
-            {showPassword ? (
-              <FaRegEye
-                size={22}
-                className="cursor-pointer text-[var(--accent)]"
-                role="button"
-                aria-label="Show password"
-                tabIndex={0}
-                onClick={() => togglePassword()}
-                onKeyDown={(event) => {
-                  if (event.key === 'Enter' || event.key === ' ') {
-                    event.preventDefault()
-                    togglePassword()
-                  }
-                }}
-              />
-            ) : (
-              <FaRegEyeSlash
-                size={22}
-                className="cursor-pointer text-[var(--text-subtle)]"
-                role="button"
-                aria-label="Hide password"
-                tabIndex={0}
-                onClick={() => togglePassword()}
-                onKeyDown={(event) => {
-                  if (event.key === 'Enter' || event.key === ' ') {
-                    event.preventDefault()
-                    togglePassword()
-                  }
-                }}
-              />
-            )}
-          </>
+        {isPassword && (
+          <button
+            type="button"
+            aria-label={showPassword ? 'Hide password' : 'Show password'}
+            aria-pressed={showPassword}
+            onClick={() => setShowPassword((v) => !v)}
+            className={`absolute top-1/2 right-3 -translate-y-1/2 cursor-pointer rounded p-1 text-lg outline-none focus-visible:ring-[3px] focus-visible:ring-ring/40 ${
+              showPassword ? 'text-primary' : 'text-subtle'
+            }`}
+          >
+            {showPassword ? <FaRegEye /> : <FaRegEyeSlash />}
+          </button>
         )}
       </div>
     </div>

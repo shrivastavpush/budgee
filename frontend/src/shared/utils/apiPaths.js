@@ -9,6 +9,7 @@ export const API_PATHS = {
     GET_USER_INFO: '/api/v1/auth/getUser',
     REFRESH: '/api/v1/auth/refresh',
     LOGOUT: '/api/v1/auth/logout',
+    DEV_LOGIN: '/api/v1/auth/dev-login', // local dev only
   },
   DASHBOARD: {
     GET_DATA: '/api/v1/dashboard',

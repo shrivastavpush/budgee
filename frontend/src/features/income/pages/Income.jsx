@@ -1,25 +1,19 @@
-import React, { useEffect, useState } from 'react'
-import { useUserAuth } from '../../auth/hooks/useUserAuth'
-import DashboardLayout from '../../../shared/layouts/DashboardLayout'
+import { useEffect, useMemo, useState } from 'react'
+import AppShell from '@/shared/layouts/AppShell'
+import { useShell } from '@/shared/layouts/ShellContext'
 import { useIncome } from '../hooks/useIncome'
+import QuickAddDialog from '@/shared/layouts/QuickAddDialog'
+import Modal from '@/shared/ui/Modal'
+import DeleteAlert from '@/shared/ui/DeleteAlert'
+import TransactionsView from '@/shared/ui/TransactionsView'
+import { LuTrendingUp } from '@/shared/utils/icons'
 
-import IncomeOverview from '../components/IncomeOverview'
-import AddIncomeForm from '../components/AddIncomeForm'
-import IncomeList from '../components/IncomeList'
-
-import Modal from '../../../shared/ui/Modal'
-import DeleteAlert from '../../../shared/ui/DeleteAlert'
-import SkeletonCard from '../../../shared/ui/cards/SkeletonCard'
-import FloatingActionButton from '../../../shared/ui/FloatingActionButton'
-
-const Income = () => {
-  useUserAuth()
-
+const IncomeView = () => {
+  const { openQuickAdd, refreshKey } = useShell()
   const {
     incomeData,
     loading,
     fetchIncomeDetails,
-    addIncome,
     editIncome,
     deleteIncome,
     downloadIncomeReport,
@@ -28,134 +22,91 @@ const Income = () => {
     fetchIncomeOverview,
   } = useIncome()
 
-  const [openAddIncomeModal, setOpenAddIncomeModal] = useState(false)
-  const [openEditIncomeModal, setOpenEditIncomeModal] = useState({
-    show: false,
-    data: null,
-  })
-  const [openDeleteAlert, setOpenDeleteAlert] = useState({
-    show: false,
-    data: null,
-  })
+  const [editing, setEditing] = useState(null)
+  const [deletingId, setDeletingId] = useState(null)
 
+  // Refetch on mount and whenever the quick-add dialog saves something.
   useEffect(() => {
-    fetchIncomeDetails()
+    fetchIncomeDetails(1)
     fetchIncomeOverview()
-  }, [fetchIncomeDetails, fetchIncomeOverview])
+  }, [fetchIncomeDetails, fetchIncomeOverview, refreshKey])
 
-  const handleAddIncome = async (income) => {
-    const success = await addIncome(income)
-    if (success) {
-      setOpenAddIncomeModal(false)
-      fetchIncomeDetails(1) // new items sort first
+  const items = useMemo(
+    () =>
+      (incomeData || []).map((t) => ({
+        id: t._id,
+        title: t.source,
+        icon: t.icon,
+        date: t.date,
+        amount: t.amount,
+        type: 'income',
+        raw: t,
+      })),
+    [incomeData]
+  )
+
+  const handleEdit = async (payload) => {
+    if (await editIncome(editing._id, payload)) {
+      setEditing(null)
       fetchIncomeOverview()
     }
   }
 
-  const handleEditIncome = async (income) => {
-    const success = await editIncome(openEditIncomeModal.data._id, income)
-    if (success) {
-      setOpenEditIncomeModal({ show: false, data: null })
-      fetchIncomeOverview()
-    }
-  }
-
-  const handleDeleteIncome = async () => {
-    const success = await deleteIncome(openDeleteAlert.data)
-    if (success) {
-      setOpenDeleteAlert({ show: false, data: null })
+  const handleDelete = async () => {
+    if (await deleteIncome(deletingId)) {
+      setDeletingId(null)
       fetchIncomeOverview()
     }
   }
 
   return (
-    <DashboardLayout activeMenu="Income">
-      <div className="space-y-6">
-        <header className="page-heading">
-          <p className="page-eyebrow">A closer look at your earnings</p>
-          <h1 className="page-title">Income</h1>
-          <p className="page-description">
-            Keep all your income sources and trends in one place.
-          </p>
-        </header>
+    <>
+      <TransactionsView
+        title="Income"
+        description="Every source of money coming in."
+        kind="income"
+        icon={LuTrendingUp}
+        items={items}
+        loading={loading}
+        overview={overview}
+        pagination={pagination}
+        onPageChange={fetchIncomeDetails}
+        onAdd={() => openQuickAdd('income')}
+        onEdit={setEditing}
+        onDelete={setDeletingId}
+        onDownload={downloadIncomeReport}
+        chartTitle="Income trend"
+        chartDescription="Daily totals"
+        emptyTitle="No income yet"
+        emptyText="Use Add income to record your first one."
+      />
 
-        <div className="grid grid-cols-1 gap-6">
-          <div className="">
-            {loading && incomeData.length === 0 ? (
-              <SkeletonCard type="chart" />
-            ) : (
-              <IncomeOverview data={overview} />
-            )}
-          </div>
-        </div>
+      <QuickAddDialog
+        type={editing ? 'income' : null}
+        initialData={editing}
+        onClose={() => setEditing(null)}
+        onAddIncome={handleEdit}
+      />
 
-        <div>
-          {loading && incomeData.length === 0 ? (
-            <SkeletonCard type="transaction" count={4} />
-          ) : (
-            <IncomeList
-              transactions={incomeData}
-              onDelete={(id) => {
-                setOpenDeleteAlert({
-                  show: true,
-                  data: id,
-                })
-              }}
-              onEdit={(income) => {
-                setOpenEditIncomeModal({
-                  show: true,
-                  data: income,
-                })
-              }}
-              onDownload={downloadIncomeReport}
-              pagination={pagination}
-              onPageChange={fetchIncomeDetails}
-            />
-          )}
-        </div>
-
-        <FloatingActionButton
-          actions={[
-            {
-              label: 'Add income',
-              onClick: () => setOpenAddIncomeModal(true),
-            },
-          ]}
+      <Modal
+        isOpen={deletingId !== null}
+        onClose={() => setDeletingId(null)}
+        title="Delete income"
+      >
+        <DeleteAlert
+          message="Are you sure you want to delete this income? This can't be undone."
+          onDelete={handleDelete}
+          onCancel={() => setDeletingId(null)}
         />
-
-        <Modal
-          isOpen={openAddIncomeModal}
-          onClose={() => setOpenAddIncomeModal(false)}
-          title="Add Income"
-        >
-          <AddIncomeForm onAddIncome={handleAddIncome} />
-        </Modal>
-
-        <Modal
-          isOpen={openEditIncomeModal.show}
-          onClose={() => setOpenEditIncomeModal({ show: false, data: null })}
-          title="Edit Income"
-        >
-          <AddIncomeForm
-            key={openEditIncomeModal.data?._id}
-            initialData={openEditIncomeModal.data}
-            onAddIncome={handleEditIncome}
-          />
-        </Modal>
-
-        <Modal
-          isOpen={openDeleteAlert.show}
-          onClose={() => setOpenDeleteAlert({ show: false, data: null })}
-          title="Delete Income"
-        >
-          <DeleteAlert
-            message="Are you sure you want to delete this income?"
-            onDelete={handleDeleteIncome}
-          />
-        </Modal>
-      </div>
-    </DashboardLayout>
+      </Modal>
+    </>
   )
 }
+
+const Income = () => (
+  <AppShell title="Income">
+    <IncomeView />
+  </AppShell>
+)
 
 export default Income

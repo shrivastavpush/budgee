@@ -91,22 +91,6 @@ export const formatTransactionDate = (value, style = 'list') => {
   return `${ordinalDay(day)} ${String(month + 1).padStart(2, '0')} ${year}`
 }
 
-export const prepareChartData = (data = [], labelKey) => {
-  return [...data]
-    .sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime())
-    .map((item) => ({
-      month: formatTransactionDate(item?.date, 'chart'),
-      category: item?.[labelKey],
-      amount: item?.amount,
-    }))
-}
-
-export const prepareIncomeBarCharData = (data = []) =>
-  prepareChartData(data, 'source')
-
-export const prepareExpenseLineChartData = (data = []) =>
-  prepareChartData(data, 'category')
-
 // Daily totals from the overview endpoint: [{ date: 'YYYY-MM-DD', amount }].
 // Parsed as a local date so the label never shifts across timezones.
 export const prepareOverviewData = (rows = []) =>

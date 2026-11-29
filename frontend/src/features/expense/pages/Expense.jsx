@@ -1,25 +1,19 @@
-import React, { useEffect, useState } from 'react'
-import { useUserAuth } from '../../auth/hooks/useUserAuth'
-import DashboardLayout from '../../../shared/layouts/DashboardLayout'
+import { useEffect, useMemo, useState } from 'react'
+import AppShell from '@/shared/layouts/AppShell'
+import { useShell } from '@/shared/layouts/ShellContext'
 import { useExpense } from '../hooks/useExpense'
+import QuickAddDialog from '@/shared/layouts/QuickAddDialog'
+import Modal from '@/shared/ui/Modal'
+import DeleteAlert from '@/shared/ui/DeleteAlert'
+import TransactionsView from '@/shared/ui/TransactionsView'
+import { LuTrendingDown } from '@/shared/utils/icons'
 
-import ExpenseOverview from '../components/ExpenseOverview'
-import AddExpenseForm from '../components/AddExpenseForm'
-import ExpenseList from '../components/ExpenseList'
-
-import Modal from '../../../shared/ui/Modal'
-import DeleteAlert from '../../../shared/ui/DeleteAlert'
-import SkeletonCard from '../../../shared/ui/cards/SkeletonCard'
-import FloatingActionButton from '../../../shared/ui/FloatingActionButton'
-
-const Expense = () => {
-  useUserAuth()
-
+const ExpenseView = () => {
+  const { openQuickAdd, refreshKey } = useShell()
   const {
     expenseData,
     loading,
     fetchExpenseDetails,
-    addExpense,
     editExpense,
     deleteExpense,
     downloadExpenseReport,
@@ -28,129 +22,91 @@ const Expense = () => {
     fetchExpenseOverview,
   } = useExpense()
 
-  const [openAddExpenseModal, setOpenAddExpenseModal] = useState(false)
-  const [openEditExpenseModal, setOpenEditExpenseModal] = useState({
-    show: false,
-    data: null,
-  })
-  const [openDeleteAlert, setOpenDeleteAlert] = useState({
-    show: false,
-    data: null,
-  })
+  const [editing, setEditing] = useState(null)
+  const [deletingId, setDeletingId] = useState(null)
 
+  // Refetch on mount and whenever the quick-add dialog saves something.
   useEffect(() => {
-    fetchExpenseDetails()
+    fetchExpenseDetails(1)
     fetchExpenseOverview()
-  }, [fetchExpenseDetails, fetchExpenseOverview])
+  }, [fetchExpenseDetails, fetchExpenseOverview, refreshKey])
 
-  const handleAddExpense = async (expense) => {
-    const success = await addExpense(expense)
-    if (success) {
-      setOpenAddExpenseModal(false)
-      fetchExpenseDetails(1) // new items sort first
+  const items = useMemo(
+    () =>
+      (expenseData || []).map((t) => ({
+        id: t._id,
+        title: t.category,
+        icon: t.icon,
+        date: t.date,
+        amount: t.amount,
+        type: 'expense',
+        raw: t,
+      })),
+    [expenseData]
+  )
+
+  const handleEdit = async (payload) => {
+    if (await editExpense(editing._id, payload)) {
+      setEditing(null)
       fetchExpenseOverview()
     }
   }
 
-  const handleEditExpense = async (expense) => {
-    const success = await editExpense(openEditExpenseModal.data._id, expense)
-    if (success) {
-      setOpenEditExpenseModal({ show: false, data: null })
-      fetchExpenseOverview()
-    }
-  }
-
-  const handleDeleteExpense = async () => {
-    const success = await deleteExpense(openDeleteAlert.data)
-    if (success) {
-      setOpenDeleteAlert({ show: false, data: null })
+  const handleDelete = async () => {
+    if (await deleteExpense(deletingId)) {
+      setDeletingId(null)
       fetchExpenseOverview()
     }
   }
 
   return (
-    <DashboardLayout activeMenu="Expense">
-      <div className="space-y-6">
-        <header className="page-heading">
-          <p className="page-eyebrow">Understand where it all goes</p>
-          <h1 className="page-title">Expenses</h1>
-          <p className="page-description">
-            Track everyday spending and spot patterns over time.
-          </p>
-        </header>
+    <>
+      <TransactionsView
+        title="Expense"
+        description="Everything you spend, in one place."
+        kind="expense"
+        icon={LuTrendingDown}
+        items={items}
+        loading={loading}
+        overview={overview}
+        pagination={pagination}
+        onPageChange={fetchExpenseDetails}
+        onAdd={() => openQuickAdd('expense')}
+        onEdit={setEditing}
+        onDelete={setDeletingId}
+        onDownload={downloadExpenseReport}
+        chartTitle="Spending trend"
+        chartDescription="Daily totals"
+        emptyTitle="No expenses yet"
+        emptyText="Use Add expense to record your first one."
+      />
 
-        <div className="grid grid-cols-1 gap-6">
-          <div className="">
-            {loading && expenseData.length === 0 ? (
-              <SkeletonCard type="chart" />
-            ) : (
-              <ExpenseOverview data={overview} />
-            )}
-          </div>
-        </div>
+      <QuickAddDialog
+        type={editing ? 'expense' : null}
+        initialData={editing}
+        onClose={() => setEditing(null)}
+        onAddExpense={handleEdit}
+      />
 
-        <div>
-          {loading && expenseData.length === 0 ? (
-            <SkeletonCard type="transaction" count={4} />
-          ) : (
-            <ExpenseList
-              transactions={expenseData}
-              onDelete={(id) => setOpenDeleteAlert({ show: true, data: id })}
-              onEdit={(expense) => {
-                setOpenEditExpenseModal({
-                  show: true,
-                  data: expense,
-                })
-              }}
-              onDownload={downloadExpenseReport}
-              pagination={pagination}
-              onPageChange={fetchExpenseDetails}
-            />
-          )}
-        </div>
-
-        <FloatingActionButton
-          actions={[
-            {
-              label: 'Add expense',
-              onClick: () => setOpenAddExpenseModal(true),
-            },
-          ]}
+      <Modal
+        isOpen={deletingId !== null}
+        onClose={() => setDeletingId(null)}
+        title="Delete expense"
+      >
+        <DeleteAlert
+          message="Are you sure you want to delete this expense? This can't be undone."
+          onDelete={handleDelete}
+          onCancel={() => setDeletingId(null)}
         />
-
-        <Modal
-          isOpen={openAddExpenseModal}
-          onClose={() => setOpenAddExpenseModal(false)}
-          title="Add Expense"
-        >
-          <AddExpenseForm onAddExpense={handleAddExpense} />
-        </Modal>
-
-        <Modal
-          isOpen={openEditExpenseModal.show}
-          onClose={() => setOpenEditExpenseModal({ show: false, data: null })}
-          title="Edit Expense"
-        >
-          <AddExpenseForm
-            key={openEditExpenseModal.data?._id}
-            initialData={openEditExpenseModal.data}
-            onAddExpense={handleEditExpense}
-          />
-        </Modal>
-
-        <Modal
-          isOpen={openDeleteAlert.show}
-          onClose={() => setOpenDeleteAlert({ show: false, data: null })}
-          title="Delete Expense"
-        >
-          <DeleteAlert
-            message="Are you sure you want to delete this expense?"
-            onDelete={handleDeleteExpense}
-          />
-        </Modal>
-      </div>
-    </DashboardLayout>
+      </Modal>
+    </>
   )
 }
+
+const Expense = () => (
+  <AppShell title="Expense">
+    <ExpenseView />
+  </AppShell>
+)
 
 export default Expense
