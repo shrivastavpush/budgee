@@ -1,4 +1,4 @@
-import React, { useCallback, useMemo, useState } from 'react'
+import { useCallback, useMemo, useState } from 'react'
 import { UserContext } from './UserContextValue'
 
 const UserProvider = ({ children }) => {

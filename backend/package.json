@@ -8,7 +8,8 @@
     "dev": "nodemon server.js",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
-    "format": "prettier --write ."
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
   },
   "keywords": [],
   "author": "",
@@ -43,5 +44,8 @@
     "globals": "^17.14.0",
     "nodemon": "^3.1.14",
     "prettier": "^3.9.10"
+  },
+  "engines": {
+    "node": ">=22.12.0"
   }
 }

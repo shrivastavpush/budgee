@@ -1,4 +1,4 @@
-import React, { useRef, useState, useEffect } from 'react'
+import { useRef, useState, useEffect } from 'react'
 import { LuUser, LuUpload, LuTrash } from '../../../shared/utils/icons'
 import { toast } from 'react-hot-toast'
 

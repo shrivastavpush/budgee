@@ -4,6 +4,7 @@ Last updated: 2026-11-22. Scope: `backend/` (Express 5, Mongoose 9, JWT, ImageKi
 Status: restructured and smoke-tested on Node 22 **without a database** (see section 6). Not yet verified against a live MongoDB. Local default Node (v16) cannot run the dependencies; use Node 22 (`nvm use 22`).
 
 ## 1. Structure and conventions
+
 ```
 backend/
   server.js                      entrypoint: validate env, connect, listen, graceful shutdown
@@ -22,12 +23,14 @@ backend/
     utils/                       money (cents/INR), tokens (JWT + refresh cookie), userResponse
     jobs/keepAlive.js            Render keep-alive ping
 ```
+
 - Config comes from `env` only. `app.js` has no side effects. Each feature owns its model, controller and routes.
 - Env is validated at boot (`validateEnv()` in `server.js`), not on import, so modules stay importable by scripts and tests.
 
 ## 2. Done so far
 
 ### Performance
+
 - `protect` middleware: stateless JWT check (HS256), no DB lookup per request.
 - Dashboard: 6 aggregations reduced to 2 (one `$facet` per collection).
 - `.lean()` on list, update, delete and getUser queries. Stable sort `{date:-1,_id:-1}`.
@@ -35,6 +38,7 @@ backend/
 - Login: plain `$eq` lookup uses the unique email index. A second, collation-based lookup runs only when the first finds nothing (older accounts whose email was stored with different casing).
 
 ### Reliability
+
 - Duplicate-email race returns 400 (Mongo code 11000).
 - No `error.message` leaked to clients (register, login, getUser, upload).
 - Malformed or oversized bodies and Multer errors return 400, via the central `errorHandler`.
@@ -44,6 +48,7 @@ backend/
 - Keep-alive ping drains responses and supports `http://` and `https://`.
 
 ### Security
+
 - **Auth tokens:** 15-min access token (response body) plus 7-day refresh token in an httpOnly cookie (`SameSite=None; Secure` in production). `POST /auth/refresh` rotates the cookie and checks the user still exists. `POST /auth/logout` clears it. Refresh and logout reject untrusted `Origin` (CSRF defence). Optional env `JWT_REFRESH_SECRET`.
 - **NoSQL injection:** `mongo-sanitize` middleware on body, params and query. Auth queries use `{ $eq }` for email. IDs from JWT claims go through `toObjectId()` (plain valid ID strings only). `protect` rejects non-string or invalid ObjectId claims and refresh tokens used as access tokens.
 - **Login hardening:** dummy bcrypt compare when the email doesn't exist (timing), non-string email or password rejected, name 100, email 254, password 8-72 characters.
@@ -56,26 +61,30 @@ backend/
 - **Input limits:** transaction label max 100 chars, icon max 200, amount max 1e12 rupees, date must be a string or number.
 
 ### Money and INR
+
 - Amounts are stored as integer paise in `amountCents`. The API still accepts and returns decimal `amount`, plus `currency: 'INR'` (see `utils/money.js`).
 - Dashboard sums run in cents and divide at the end.
 - Excel export: column "Amount (INR)" with an Indian-grouping number format (lakh/crore).
 - **Run `node backend/scripts/migrate-amount-to-cents.js` before deploying.** It is idempotent and leaves the legacy `amount` field in place for rollback.
 
 ### Endpoints added or changed
-| Endpoint | Notes |
-|---|---|
-| `POST /auth/refresh`, `POST /auth/logout` | Refresh-cookie session |
+
+| Endpoint                                                        | Notes                                                                                                                                    |
+| --------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| `POST /auth/refresh`, `POST /auth/logout`                       | Refresh-cookie session                                                                                                                   |
 | `GET /income/overview?days=60`, `GET /expense/overview?days=30` | Daily totals (`[{date, amount}]`, bucketed in IST, max 365 days) for the overview charts, so charts cover the whole window, not one page |
-| `GET /income/downloadexcel`, `GET /expense/downloadexcel` | Optional `?from=YYYY-MM-DD&to=YYYY-MM-DD`, both inclusive. Invalid or reversed range returns 400 |
-| `POST /auth/upload-image` | Now authenticated |
-| `GET /health` | DB-aware health check |
+| `GET /income/downloadexcel`, `GET /expense/downloadexcel`       | Optional `?from=YYYY-MM-DD&to=YYYY-MM-DD`, both inclusive. Invalid or reversed range returns 400                                         |
+| `POST /auth/upload-image`                                       | Now authenticated                                                                                                                        |
+| `GET /health`                                                   | DB-aware health check                                                                                                                    |
 
 ### Cleanup
+
 - Duplicated income and expense controllers replaced by `modules/transactions/transaction.controller.factory.js`.
 - Unused `utils/pagination.js` and `utils/transactionValidation.js` deleted (staged).
 - Restructured into `src/` feature modules (section 1).
 
 ## 3. Pending manual steps
+
 - [ ] Remove the now-empty old folders `backend/{config,controllers,middleware,models,routes}` (`rmdir`).
 - [ ] Set `"engines": { "node": ">=20" }` in `backend/package.json` and make the host use Node 22.
 - [ ] Smoke-test against a real MongoDB: register, login, refresh, upload avatar (new ImageKit SDK), CRUD, dashboard, overview, export with and without range.
@@ -86,6 +95,7 @@ backend/
 - [ ] If OX still flags "Missing CSP Header" on `server.js`, mark it a false positive: Helmet and the CSP live in `src/app.js`.
 
 ## 4. Known gaps
+
 - No instant token revocation: access tokens live 15 min, refresh tokens 7 days (stateless; logout only clears the cookie). Add a `tokenVersion` to revoke.
 - Safari and other browsers that block third-party cookies can break refresh while the frontend (Vercel) and API (Render) are on different sites. Fix: one registrable domain, or proxy `/api` through Vercel rewrites.
 - Dashboard totals are still computed per request (index-covered). Slows at very large per-user volumes.
@@ -97,6 +107,7 @@ backend/
 - No automated tests (only `scripts/check-nosql-sanitize.js`).
 
 ## 5. Roadmap (suggested order)
+
 1. **Multi-instance deploy**: 2+ instances behind a load balancer (PM2 cluster or containers), `/ready` endpoint, paid host (no sleeping), remove keep-alive cron, CDN or reverse proxy in front.
 2. **Running totals**: `UserStats {userId, totalIncome, totalExpense}` updated with `$inc` on add, update and delete (transactions or outbox). Optional daily or monthly rollups.
 3. **Redis caching**: dashboard cache per user (30-60s, invalidate on write), cached export, `tokenVersion` for revocation, `Cache-Control` on reads.
@@ -109,9 +120,11 @@ backend/
 10. **Quality**: supertest + mongodb-memory-server integration tests, k6/autocannon load test in CI.
 
 ## 6. Verification so far
+
 Booted `createApp()` on Node 22 with no database and checked: `/` 200, `/health` 503, unknown route 404, protected routes 401, refresh without cookie 401, logout from an untrusted origin 403, operator-object email or password on login 400, token sign/verify, CSP header present, ESLint with no errors, `scripts/check-nosql-sanitize.js` passes. Nothing has been run against a live MongoDB or ImageKit.
 
 ## 7. Environment variables
+
 Required: `MONGO_URI`, `JWT_SECRET` (32+ characters).
 Optional: `PORT`, `NODE_ENV`, `CLIENT_URL`, `JWT_REFRESH_SECRET`, `IMAGEKIT_PRIVATE_KEY`, `RENDER_EXTERNAL_URL` (keep-alive), `MONGO_MAX_POOL`, `REDIS_URL`.
 

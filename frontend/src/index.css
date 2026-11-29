@@ -3,9 +3,7 @@
 
 @theme {
   --font-family: 'DM Sans', sans-serif;
-  --breakpoint-3xl: 1920px;
   --color-primary: var(--accent);
-  --color-secondary: #13845b;
   --animate-accordion-down: accordion-down 0.3s ease-out;
   --animate-accordion-up: accordion-up 0.3s ease-out;
 
@@ -60,15 +58,10 @@
   --accent-strong: #0c704b;
   --accent-soft: #e8f4ed;
   --accent-border: #b7dfc8;
-  --accent-chart-light: color-mix(in srgb, var(--accent) 72%, white);
-  --accent-chart-dark: color-mix(in srgb, var(--accent) 88%, black);
-  --skeleton-base: color-mix(in srgb, var(--accent) 8%, var(--surface-muted));
-  --skeleton-highlight: color-mix(in srgb, var(--accent) 16%, var(--surface));
   --income-color: #14865d;
   --income-soft: #e8f5ed;
   --expense-color: #c94f5c;
   --expense-soft: #fff0f1;
-  --card-shadow: 0 12px 32px rgb(21 42 30 / 5%);
 }
 
 :root[data-accent='blue'] {
@@ -142,15 +135,10 @@
   --accent-strong: #79d6a5;
   --accent-soft: color-mix(in srgb, var(--accent) 16%, var(--surface));
   --accent-border: color-mix(in srgb, var(--accent) 34%, var(--surface));
-  --accent-chart-light: color-mix(in srgb, var(--accent) 66%, white);
-  --accent-chart-dark: color-mix(in srgb, var(--accent) 78%, black);
-  --skeleton-base: color-mix(in srgb, var(--accent) 12%, var(--surface-muted));
-  --skeleton-highlight: color-mix(in srgb, var(--accent) 25%, var(--surface));
   --income-color: #77d7a2;
   --income-soft: color-mix(in srgb, #77d7a2 14%, var(--surface));
   --expense-color: #ff909a;
   --expense-soft: color-mix(in srgb, #ff909a 14%, var(--surface));
-  --card-shadow: 0 12px 32px rgb(0 0 0 / 28%);
 }
 
 :root[data-theme='dark'][data-dark-style='midnight'] {
@@ -237,12 +225,6 @@
 .theme-accent-option:focus-visible {
   outline: 3px solid color-mix(in srgb, var(--accent) 35%, transparent);
   outline-offset: 2px;
-}
-
-@keyframes skeleton-shimmer {
-  to {
-    background-position-x: -200%;
-  }
 }
 
 .theme-control {

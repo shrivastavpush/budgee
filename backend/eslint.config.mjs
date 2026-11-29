@@ -1,7 +1,7 @@
-import js from '@eslint/js';
-import globals from 'globals';
-import prettierConfig from 'eslint-config-prettier';
-import prettierPlugin from 'eslint-plugin-prettier';
+import js from '@eslint/js'
+import globals from 'globals'
+import prettierConfig from 'eslint-config-prettier'
+import prettierPlugin from 'eslint-plugin-prettier'
 
 export default [
   js.configs.recommended,
@@ -25,4 +25,4 @@ export default [
     },
     ignores: ['node_modules/', 'dist/', 'eslint.config.mjs'],
   },
-];
+]

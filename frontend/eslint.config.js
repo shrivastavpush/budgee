@@ -6,9 +6,14 @@ import prettierPlugin from 'eslint-plugin-prettier'
 import prettierConfig from 'eslint-config-prettier'
 
 export default [
-  { ignores: ['dist', 'dev'] },
+  { ignores: ['dist'] },
   js.configs.recommended,
   prettierConfig,
+  {
+    // Node-side files: dev tooling and tests.
+    files: ['dev/**/*.mjs', '**/*.test.js', 'vite.config.js'],
+    languageOptions: { globals: globals.node },
+  },
   {
     files: ['**/*.{js,jsx}'],
     languageOptions: {

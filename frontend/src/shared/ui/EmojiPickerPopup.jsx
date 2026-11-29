@@ -1,6 +1,8 @@
-import { useState } from 'react'
-import EmojiPicker from 'emoji-picker-react'
+import { lazy, Suspense, useState } from 'react'
 import { LuImage, LuX } from '../utils/icons'
+
+// ~330 kB: only fetched the first time the picker is opened.
+const EmojiPicker = lazy(() => import('emoji-picker-react'))
 
 const EmojiPickerPopup = ({ icon, onSelect }) => {
   const [isOpen, setIsOpen] = useState(false)
@@ -28,16 +30,24 @@ const EmojiPickerPopup = ({ icon, onSelect }) => {
           >
             <LuX />
           </button>
-          <EmojiPicker
-            open={isOpen}
-            width="100%"
-            height={340}
-            emojiStyle="apple"
-            onEmojiClick={(emoji) => {
-              onSelect(emoji?.imageUrl || '')
-              setIsOpen(false)
-            }}
-          />
+          <Suspense
+            fallback={
+              <p className="py-8 text-center text-sm text-muted-foreground">
+                Loading emojis…
+              </p>
+            }
+          >
+            <EmojiPicker
+              open={isOpen}
+              width="100%"
+              height={340}
+              emojiStyle="apple"
+              onEmojiClick={(emoji) => {
+                onSelect(emoji?.imageUrl || '')
+                setIsOpen(false)
+              }}
+            />
+          </Suspense>
         </div>
       )}
     </div>

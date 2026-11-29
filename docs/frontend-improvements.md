@@ -1,42 +1,49 @@
 # Budgee Frontend: Changes & Roadmap
 
-Last updated: 2026-11-22. Scope: `frontend/` (React 19, Vite 8, Tailwind 4, React Router 7, Recharts 3, axios).
-Status: changes below are written but **not yet linted or run in a browser** by me. Verify before release.
+Last updated: 2026-11-29 (structure and sections 1 refreshed; later sections are historical notes). Scope: `frontend/` (React 19, Vite 8, Tailwind 4, React Router 7, Recharts 3, axios).
+Status: lint, format check, unit tests and production build pass in CI.
 
 ## 1. Structure
-The frontend is organised by feature:
+
 ```
 frontend/src/
-  main.jsx, app/App.jsx          routing and guards
+  main.jsx
+  app/                 App.jsx (routes, guards, dev auto-login) and shell/ (AppShell top bar, floating dock, QuickAddDialog, ShellContext)
   features/
-    auth/                        AuthModal, LoginForm, SignUpForm, ProfilePhotoSelector, UserContext, useUserAuth
-    dashboard/                   Home page, dashboard widgets, useDashboard
-    income/  expense/            page, list, overview chart, add/edit form, data hook
-    landing/                     Landing page
-    theme/                       ThemeProvider, ThemeControls
+    auth/              AuthModal, LoginForm, SignUpForm, ProfilePhotoSelector, UserContext, useUserAuth
+    dashboard/         Home page, Breakdown, utils (dailyTotals, topBreakdown), useDashboard
+    income/  expense/  page, add/edit form wrapper, thin data hook over shared/hooks/useTransactions
+    landing/           Landing page, mockups, FAQ
+    theme/             ThemeProvider (modes, accents, dark style, view-transition reveal), ThemeControls
   shared/
-    charts/                      bar, line, pie, legend, tooltip
-    layouts/                     DashboardLayout, Navbar, DashboardDock
-    ui/                          Button, Card, Input, Modal, ExportRange, EmojiPickerPopup, cards/*
-    utils/                       axiosInstance, apiPaths, helper (INR formatting), downloadUtils, uploadImage
+    ui/                Button, Input, Modal, DeleteAlert, EmptyState, PageHeader, StatCard, TransactionForm/List/View, primitives/ (shadcn)
+    charts/            TrendBars, Sparkline
+    hooks/             useTransactions (shared income/expense data layer)
+    lib/ utils/        cn(); axiosInstance, apiPaths, helper (INR formatting), downloadUtils, uploadImage
+frontend/dev/          mock-server.mjs + run-mock.mjs (npm run dev:mock)
 ```
+
+Layering: `shared/` never imports `features/`; `app/` wires features together.
 
 ## 2. Done so far
 
 ### Auth and session (pairs with backend short-lived tokens)
+
 - `shared/utils/axiosInstance.js`: `withCredentials: true` so the httpOnly refresh cookie is sent. On a 401 it calls `POST /auth/refresh` once (one shared in-flight promise for concurrent requests), stores the new access token, and retries the original request. Logs out only if the refresh fails. Login, register, refresh and logout are excluded from the retry.
 - `shared/utils/apiPaths.js`: `AUTH.REFRESH`, `AUTH.LOGOUT`, `INCOME.INCOME_OVERVIEW`, `EXPENSE.EXPENSE_OVERVIEW`.
-- `shared/layouts/Navbar.jsx`: logout also calls `POST /auth/logout` (fire-and-forget) to clear the cookie.
+- `app/shell/AppShell.jsx` (profile menu): logout also calls `POST /auth/logout` (fire-and-forget) to clear the cookie.
 - Signup registers first, then uploads the profile photo with the new token (the upload endpoint requires auth). A failed upload shows a toast but doesn't block signup.
 - Email fields in the login and signup forms are `type="text"` (the browser's built-in email validation was blocking login). The app's own `validateEmail` still runs, and the email is trimmed before validation and sending.
 - `useUserAuth`: only a 401 logs out and redirects. Network or server errors keep the session and show a toast. Previously they redirected to `/login`, where the public-route guard sent the user straight back, producing a redirect loop.
 
 ### Money and INR
+
 - `shared/utils/helper.js`: `formatINR` (`Intl` en-IN, ₹, always 2 decimals, lakh/crore grouping) replaces `addThousandSeparator`. `formatINRCompact` gives axis labels (₹1.5K, ₹2.3L, ₹1.2Cr).
 - Applied to dashboard cards, transaction cards, all chart tooltips and Y-axes.
 - Amount inputs use `step="0.01"`, `min="0.01"`, and labels read "(₹)". Whole-rupee amounts now show as ₹1,000.00.
 
 ### Data flow fixes (audit items 1-8)
+
 - **Validation failures** in `useIncome` and `useExpense` return `false` (they used to return the toast id, a truthy value, which closed the modal and discarded input).
 - **Add** no longer refetches the list inside the hook. The Income and Expense pages refetch page 1 and the overview; the dashboard quick-add doesn't fetch lists it never shows.
 - **Skeleton only on first load** (`loading && data.length === 0`), so lists and charts stay mounted across refetches and the export range isn't reset.
@@ -46,15 +53,18 @@ frontend/src/
 - **Add/edit forms** are real `<form>`s: Enter submits, a double-submit guard shows "Saving...", and the date defaults to today in local time. The emoji picker sits outside the form so its buttons can't trigger a submit.
 
 ### Export date range
+
 - `shared/ui/ExportRange.jsx` (optional From/To dates, inclusive). `IncomeList` and `ExpenseList` keep the range and pass it to `onDownload`.
 - `useIncome`, `useExpense` and `downloadUtils` send `from` and `to` as query params (omitted when empty).
 
 ### Housekeeping (done)
+
 - Folder structure reorganised by feature (section 1). Filename typos fixed (`ExpenseTransactions.jsx`, `IncomeTransactions.jsx`). `CustomAutBarChart.jsx` and the GitHub star button are gone.
 - Theme applied by an inline script in `index.html` before first paint (no light flash), plus `theme-color`.
 - `lint_output*.txt` no longer tracked.
 
 ## 3. Pending manual steps
+
 - [ ] `cd frontend && npm i && npm run lint`, then fix anything reported.
 - [ ] Browser smoke test: signup with and without a photo, login, let the access token expire (or delete it from localStorage) and confirm a request refreshes silently, logout, add/edit/delete income and expense (check the overview chart updates), export with and without a date range, INR formatting on cards, tooltips and axes.
 - [ ] Verify the exported Excel file shows ₹ with lakh/crore grouping.
@@ -62,10 +72,11 @@ frontend/src/
 - [ ] Deploy frontend and backend together (an old frontend cannot refresh tokens, so users would be logged out after 15 minutes).
 
 ## 4. Known gaps
+
 - **Third-party cookies:** Vercel (frontend) and Render (API) are different sites. Safari and other browsers that block third-party cookies can fail the refresh and log users out every 15 minutes. Fix: one registrable domain, or proxy `/api` through Vercel rewrites in `vercel.json`.
-- **No CSP on the frontend.** The API sends a strict CSP, but Vercel serves the app without one. Needs a `headers` entry in `vercel.json` that allows the API origin, the emoji CDN and the built script and style files.
+- **Frontend CSP** is now set in `vercel.json` (allows the API origin, Google Fonts and `https:` images). Update the `connect-src` origin if the API URL changes.
 - Access token is still in `localStorage` (15-minute XSS exposure window). Route guards check only that a token exists.
-- `DashboardLayout` renders only the navbar until the user loads, so a reload shows a blank page. User data isn't kept between reloads.
+- `AppShell` renders only the top bar until the user loads, so a reload shows a blank page. User data isn't kept between reloads.
 - `Modal`: no focus trap, doesn't restore focus on close, doesn't lock body scroll, closes on overlay click (discarding form input).
 - `Input`: labels aren't linked to inputs (no `htmlFor`/`id`), and it can't pass `inputMode` or `autoComplete`.
 - `EmojiPickerPopup`: clickable `div` (no keyboard access), close button without a label. The icon is stored as a third-party CDN image URL.
@@ -80,8 +91,9 @@ frontend/src/
 - `index.css` is one large file. No automated tests.
 
 ## 5. Roadmap (suggested order)
+
 1. **Accessibility pass:** modal focus trap and focus restore, labelled inputs, keyboard support for the emoji picker and profile menu, `aria-live` for toasts, chart data-table fallback.
-2. **Loading and error UX:** blank-page fix in `DashboardLayout` (skeleton while the user loads), a longer timeout or "waking the server" message for cold starts, retry buttons, per-route error boundary, subtle loading state during page changes.
+2. **Loading and error UX:** blank-page fix in `AppShell` (skeleton while the user loads), a longer timeout or "waking the server" message for cold starts, retry buttons, per-route error boundary, subtle loading state during page changes.
 3. **Cookie-safe deployment and frontend CSP:** same domain or Vercel `/api` rewrite, then a `vercel.json` CSP. Then consider keeping the access token in memory only (first load calls `/auth/refresh`).
 4. **Dedupe income/expense:** one generic transactions hook, list, form and page parameterised by type.
 5. **Cursor pagination:** `(date, _id)` cursor and "Load more" in the data hooks (pairs with the backend roadmap).
@@ -92,19 +104,36 @@ frontend/src/
 10. **Currency settings:** `formatINR` is the single formatting point. If multi-currency is added, read `currency` from API responses (already returned) and pass it to `Intl.NumberFormat`.
 
 ## 6. Key files
-| Area | File |
-|---|---|
-| HTTP client, token refresh | `frontend/src/shared/utils/axiosInstance.js` |
-| API route constants | `frontend/src/shared/utils/apiPaths.js` |
-| INR formatting, chart data prep | `frontend/src/shared/utils/helper.js` |
-| Excel download | `frontend/src/shared/utils/downloadUtils.js` |
-| Export date range UI | `frontend/src/shared/ui/ExportRange.jsx` |
-| Data hooks | `frontend/src/features/{income,expense,dashboard}/hooks/*`, `features/auth/hooks/useUserAuth.jsx` |
-| Routing and guards | `frontend/src/app/App.jsx` |
-| Auth forms | `frontend/src/features/auth/components/*` |
-| Charts | `frontend/src/shared/charts/*` |
+
+| Area                       | File                                                                                                                                 |
+| -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| HTTP client, token refresh | `frontend/src/shared/utils/axiosInstance.js`                                                                                         |
+| API route constants        | `frontend/src/shared/utils/apiPaths.js`                                                                                              |
+| INR formatting, dates      | `frontend/src/shared/utils/helper.js`                                                                                                |
+| Excel download             | `frontend/src/shared/utils/downloadUtils.js`                                                                                         |
+| Export popover             | `frontend/src/shared/ui/TransactionsView.jsx`                                                                                        |
+| Data hooks                 | `frontend/src/shared/hooks/useTransactions.js`, `features/{income,expense,dashboard}/hooks/*`, `features/auth/hooks/useUserAuth.jsx` |
+| Routing, guards, app shell | `frontend/src/app/App.jsx`, `frontend/src/app/shell/*`                                                                               |
+| Auth forms                 | `frontend/src/features/auth/components/*`                                                                                            |
+| Charts                     | `frontend/src/shared/charts/*`                                                                                                       |
 
 ## 7. Environment variables
+
 `VITE_BACKEND_URL` (API base URL; the only one used).
 
 See also: [backend-changes-and-roadmap.md](backend-changes-and-roadmap.md).
+
+## Latest pass (design and tooling)
+
+- New app shell: slim top bar, floating dock with an Add button, single quick-add dialog (expense / income switch), page transitions.
+- New pages: Overview (balance hero, sparklines, 30-day spend with week-over-week badge, top categories, income sources, recent activity), shared Income/Expense screen (stats, trend chart, list, export popover, pagination).
+- shadcn/ui primitives (button, input, label, dialog, tabs, accordion, card, dropdown, popover, skeleton, badge) on Radix.
+- `useIncome`/`useExpense` now wrap one `useTransactions` hook (about 300 fewer duplicated lines).
+- Emoji picker is lazy-loaded (about 330 kB off the first load).
+- Security: dependency audit clean on the frontend; CSP and other headers in `vercel.json`; theme bootstrap moved to `public/theme-init.js` so inline scripts can be forbidden.
+- Tooling: root scripts, `.nvmrc`, `.editorconfig`, `.env.example` files, Prettier ignore files, unit tests (`npm test`), GitHub Actions CI.
+- Local dev: `npm run dev:mock` (mock API, auto-login) and a loopback-only `dev-login` route on the backend.
+
+## 8. Open items
+
+- Search/filter on Income and Expense needs a backend query parameter (lists are server-paginated).

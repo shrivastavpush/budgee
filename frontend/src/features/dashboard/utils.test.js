@@ -1,0 +1,50 @@
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import { dailyTotals, greeting, topBreakdown } from './utils.js'
+
+test('dailyTotals returns one row per day, zero-filled, summing same-day amounts', () => {
+  const now = new Date()
+  const rows = dailyTotals(
+    [
+      { date: now, amount: 100 },
+      { date: now, amount: 50 },
+    ],
+    7
+  )
+  assert.equal(rows.length, 7)
+  assert.equal(rows.at(-1).amount, 150)
+  assert.equal(rows[0].amount, 0)
+})
+
+test('topBreakdown ranks groups and computes share of total', () => {
+  const items = topBreakdown(
+    [
+      { category: 'Food', amount: 30 },
+      { category: 'Rent', amount: 60 },
+      { category: 'Food', amount: 10 },
+    ],
+    'category'
+  )
+  assert.deepEqual(
+    items.map((i) => [i.name, i.amount, Math.round(i.pct)]),
+    [
+      ['Rent', 60, 60],
+      ['Food', 40, 40],
+    ]
+  )
+})
+
+test('topBreakdown respects the limit and handles empty input', () => {
+  assert.deepEqual(topBreakdown([], 'category'), [])
+  const many = Array.from({ length: 8 }, (_, i) => ({
+    category: `c${i}`,
+    amount: i + 1,
+  }))
+  assert.equal(topBreakdown(many, 'category', 3).length, 3)
+})
+
+test('greeting follows the time of day', () => {
+  assert.equal(greeting(new Date(2026, 0, 1, 8)), 'Good morning')
+  assert.equal(greeting(new Date(2026, 0, 1, 14)), 'Good afternoon')
+  assert.equal(greeting(new Date(2026, 0, 1, 21)), 'Good evening')
+})

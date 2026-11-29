@@ -58,10 +58,13 @@ Budgee is a comprehensive personal finance management application designed to he
   - Category-based expense tracking
   - Custom categories support
   - Expense analytics
-- 📊 **Interactive Dashboard**
-  - Bar Charts for Monthly Comparisons
-  - Pie Charts for Category Distribution
-  - Line Charts for Trend Analysis
+- 📊 **Dashboard**
+  - Balance, income and expense summary with trend sparklines
+  - 30-day spending chart with week-over-week change
+  - Top spending categories and income sources
+  - Recent activity feed
+- ➕ **Quick add**: one dialog for income and expenses (type switch, amount first, quick-pick categories and dates)
+- 🎨 **Theming**: light / dark / auto, "Midnight" dark style, nine accent colours
 - 📥 **Data Export**
   - Excel export for income
   - Excel export for expenses
@@ -71,13 +74,15 @@ Budgee is a comprehensive personal finance management application designed to he
 
 ### Frontend
 
-- **Framework**: React.js with Vite
-- **Styling**: Tailwind CSS
+- **Framework**: React 19 with Vite 8
+- **Styling**: Tailwind CSS 4, CSS variables for theming
+- **UI**: shadcn/ui primitives (Radix) in `shared/ui/primitives`, React Icons
+- **Animation**: GSAP (ScrollTrigger, SplitText) with `prefers-reduced-motion` respected
 - **State Management**: React Context API
 - **Data Visualization**: Recharts
-- **HTTP Client**: Axios
+- **HTTP Client**: Axios (automatic token refresh)
 - **Routing**: React Router v7
-- **UI Components**: React Icons, Custom Components
+- **Tests**: `node:test` for pure utilities
 - **Formatting**: `Intl` (en-IN) for INR amounts and dates
 - **Authentication**: JWT access token + httpOnly refresh cookie
 
@@ -96,64 +101,68 @@ Budgee is a comprehensive personal finance management application designed to he
 
 ### Prerequisites
 
-- Node.js 20 or higher (22 recommended)
-- MongoDB 6 or higher
-- npm 9 or higher
+- Node.js 22.12 or higher (`nvm use` reads `.nvmrc`)
+- npm 10 or higher
+- MongoDB 6 or higher, **only** if you run the real backend (see mock mode below)
 
-### Installation
+### Quick start without MongoDB (mock mode)
 
-1. **Clone the repository**
+```bash
+nvm use
+npm run install:all
+npm run dev:mock
+```
+
+Starts an in-memory mock API plus Vite and signs you in as a demo user with sample data. Add, edit, delete and export work; data resets on restart. See [frontend/dev](frontend/dev).
+
+### Full setup (real backend)
+
+1. **Clone and install**
 
    ```bash
    git clone https://github.com/shrivastavpush/budgee.git
    cd budgee
+   nvm use
+   npm run install:all
    ```
 
-2. **Backend Setup**
+2. **Configure environment**
 
    ```bash
-   cd backend
-   npm install
+   cp backend/.env.example backend/.env
+   cp frontend/.env.example frontend/.env.development.local
    ```
 
-   Create `.env` file:
+   Edit the values (see the comments in each `.env.example`). `JWT_SECRET` must be at least 32 characters. In production set `NODE_ENV=production` (required for the cross-site refresh cookie) and optionally `JWT_REFRESH_SECRET` and `REDIS_URL`.
 
-   ```
-   MONGO_URI=your_mongodb_connection_string
-   JWT_SECRET=a_random_string_of_at_least_32_characters
-   CLIENT_URL=http://localhost:5173
-   PORT=8000
-   IMAGEKIT_PRIVATE_KEY=your_imagekit_private_key
-   # Optional
-   # NODE_ENV=production        (required in production for the refresh cookie)
-   # JWT_REFRESH_SECRET=...     (defaults to a value derived from JWT_SECRET)
-   # REDIS_URL=...              (shared rate limiting across instances)
-   ```
+   If you have data from before the INR/paise change, run `node backend/scripts/migrate-amount-to-cents.js` once.
 
-   If you have existing data from before the INR/paise change, run `node scripts/migrate-amount-to-cents.js` once before starting the new version.
-
-3. **Frontend Setup**
+3. **Run**
 
    ```bash
-   cd ../frontend
-   npm install
+   npm run dev:api   # backend on :8000
+   npm run dev       # frontend on :5173
    ```
 
-   Create `.env` file:
+### Skipping login locally
 
-   ```
-   VITE_BACKEND_URL=http://localhost:8000
-   ```
+Set `DEV_AUTH_BYPASS=true` in `backend/.env` and `VITE_DEV_AUTO_LOGIN=true` in `frontend/.env.development.local`. The app then signs in as `demo@budgee.local` (seeded with sample data) via `POST /api/v1/auth/dev-login`. The route only exists when `NODE_ENV=development` and the flag is set, only answers requests from the same machine, and the frontend flag is ignored in production builds.
 
-4. **Start the Application**
+### Scripts
 
-   ```bash
-   # Start Backend (from backend directory)
-   npm run dev
+Run from the repo root (they delegate to `frontend/` and `backend/`):
 
-   # Start Frontend (from frontend directory)
-   npm run dev
-   ```
+| Script                 | What it does                            |
+| ---------------------- | --------------------------------------- |
+| `npm run dev`          | Vite dev server                         |
+| `npm run dev:mock`     | Mock API + Vite, auto-login, no MongoDB |
+| `npm run dev:api`      | Backend with nodemon                    |
+| `npm run build`        | Production build of the frontend        |
+| `npm run lint`         | ESLint for both packages                |
+| `npm run format:check` | Prettier check for both packages        |
+| `npm test`             | Frontend unit tests (`node --test`)     |
+
+CI ([.github/workflows/ci.yml](.github/workflows/ci.yml)) runs lint, format check, tests and build on every push and PR.
 
 ## 📚 API Documentation
 
@@ -183,20 +192,20 @@ All routes are under `/api/v1` and, except register, login, refresh and logout, 
 
 ### Expense Endpoints
 
-| Method | Endpoint                        | Description                                                           |
-| ------ | ------------------------------- | --------------------------------------------------------------------- |
-| POST   | `/api/v1/expense/add`           | Add new expense                                                       |
-| GET    | `/api/v1/expense/get`           | List expense entries (`?page=&limit=`, default 20, max 100)           |
-| GET    | `/api/v1/expense/overview`      | Daily totals for charts (`?days=`, default 30, max 365)               |
-| PATCH  | `/api/v1/expense/:id`           | Update expense entry                                                  |
-| DELETE | `/api/v1/expense/:id`           | Delete expense entry                                                  |
+| Method | Endpoint                        | Description                                                            |
+| ------ | ------------------------------- | ---------------------------------------------------------------------- |
+| POST   | `/api/v1/expense/add`           | Add new expense                                                        |
+| GET    | `/api/v1/expense/get`           | List expense entries (`?page=&limit=`, default 20, max 100)            |
+| GET    | `/api/v1/expense/overview`      | Daily totals for charts (`?days=`, default 30, max 365)                |
+| PATCH  | `/api/v1/expense/:id`           | Update expense entry                                                   |
+| DELETE | `/api/v1/expense/:id`           | Delete expense entry                                                   |
 | GET    | `/api/v1/expense/downloadexcel` | Download expenses as Excel (optional `?from=YYYY-MM-DD&to=YYYY-MM-DD`) |
 
 ### Other Endpoints
 
-| Method | Endpoint            | Description                                                         |
-| ------ | ------------------- | ------------------------------------------------------------------- |
-| GET    | `/api/v1/dashboard` | Totals, 30-day expenses, 60-day income and recent transactions      |
+| Method | Endpoint            | Description                                                        |
+| ------ | ------------------- | ------------------------------------------------------------------ |
+| GET    | `/api/v1/dashboard` | Totals, 30-day expenses, 60-day income and recent transactions     |
 | GET    | `/health`           | Liveness and database check (503 when the database is unreachable) |
 
 Amounts are decimal rupees in the API (`amount`, e.g. `1234.56`) and stored as integer paise. Responses include `currency: "INR"`.
@@ -205,9 +214,15 @@ Amounts are decimal rupees in the API (`amount`, e.g. `1234.56`) and stored as i
 
 ```
 backend/   server.js and src/ (app, config, middleware, modules/{auth,income,expense,transactions,dashboard}, utils, jobs)
-frontend/  src/ (app, features/{auth,dashboard,income,expense,landing,theme}, shared/{charts,layouts,ui,utils})
+frontend/  src/
+             app/        routes, guards and the app shell (top bar, floating dock, quick-add dialog)
+             features/   auth, dashboard, income, expense, landing, theme (pages, components, hooks per feature)
+             shared/     ui (+ primitives = shadcn), charts, hooks, lib, utils
+           dev/          mock API and runner for `npm run dev:mock`
 docs/      engineering notes: backend and frontend changes, known gaps and roadmaps
 ```
+
+Conventions: Prettier (no semicolons, single quotes) and ESLint are enforced in CI; use the `@/` alias for `src/`; `shared/` never imports from `features/`; features don't import each other's internals (the `app/` layer wires them together).
 
 See [docs/backend-changes-and-roadmap.md](docs/backend-changes-and-roadmap.md) and [docs/frontend-improvements.md](docs/frontend-improvements.md) for details.
 

@@ -1,4 +1,3 @@
-import React from 'react'
 import { getInitials } from '../../utils/helper'
 
 const CharAvatar = ({ fullName, width, height, style, className = '' }) => {

@@ -1,7 +1,7 @@
 import { useLayoutEffect, useRef } from 'react'
 import { NavLink, useLocation } from 'react-router-dom'
 import gsap from 'gsap'
-import { SIDE_MENU_DATA } from '@/shared/utils/data'
+import { NAV_ITEMS } from '@/shared/utils/data'
 import { LuPlus } from '@/shared/utils/icons'
 import { cn } from '@/shared/lib/utils'
 import { useShell } from './ShellContext'
@@ -11,7 +11,7 @@ import { useShell } from './ShellContext'
 const DashboardDock = () => {
   const { pathname } = useLocation()
   const { openQuickAdd } = useShell()
-  const tabs = SIDE_MENU_DATA.filter((item) => item.path !== 'logout')
+  const tabs = NAV_ITEMS.filter((item) => item.path !== 'logout')
   const nav = useRef(null)
   const pill = useRef(null)
   const placed = useRef(false)

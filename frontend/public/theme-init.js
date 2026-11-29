@@ -11,4 +11,6 @@ try {
   r.dataset.accent = localStorage.getItem('budgee-theme-accent') || 'emerald'
   r.dataset.darkStyle =
     localStorage.getItem('budgee-theme-dark-style') || 'soft'
-} catch (e) {}
+} catch {
+  // Storage unavailable: fall back to the CSS defaults.
+}

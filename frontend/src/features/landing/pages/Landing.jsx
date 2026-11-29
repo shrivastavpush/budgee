@@ -12,7 +12,8 @@ import {
   HiOutlineX,
 } from '../../../shared/utils/icons'
 import { cn } from '../components/cn'
-import { btn, FaqList } from '../components/Ui'
+import { btn } from '../components/buttons'
+import { FaqList } from '../components/Ui'
 import Logo from '../../../shared/assets/Budgee.png'
 import ThemeControls from '../../theme/components/ThemeControls'
 import AuthModal from '../../auth/components/AuthModal'

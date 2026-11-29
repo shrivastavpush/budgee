@@ -1,0 +1,9 @@
+# OS / editor
+.DS_Store
+.idea
+.vscode/*
+!.vscode/extensions.json
+
+# Dependencies and build output live in each package's own .gitignore
+node_modules
+dist

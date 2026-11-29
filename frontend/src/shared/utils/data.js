@@ -1,6 +1,6 @@
 import { LuLayoutDashboard, LuHandCoins, LuWalletMinimal } from './icons'
 
-export const SIDE_MENU_DATA = [
+export const NAV_ITEMS = [
   {
     id: '01',
     label: 'Dashboard',

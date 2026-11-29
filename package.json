@@ -1,0 +1,16 @@
+{
+  "name": "budgee",
+  "private": true,
+  "description": "Budgee monorepo: convenience scripts that delegate to frontend/ and backend/.",
+  "engines": { "node": ">=22.12.0" },
+  "scripts": {
+    "dev": "npm --prefix frontend run dev",
+    "dev:mock": "npm --prefix frontend run dev:mock",
+    "dev:api": "npm --prefix backend run dev",
+    "build": "npm --prefix frontend run build",
+    "lint": "npm --prefix frontend run lint && npm --prefix backend run lint",
+    "format:check": "npm --prefix frontend run format:check && npm --prefix backend run format:check",
+    "test": "npm --prefix frontend test",
+    "install:all": "npm --prefix frontend ci && npm --prefix backend ci"
+  }
+}
