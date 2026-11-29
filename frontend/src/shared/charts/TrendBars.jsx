@@ -9,16 +9,16 @@ import {
 } from 'recharts'
 import { usePrivacy } from '@/shared/privacy/usePrivacy'
 import Private from '@/shared/privacy/Private'
+import Money from '@/shared/ui/Money'
 
 const ChartTooltip = ({ active, payload }) => {
-  const { money } = usePrivacy()
   if (!active || !payload?.length) return null
   const { label, amount } = payload[0].payload
   return (
     <div className="rounded-lg border border-border bg-card px-3 py-2 text-xs shadow-md">
       <p className="text-muted-foreground">{label}</p>
-      <p className="mt-0.5 text-sm font-semibold tabular-nums text-foreground">
-        {money(amount)}
+      <p className="mt-0.5 text-sm font-semibold text-foreground">
+        <Money value={amount} plain />
       </p>
     </div>
   )

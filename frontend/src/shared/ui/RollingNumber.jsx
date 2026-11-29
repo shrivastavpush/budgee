@@ -22,7 +22,13 @@ const RollingNumber = ({ value }) => {
         const key = chars.length - i
         if (!/\d/.test(ch)) {
           return (
-            <span key={key} aria-hidden="true">
+            // Same 1em box as a reel so punctuation shares the digits' baseline
+            // (no overflow clip: commas descend below it).
+            <span
+              key={key}
+              aria-hidden="true"
+              className="inline-block h-[1em] leading-none"
+            >
               {ch}
             </span>
           )
@@ -31,10 +37,12 @@ const RollingNumber = ({ value }) => {
           <span
             key={key}
             aria-hidden="true"
-            className="inline-block h-[1em] overflow-hidden leading-none"
+            className="relative inline-block h-[1em] overflow-hidden leading-none"
           >
+            {/* Invisible copy of the final digit sizes the box to its natural width. */}
+            <span className="invisible">{ch}</span>
             <span
-              className="flex flex-col transition-transform duration-700 ease-out motion-reduce:transition-none"
+              className="absolute top-0 left-0 flex flex-col transition-transform duration-700 ease-out motion-reduce:transition-none"
               style={{
                 transform: `translateY(-${ready ? Number(ch) : 0}em)`,
               }}

@@ -16,7 +16,6 @@ import {
 import { Skeleton } from '@/shared/ui/primitives/skeleton'
 import { Badge } from '@/shared/ui/primitives/badge'
 import StatCard from '@/shared/ui/StatCard'
-import RollingNumber from '@/shared/ui/RollingNumber'
 import TransactionList from '@/shared/ui/TransactionList'
 import TrendBars from '@/shared/charts/TrendBars'
 import {
@@ -26,6 +25,7 @@ import {
   LuTrendingUp,
 } from '@/shared/utils/icons'
 import { usePrivacy } from '@/shared/privacy/usePrivacy'
+import Money from '@/shared/ui/Money'
 import Private from '@/shared/privacy/Private'
 import { useDashboard } from '../hooks/useDashboard'
 import { dailyTotals, greeting, topBreakdown } from '../utils'
@@ -51,7 +51,7 @@ const DashboardSkeleton = () => (
 const Overview = () => {
   const { user } = useContext(UserContext)
   const { openQuickAdd, refreshKey } = useShell()
-  const { money, hidden } = usePrivacy()
+  const { hidden } = usePrivacy()
   const { dashboardData: data, loading, fetchDashboardData } = useDashboard()
   const root = useRef(null)
 
@@ -154,8 +154,8 @@ const Overview = () => {
                   <p className="text-sm font-medium text-muted-foreground">
                     Total balance
                   </p>
-                  <p className="mt-1 text-4xl font-semibold tracking-tight tabular-nums sm:text-5xl">
-                    <RollingNumber value={money(balance)} />
+                  <p className="mt-1 text-4xl font-semibold tracking-tight sm:text-5xl">
+                    <Money value={balance} />
                   </p>
                   <p className="mt-2 text-sm text-muted-foreground">
                     {hidden
@@ -202,14 +202,14 @@ const Overview = () => {
                 icon={LuTrendingUp}
                 tone="income"
                 label="Total income"
-                value={money(income)}
+                value={<Money value={income} />}
                 spark={incomeTrend.map((d) => d.amount)}
               />
               <StatCard
                 icon={LuTrendingDown}
                 tone="expense"
                 label="Total expenses"
-                value={money(expense)}
+                value={<Money value={expense} />}
                 spark={spendTrend.map((d) => d.amount)}
               />
             </div>

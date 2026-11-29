@@ -8,9 +8,16 @@ on:
 permissions:
   contents: read
 
+# A newer push to the same branch/PR makes the older run pointless.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   frontend:
+    name: frontend
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     defaults:
       run:
         working-directory: frontend
@@ -21,6 +28,12 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
           cache-dependency-path: frontend/package-lock.json
+      - name: Lockfile only uses public registries
+        run: |
+          # Private/internal registry URLs break `npm ci` for everyone else.
+          if grep -E '"resolved": "' package-lock.json | grep -vE 'registry\.npmjs\.org|cdn\.sheetjs\.com'; then
+            echo "::error::package-lock.json references a non-public registry"; exit 1
+          fi
       - run: npm ci
       - run: npm run lint
       - run: npm run format:check
@@ -30,7 +43,9 @@ jobs:
           VITE_BACKEND_URL: https://example.invalid
 
   backend:
+    name: backend
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     defaults:
       run:
         working-directory: backend
@@ -41,6 +56,11 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
           cache-dependency-path: backend/package-lock.json
+      - name: Lockfile only uses public registries
+        run: |
+          if grep -E '"resolved": "' package-lock.json | grep -vE 'registry\.npmjs\.org|cdn\.sheetjs\.com'; then
+            echo "::error::package-lock.json references a non-public registry"; exit 1
+          fi
       - run: npm ci
       - run: npm run lint
       - run: npm run format:check

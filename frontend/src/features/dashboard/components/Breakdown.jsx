@@ -5,13 +5,12 @@ import {
   CardHeader,
   CardTitle,
 } from '@/shared/ui/primitives/card'
-import { usePrivacy } from '@/shared/privacy/usePrivacy'
+import Money from '@/shared/ui/Money'
 import Private from '@/shared/privacy/Private'
 import EmptyState from '@/shared/ui/EmptyState'
 
 // Ranked list with proportional bars (e.g. top spending categories).
 const Breakdown = ({ title, description, items, barClass = 'bg-primary' }) => {
-  const { money } = usePrivacy()
   return (
     <Card data-card>
       <CardHeader>
@@ -34,8 +33,8 @@ const Breakdown = ({ title, description, items, barClass = 'bg-primary' }) => {
                     )}
                     <span className="truncate font-medium">{item.name}</span>
                   </span>
-                  <span className="shrink-0 tabular-nums text-muted-foreground">
-                    {money(item.amount)}
+                  <span className="shrink-0 text-muted-foreground">
+                    <Money value={item.amount} plain />
                   </span>
                 </div>
                 <Private className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-muted">

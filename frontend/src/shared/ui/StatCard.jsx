@@ -44,8 +44,8 @@ const StatCard = ({
       </span>
       <div className="w-full min-w-0 flex-1">
         <p className="text-xs font-medium text-muted-foreground">{label}</p>
-        <p className="truncate text-lg font-semibold tracking-tight tabular-nums sm:text-xl">
-          <RollingNumber value={value} />
+        <p className="truncate text-lg font-semibold tracking-tight sm:text-xl">
+          {typeof value === 'string' ? <RollingNumber value={value} /> : value}
         </p>
         {hint && <p className="text-xs text-muted-foreground">{hint}</p>}
       </div>

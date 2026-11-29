@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Inter:wght@500;600;700&display=swap');
 @import 'tailwindcss';
 
 @theme {
@@ -199,6 +199,11 @@
 }
 
 @layer base {
+  /* DM Sans has no ₹ glyph; Inter's matches the weight and sits on the baseline. */
+  .rupee {
+    font-family: 'Inter', var(--font-family);
+  }
+
   html {
     font-family: var(--font-family);
   }

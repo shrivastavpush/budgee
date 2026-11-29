@@ -6,7 +6,7 @@ import {
   LuPlus,
 } from '@/shared/utils/icons'
 import { prepareOverviewData } from '@/shared/utils/helper'
-import { usePrivacy } from '@/shared/privacy/usePrivacy'
+import Money from './Money'
 import { Button } from '@/shared/ui/primitives/button'
 import { Skeleton } from '@/shared/ui/primitives/skeleton'
 import {
@@ -119,7 +119,6 @@ const TransactionsView = ({
   emptyTitle,
   emptyText,
 }) => {
-  const { money } = usePrivacy()
   const chartData = useMemo(
     () =>
       prepareOverviewData(overview).map(({ month, amount }) => ({
@@ -162,13 +161,17 @@ const TransactionsView = ({
                 icon={icon}
                 tone={kind}
                 label={`Total ${kind} (last 30 days)`}
-                value={money(total)}
+                value={<Money value={total} />}
                 hint={`${overview?.length || 0} active days`}
               />
               <StatCard
                 icon={LuCalendarDays}
                 label="Average per active day"
-                value={money(overview?.length ? total / overview.length : 0)}
+                value={
+                  <Money
+                    value={overview?.length ? total / overview.length : 0}
+                  />
+                }
               />
               <StatCard
                 icon={LuListOrdered}

@@ -1,6 +1,6 @@
 import { LuTrash2, TbEdit, LuWalletMinimal } from '@/shared/utils/icons'
 import { formatTransactionDate } from '@/shared/utils/helper'
-import { usePrivacy } from '@/shared/privacy/usePrivacy'
+import Money from './Money'
 import { cn } from '@/shared/lib/utils'
 import EmptyState from './EmptyState'
 
@@ -17,7 +17,6 @@ const TransactionList = ({
   emptyText,
   emptyAction,
 }) => {
-  const { money } = usePrivacy()
   if (!items?.length) {
     return (
       <EmptyState
@@ -89,14 +88,14 @@ const TransactionList = ({
 
             <p
               className={cn(
-                'shrink-0 text-sm font-semibold tabular-nums',
+                'shrink-0 text-sm font-semibold',
                 isIncome
                   ? 'text-[var(--income-color)]'
                   : 'text-[var(--expense-color)]'
               )}
             >
               {isIncome ? '+' : '−'}
-              {money(item.amount)}
+              <Money value={item.amount} plain />
             </p>
           </li>
         )
