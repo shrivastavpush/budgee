@@ -10,7 +10,11 @@ import {
 import { prepareOverviewData } from '@/shared/utils/helper'
 import Money from './Money'
 import { Button } from '@/shared/ui/primitives/button'
-import { Skeleton } from '@/shared/ui/primitives/skeleton'
+import {
+  ChartCardSkeleton,
+  ListCardSkeleton,
+  StatCardSkeleton,
+} from '@/shared/ui/skeletons'
 import {
   Card,
   CardContent,
@@ -289,8 +293,17 @@ const TransactionsView = ({
       <div className="grid gap-4 lg:grid-cols-3">
         {initialLoad ? (
           <>
-            <Skeleton className="h-28" />
-            <Skeleton className="h-80 lg:col-span-2" />
+            <div className="grid grid-cols-2 content-start gap-4 lg:col-span-1 lg:grid-cols-1">
+              <StatCardSkeleton />
+              <StatCardSkeleton />
+              <div className="col-span-2 lg:col-span-1">
+                <StatCardSkeleton />
+              </div>
+            </div>
+            <ChartCardSkeleton
+              title={chartTitle}
+              description={chartDescription}
+            />
           </>
         ) : (
           <>
@@ -341,7 +354,7 @@ const TransactionsView = ({
       </div>
 
       {initialLoad ? (
-        <Skeleton className="h-72" />
+        <ListCardSkeleton title={`All ${kind}`} description="Newest first" />
       ) : (
         <Card data-card className="overflow-hidden">
           <CardHeader className="pb-3">

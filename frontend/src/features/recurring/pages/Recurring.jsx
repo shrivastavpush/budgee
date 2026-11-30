@@ -19,7 +19,7 @@ import PageHeader from '@/shared/ui/PageHeader'
 import StatCard from '@/shared/ui/StatCard'
 import { Badge } from '@/shared/ui/primitives/badge'
 import { Button } from '@/shared/ui/primitives/button'
-import { Skeleton } from '@/shared/ui/primitives/skeleton'
+import { ListCardSkeleton, StatCardSkeleton } from '@/shared/ui/skeletons'
 import {
   Card,
   CardDescription,
@@ -172,7 +172,16 @@ const Recurring = () => {
       />
 
       {loading ? (
-        <Skeleton className="h-72" />
+        <>
+          <div className="grid grid-cols-2 gap-4 lg:grid-cols-3">
+            <StatCardSkeleton />
+            <StatCardSkeleton />
+            <div className="col-span-2 lg:col-span-1">
+              <StatCardSkeleton />
+            </div>
+          </div>
+          <ListCardSkeleton title="Scheduled" description="Soonest first" />
+        </>
       ) : items.length === 0 ? (
         <Card data-card>
           <EmptyState

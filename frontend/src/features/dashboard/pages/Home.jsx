@@ -1,7 +1,5 @@
 import { useContext, useEffect, useMemo, useRef } from 'react'
 import { Link } from 'react-router-dom'
-import gsap from 'gsap'
-import { useGSAP } from '@gsap/react'
 import { useShell } from '@/app/shell/ShellContext'
 import { UserContext } from '@/features/auth/context/UserContextValue'
 import { Button } from '@/shared/ui/primitives/button'
@@ -12,7 +10,6 @@ import {
   CardHeader,
   CardTitle,
 } from '@/shared/ui/primitives/card'
-import { Skeleton } from '@/shared/ui/primitives/skeleton'
 import { Badge } from '@/shared/ui/primitives/badge'
 import StatCard from '@/shared/ui/StatCard'
 import TransactionList from '@/shared/ui/TransactionList'
@@ -35,25 +32,9 @@ import {
   withShare,
 } from '../utils'
 import Breakdown from '../components/Breakdown'
+import { DashboardBodySkeleton } from '../components/DashboardSkeleton'
 import BudgetsCard from '../../budget/components/BudgetsCard'
 import { useBudgets } from '../../budget/hooks/useBudgets'
-
-const DashboardSkeleton = () => (
-  <div className="space-y-4">
-    <div className="grid gap-4 lg:grid-cols-3">
-      <Skeleton className="h-52 lg:col-span-2" />
-      <div className="grid gap-4">
-        <Skeleton className="h-24" />
-        <Skeleton className="h-24" />
-      </div>
-    </div>
-    <div className="grid gap-4 lg:grid-cols-3">
-      <Skeleton className="h-80 lg:col-span-2" />
-      <Skeleton className="h-80" />
-    </div>
-    <Skeleton className="h-72" />
-  </div>
-)
 
 const Overview = () => {
   const { user } = useContext(UserContext)
@@ -134,26 +115,6 @@ const Overview = () => {
   const incomeShare =
     income + expense > 0 ? (income / (income + expense)) * 100 : 50
 
-  // Staggered entrance once data has rendered.
-  useGSAP(
-    () => {
-      if (loading) return
-      const mm = gsap.matchMedia()
-      mm.add('(prefers-reduced-motion: no-preference)', () => {
-        gsap.from('[data-card]', {
-          y: 16,
-          opacity: 0,
-          duration: 0.5,
-          stagger: 0.07,
-          ease: 'power3.out',
-          clearProps: 'all',
-        })
-      })
-      return () => mm.revert()
-    },
-    { scope: root, dependencies: [loading] }
-  )
-
   const firstName = user?.fullName?.split(' ')[0]
 
   return (
@@ -173,7 +134,7 @@ const Overview = () => {
       </header>
 
       {loading && !data ? (
-        <DashboardSkeleton />
+        <DashboardBodySkeleton />
       ) : (
         <>
           <section className="grid gap-4 lg:grid-cols-3">

@@ -54,6 +54,8 @@ import {
 } from '@/shared/ui/primitives/dropdown-menu'
 import { ShellContext } from './ShellContext'
 import DashboardDock from './DashboardDock'
+import { StatCardSkeleton } from '@/shared/ui/skeletons'
+import { DashboardPageSkeleton } from '@/features/dashboard/components/DashboardSkeleton'
 
 const ProfileMenu = () => {
   const { user, clearUser } = useContext(UserContext)
@@ -129,13 +131,30 @@ const ProfileMenu = () => {
   )
 }
 
-const PageSkeleton = () => (
-  <div className="space-y-4" aria-hidden="true">
-    <Skeleton className="h-10 w-64" />
-    <Skeleton className="h-48" />
-    <Skeleton className="h-72" />
-  </div>
-)
+// Route-level fallback: matches the page being opened (dashboard vs list pages).
+const PageSkeleton = () => {
+  const { pathname } = useLocation()
+  if (pathname === '/dashboard') return <DashboardPageSkeleton />
+  return (
+    <div className="space-y-6" aria-hidden="true">
+      <div className="space-y-2">
+        <Skeleton className="h-8 w-40 sm:h-9" />
+        <Skeleton className="h-5 w-72 max-w-full" />
+      </div>
+      <div className="grid gap-4 lg:grid-cols-3">
+        <div className="grid grid-cols-2 content-start gap-4 lg:col-span-1 lg:grid-cols-1">
+          <StatCardSkeleton />
+          <StatCardSkeleton />
+          <div className="col-span-2 lg:col-span-1">
+            <StatCardSkeleton />
+          </div>
+        </div>
+        <Skeleton className="h-80 lg:col-span-2" />
+      </div>
+      <Skeleton className="h-72" />
+    </div>
+  )
+}
 
 const TITLES = {
   '/dashboard': 'Overview',

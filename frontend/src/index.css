@@ -537,3 +537,22 @@
     min-height: 2.75rem;
   }
 }
+
+/* Content swaps in with a short fade (no movement) so skeleton -> data never
+   jumps; skeletons mirror the real layout, so only opacity changes. */
+@keyframes content-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+[data-card] {
+  animation: content-in 0.35s ease-out both;
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-card] {
+    animation: none;
+  }
+}
