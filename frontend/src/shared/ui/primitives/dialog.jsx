@@ -37,12 +37,13 @@ const DialogContent = ({
 }) => (
   <DialogPrimitive.Portal>
     <DialogOverlay ref={overlayRef} />
-    <div className="pointer-events-none fixed inset-0 z-50 flex items-center justify-center overflow-y-auto p-4">
+    {/* Bottom sheet on phones, centered card from sm up. */}
+    <div className="pointer-events-none fixed inset-0 z-50 flex items-end justify-center overflow-y-auto sm:items-center sm:p-4">
       <DialogPrimitive.Content
         ref={contentRef}
         data-slot="dialog-content"
         className={cn(
-          'pointer-events-auto relative my-auto w-full max-w-[440px] rounded-3xl border border-border bg-card p-6 text-foreground shadow-2xl outline-none sm:p-8',
+          'pointer-events-auto relative w-full max-w-[440px] rounded-t-3xl border border-border bg-card p-6 pb-[calc(1.5rem+env(safe-area-inset-bottom))] text-foreground shadow-2xl outline-none sm:my-auto sm:rounded-3xl sm:p-8',
           className
         )}
         {...props}

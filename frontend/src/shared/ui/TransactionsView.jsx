@@ -51,7 +51,7 @@ const RangePopover = ({ onDownload, onFilter, disabled }) => {
             <Input
               id="export-from"
               type="date"
-              className="h-9 px-2 text-xs"
+              className="h-9 px-2 text-base sm:text-xs"
               value={range.from}
               max={range.to || undefined}
               onChange={(e) => setRange({ ...range, from: e.target.value })}
@@ -62,7 +62,7 @@ const RangePopover = ({ onDownload, onFilter, disabled }) => {
             <Input
               id="export-to"
               type="date"
-              className="h-9 px-2 text-xs"
+              className="h-9 px-2 text-base sm:text-xs"
               value={range.to}
               min={range.from || undefined}
               onChange={(e) => setRange({ ...range, to: e.target.value })}

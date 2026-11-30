@@ -15,6 +15,7 @@ import { cn } from '../components/cn'
 import { btn } from '../components/buttons'
 import { FaqList } from '../components/Ui'
 import Logo from '../../../shared/assets/Budgee.png'
+import InstallButton from '@/shared/pwa/InstallButton'
 import ThemeControls from '../../theme/components/ThemeControls'
 import AuthModal from '../../auth/components/AuthModal'
 import {
@@ -198,7 +199,7 @@ const Landing = () => {
   return (
     <div
       ref={root}
-      className="min-h-screen overflow-x-hidden bg-[var(--page-bg)] text-[var(--text-primary)]"
+      className="min-h-dvh overflow-x-hidden bg-[var(--page-bg)] text-[var(--text-primary)]"
     >
       <header className="sticky top-0 z-40 border-b border-[var(--border)] bg-[color-mix(in_srgb,var(--page-bg)_88%,transparent)] backdrop-blur">
         <div className="mx-auto flex h-14 max-w-6xl items-center gap-6 px-4 sm:px-6">
@@ -419,6 +420,7 @@ const Landing = () => {
             </span>
             <span>© {new Date().getFullYear()}</span>
           </div>
+          <InstallButton />
           <a
             href="https://github.com/shrivastavpush/budgee"
             target="_blank"

@@ -68,7 +68,7 @@ const TransactionList = ({
                     type="button"
                     aria-label={`Edit ${item.title}`}
                     onClick={() => onEdit(item.raw)}
-                    className="rounded-lg p-2 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+                    className="rounded-lg p-2 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground pointer-coarse:p-3"
                   >
                     <TbEdit size={17} />
                   </button>
@@ -78,7 +78,7 @@ const TransactionList = ({
                     type="button"
                     aria-label={`Delete ${item.title}`}
                     onClick={() => onDelete(item.id)}
-                    className="rounded-lg p-2 text-muted-foreground transition-colors hover:bg-[var(--expense-soft)] hover:text-[var(--expense-color)]"
+                    className="rounded-lg p-2 text-muted-foreground transition-colors hover:bg-[var(--expense-soft)] hover:text-[var(--expense-color)] pointer-coarse:p-3"
                   >
                     <LuTrash2 size={17} />
                   </button>

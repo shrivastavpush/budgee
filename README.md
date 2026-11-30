@@ -148,6 +148,10 @@ Starts an in-memory mock API plus Vite and signs you in as a demo user with samp
 
 Set `DEV_AUTH_BYPASS=true` in `backend/.env` and `VITE_DEV_AUTO_LOGIN=true` in `frontend/.env.development.local`. The app then signs in as `demo@budgee.local` (seeded with sample data) via `POST /api/v1/auth/dev-login`. The route only exists when `NODE_ENV=development` and the flag is set, only answers requests from the same machine, and the frontend flag is ignored in production builds.
 
+### Installable app (PWA)
+
+Production builds are installable on Android, iOS (Share, then Add to Home Screen), Windows, macOS and ChromeOS. The service worker caches only the app shell (never API responses, so financial data is not stored offline); users see an "update available" prompt when a new version ships. Long-press the installed icon for shortcuts (add expense, add income, income, expenses); `/dashboard?add=income` and `?add=expense` open the add dialog directly. Config: `frontend/vite.config.js` (manifest, caching), `frontend/src/shared/pwa/` (registration, install prompt, offline banner), `frontend/public/screenshots` and `favicon/maskable-512x512.png` (install UI assets). The service worker is disabled in `npm run dev`; test with `npm run build && npm --prefix frontend run preview`.
+
 ### Scripts
 
 Run from the repo root (they delegate to `frontend/` and `backend/`):
@@ -205,7 +209,7 @@ All routes are under `/api/v1` and, except register, login, refresh and logout, 
 
 | Method | Endpoint            | Description                                                        |
 | ------ | ------------------- | ------------------------------------------------------------------ |
-| GET    | `/api/v1/dashboard` | Totals, 30-day income and expenses and recent transactions     |
+| GET    | `/api/v1/dashboard` | Totals, 30-day income and expenses and recent transactions         |
 | GET    | `/health`           | Liveness and database check (503 when the database is unreachable) |
 
 Amounts are decimal rupees in the API (`amount`, e.g. `1234.56`) and stored as integer paise. Responses include `currency: "INR"`.

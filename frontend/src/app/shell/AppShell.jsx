@@ -1,5 +1,17 @@
-import { useCallback, useContext, useMemo, useRef, useState } from 'react'
-import { Link, useLocation, useNavigate } from 'react-router-dom'
+import {
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react'
+import {
+  Link,
+  useLocation,
+  useNavigate,
+  useSearchParams,
+} from 'react-router-dom'
 import gsap from 'gsap'
 import { useGSAP } from '@gsap/react'
 import toast from 'react-hot-toast'
@@ -8,7 +20,9 @@ import {
   LuHandCoins,
   LuLogOut,
   LuPlus,
+  LuSmartphone,
   LuWalletMinimal,
+  LuWifiOff,
 } from '@/shared/utils/icons'
 import Logo from '@/shared/assets/Budgee.png'
 import axiosInstance from '@/shared/utils/axiosInstance'
@@ -20,6 +34,10 @@ import { useExpense } from '@/features/expense/hooks/useExpense'
 import PrivacyToggle from '@/shared/privacy/PrivacyToggle'
 import ThemeControls from '@/features/theme/components/ThemeControls'
 import CharAvatar from '@/shared/ui/cards/CharAvatar'
+import OfflineBanner from '@/shared/pwa/OfflineBanner'
+import { usePwaInstall } from '@/shared/pwa/usePwaInstall'
+import { useOnlineStatus } from '@/shared/pwa/useOnlineStatus'
+import EmptyState from '@/shared/ui/EmptyState'
 import QuickAddDialog from './QuickAddDialog'
 import { Button } from '@/shared/ui/primitives/button'
 import {
@@ -36,6 +54,17 @@ import DashboardDock from './DashboardDock'
 const ProfileMenu = () => {
   const { user, clearUser } = useContext(UserContext)
   const navigate = useNavigate()
+  const { canInstall, showIosHint, install } = usePwaInstall()
+
+  const handleInstall = async () => {
+    if (canInstall) {
+      await install()
+    } else {
+      toast("In Safari, tap Share, then 'Add to Home Screen'.", {
+        duration: 6000,
+      })
+    }
+  }
 
   const handleLogout = () => {
     // Clear the httpOnly refresh cookie server-side; fire-and-forget.
@@ -54,7 +83,7 @@ const ProfileMenu = () => {
         <button
           type="button"
           aria-label="Open profile menu"
-          className="flex cursor-pointer items-center gap-1.5 rounded-full p-0.5 pr-2 outline-none transition-colors hover:bg-muted focus-visible:ring-[3px] focus-visible:ring-ring/40"
+          className="flex min-h-11 cursor-pointer items-center gap-1.5 rounded-full p-0.5 pr-2 outline-none transition-colors hover:bg-muted focus-visible:ring-[3px] focus-visible:ring-ring/40"
         >
           {user.profileImageUrl ? (
             <img
@@ -81,6 +110,11 @@ const ProfileMenu = () => {
           </p>
         </DropdownMenuLabel>
         <DropdownMenuSeparator />
+        {(canInstall || showIosHint) && (
+          <DropdownMenuItem onSelect={handleInstall}>
+            <LuSmartphone aria-hidden="true" /> Install app
+          </DropdownMenuItem>
+        )}
         <DropdownMenuItem onSelect={handleLogout}>
           <LuLogOut aria-hidden="true" /> Log out
         </DropdownMenuItem>
@@ -94,10 +128,24 @@ const AppShell = ({ title, children }) => {
   const { user } = useContext(UserContext)
   const { addIncome } = useIncome()
   const { addExpense } = useExpense()
-  const [quickAdd, setQuickAdd] = useState(null) // 'income' | 'expense' | null
   const [refreshKey, setRefreshKey] = useState(0)
   const { pathname } = useLocation()
   const mainRef = useRef(null)
+  const online = useOnlineStatus()
+  const [searchParams, setSearchParams] = useSearchParams()
+
+  // App shortcuts / deep links: /dashboard?add=income opens the add dialog.
+  const [quickAdd, setQuickAdd] = useState(() => {
+    const add = searchParams.get('add')
+    return add === 'income' || add === 'expense' ? add : null // or null = closed
+  })
+  useEffect(() => {
+    // Drop the one-shot param so a refresh doesn't reopen the dialog.
+    if (searchParams.has('add')) setSearchParams({}, { replace: true })
+  }, [searchParams, setSearchParams])
+
+  // Coming back online: refetch whatever the page is showing.
+  const handleReconnect = useCallback(() => setRefreshKey((k) => k + 1), [])
 
   // Soft fade/slide between pages (skipped for reduced-motion users).
   useGSAP(
@@ -138,10 +186,10 @@ const AppShell = ({ title, children }) => {
 
   return (
     <ShellContext.Provider value={ctx}>
-      <div className="min-h-screen bg-background text-foreground">
-        <header className="sticky top-0 z-30 border-b border-border bg-background/85 backdrop-blur-md">
+      <div className="min-h-dvh bg-background text-foreground">
+        <header className="sticky top-0 z-30 border-b border-border bg-background/85 pt-[env(safe-area-inset-top)] backdrop-blur-md">
           <div className="mx-auto flex h-14 max-w-6xl items-center gap-3 px-4 sm:px-6">
-            <Link to="/dashboard" className="flex items-center gap-2">
+            <Link to="/dashboard" className="flex min-h-11 items-center gap-2">
               <img src={Logo} alt="" className="size-7 object-contain" />
               <span className="font-semibold tracking-tight">Budgee</span>
             </Link>
@@ -165,6 +213,7 @@ const AppShell = ({ title, children }) => {
             </div>
           </div>
         </header>
+        <OfflineBanner onReconnect={handleReconnect} />
 
         {user && (
           <main
@@ -173,6 +222,18 @@ const AppShell = ({ title, children }) => {
           >
             {children}
           </main>
+        )}
+        {!user && !online && (
+          <EmptyState
+            icon={LuWifiOff}
+            title="You're offline"
+            text="Budgee needs a connection to load your data. It'll pick up again as soon as you're back online."
+            action={
+              <Button size="sm" onClick={() => window.location.reload()}>
+                Try again
+              </Button>
+            }
+          />
         )}
         <DashboardDock />
 

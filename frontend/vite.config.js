@@ -10,17 +10,23 @@ export default defineConfig({
     react(),
     tailwindcss(),
     VitePWA({
-      registerType: 'autoUpdate',
+      // We register the SW ourselves (src/shared/pwa) so we can show an
+      // "update available" prompt instead of silently swapping versions.
+      registerType: 'prompt',
+      injectRegister: false,
       includeAssets: ['favicon/*.png', 'favicon/favicon.ico'],
       manifest: {
+        id: '/',
         name: 'Budgee - Personal Budget Manager',
         short_name: 'Budgee',
         description:
           'Track income and expenses, and see where your money goes.',
-        start_url: '/',
+        lang: 'en-IN',
+        start_url: '/dashboard',
         scope: '/',
         display: 'standalone',
-        orientation: 'portrait',
+        orientation: 'any',
+        categories: ['finance', 'productivity'],
         theme_color: '#f5f7f5',
         background_color: '#f5f7f5',
         icons: [
@@ -28,17 +34,55 @@ export default defineConfig({
             src: '/favicon/android-chrome-192x192.png',
             sizes: '192x192',
             type: 'image/png',
+            purpose: 'any',
           },
           {
             src: '/favicon/android-chrome-512x512.png',
             sizes: '512x512',
             type: 'image/png',
+            purpose: 'any',
           },
           {
-            src: '/favicon/android-chrome-512x512.png',
+            // Logo inset to the safe zone so launchers can crop it to any shape.
+            src: '/favicon/maskable-512x512.png',
             sizes: '512x512',
             type: 'image/png',
             purpose: 'maskable',
+          },
+        ],
+        // Long-press the home-screen icon for these (Android / desktop).
+        shortcuts: [
+          {
+            name: 'Add expense',
+            url: '/dashboard?add=expense',
+            icons: [
+              { src: '/favicon/android-chrome-192x192.png', sizes: '192x192' },
+            ],
+          },
+          {
+            name: 'Add income',
+            url: '/dashboard?add=income',
+            icons: [
+              { src: '/favicon/android-chrome-192x192.png', sizes: '192x192' },
+            ],
+          },
+          { name: 'Income', url: '/income' },
+          { name: 'Expenses', url: '/expense' },
+        ],
+        screenshots: [
+          {
+            src: '/screenshots/mobile.png',
+            sizes: '540x960',
+            type: 'image/png',
+            form_factor: 'narrow',
+            label: 'Overview with balance, spending and recent activity',
+          },
+          {
+            src: '/screenshots/desktop.png',
+            sizes: '1280x720',
+            type: 'image/png',
+            form_factor: 'wide',
+            label: 'Budgee dashboard on desktop',
           },
         ],
       },
@@ -47,7 +91,20 @@ export default defineConfig({
         navigateFallback: '/index.html',
         navigateFallbackDenylist: [/^\/api\//],
         globPatterns: ['**/*.{js,css,html,png,webp,ico,svg,woff2}'],
+        globIgnores: ['screenshots/**'],
         cleanupOutdatedCaches: true,
+        runtimeCaching: [
+          {
+            // Fonts are the only third-party assets; keep text styled offline.
+            urlPattern: /^https:\/\/fonts\.(googleapis|gstatic)\.com\/.*/i,
+            handler: 'StaleWhileRevalidate',
+            options: {
+              cacheName: 'google-fonts',
+              expiration: { maxEntries: 20, maxAgeSeconds: 60 * 60 * 24 * 365 },
+              cacheableResponse: { statuses: [0, 200] },
+            },
+          },
+        ],
       },
     }),
   ],

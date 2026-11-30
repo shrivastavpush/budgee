@@ -199,6 +199,26 @@
 }
 
 @layer base {
+  /* Touch: no grey tap flash, no double-tap-zoom delay on controls. */
+  html {
+    -webkit-tap-highlight-color: transparent;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  button,
+  a,
+  [role='tab'],
+  [role='radio'] {
+    touch-action: manipulation;
+  }
+
+  /* Installed app: behave like a native shell (no rubber-band bounce). */
+  @media (display-mode: standalone) {
+    body {
+      overscroll-behavior-y: none;
+    }
+  }
+
   /* DM Sans has no ₹ glyph; Inter's matches the weight and sits on the baseline. */
   .rupee {
     font-family: 'Inter', var(--font-family);
@@ -241,6 +261,7 @@
 }
 
 .theme-control-trigger {
+  /* min touch target on coarse pointers is applied below */
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -503,5 +524,17 @@ html[data-theme='dark'] .recharts-tooltip-wrapper .bg-white {
     transition-duration: 0.01ms !important;
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
+  }
+}
+
+@media (pointer: coarse) {
+  .theme-control-trigger {
+    min-height: 2.75rem;
+    min-width: 2.75rem;
+  }
+
+  .theme-mode-option,
+  .theme-accent-option {
+    min-height: 2.75rem;
   }
 }

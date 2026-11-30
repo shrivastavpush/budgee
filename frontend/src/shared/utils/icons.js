@@ -21,6 +21,8 @@ export {
   LuPalette,
   LuChevronDown,
   LuEye,
+  LuWifiOff,
+  LuSmartphone,
   LuEyeOff,
   LuCheck,
   LuCalendarDays,
