@@ -3,7 +3,6 @@ import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { ScrollToPlugin } from 'gsap/ScrollToPlugin'
-import { SplitText } from 'gsap/SplitText'
 import { useGSAP } from '@gsap/react'
 import {
   LuArrowRight,
@@ -25,7 +24,7 @@ import {
   TransactionsMock,
 } from '../components/Mocks'
 
-gsap.registerPlugin(ScrollTrigger, ScrollToPlugin, SplitText, useGSAP)
+gsap.registerPlugin(ScrollTrigger, ScrollToPlugin, useGSAP)
 
 const navLinks = [
   { href: '#features', label: 'Features' },
@@ -127,23 +126,16 @@ const Landing = () => {
 
       const mm = gsap.matchMedia()
       mm.add('(prefers-reduced-motion: no-preference)', () => {
-        const split = SplitText.create('[data-split]', {
-          type: 'words',
-          mask: 'words',
-        })
+        // The h1 is the LCP element: keep it visible from first paint
+        // (animating it in delayed LCP by >1s on mobile).
         gsap
           .timeline({ defaults: { ease: 'power3.out' } })
-          .from(split.words, {
-            yPercent: 110,
-            duration: 0.8,
-            stagger: 0.07,
-            ease: 'expo.out',
+          .from('[data-hero-sub] > *', {
+            y: 16,
+            opacity: 0,
+            duration: 0.6,
+            stagger: 0.08,
           })
-          .from(
-            '[data-hero-sub] > *',
-            { y: 16, opacity: 0, duration: 0.6, stagger: 0.08 },
-            '-=0.4'
-          )
           .from(
             '[data-hero-mock]',
             { y: 32, opacity: 0, duration: 0.8 },
@@ -275,12 +267,8 @@ const Landing = () => {
           <div className="mx-auto grid max-w-6xl items-center gap-12 px-4 py-16 sm:px-6 lg:grid-cols-[1.1fr_0.9fr] lg:py-24">
             <div>
               <h1 className="text-4xl font-semibold leading-[1.1] tracking-tight sm:text-5xl lg:text-6xl">
-                <span data-split className="block">
-                  Know where
-                </span>
-                <span data-split className="block">
-                  your money goes.
-                </span>
+                <span className="block">Know where</span>
+                <span className="block">your money goes.</span>
               </h1>
               <div data-hero-sub>
                 <p className="mt-5 max-w-lg text-base leading-7 text-[var(--text-secondary)] sm:text-lg">

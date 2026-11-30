@@ -12,11 +12,34 @@ const apiProxy = {
   },
 }
 
+// Preload the main text font so the first paint uses it (no late font swap).
+const preloadFonts = () => ({
+  name: 'preload-fonts',
+  transformIndexHtml: {
+    order: 'post',
+    handler: (_html, ctx) =>
+      Object.keys(ctx.bundle ?? {})
+        .filter((f) => /dm-sans-latin-wght-normal.*\.woff2$/.test(f))
+        .map((f) => ({
+          tag: 'link',
+          attrs: {
+            rel: 'preload',
+            as: 'font',
+            type: 'font/woff2',
+            href: `/${f}`,
+            crossorigin: '',
+          },
+          injectTo: 'head',
+        })),
+  },
+})
+
 // https://vite.dev/config/
 export default defineConfig({
   plugins: [
     react(),
     tailwindcss(),
+    preloadFonts(),
     VitePWA({
       // We register the SW ourselves (src/shared/pwa) so we can show an
       // "update available" prompt instead of silently swapping versions.

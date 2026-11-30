@@ -79,7 +79,9 @@ const ProfileMenu = () => {
     toast.success('Logged out successfully')
   }
 
-  if (!user) return null
+  // Reserve the avatar's space so the header doesn't shift when the user loads.
+  if (!user)
+    return <div className="h-11 w-[4.25rem] shrink-0" aria-hidden="true" />
 
   return (
     <DropdownMenu>
@@ -225,7 +227,11 @@ const AppShell = () => {
             )}
 
             <div className="ml-auto flex items-center gap-2">
-              <Button size="sm" onClick={() => openQuickAdd()}>
+              <Button
+                size="sm"
+                aria-label="Add transaction"
+                onClick={() => openQuickAdd()}
+              >
                 <LuPlus aria-hidden="true" />
                 <span className="hidden sm:inline">Add transaction</span>
               </Button>
@@ -237,14 +243,18 @@ const AppShell = () => {
         </header>
         <OfflineBanner onReconnect={handleReconnect} />
 
-        {user && (
+        {(user || online) && (
           <main
             ref={mainRef}
             className="mx-auto max-w-6xl px-4 pt-6 pb-[calc(8rem+env(safe-area-inset-bottom))] sm:px-6 sm:pt-8"
           >
-            <Suspense fallback={<PageSkeleton />}>
-              <Outlet />
-            </Suspense>
+            {user ? (
+              <Suspense fallback={<PageSkeleton />}>
+                <Outlet />
+              </Suspense>
+            ) : (
+              <PageSkeleton />
+            )}
           </main>
         )}
         {!user && !online && (

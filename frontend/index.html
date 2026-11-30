@@ -48,7 +48,24 @@
   </head>
 
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <!-- Instant first paint; replaced when React mounts. -->
+      <div
+        style="
+          display: flex;
+          min-height: 100dvh;
+          align-items: center;
+          justify-content: center;
+          font:
+            600 1.25rem system-ui,
+            sans-serif;
+          letter-spacing: -0.02em;
+          color: #6b7280;
+        "
+      >
+        Budgee
+      </div>
+    </div>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>

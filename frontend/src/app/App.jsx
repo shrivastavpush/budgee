@@ -9,7 +9,7 @@ import {
 import UserProvider from '../features/auth/context/UserContext'
 import { UserContext } from '../features/auth/context/UserContextValue'
 import axiosInstance, { bootstrapSession } from '../shared/utils/axiosInstance'
-import { hasToken, setToken } from '../shared/utils/tokenStore'
+import { hasSessionHint, hasToken, setToken } from '../shared/utils/tokenStore'
 import { API_PATHS } from '../shared/utils/apiPaths'
 import { Toaster } from 'react-hot-toast'
 import AppShell from './shell/AppShell'
@@ -17,11 +17,29 @@ import ErrorBoundary from './ErrorBoundary'
 import { ThemeProvider } from '../features/theme/context/ThemeProvider'
 import { PrivacyProvider } from '../shared/privacy/PrivacyProvider'
 
-const Landing = lazy(() => import('../features/landing/pages/Landing'))
-const Home = lazy(() => import('../features/dashboard/pages/Home'))
-const Income = lazy(() => import('../features/income/pages/Income'))
-const Expense = lazy(() => import('../features/expense/pages/Expense'))
-const Recurring = lazy(() => import('../features/recurring/pages/Recurring'))
+const pages = {
+  Landing: () => import('../features/landing/pages/Landing'),
+  Home: () => import('../features/dashboard/pages/Home'),
+  Income: () => import('../features/income/pages/Income'),
+  Expense: () => import('../features/expense/pages/Expense'),
+  Recurring: () => import('../features/recurring/pages/Recurring'),
+}
+const Landing = lazy(pages.Landing)
+const Home = lazy(pages.Home)
+const Income = lazy(pages.Income)
+const Expense = lazy(pages.Expense)
+const Recurring = lazy(pages.Recurring)
+
+// Start downloading the current page's chunk now, in parallel with the session
+// refresh, instead of after it (avoids a request waterfall on cold loads).
+const PRELOAD = {
+  '/dashboard': pages.Home,
+  '/income': pages.Income,
+  '/expense': pages.Expense,
+  '/recurring': pages.Recurring,
+}
+if (hasToken() || hasSessionHint()) PRELOAD[location.pathname]?.()
+else if (['/', '/login', '/signup'].includes(location.pathname)) pages.Landing()
 
 const PrivateRoute = ({ children }) => {
   return hasToken() ? children : <Navigate to="/login" replace />
