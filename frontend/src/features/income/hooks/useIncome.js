@@ -30,6 +30,9 @@ export const useIncome = () => {
     editIncome: t.edit,
     deleteIncome: t.remove,
     downloadIncomeReport: t.downloadReport,
-    applyRange: t.applyRange,
+    filters: t.filters,
+    summary: t.summary,
+    applyFilters: t.applyFilters,
+    clearFilters: t.clearFilters,
   }
 }

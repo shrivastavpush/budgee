@@ -45,6 +45,16 @@ const rangeBound = z
   .refine((v) => !Number.isNaN(new Date(v).getTime()), 'Invalid date range')
   .optional()
 
+const money = (label) =>
+  z.coerce
+    .number({ error: `${label} must be a number` })
+    .min(0, `${label} must be 0 or more`)
+    .max(1e12, `${label} is too large`)
+    .transform((n) => toCents(n) ?? 0)
+    .optional()
+
+const SORT_KEYS = ['newest', 'oldest', 'highest', 'lowest']
+
 const listQuery = z.object({
   page: z.coerce.number().int().min(1).default(1),
   limit: z.coerce
@@ -55,6 +65,11 @@ const listQuery = z.object({
     .transform((n) => Math.min(n, MAX_LIMIT)),
   from: rangeBound,
   to: rangeBound,
+  // Search the name (source/category), literal and case-insensitive.
+  q: z.string().trim().max(100, 'Search is too long').optional(),
+  min: money('Minimum amount'),
+  max: money('Maximum amount'),
+  sort: z.enum(SORT_KEYS, { error: 'Invalid sort' }).default('newest'),
 })
 
 const exportQuery = z.object({ from: rangeBound, to: rangeBound })

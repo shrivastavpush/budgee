@@ -1,7 +1,11 @@
 const xlsx = require('xlsx')
 const mongoose = require('mongoose')
 const sanitize = require('mongo-sanitize')
-const { parseTransactionDate } = require('./transaction.query')
+const {
+  parseTransactionDate,
+  escapeRegex,
+  SORTS,
+} = require('./transaction.query')
 const {
   fromCents,
   serializeTransaction,
@@ -49,13 +53,34 @@ module.exports = ({ Model, field, label, entity }) => {
       if (!range) return res.status(400).json({ message: 'Invalid date range' })
       const filter = { userId: { $eq: userId } }
       if (Object.keys(range).length) filter.date = range
-      const [data, total] = await Promise.all([
+      // q is escaped, so it can only ever match literally (no regex injection).
+      if (query.q) {
+        filter[field] = { $regex: escapeRegex(query.q), $options: 'i' }
+      }
+      if (query.min !== undefined || query.max !== undefined) {
+        filter.amountCents = {}
+        if (query.min !== undefined) filter.amountCents.$gte = query.min
+        if (query.max !== undefined) filter.amountCents.$lte = query.max
+        if (
+          filter.amountCents.$gte !== undefined &&
+          filter.amountCents.$lte !== undefined &&
+          filter.amountCents.$gte > filter.amountCents.$lte
+        ) {
+          return res.status(400).json({ message: 'Invalid amount range' })
+        }
+      }
+      const [data, total, sums] = await Promise.all([
         Model.find(filter)
-          .sort({ date: -1, _id: -1 })
+          .sort(SORTS[query.sort])
           .skip(skip)
           .limit(limit)
           .lean(),
         Model.countDocuments(filter),
+        // Total of everything matching the filters (not just this page).
+        Model.aggregate([
+          { $match: filter },
+          { $group: { _id: null, cents: { $sum: '$amountCents' } } },
+        ]),
       ])
       res.json({
         data: data.map(serializeTransaction),
@@ -65,6 +90,7 @@ module.exports = ({ Model, field, label, entity }) => {
           limit,
           pages: Math.max(Math.ceil(total / limit), 1),
         },
+        summary: { totalAmount: fromCents(sums[0]?.cents) },
       })
     } catch (e) {
       next(e)

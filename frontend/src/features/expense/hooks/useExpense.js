@@ -30,6 +30,9 @@ export const useExpense = () => {
     editExpense: t.edit,
     deleteExpense: t.remove,
     downloadExpenseReport: t.downloadReport,
-    applyRange: t.applyRange,
+    filters: t.filters,
+    summary: t.summary,
+    applyFilters: t.applyFilters,
+    clearFilters: t.clearFilters,
   }
 }

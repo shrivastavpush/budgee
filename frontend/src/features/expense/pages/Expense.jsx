@@ -16,7 +16,10 @@ const ExpenseView = () => {
     editExpense,
     deleteExpense,
     downloadExpenseReport,
-    applyRange,
+    filters,
+    summary,
+    applyFilters,
+    clearFilters,
     pagination,
     overview,
     fetchExpenseOverview,
@@ -75,7 +78,10 @@ const ExpenseView = () => {
         onEdit={setEditing}
         onDelete={setDeletingId}
         onDownload={downloadExpenseReport}
-        onFilter={applyRange}
+        filters={filters}
+        summary={summary}
+        onFilters={applyFilters}
+        onClearFilters={clearFilters}
         chartTitle="Spending trend"
         chartDescription="Daily totals, last 30 days"
         emptyTitle="No expenses yet"

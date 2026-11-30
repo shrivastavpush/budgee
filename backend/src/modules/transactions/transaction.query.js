@@ -6,6 +6,18 @@ const parseTransactionDate = (date) => {
   return value
 }
 
+// Escape user text for use inside a RegExp (search must match literally).
+const escapeRegex = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+
+const SORTS = {
+  newest: { date: -1, _id: -1 },
+  oldest: { date: 1, _id: 1 },
+  highest: { amountCents: -1, _id: -1 },
+  lowest: { amountCents: 1, _id: 1 },
+}
+
 module.exports = {
   parseTransactionDate,
+  escapeRegex,
+  SORTS,
 }

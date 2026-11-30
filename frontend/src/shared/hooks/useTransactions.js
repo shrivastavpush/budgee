@@ -19,8 +19,10 @@ export const useTransactions = ({
   const [loading, setLoading] = useState(false)
   const [pagination, setPagination] = useState(null)
   const [overview, setOverview] = useState([])
+  const [summary, setSummary] = useState(null) // totals for the current filters
+  const [filters, setFilters] = useState({}) // { from, to, q, min, max, sort }
   const pageRef = useRef(1)
-  const rangeRef = useRef({}) // custom { from, to } filter for the list
+  const filtersRef = useRef({}) // same as `filters`, readable inside callbacks
   const listReqRef = useRef(0) // ignore out-of-order list responses
   const overviewReqRef = useRef(0)
 
@@ -35,7 +37,7 @@ export const useTransactions = ({
       try {
         const get = (page) =>
           axiosInstance.get(paths.list, {
-            params: { page, limit: PAGE_SIZE, ...rangeRef.current },
+            params: { page, limit: PAGE_SIZE, ...filtersRef.current },
           })
         let response = await get(nextPage)
         let data = response.data?.data || []
@@ -50,6 +52,7 @@ export const useTransactions = ({
         if (reqId !== listReqRef.current) return
         setItems(data)
         setPagination(response.data?.pagination ?? null)
+        setSummary(response.data?.summary ?? null)
         pageRef.current = response.data?.pagination?.page || currentPage
       } catch (error) {
         if (reqId !== listReqRef.current) return
@@ -167,11 +170,20 @@ export const useTransactions = ({
     }
   }
 
-  const applyRange = ({ from, to } = {}) => {
-    rangeRef.current = {
-      ...(from && { from }),
-      ...(to && { to }),
+  // Merge a partial filter set (empty values clear a key) and reload page 1.
+  const applyFilters = (patch = {}) => {
+    const next = { ...filtersRef.current, ...patch }
+    for (const key of Object.keys(next)) {
+      if (next[key] === '' || next[key] == null) delete next[key]
     }
+    filtersRef.current = next
+    setFilters(next)
+    return fetchDetails(1)
+  }
+
+  const clearFilters = () => {
+    filtersRef.current = {}
+    setFilters({})
     return fetchDetails(1)
   }
 
@@ -193,6 +205,9 @@ export const useTransactions = ({
     edit,
     remove,
     downloadReport,
-    applyRange,
+    filters,
+    summary,
+    applyFilters,
+    clearFilters,
   }
 }

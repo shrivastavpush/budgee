@@ -81,6 +81,18 @@ test('transactions: invalid payloads get field-specific 400s', async () => {
   assert.equal(e.json.message, 'Category is required')
 })
 
+test('queries: bad search filters and sort are rejected', async () => {
+  for (const qs of [
+    'sort=random',
+    'min=-5',
+    'max=abc',
+    'q=' + 'x'.repeat(101),
+  ]) {
+    const r = await call('GET', `/api/v1/income/get?${qs}`, { auth: true })
+    assert.equal(r.status, 400, qs)
+  }
+})
+
 test('queries: junk pagination and ranges are rejected', async () => {
   assert.equal(
     (await call('GET', '/api/v1/income/get?page=abc', { auth: true })).status,
@@ -96,4 +108,19 @@ test('queries: junk pagination and ranges are rejected', async () => {
       .status,
     400
   )
+})
+
+test('budgets: auth first, then field-specific validation', async () => {
+  assert.equal((await call('GET', '/api/v1/budget')).status, 401)
+  const bad = await call('PUT', '/api/v1/budget', {
+    body: { category: 'Food', limit: 0 },
+    auth: true,
+  })
+  assert.equal(bad.status, 400)
+  assert.equal(bad.json.message, 'Limit must be a number greater than 0')
+  const noCat = await call('PUT', '/api/v1/budget', {
+    body: { limit: 100 },
+    auth: true,
+  })
+  assert.equal(noCat.json.message, 'Category is required')
 })

@@ -63,6 +63,8 @@ Budgee is a comprehensive personal finance management application designed to he
   - 30-day spending chart with week-over-week change
   - Top spending categories and income sources
   - Recent activity feed
+- 🔎 **Search and filters** on Income and Expense: text search, amount range, date range, sort, with a running total for whatever matches
+- 🎯 **Monthly budgets**: set a limit per category and see this month's progress on the dashboard (green, amber at 80%, red when over); limits reset on the 1st in your own timezone
 - ➕ **Quick add**: one dialog for income and expenses (type switch, amount first, quick-pick categories and dates)
 - 🎨 **Theming**: light / dark / auto, "Midnight" dark style, nine accent colours
 - 📥 **Data Export**
@@ -198,25 +200,33 @@ All routes are under `/api/v1` and, except register, login, refresh and logout, 
 
 ### Income Endpoints
 
-| Method | Endpoint                       | Description                                                          |
-| ------ | ------------------------------ | -------------------------------------------------------------------- |
-| POST   | `/api/v1/income/add`           | Add new income                                                       |
-| GET    | `/api/v1/income/get`           | List income entries (`?page=&limit=`, default 20, max 100)           |
-| GET    | `/api/v1/income/overview`      | Daily totals for charts (`?days=`, default 30, max 365)              |
-| PATCH  | `/api/v1/income/:id`           | Update income entry                                                  |
-| DELETE | `/api/v1/income/:id`           | Delete income entry                                                  |
-| GET    | `/api/v1/income/downloadexcel` | Download income as Excel (optional `?from=YYYY-MM-DD&to=YYYY-MM-DD`) |
+| Method | Endpoint                       | Description                                                                                                                                                                          |
+| ------ | ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| POST   | `/api/v1/income/add`           | Add new income                                                                                                                                                                       |
+| GET    | `/api/v1/income/get`           | List income entries (`?page=&limit=`, default 20, max 100; filters `q`, `min`, `max`, `from`, `to`, `sort=newest\|oldest\|highest\|lowest`; response includes `summary.totalAmount`) |
+| GET    | `/api/v1/income/overview`      | Daily totals for charts (`?days=`, default 30, max 365)                                                                                                                              |
+| PATCH  | `/api/v1/income/:id`           | Update income entry                                                                                                                                                                  |
+| DELETE | `/api/v1/income/:id`           | Delete income entry                                                                                                                                                                  |
+| GET    | `/api/v1/income/downloadexcel` | Download income as Excel (optional `?from=YYYY-MM-DD&to=YYYY-MM-DD`)                                                                                                                 |
 
 ### Expense Endpoints
 
 | Method | Endpoint                        | Description                                                            |
 | ------ | ------------------------------- | ---------------------------------------------------------------------- |
 | POST   | `/api/v1/expense/add`           | Add new expense                                                        |
-| GET    | `/api/v1/expense/get`           | List expense entries (`?page=&limit=`, default 20, max 100)            |
+| GET    | `/api/v1/expense/get`           | List expense entries (same query filters as income)                    |
 | GET    | `/api/v1/expense/overview`      | Daily totals for charts (`?days=`, default 30, max 365)                |
 | PATCH  | `/api/v1/expense/:id`           | Update expense entry                                                   |
 | DELETE | `/api/v1/expense/:id`           | Delete expense entry                                                   |
 | GET    | `/api/v1/expense/downloadexcel` | Download expenses as Excel (optional `?from=YYYY-MM-DD&to=YYYY-MM-DD`) |
+
+### Budget Endpoints
+
+| Method | Endpoint             | Description                                                              |
+| ------ | -------------------- | ------------------------------------------------------------------------ |
+| GET    | `/api/v1/budget`     | Budgets with this month's spend per category (`?tz=` IANA zone)          |
+| PUT    | `/api/v1/budget`     | Create or update the limit for a category `{ category, limit }` (rupees) |
+| DELETE | `/api/v1/budget/:id` | Remove a budget                                                          |
 
 ### Other Endpoints
 

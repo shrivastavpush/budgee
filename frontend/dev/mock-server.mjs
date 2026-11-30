@@ -43,6 +43,13 @@ const incomes = [
   date: iso(d),
 }))
 
+// In-memory budgets (monthly category limits).
+const budgets = [
+  { id: 'b1', category: 'Groceries', limit: 6000 },
+  { id: 'b2', category: 'Food', limit: 1500 },
+  { id: 'b3', category: 'Entertainment', limit: 3000 },
+]
+
 const user = {
   _id: 'u1',
   fullName: 'Demo User',
@@ -104,7 +111,29 @@ const collection = (name, list, label) => ({
   [`GET /api/v1/${name}/get`]: ({ query }) => {
     const page = Math.max(1, Number(query.get('page')) || 1)
     const limit = Math.max(1, Number(query.get('limit')) || 20)
-    const sorted = [...list].sort(byDate)
+    // Same filters/sorts as the real API: q (name), min/max (rupees), from/to, sort.
+    const q = (query.get('q') || '').trim().toLowerCase()
+    const min = query.get('min') === null ? null : Number(query.get('min'))
+    const max = query.get('max') === null ? null : Number(query.get('max'))
+    const from = query.get('from') ? new Date(query.get('from')) : null
+    const to = query.get('to')
+      ? new Date(`${query.get('to')}T23:59:59.999Z`)
+      : null
+    const matches = list.filter(
+      (t) =>
+        (!q || String(t[label]).toLowerCase().includes(q)) &&
+        (min === null || t.amount >= min) &&
+        (max === null || t.amount <= max) &&
+        (!from || new Date(t.date) >= from) &&
+        (!to || new Date(t.date) <= to)
+    )
+    const sorts = {
+      newest: byDate,
+      oldest: (a, b) => -byDate(a, b),
+      highest: (a, b) => b.amount - a.amount,
+      lowest: (a, b) => a.amount - b.amount,
+    }
+    const sorted = [...matches].sort(sorts[query.get('sort')] || byDate)
     return {
       data: sorted.slice((page - 1) * limit, page * limit),
       pagination: {
@@ -112,6 +141,7 @@ const collection = (name, list, label) => ({
         pages: Math.max(1, Math.ceil(sorted.length / limit)),
         total: sorted.length,
       },
+      summary: { totalAmount: sum(matches) },
     }
   },
   [`GET /api/v1/${name}/overview`]: ({ query }) =>
@@ -168,10 +198,55 @@ const routes = {
   },
   ...collection('income', incomes, 'source'),
   ...collection('expense', expenses, 'category'),
+  'GET /api/v1/budget': ({ query }) => {
+    const tz = query.get('tz') || 'UTC'
+    const monthOf = (iso) => {
+      try {
+        return new Date(iso)
+          .toLocaleDateString('en-CA', { timeZone: tz })
+          .slice(0, 7)
+      } catch {
+        return dayKey(iso).slice(0, 7)
+      }
+    }
+    const month = monthOf(new Date().toISOString())
+    return {
+      month,
+      budgets: budgets.map((b) => ({
+        id: b.id,
+        category: b.category,
+        limit: b.limit,
+        spent: sum(
+          expenses.filter(
+            (t) =>
+              monthOf(t.date) === month &&
+              t.category.toLowerCase() === b.category.toLowerCase()
+          )
+        ),
+      })),
+    }
+  },
+  'PUT /api/v1/budget': ({ body }) => {
+    const category = String(body.category || '').trim()
+    const limit = Number(body.limit)
+    const found = budgets.find(
+      (b) => b.category.toLowerCase() === category.toLowerCase()
+    )
+    if (found) found.limit = limit
+    else budgets.push({ id: `b${seq++}`, category, limit })
+    return { ok: true }
+  },
 }
 
 // PUT/DELETE /api/v1/{income|expense}/:id
 const mutate = (method, url, body) => {
+  const bm = url.match(/^\/api\/v1\/budget\/([^/]+)$/)
+  if (bm && method === 'DELETE') {
+    const i = budgets.findIndex((b) => b.id === bm[1])
+    if (i < 0) return { status: 404, data: { message: 'Not found' } }
+    budgets.splice(i, 1)
+    return { status: 200, data: { message: 'ok' } }
+  }
   const m = url.match(/^\/api\/v1\/(income|expense)\/([^/]+)$/)
   if (!m) return undefined
   const list = m[1] === 'income' ? incomes : expenses

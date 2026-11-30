@@ -35,6 +35,8 @@ import {
   withShare,
 } from '../utils'
 import Breakdown from '../components/Breakdown'
+import BudgetsCard from '../../budget/components/BudgetsCard'
+import { useBudgets } from '../../budget/hooks/useBudgets'
 
 const DashboardSkeleton = () => (
   <div className="space-y-4">
@@ -59,10 +61,18 @@ const Overview = () => {
   const { hidden } = usePrivacy()
   const { dashboardData: data, loading, fetchDashboardData } = useDashboard()
   const root = useRef(null)
+  const {
+    budgets,
+    loading: budgetsLoading,
+    fetchBudgets,
+    saveBudget,
+    removeBudget,
+  } = useBudgets()
 
   useEffect(() => {
     fetchDashboardData()
-  }, [fetchDashboardData, refreshKey])
+    fetchBudgets()
+  }, [fetchDashboardData, fetchBudgets, refreshKey])
 
   // Prefer the server's whole-window aggregates; the 10-row transaction list is
   // only a fallback (older API) and would under-count.
@@ -278,6 +288,14 @@ const Overview = () => {
               barClass="bg-[var(--expense-color)]"
             />
           </section>
+
+          <BudgetsCard
+            budgets={budgets}
+            loading={budgetsLoading}
+            suggestions={(expenseWindow?.breakdown ?? []).map((b) => b.name)}
+            onSave={saveBudget}
+            onRemove={removeBudget}
+          />
 
           <section className="grid gap-4 lg:grid-cols-3">
             <Card data-card className="overflow-hidden lg:col-span-2">

@@ -10,4 +10,12 @@ const safeTimeZone = (tz) => {
   }
 }
 
-module.exports = { safeTimeZone }
+// "YYYY-MM" of `now` as seen in `timeZone` (budgets reset on the user's 1st).
+const monthKey = (timeZone, now = new Date()) =>
+  new Intl.DateTimeFormat('en-CA', {
+    timeZone,
+    year: 'numeric',
+    month: '2-digit',
+  }).format(now)
+
+module.exports = { safeTimeZone, monthKey }

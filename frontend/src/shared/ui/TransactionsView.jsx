@@ -1,9 +1,11 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import {
   LuCalendarDays,
   LuDownload,
   LuListOrdered,
   LuPlus,
+  LuSearch,
+  LuX,
 } from '@/shared/utils/icons'
 import { prepareOverviewData } from '@/shared/utils/helper'
 import Money from './Money'
@@ -79,7 +81,7 @@ const RangePopover = ({ onDownload, onFilter, disabled }) => {
             disabled={!active}
             onClick={() => {
               setRange({ from: '', to: '' })
-              onFilter({})
+              onFilter({ from: '', to: '' })
             }}
           >
             Clear
@@ -98,6 +100,127 @@ const RangePopover = ({ onDownload, onFilter, disabled }) => {
   )
 }
 
+const SORTS = [
+  { value: 'newest', label: 'Newest first' },
+  { value: 'oldest', label: 'Oldest first' },
+  { value: 'highest', label: 'Highest amount' },
+  { value: 'lowest', label: 'Lowest amount' },
+]
+
+// Search, amount range and sort for the list. Typing is debounced so each
+// keystroke doesn't hit the API.
+const FilterBar = ({ filters, onFilters, onClear, kind, activeCount }) => {
+  const [text, setText] = useState(filters.q || '')
+  const [amount, setAmount] = useState({
+    min: filters.min ?? '',
+    max: filters.max ?? '',
+  })
+
+  useEffect(() => {
+    if (text === (filters.q || '')) return
+    const id = setTimeout(() => onFilters({ q: text.trim() }), 300)
+    return () => clearTimeout(id)
+    // onFilters changes identity every render; only the typed text should retrigger
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [text])
+
+  const amountActive = Boolean(filters.min || filters.max)
+
+  return (
+    <div className="flex flex-wrap items-center gap-2 px-5 pb-3">
+      <div className="relative min-w-48 flex-1">
+        <LuSearch
+          aria-hidden="true"
+          className="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-muted-foreground"
+        />
+        <Input
+          type="search"
+          aria-label={`Search ${kind}`}
+          placeholder={`Search ${kind}…`}
+          className="h-10 pl-10"
+          value={text}
+          onChange={(e) => setText(e.target.value)}
+        />
+      </div>
+
+      <select
+        aria-label="Sort"
+        value={filters.sort || 'newest'}
+        onChange={(e) => onFilters({ sort: e.target.value })}
+        className="h-10 cursor-pointer rounded-xl border border-border bg-muted px-3 text-base outline-none focus-visible:ring-[3px] focus-visible:ring-ring/30 sm:text-sm"
+      >
+        {SORTS.map((s) => (
+          <option key={s.value} value={s.value}>
+            {s.label}
+          </option>
+        ))}
+      </select>
+
+      <Popover>
+        <PopoverTrigger asChild>
+          <Button variant={amountActive ? 'default' : 'outline'} size="sm">
+            Amount
+          </Button>
+        </PopoverTrigger>
+        <PopoverContent>
+          <p className="text-sm font-semibold">Amount range (₹)</p>
+          <div className="mt-3 grid grid-cols-2 gap-3">
+            <div className="space-y-1.5">
+              <Label htmlFor="amount-min">Min</Label>
+              <Input
+                id="amount-min"
+                type="number"
+                inputMode="decimal"
+                min="0"
+                className="h-9 px-2"
+                value={amount.min}
+                onChange={(e) => setAmount({ ...amount, min: e.target.value })}
+              />
+            </div>
+            <div className="space-y-1.5">
+              <Label htmlFor="amount-max">Max</Label>
+              <Input
+                id="amount-max"
+                type="number"
+                inputMode="decimal"
+                min="0"
+                className="h-9 px-2"
+                value={amount.max}
+                onChange={(e) => setAmount({ ...amount, max: e.target.value })}
+              />
+            </div>
+          </div>
+          <div className="mt-4 flex gap-2">
+            <Button
+              size="sm"
+              className="flex-1"
+              onClick={() => onFilters({ min: amount.min, max: amount.max })}
+            >
+              Apply
+            </Button>
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={() => {
+                setAmount({ min: '', max: '' })
+                onFilters({ min: '', max: '' })
+              }}
+            >
+              Reset
+            </Button>
+          </div>
+        </PopoverContent>
+      </Popover>
+
+      {activeCount > 0 && (
+        <Button variant="ghost" size="sm" onClick={onClear}>
+          <LuX aria-hidden="true" /> Clear filters
+        </Button>
+      )}
+    </div>
+  )
+}
+
 // Shared screen for the Income and Expense pages.
 const TransactionsView = ({
   title,
@@ -113,7 +236,10 @@ const TransactionsView = ({
   onEdit,
   onDelete,
   onDownload,
-  onFilter,
+  filters = {},
+  summary,
+  onFilters,
+  onClearFilters,
   chartTitle,
   chartDescription,
   emptyTitle,
@@ -132,6 +258,14 @@ const TransactionsView = ({
     [overview]
   )
   const initialLoad = loading && items.length === 0
+  const [clearCount, setClearCount] = useState(0) // remounts inputs on "Clear"
+  const activeCount = ['q', 'min', 'max', 'from', 'to'].filter(
+    (k) => filters[k]
+  ).length
+  const clearAll = () => {
+    setClearCount((n) => n + 1)
+    onClearFilters()
+  }
 
   return (
     <div className="space-y-6">
@@ -140,7 +274,11 @@ const TransactionsView = ({
         description={description}
         actions={
           <>
-            <RangePopover onDownload={onDownload} onFilter={onFilter} />
+            <RangePopover
+              key={`range-${clearCount}`}
+              onDownload={onDownload}
+              onFilter={onFilters}
+            />
             <Button size="sm" onClick={onAdd}>
               <LuPlus aria-hidden="true" /> Add {kind}
             </Button>
@@ -209,19 +347,47 @@ const TransactionsView = ({
           <CardHeader className="pb-3">
             <div>
               <CardTitle>All {kind}</CardTitle>
-              <CardDescription>Newest first</CardDescription>
+              <CardDescription>
+                {activeCount > 0 && summary ? (
+                  <>
+                    {pagination?.total ?? items.length} matching ·{' '}
+                    <Money value={summary.totalAmount} plain />
+                  </>
+                ) : (
+                  (SORTS.find((s) => s.value === (filters.sort || 'newest'))
+                    ?.label ?? 'Newest first')
+                )}
+              </CardDescription>
             </div>
           </CardHeader>
+          <FilterBar
+            key={`filters-${clearCount}`}
+            filters={filters}
+            onFilters={onFilters}
+            onClear={clearAll}
+            kind={kind}
+            activeCount={activeCount}
+          />
           <TransactionList
             items={items}
             onEdit={onEdit}
             onDelete={onDelete}
-            emptyTitle={emptyTitle}
-            emptyText={emptyText}
+            emptyTitle={activeCount > 0 ? 'No matches' : emptyTitle}
+            emptyText={
+              activeCount > 0
+                ? 'Nothing fits those filters. Try loosening them.'
+                : emptyText
+            }
             emptyAction={
-              <Button size="sm" onClick={onAdd}>
-                <LuPlus aria-hidden="true" /> Add {kind}
-              </Button>
+              activeCount > 0 ? (
+                <Button size="sm" variant="outline" onClick={clearAll}>
+                  Clear filters
+                </Button>
+              ) : (
+                <Button size="sm" onClick={onAdd}>
+                  <LuPlus aria-hidden="true" /> Add {kind}
+                </Button>
+              )
             }
           />
           {pagination?.pages > 1 && (

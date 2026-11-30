@@ -1,0 +1,166 @@
+import { useState } from 'react'
+import { LuPlus, LuTarget, LuTrash2, TbEdit } from '@/shared/utils/icons'
+import Money from '@/shared/ui/Money'
+import Modal from '@/shared/ui/Modal'
+import Private from '@/shared/privacy/Private'
+import EmptyState from '@/shared/ui/EmptyState'
+import { Button } from '@/shared/ui/primitives/button'
+import { Skeleton } from '@/shared/ui/primitives/skeleton'
+import {
+  Card,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from '@/shared/ui/primitives/card'
+import BudgetForm from './BudgetForm'
+
+const DEFAULT_SUGGESTIONS = ['Food', 'Groceries', 'Rent', 'Travel', 'Bills']
+
+// Bar colour by how much of the budget is used.
+const tone = (ratio) =>
+  ratio > 1
+    ? 'bg-[var(--expense-color)]'
+    : ratio >= 0.8
+      ? 'bg-[var(--warn-color)]'
+      : 'bg-primary'
+
+const monthLabel = () =>
+  new Date().toLocaleDateString('en-IN', { month: 'long', year: 'numeric' })
+
+const BudgetsCard = ({
+  budgets,
+  loading,
+  suggestions = [],
+  onSave,
+  onRemove,
+}) => {
+  const [dialog, setDialog] = useState(null) // null | { budget? }
+  const picks = [...new Set([...suggestions, ...DEFAULT_SUGGESTIONS])].filter(
+    (s) => !budgets.some((b) => b.category.toLowerCase() === s.toLowerCase())
+  )
+
+  const save = async (values) => {
+    if (await onSave(values)) setDialog(null)
+  }
+
+  return (
+    <Card data-card>
+      <CardHeader>
+        <div>
+          <CardTitle>Budgets</CardTitle>
+          <CardDescription>Monthly limits · {monthLabel()}</CardDescription>
+        </div>
+        {budgets.length > 0 && (
+          <Button size="sm" variant="outline" onClick={() => setDialog({})}>
+            <LuPlus aria-hidden="true" /> Add budget
+          </Button>
+        )}
+      </CardHeader>
+
+      {loading ? (
+        <div className="grid gap-4 p-5 sm:grid-cols-2 lg:grid-cols-3">
+          <Skeleton className="h-20" />
+          <Skeleton className="h-20" />
+          <Skeleton className="h-20" />
+        </div>
+      ) : budgets.length === 0 ? (
+        <EmptyState
+          icon={LuTarget}
+          title="Set a monthly budget"
+          text="Pick a category and a limit, and Budgee shows how much of it you've used this month."
+          action={
+            <Button size="sm" onClick={() => setDialog({})}>
+              <LuPlus aria-hidden="true" /> Set a budget
+            </Button>
+          }
+        />
+      ) : (
+        <ul className="grid gap-x-8 gap-y-5 p-5 sm:grid-cols-2 lg:grid-cols-3">
+          {budgets.map((b) => {
+            const ratio = b.limit ? b.spent / b.limit : 0
+            const left = b.limit - b.spent
+            return (
+              <li key={b.id} className="group">
+                <div className="flex items-center justify-between gap-2">
+                  <p className="truncate text-sm font-medium">{b.category}</p>
+                  <div className="flex items-center gap-0.5 [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-focus-within:opacity-100 [@media(hover:hover)]:group-hover:opacity-100">
+                    <button
+                      type="button"
+                      aria-label={`Edit ${b.category} budget`}
+                      onClick={() => setDialog({ budget: b })}
+                      className="rounded-lg p-1.5 text-muted-foreground hover:bg-muted hover:text-foreground pointer-coarse:p-2.5"
+                    >
+                      <TbEdit size={16} />
+                    </button>
+                    <button
+                      type="button"
+                      aria-label={`Remove ${b.category} budget`}
+                      onClick={() => onRemove(b.id)}
+                      className="rounded-lg p-1.5 text-muted-foreground hover:bg-[var(--expense-soft)] hover:text-[var(--expense-color)] pointer-coarse:p-2.5"
+                    >
+                      <LuTrash2 size={16} />
+                    </button>
+                  </div>
+                </div>
+                <p className="mt-0.5 text-xs text-muted-foreground">
+                  <Money value={b.spent} plain /> of{' '}
+                  <Money value={b.limit} plain />
+                </p>
+                <Private
+                  className="mt-2 h-2 overflow-hidden rounded-full bg-muted"
+                  role="progressbar"
+                  aria-valuemin={0}
+                  aria-valuemax={100}
+                  aria-valuenow={Math.min(Math.round(ratio * 100), 100)}
+                  aria-label={`${b.category} budget used`}
+                >
+                  <div
+                    className={`h-full rounded-full transition-[width] duration-500 ${tone(ratio)}`}
+                    style={{ width: `${Math.min(ratio * 100, 100)}%` }}
+                  />
+                </Private>
+                <p
+                  className={`mt-1.5 text-xs font-medium ${
+                    ratio > 1
+                      ? 'text-[var(--expense-color)]'
+                      : ratio >= 0.8
+                        ? 'text-[var(--warn-color)]'
+                        : 'text-muted-foreground'
+                  }`}
+                >
+                  {ratio > 1 ? (
+                    <>
+                      <Money value={-left} plain /> over
+                    </>
+                  ) : (
+                    <>
+                      <Money value={left} plain /> left
+                    </>
+                  )}
+                </p>
+              </li>
+            )
+          })}
+        </ul>
+      )}
+
+      <Modal
+        isOpen={dialog !== null}
+        onClose={() => setDialog(null)}
+        title={dialog?.budget ? 'Edit budget' : 'Set a budget'}
+        description="Limits reset on the 1st of every month."
+      >
+        {dialog && (
+          <BudgetForm
+            key={dialog.budget?.id ?? 'new'}
+            initial={dialog.budget}
+            suggestions={picks}
+            onSubmit={save}
+          />
+        )}
+      </Modal>
+    </Card>
+  )
+}
+
+export default BudgetsCard

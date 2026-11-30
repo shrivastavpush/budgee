@@ -81,7 +81,7 @@ test('operator objects cannot slip through any field', () => {
 })
 
 test('list query applies defaults, clamps limit, rejects junk', () => {
-  assert.deepEqual(listQuery.parse({}), { page: 1, limit: 20 })
+  assert.deepEqual(listQuery.parse({}), { page: 1, limit: 20, sort: 'newest' })
   assert.equal(listQuery.parse({ limit: '500' }).limit, 100)
   assert.equal(listQuery.parse({ page: '3', limit: '10' }).page, 3)
   assert.ok(first(listQuery, { page: '0' }))
@@ -110,4 +110,29 @@ test('overview query clamps days and defaults/guards the timezone', () => {
     'America/New_York'
   )
   assert.equal(overviewQuery.parse({ tz: 'Bogus/Zone' }).tz, 'UTC')
+})
+
+test('list query: search, amount range (rupees -> paise) and sort', () => {
+  const out = listQuery.parse({
+    q: '  rent ',
+    min: '10.5',
+    max: '2000',
+    sort: 'highest',
+  })
+  assert.equal(out.q, 'rent')
+  assert.equal(out.min, 1050)
+  assert.equal(out.max, 200000)
+  assert.equal(out.sort, 'highest')
+  assert.equal(listQuery.parse({ min: '0' }).min, 0)
+})
+
+test('list query rejects bad search/amount/sort values', () => {
+  assert.equal(first(listQuery, { q: 'x'.repeat(101) }), 'Search is too long')
+  assert.equal(
+    first(listQuery, { min: '-1' }),
+    'Minimum amount must be 0 or more'
+  )
+  assert.ok(first(listQuery, { max: 'abc' }))
+  assert.equal(first(listQuery, { sort: 'random' }), 'Invalid sort')
+  assert.ok(first(listQuery, { q: { $ne: '' } }))
 })

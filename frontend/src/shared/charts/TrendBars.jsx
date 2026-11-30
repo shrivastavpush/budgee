@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { usePrivacy } from '@/shared/privacy/usePrivacy'
 import Private from '@/shared/privacy/Private'
 import Money from '@/shared/ui/Money'
@@ -25,20 +25,21 @@ const barPath = (x, y, w, h, r) => {
 // Responsive SVG bar chart (no chart library). data: [{ label, amount }]
 const TrendBars = ({ data = [], color = 'var(--accent)', height = 260 }) => {
   const { moneyCompact } = usePrivacy()
-  const wrap = useRef(null)
+  // Callback ref (state): the chart wrapper only exists once there is data, so
+  // the observer must attach whenever the element appears, not just on mount.
+  const [wrap, setWrap] = useState(null)
   const [width, setWidth] = useState(0)
   const [hover, setHover] = useState(null)
   const [ready, setReady] = useState(false)
 
   useEffect(() => {
-    const el = wrap.current
-    if (!el) return
+    if (!wrap) return
     const ro = new ResizeObserver(([entry]) =>
       setWidth(Math.round(entry.contentRect.width))
     )
-    ro.observe(el)
+    ro.observe(wrap)
     return () => ro.disconnect()
-  }, [])
+  }, [wrap])
 
   // Grow the bars in once after mount (CSS handles reduced motion).
   useEffect(() => {
@@ -76,7 +77,7 @@ const TrendBars = ({ data = [], color = 'var(--accent)', height = 260 }) => {
   )
 
   const indexAt = (clientX) => {
-    const box = wrap.current.getBoundingClientRect()
+    const box = wrap.getBoundingClientRect()
     const i = Math.floor((clientX - box.left - MARGIN.left) / slot)
     return i >= 0 && i < data.length ? i : null
   }
@@ -87,7 +88,7 @@ const TrendBars = ({ data = [], color = 'var(--accent)', height = 260 }) => {
   return (
     <Private>
       <div
-        ref={wrap}
+        ref={setWrap}
         className="relative w-full touch-pan-y select-none"
         style={{ height }}
         onPointerMove={(e) => setHover(indexAt(e.clientX))}

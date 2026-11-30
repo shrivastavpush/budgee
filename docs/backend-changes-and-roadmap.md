@@ -136,3 +136,9 @@ See also: [frontend-improvements.md](frontend-improvements.md).
 - Schemas normalise as they validate: trimmed names, lowercased emails, amounts converted to integer paise, dates to `Date`, page/limit/days clamped, timezones checked against real IANA zones.
 - `GET /income|expense/overview` now accepts `?tz=` (default `Asia/Kolkata`); the dashboard already did.
 - Tests: schema unit tests plus `app.validation.test.js`, which exercises the real Express app over HTTP (no database needed because validation runs first). `npm --prefix backend test` runs in CI.
+
+## Search, filters and budgets
+
+- `GET /income|expense/get` accepts `q` (literal, case-insensitive match on source/category; the text is regex-escaped), `min`/`max` (rupees), `from`/`to`, and `sort` (`newest|oldest|highest|lowest`, each with an `_id` tiebreaker so paging is stable). The response adds `summary.totalAmount` for everything matching the filters, not just the page. Exports still honour `from`/`to` only.
+- New `budget` module (`/api/v1/budget`): one monthly limit per user and category (unique on `userId + categoryKey`, max 50). `GET` computes this month's spend per category from expenses in the caller's timezone (`?tz=`, grouped on `YYYY-MM`), so limits reset on the user's 1st. Validated with zod like everything else.
+- Not run against a real MongoDB in development here: try add/edit/list, filters, and budgets once with `npm run db:up`.

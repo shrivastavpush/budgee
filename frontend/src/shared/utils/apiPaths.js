@@ -13,6 +13,11 @@ export const API_PATHS = {
     LOGOUT: '/api/v1/auth/logout',
     DEV_LOGIN: '/api/v1/auth/dev-login', // local dev only
   },
+  BUDGET: {
+    LIST: '/api/v1/budget',
+    UPSERT: '/api/v1/budget',
+    DELETE: (budgetID) => `/api/v1/budget/${budgetID}`,
+  },
   DASHBOARD: {
     GET_DATA: '/api/v1/dashboard',
   },
