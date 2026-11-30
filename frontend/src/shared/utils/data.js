@@ -1,4 +1,9 @@
-import { LuLayoutDashboard, LuHandCoins, LuWalletMinimal } from './icons'
+import {
+  LuLayoutDashboard,
+  LuHandCoins,
+  LuWalletMinimal,
+  LuRepeat,
+} from './icons'
 
 export const NAV_ITEMS = [
   {
@@ -18,5 +23,11 @@ export const NAV_ITEMS = [
     label: 'Income',
     icon: LuWalletMinimal,
     path: '/income',
+  },
+  {
+    id: '04',
+    label: 'Recurring',
+    icon: LuRepeat,
+    path: '/recurring',
   },
 ]

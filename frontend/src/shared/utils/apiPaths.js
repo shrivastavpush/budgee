@@ -13,6 +13,12 @@ export const API_PATHS = {
     LOGOUT: '/api/v1/auth/logout',
     DEV_LOGIN: '/api/v1/auth/dev-login', // local dev only
   },
+  RECURRING: {
+    LIST: '/api/v1/recurring',
+    CREATE: '/api/v1/recurring',
+    UPDATE: (id) => `/api/v1/recurring/${id}`,
+    DELETE: (id) => `/api/v1/recurring/${id}`,
+  },
   BUDGET: {
     LIST: '/api/v1/budget',
     UPSERT: '/api/v1/budget',

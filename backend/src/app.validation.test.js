@@ -124,3 +124,34 @@ test('budgets: auth first, then field-specific validation', async () => {
   })
   assert.equal(noCat.json.message, 'Category is required')
 })
+
+test('recurring: auth first, then field-specific validation', async () => {
+  assert.equal((await call('GET', '/api/v1/recurring')).status, 401)
+  const today = new Date().toISOString().slice(0, 10)
+  const base = {
+    type: 'expense',
+    name: 'Rent',
+    amount: 100,
+    frequency: 'monthly',
+    startDate: today,
+  }
+  const cases = [
+    [{ ...base, name: '' }, 'Name is required'],
+    [
+      { ...base, frequency: 'daily' },
+      'Frequency must be weekly, monthly or yearly',
+    ],
+    [{ ...base, startDate: '2001-01-01' }, "Start date can't be in the past"],
+  ]
+  for (const [body, message] of cases) {
+    const r = await call('POST', '/api/v1/recurring', { body, auth: true })
+    assert.equal(r.status, 400, message)
+    assert.equal(r.json.message, message)
+  }
+  const none = await call(
+    'PATCH',
+    '/api/v1/recurring/64b7f0c2e1a2b3c4d5e6f708',
+    { body: {}, auth: true }
+  )
+  assert.equal(none.json.message, 'Nothing to update')
+})

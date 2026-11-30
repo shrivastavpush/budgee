@@ -65,6 +65,7 @@ Budgee is a comprehensive personal finance management application designed to he
   - Recent activity feed
 - 🔎 **Search and filters** on Income and Expense: text search, amount range, date range, sort, with a running total for whatever matches
 - 🎯 **Monthly budgets**: set a limit per category and see this month's progress on the dashboard (green, amber at 80%, red when over); limits reset on the 1st in your own timezone
+- 🔁 **Recurring transactions**: schedule salary, rent or subscriptions (weekly / monthly / yearly, optional end date); due items are added automatically, you can pause, edit or stop any rule
 - ➕ **Quick add**: one dialog for income and expenses (type switch, amount first, quick-pick categories and dates)
 - 🎨 **Theming**: light / dark / auto, "Midnight" dark style, nine accent colours
 - 📥 **Data Export**
@@ -227,6 +228,15 @@ All routes are under `/api/v1` and, except register, login, refresh and logout, 
 | GET    | `/api/v1/budget`     | Budgets with this month's spend per category (`?tz=` IANA zone)          |
 | PUT    | `/api/v1/budget`     | Create or update the limit for a category `{ category, limit }` (rupees) |
 | DELETE | `/api/v1/budget/:id` | Remove a budget                                                          |
+
+### Recurring Endpoints
+
+| Method | Endpoint                | Description                                                                                          |
+| ------ | ----------------------- | ---------------------------------------------------------------------------------------------------- |
+| GET    | `/api/v1/recurring`     | List rules; also creates anything that came due (`created` = how many)                               |
+| POST   | `/api/v1/recurring`     | Create a rule `{ type, name, amount, frequency, startDate, endDate?, icon? }` (start today or later) |
+| PATCH  | `/api/v1/recurring/:id` | Edit name, amount, frequency, end date, or pause/resume with `{ active }`                            |
+| DELETE | `/api/v1/recurring/:id` | Delete a rule (transactions it already created are kept)                                             |
 
 ### Other Endpoints
 

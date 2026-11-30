@@ -1,4 +1,5 @@
 const xlsx = require('xlsx')
+const { catchUp } = require('../recurring/recurring.catchup')
 const mongoose = require('mongoose')
 const sanitize = require('mongo-sanitize')
 const {
@@ -46,6 +47,7 @@ module.exports = ({ Model, field, label, entity }) => {
     try {
       const userId = asObjectId(sanitize(req.user?.id))
       if (!userId) return res.status(401).json({ message: 'Unauthorized' })
+      await catchUp(userId)
       const query = req.valid.query
       const { page, limit } = query
       const skip = (page - 1) * limit
@@ -210,6 +212,7 @@ module.exports = ({ Model, field, label, entity }) => {
     try {
       const userId = asObjectId(sanitize(req.user?.id))
       if (!userId) return res.status(401).json({ message: 'Unauthorized' })
+      await catchUp(userId)
       const { days, tz } = req.valid.query
       const since = new Date(Date.now() - days * 24 * 60 * 60 * 1000)
       const rows = await Model.aggregate([

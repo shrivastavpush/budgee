@@ -50,6 +50,50 @@ const budgets = [
   { id: 'b3', category: 'Entertainment', limit: 3000 },
 ]
 
+// In-memory recurring rules. The mock only lists/edits them; it doesn't create
+// transactions when they come due (the real API does that on read).
+const nextMonthFirst = () => {
+  const n = new Date()
+  return new Date(
+    Date.UTC(n.getUTCFullYear(), n.getUTCMonth() + 1, 1)
+  ).toISOString()
+}
+const recurring = [
+  {
+    id: 'r1',
+    type: 'expense',
+    name: 'Rent',
+    icon: null,
+    amount: 18000,
+    frequency: 'monthly',
+    nextRunAt: nextMonthFirst(),
+    endDate: null,
+    active: true,
+  },
+  {
+    id: 'r2',
+    type: 'income',
+    name: 'Salary',
+    icon: null,
+    amount: 85000,
+    frequency: 'monthly',
+    nextRunAt: nextMonthFirst(),
+    endDate: null,
+    active: true,
+  },
+  {
+    id: 'r3',
+    type: 'expense',
+    name: 'Streaming',
+    icon: null,
+    amount: 649,
+    frequency: 'monthly',
+    nextRunAt: nextMonthFirst(),
+    endDate: null,
+    active: false,
+  },
+]
+
 const user = {
   _id: 'u1',
   fullName: 'Demo User',
@@ -198,6 +242,31 @@ const routes = {
   },
   ...collection('income', incomes, 'source'),
   ...collection('expense', expenses, 'category'),
+  'GET /api/v1/recurring': () => ({
+    created: 0,
+    items: [...recurring].sort(
+      (a, b) =>
+        Number(b.active) - Number(a.active) ||
+        a.nextRunAt.localeCompare(b.nextRunAt)
+    ),
+  }),
+  'POST /api/v1/recurring': ({ body }) => {
+    const item = {
+      id: `r${seq++}`,
+      type: body.type,
+      name: body.name,
+      icon: body.icon || null,
+      amount: Number(body.amount),
+      frequency: body.frequency,
+      nextRunAt: new Date(`${body.startDate}T00:00:00Z`).toISOString(),
+      endDate: body.endDate
+        ? new Date(`${body.endDate}T00:00:00Z`).toISOString()
+        : null,
+      active: true,
+    }
+    recurring.push(item)
+    return { created: 0, item }
+  },
   'GET /api/v1/budget': ({ query }) => {
     const tz = query.get('tz') || 'UTC'
     const monthOf = (iso) => {
@@ -240,6 +309,22 @@ const routes = {
 
 // PUT/DELETE /api/v1/{income|expense}/:id
 const mutate = (method, url, body) => {
+  const rm = url.match(/^\/api\/v1\/recurring\/([^/]+)$/)
+  if (rm) {
+    const i = recurring.findIndex((r) => r.id === rm[1])
+    if (i < 0) return { status: 404, data: { message: 'Not found' } }
+    if (method === 'DELETE') recurring.splice(i, 1)
+    else {
+      const { amount, endDate, ...rest } = body
+      Object.assign(recurring[i], rest)
+      if (amount !== undefined) recurring[i].amount = Number(amount)
+      if (endDate !== undefined)
+        recurring[i].endDate = endDate
+          ? new Date(`${endDate}T00:00:00Z`).toISOString()
+          : null
+    }
+    return { status: 200, data: { created: 0, item: recurring[i] ?? null } }
+  }
   const bm = url.match(/^\/api\/v1\/budget\/([^/]+)$/)
   if (bm && method === 'DELETE') {
     const i = budgets.findIndex((b) => b.id === bm[1])

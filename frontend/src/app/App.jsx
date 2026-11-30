@@ -21,6 +21,7 @@ const Landing = lazy(() => import('../features/landing/pages/Landing'))
 const Home = lazy(() => import('../features/dashboard/pages/Home'))
 const Income = lazy(() => import('../features/income/pages/Income'))
 const Expense = lazy(() => import('../features/expense/pages/Expense'))
+const Recurring = lazy(() => import('../features/recurring/pages/Recurring'))
 
 const PrivateRoute = ({ children }) => {
   return hasToken() ? children : <Navigate to="/login" replace />
@@ -125,6 +126,7 @@ const App = () => {
                         <Route path="/dashboard" element={<Home />} />
                         <Route path="/income" element={<Income />} />
                         <Route path="/expense" element={<Expense />} />
+                        <Route path="/recurring" element={<Recurring />} />
                       </Route>
                       <Route path="*" element={<NotFound />} />
                     </Routes>

@@ -4,6 +4,7 @@ const incomeRoutes = require('../modules/income/income.routes')
 const expenseRoutes = require('../modules/expense/expense.routes')
 const dashboardRoutes = require('../modules/dashboard/dashboard.routes')
 const budgetRoutes = require('../modules/budget/budget.routes')
+const recurringRoutes = require('../modules/recurring/recurring.routes')
 
 // Mounted at /api/v1 by app.js
 const router = express.Router()
@@ -13,5 +14,6 @@ router.use('/income', incomeRoutes)
 router.use('/expense', expenseRoutes)
 router.use('/dashboard', dashboardRoutes)
 router.use('/budget', budgetRoutes)
+router.use('/recurring', recurringRoutes)
 
 module.exports = router

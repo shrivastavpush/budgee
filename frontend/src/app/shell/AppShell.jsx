@@ -139,6 +139,7 @@ const TITLES = {
   '/dashboard': 'Overview',
   '/income': 'Income',
   '/expense': 'Expense',
+  '/recurring': 'Recurring',
 }
 
 // Persistent layout route: the top bar, dock and quick-add dialog stay mounted

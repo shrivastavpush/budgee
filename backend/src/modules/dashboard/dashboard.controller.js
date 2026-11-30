@@ -2,6 +2,7 @@ const Income = require('../income/income.model')
 const Expense = require('../expense/expense.model')
 const { Types } = require('mongoose')
 const { fromCents, CURRENCY } = require('../../utils/money')
+const { catchUp } = require('../recurring/recurring.catchup')
 
 const WINDOW_TRANSACTION_LIMIT = 10
 const RECENT_TRANSACTION_LIMIT = 5
@@ -98,6 +99,7 @@ exports.getDashboardData = async (req, res) => {
     const userObjectId = new Types.ObjectId(req.user.id)
     const since = new Date(Date.now() - WINDOW_DAYS * DAY)
     const timezone = req.valid.query.tz
+    await catchUp(userObjectId) // create any recurring items that came due
 
     const [[income = {}], [expense = {}]] = await Promise.all([
       Income.aggregate(
