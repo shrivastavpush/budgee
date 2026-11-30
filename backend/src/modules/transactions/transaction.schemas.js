@@ -32,8 +32,10 @@ const transactionBody = ({ field, label }) =>
       date,
       icon: z.string().max(MAX_ICON_LENGTH, 'Icon is too long').optional(),
     })
+    // `icon` is only included when sent: editing a row from a client that no
+    // longer has an icon picker must not wipe an icon saved earlier.
     .transform(({ icon, amount: amountCents, date: when, ...rest }) => ({
-      icon: icon ?? '',
+      ...(icon !== undefined && { icon }),
       ...rest,
       amountCents,
       date: when,

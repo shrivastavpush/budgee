@@ -1,7 +1,6 @@
 import { useState } from 'react'
 import { cn } from '@/shared/lib/utils'
 import Button from './Button'
-import EmojiPickerPopup from './EmojiPickerPopup'
 import { Input } from '@/shared/ui/primitives/input'
 import { Label } from '@/shared/ui/primitives/label'
 
@@ -58,7 +57,6 @@ const TransactionForm = ({ kind, initialData, onSubmit }) => {
     date: initialData?.date
       ? new Date(initialData.date).toISOString().split('T')[0]
       : dayString(),
-    icon: initialData?.icon || '',
   }))
   const [submitting, setSubmitting] = useState(false)
   const set = (key, value) => setValues((v) => ({ ...v, [key]: value }))
@@ -72,7 +70,6 @@ const TransactionForm = ({ kind, initialData, onSubmit }) => {
         [cfg.field]: values.name,
         amount: values.amount,
         date: values.date,
-        icon: values.icon,
       })
     } finally {
       setSubmitting(false)
@@ -163,14 +160,6 @@ const TransactionForm = ({ kind, initialData, onSubmit }) => {
             Yesterday
           </Chip>
         </div>
-      </div>
-
-      <div>
-        <Label className="mb-2">Icon (optional)</Label>
-        <EmojiPickerPopup
-          icon={values.icon}
-          onSelect={(icon) => set('icon', icon)}
-        />
       </div>
 
       <Button type="submit" isLoading={submitting} className="h-12">

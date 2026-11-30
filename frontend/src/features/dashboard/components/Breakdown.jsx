@@ -8,6 +8,7 @@ import {
 import Money from '@/shared/ui/Money'
 import Private from '@/shared/privacy/Private'
 import EmptyState from '@/shared/ui/EmptyState'
+import ItemIcon from '@/shared/ui/ItemIcon'
 
 // Ranked list with proportional bars (e.g. top spending categories).
 const Breakdown = ({ title, description, items, barClass = 'bg-primary' }) => {
@@ -28,9 +29,7 @@ const Breakdown = ({ title, description, items, barClass = 'bg-primary' }) => {
               <li key={item.name}>
                 <div className="flex items-center justify-between gap-3 text-sm">
                   <span className="flex min-w-0 items-center gap-2">
-                    {item.icon && (
-                      <img src={item.icon} alt="" className="size-4 shrink-0" />
-                    )}
+                    <ItemIcon name={item.name} icon={item.icon} size="sm" />
                     <span className="truncate font-medium">{item.name}</span>
                   </span>
                   <span className="shrink-0 text-muted-foreground">

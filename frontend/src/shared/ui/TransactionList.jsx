@@ -3,10 +3,7 @@ import { formatTransactionDate } from '@/shared/utils/helper'
 import Money from './Money'
 import { cn } from '@/shared/lib/utils'
 import EmptyState from './EmptyState'
-
-// Stable, pleasant colour per name for the initial-letter avatar.
-const hueOf = (text = '') =>
-  [...text].reduce((h, c) => (h * 31 + c.charCodeAt(0)) % 360, 7)
+import ItemIcon from './ItemIcon'
 
 // items: [{ id, title, icon, date, amount, type: 'income' | 'expense' }]
 const TransactionList = ({
@@ -37,19 +34,7 @@ const TransactionList = ({
             key={item.id}
             className="group flex items-center gap-3 px-5 py-3 transition-colors hover:bg-muted/50"
           >
-            {item.icon ? (
-              <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-muted">
-                <img src={item.icon} alt="" className="size-6" />
-              </span>
-            ) : (
-              <span
-                aria-hidden="true"
-                className="avatar-initial flex size-10 shrink-0 items-center justify-center rounded-xl text-sm font-bold"
-                style={{ '--h': hueOf(item.title) }}
-              >
-                {(item.title || '?').charAt(0).toUpperCase()}
-              </span>
-            )}
+            <ItemIcon name={item.title} icon={item.icon} />
 
             <div className="min-w-0 flex-1">
               <p className="truncate text-sm font-medium">{item.title}</p>

@@ -28,11 +28,9 @@ test('body is converted to the shape the model stores', () => {
   assert.ok(!('amount' in out))
 })
 
-test('icon is optional and defaults to empty', () => {
-  assert.equal(
-    income.parse({ source: 'x', amount: 1, date: '2026-01-01' }).icon,
-    ''
-  )
+test('icon is optional and left out entirely when not sent (edits keep old icons)', () => {
+  const out = income.parse({ source: 'x', amount: 1, date: '2026-01-01' })
+  assert.ok(!('icon' in out))
 })
 
 test('body errors name the offending field', () => {

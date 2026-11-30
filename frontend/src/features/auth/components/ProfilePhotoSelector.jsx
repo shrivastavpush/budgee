@@ -64,12 +64,12 @@ const ProfilePhotoSelector = ({ image, setImage }) => {
       />
 
       {!image ? (
-        <div className="w-20 h-20 flex items-center justify-center bg-teal-100 rounded-full relative">
-          <LuUser className="text-4xl text-teal-400" />
+        <div className="w-20 h-20 flex items-center justify-center bg-accent-soft rounded-full relative">
+          <LuUser className="text-4xl text-primary" />
 
           <button
             type="button"
-            className="w-8 h-8 flex items-center justify-center bg-teal-500 rounded-full text-white absolute cursor-pointer -bottom-1 -right-1"
+            className="w-8 h-8 flex items-center justify-center bg-primary rounded-full text-primary-foreground absolute cursor-pointer -bottom-1 -right-1"
             onClick={onChooseFile}
           >
             <LuUpload />
@@ -86,7 +86,7 @@ const ProfilePhotoSelector = ({ image, setImage }) => {
 
           <button
             type="button"
-            className="w-8 h-8 flex items-center justify-center bg-red-500 rounded-full text-white absolute cursor-pointer -bottom-1 -right-1"
+            className="w-8 h-8 flex items-center justify-center bg-destructive rounded-full text-white absolute cursor-pointer -bottom-1 -right-1"
             onClick={handleRemoveImage}
           >
             <LuTrash />

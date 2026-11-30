@@ -12,6 +12,7 @@ import {
   CardHeader,
   CardTitle,
 } from '@/shared/ui/primitives/card'
+import ItemIcon from '@/shared/ui/ItemIcon'
 import BudgetForm from './BudgetForm'
 
 const DEFAULT_SUGGESTIONS = ['Food', 'Groceries', 'Rent', 'Travel', 'Bills']
@@ -82,7 +83,10 @@ const BudgetsCard = ({
             return (
               <li key={b.id} className="group">
                 <div className="flex items-center justify-between gap-2">
-                  <p className="truncate text-sm font-medium">{b.category}</p>
+                  <p className="flex min-w-0 items-center gap-2 text-sm font-medium">
+                    <ItemIcon name={b.category} size="sm" />
+                    <span className="truncate">{b.category}</span>
+                  </p>
                   <div className="flex items-center gap-0.5 [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-focus-within:opacity-100 [@media(hover:hover)]:group-hover:opacity-100">
                     <button
                       type="button"

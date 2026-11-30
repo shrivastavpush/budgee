@@ -106,7 +106,6 @@ export const useTransactions = ({
     [nameField]: values[nameField],
     amount: values.amount,
     date: values.date,
-    icon: values.icon,
   })
 
   const add = async (values) => {

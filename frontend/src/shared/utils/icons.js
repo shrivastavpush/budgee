@@ -10,7 +10,6 @@ export {
   LuUser,
   LuUpload,
   LuTrash,
-  LuImage,
   LuArrowRight,
   LuTrendingUp,
   LuTrendingDown,

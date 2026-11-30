@@ -50,7 +50,7 @@ Layering: `shared/` never imports `features/`; `app/` wires features together.
 - **Overview charts use all data** in the window via `GET /income/overview` and `GET /expense/overview` (daily totals), not the current page of 20. Built with `prepareOverviewData`. The pages refetch the overview after every add, edit and delete.
 - **Stale responses ignored**: list and overview requests are tagged, and only the latest one updates state or loading.
 - **Dashboard** `loading` starts as `true`, so there is no ₹0.00 flash on first render.
-- **Add/edit forms** are real `<form>`s: Enter submits, a double-submit guard shows "Saving...", and the date defaults to today in local time. The emoji picker sits outside the form so its buttons can't trigger a submit.
+- **Add/edit forms** are real `<form>`s: Enter submits, a double-submit guard shows "Saving...", and the date defaults to today in local time. (The old emoji picker is gone: icons are automatic, see the last section.)
 
 ### Export date range
 
@@ -79,7 +79,7 @@ Layering: `shared/` never imports `features/`; `app/` wires features together.
 - `AppShell` renders only the top bar until the user loads, so a reload shows a blank page. User data isn't kept between reloads.
 - `Modal`: no focus trap, doesn't restore focus on close, doesn't lock body scroll, closes on overlay click (discarding form input).
 - `Input`: labels aren't linked to inputs (no `htmlFor`/`id`), and it can't pass `inputMode` or `autoComplete`.
-- `EmojiPickerPopup`: clickable `div` (no keyboard access), close button without a label. The icon is stored as a third-party CDN image URL.
+- Historical: the old `EmojiPickerPopup` stored a third-party CDN image URL; it has been removed.
 - `ProfilePhotoSelector`: unlabeled icon buttons, no client-side 2MB size check.
 - Download is disabled when the visible page has no rows, so a date range with no matches on the current page can't be exported.
 - Page changes don't scroll back to the top. The list shows old rows during a page change with no loading indicator.
@@ -151,3 +151,4 @@ See also: [backend-changes-and-roadmap.md](backend-changes-and-roadmap.md).
 - **Features:** `useTransactions` keeps a merged filter set (`applyFilters` / `clearFilters`, `summary`); `TransactionsView` has a debounced search box, sort, amount popover and "clear filters" with a result count and total. New `features/budget/` (hook, card, form) renders monthly budgets on the dashboard. The mock server implements the same filters and budget endpoints.
 - **Bug fixed along the way:** the trend chart stayed blank when its data arrived after the first render (Expense page); the resize observer now attaches whenever the chart element appears.
 - **Recurring page** (`features/recurring/`): a fourth dock tab at `/recurring`. Create / edit / pause / delete rules, monthly-equivalent income and expense totals, and a toast when the API added scheduled transactions on load. The mock server lists and edits rules but doesn't create transactions when they come due.
+- **Automatic icons:** nobody picks an emoji any more. `shared/utils/emoji.js` maps what a transaction is called to an emoji with whole-word rules (Groceries -> 🛒, Rent -> 🏠, Salary -> 💼, Netflix -> 📺, plus Hinglish like Kirana and Bijli), and `shared/ui/ItemIcon.jsx` renders it for transactions, recurring rules, budgets and the dashboard breakdowns. Order of precedence: an old picked icon (image URL) if the row has one, then the derived emoji, then the name's first letter on a coloured tile. `emoji-picker-react` (about 330 kB) and its service-worker special-casing are removed, and the add/edit forms no longer have an icon field. The API now leaves `icon` untouched when a client doesn't send it, so editing never wipes an icon saved earlier.

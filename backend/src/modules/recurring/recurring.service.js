@@ -68,4 +68,4 @@ const createMaterializer = ({ Recurring, Income, Expense }) => {
   }
 }
 
-module.exports = { createMaterializer, MAX_PER_RULE }
+module.exports = { createMaterializer }

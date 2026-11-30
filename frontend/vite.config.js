@@ -99,20 +99,8 @@ export default defineConfig({
         navigateFallback: '/index.html',
         navigateFallbackDenylist: [/^\/api\//],
         globPatterns: ['**/*.{js,css,html,png,webp,ico,svg,woff2}'],
-        globIgnores: ['screenshots/**', 'assets/emoji-picker-*.js'],
+        globIgnores: ['screenshots/**'],
         cleanupOutdatedCaches: true,
-        runtimeCaching: [
-          {
-            // The emoji picker (~330 kB) is only needed when someone opens it,
-            // so it is cached on first use instead of at install time.
-            urlPattern: /\/assets\/emoji-picker-.*\.js$/,
-            handler: 'CacheFirst',
-            options: {
-              cacheName: 'emoji-picker',
-              expiration: { maxEntries: 2 },
-            },
-          },
-        ],
       },
     }),
   ],
@@ -122,14 +110,5 @@ export default defineConfig({
   resolve: {
     alias: { '@': path.resolve(import.meta.dirname, './src') },
   },
-  build: {
-    outDir: 'dist',
-    rolldownOptions: {
-      output: {
-        codeSplitting: {
-          groups: [{ name: 'emoji-picker', test: /emoji-picker-react/ }],
-        },
-      },
-    },
-  },
+  build: { outDir: 'dist' },
 })

@@ -14,6 +14,7 @@ import Money from '@/shared/ui/Money'
 import Modal from '@/shared/ui/Modal'
 import DeleteAlert from '@/shared/ui/DeleteAlert'
 import EmptyState from '@/shared/ui/EmptyState'
+import ItemIcon from '@/shared/ui/ItemIcon'
 import PageHeader from '@/shared/ui/PageHeader'
 import StatCard from '@/shared/ui/StatCard'
 import { Badge } from '@/shared/ui/primitives/badge'
@@ -32,36 +33,13 @@ import RecurringForm from '../components/RecurringForm'
 const FREQ_LABEL = { weekly: 'Weekly', monthly: 'Monthly', yearly: 'Yearly' }
 const PER_MONTH = { weekly: 52 / 12, monthly: 1, yearly: 1 / 12 }
 
-const hueOf = (text = '') =>
-  [...text].reduce((h, c) => (h * 31 + c.charCodeAt(0)) % 360, 7)
-
 const Row = ({ item, onToggle, onEdit, onDelete }) => {
   const isIncome = item.type === 'income'
   const act =
     'rounded-lg p-2 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground pointer-coarse:p-3'
   return (
     <li className="group flex items-center gap-3 px-5 py-3 transition-colors hover:bg-muted/50">
-      {item.icon ? (
-        <span
-          className={cn(
-            'flex size-10 shrink-0 items-center justify-center rounded-xl bg-muted',
-            !item.active && 'opacity-50 grayscale'
-          )}
-        >
-          <img src={item.icon} alt="" className="size-6" />
-        </span>
-      ) : (
-        <span
-          aria-hidden="true"
-          className={cn(
-            'avatar-initial flex size-10 shrink-0 items-center justify-center rounded-xl text-sm font-bold',
-            !item.active && 'opacity-50 grayscale'
-          )}
-          style={{ '--h': hueOf(item.name) }}
-        >
-          {item.name.charAt(0).toUpperCase()}
-        </span>
-      )}
+      <ItemIcon name={item.name} icon={item.icon} muted={!item.active} />
 
       <div className="min-w-0 flex-1">
         <p
