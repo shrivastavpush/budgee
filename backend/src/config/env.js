@@ -11,6 +11,9 @@ const env = Object.freeze({
   devAuthBypass:
     nodeEnv === 'development' && process.env.DEV_AUTH_BYPASS === 'true',
   port: Number(process.env.PORT) || 5000,
+  // Reverse-proxy hops in front of the app (client IP for rate limiting).
+  // 1 = Render only; 2 = Vercel rewrite + Render (see README, "Same-origin API").
+  trustProxyHops: Number(process.env.TRUST_PROXY_HOPS) || 1,
   clientUrl: process.env.CLIENT_URL,
   mongoUri: process.env.MONGO_URI,
   mongoMaxPool: Number(process.env.MONGO_MAX_POOL) || 50,

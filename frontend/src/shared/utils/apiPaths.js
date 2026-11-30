@@ -1,5 +1,7 @@
 // export const BASE_URL = "http://localhost:8000/"
-export const BASE_URL = import.meta.env.VITE_BACKEND_URL
+// "" = same origin: the browser calls /api/... and a proxy forwards it, so the
+// refresh cookie is first-party (works in Safari / with third-party cookies blocked).
+export const BASE_URL = import.meta.env.VITE_BACKEND_URL ?? ''
 
 //utils/apiPaths.js
 export const API_PATHS = {

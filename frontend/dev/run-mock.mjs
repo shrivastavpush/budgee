@@ -12,7 +12,8 @@ const vite = spawn('npx', ['vite', ...process.argv.slice(2)], {
   stdio: 'inherit',
   env: {
     ...process.env,
-    VITE_BACKEND_URL: `http://localhost:${PORT}`,
+    VITE_BACKEND_URL: '',
+    VITE_DEV_API_TARGET: `http://localhost:${PORT}`,
     VITE_DEV_AUTO_LOGIN: 'true',
   },
 })

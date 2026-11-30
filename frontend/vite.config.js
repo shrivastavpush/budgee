@@ -4,6 +4,14 @@ import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 import { VitePWA } from 'vite-plugin-pwa'
 
+// Same-origin API in dev/preview, mirroring the Vercel rewrite in production.
+const apiProxy = {
+  '/api': {
+    target: process.env.VITE_DEV_API_TARGET || 'http://localhost:8000',
+    changeOrigin: false,
+  },
+}
+
 // https://vite.dev/config/
 export default defineConfig({
   plugins: [
@@ -109,6 +117,8 @@ export default defineConfig({
     }),
   ],
   base: '/',
+  server: { proxy: apiProxy },
+  preview: { proxy: apiProxy },
   resolve: {
     alias: { '@': path.resolve(import.meta.dirname, './src') },
   },

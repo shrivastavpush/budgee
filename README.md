@@ -150,6 +150,16 @@ No MongoDB installed? `npm run db:up` starts one in Docker (`docker-compose.yml`
 
 Set `DEV_AUTH_BYPASS=true` in `backend/.env` and `VITE_DEV_AUTO_LOGIN=true` in `frontend/.env.development.local`. The app then signs in as `demo@budgee.local` (seeded with sample data) via `POST /api/v1/auth/dev-login`. The route only exists when `NODE_ENV=development` and the flag is set, only answers requests from the same machine, and the frontend flag is ignored in production builds.
 
+### Same-origin API (why `/api` is proxied)
+
+The frontend always calls `/api/...` on its own origin; Vercel rewrites it to the backend (`frontend/vercel.json`) and Vite proxies it in dev and preview. Because the refresh cookie is then first-party, sessions survive reloads in Safari and other browsers that block third-party cookies.
+
+Deploy checklist when switching an existing deployment:
+
+1. **Vercel**: delete the `VITE_BACKEND_URL` environment variable (or set it empty) so the build uses same-origin calls, then redeploy.
+2. **Render**: set `TRUST_PROXY_HOPS=2` (Vercel plus Render are two proxies). Without it every user appears to come from Vercel's IP and shares one rate-limit bucket. After deploying, confirm two different networks are not rate-limited together.
+3. If your backend URL is not `https://budgee-backend.onrender.com`, update it in the `/api` rewrite and the CSP `connect-src` in `frontend/vercel.json`.
+
 ### Installable app (PWA)
 
 Production builds are installable on Android, iOS (Share, then Add to Home Screen), Windows, macOS and ChromeOS. The service worker caches only the app shell (never API responses, so financial data is not stored offline); users see an "update available" prompt when a new version ships. Long-press the installed icon for shortcuts (add expense, add income, income, expenses); `/dashboard?add=income` and `?add=expense` open the add dialog directly. Config: `frontend/vite.config.js` (manifest, caching), `frontend/src/shared/pwa/` (registration, install prompt, offline banner), `frontend/public/screenshots` and `favicon/maskable-512x512.png` (install UI assets). The service worker is disabled in `npm run dev`; test with `npm run build && npm --prefix frontend run preview`.

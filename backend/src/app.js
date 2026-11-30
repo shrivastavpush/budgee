@@ -15,7 +15,7 @@ const apiRoutes = require('./routes')
 // Builds the Express app without starting a server (testable, no side effects).
 const createApp = () => {
   const app = express()
-  app.set('trust proxy', 1)
+  app.set('trust proxy', env.trustProxyHops)
   app.disable('x-powered-by')
 
   // Helmet sets secure defaults; CSP is locked down for a JSON API (no scripts /
