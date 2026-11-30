@@ -15,7 +15,7 @@ const DUMMY_HASH = bcrypt.hashSync('timing-equaliser', 10)
 
 // Short-lived access token in the body, long-lived refresh token in an httpOnly cookie.
 const issueSession = (res, user, status) => {
-  setRefreshCookie(res, user._id)
+  setRefreshCookie(res, user._id, user.tokenVersion ?? 0)
   res.status(status).json({
     id: user._id,
     user: toPublicUser(user),
@@ -123,13 +123,14 @@ exports.refreshToken = async (req, res) => {
       return res.status(401).json({ message: 'Invalid refresh token' })
     }
 
-    const user = await User.findById(userId).select('_id').lean()
-    if (!user) {
+    const user = await User.findById(userId).select('_id tokenVersion').lean()
+    // Missing user, or token issued before the last logout/revocation.
+    if (!user || (decoded.v ?? 0) !== (user.tokenVersion ?? 0)) {
       clearRefreshCookie(res)
       return res.status(401).json({ message: 'User not found' })
     }
 
-    setRefreshCookie(res, user._id)
+    setRefreshCookie(res, user._id, user.tokenVersion ?? 0)
     res.json({ token: signAccessToken(user._id) })
   } catch {
     clearRefreshCookie(res)
@@ -137,7 +138,18 @@ exports.refreshToken = async (req, res) => {
   }
 }
 
-exports.logoutUser = (req, res) => {
+exports.logoutUser = async (req, res) => {
+  // Revoke server-side too: bumping the version invalidates every refresh token.
+  try {
+    const token = readRefreshCookie(req)
+    const decoded = token ? verifyRefreshToken(token) : null
+    const userId = toObjectId(decoded?.id)
+    if (userId) {
+      await User.updateOne({ _id: userId }, { $inc: { tokenVersion: 1 } })
+    }
+  } catch {
+    // Invalid/expired cookie: nothing to revoke.
+  }
   clearRefreshCookie(res)
   res.status(200).json({ message: 'Logged out' })
 }

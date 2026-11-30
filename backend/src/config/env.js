@@ -1,6 +1,8 @@
 require('dotenv').config()
 
-const nodeEnv = process.env.NODE_ENV || 'development'
+// Fail closed: an unset NODE_ENV must never enable dev-only behaviour
+// (verbose errors, localhost CORS, insecure cookies). Local dev sets it in .env.
+const nodeEnv = process.env.NODE_ENV || 'production'
 
 // Single source of truth for configuration. Read env vars here, nowhere else.
 const env = Object.freeze({
@@ -29,6 +31,11 @@ const env = Object.freeze({
 const validateEnv = () => {
   if (!env.jwtSecret || env.jwtSecret.length < 32) {
     throw new Error('JWT_SECRET must be set and at least 32 characters')
+  }
+  if (env.isProd && !process.env.JWT_REFRESH_SECRET) {
+    console.warn(
+      'JWT_REFRESH_SECRET is not set; deriving it from JWT_SECRET. Set a separate value.'
+    )
   }
   if (!env.mongoUri) {
     throw new Error('MONGO_URI is not set')

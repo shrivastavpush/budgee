@@ -14,8 +14,8 @@ const signAccessToken = (id) =>
     algorithm: 'HS256',
   })
 
-const signRefreshToken = (id) =>
-  jwt.sign({ id, typ: 'refresh' }, refreshSecret(), {
+const signRefreshToken = (id, v = 0) =>
+  jwt.sign({ id, v, typ: 'refresh' }, refreshSecret(), {
     expiresIn: Math.floor(REFRESH_TTL_MS / 1000),
     algorithm: 'HS256',
   })
@@ -37,8 +37,8 @@ const cookieOptions = () => {
   }
 }
 
-const setRefreshCookie = (res, userId) =>
-  res.cookie(COOKIE_NAME, signRefreshToken(userId), {
+const setRefreshCookie = (res, userId, version = 0) =>
+  res.cookie(COOKIE_NAME, signRefreshToken(userId, version), {
     ...cookieOptions(),
     maxAge: REFRESH_TTL_MS,
   })

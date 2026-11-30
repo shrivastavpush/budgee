@@ -13,6 +13,8 @@ const UserSchema = new mongoose.Schema(
     },
     password: { type: String, required: true, minlength: 8 },
     profileImageUrl: { type: String, default: null },
+    // Bumped on logout to revoke every outstanding refresh token.
+    tokenVersion: { type: Number, default: 0 },
   },
   { timestamps: true }
 )
