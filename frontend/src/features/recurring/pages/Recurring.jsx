@@ -38,7 +38,10 @@ const Row = ({ item, onToggle, onEdit, onDelete }) => {
   const act =
     'rounded-lg p-2 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground pointer-coarse:p-3'
   return (
-    <li className="group flex items-center gap-3 px-5 py-3 transition-colors hover:bg-muted/50">
+    <li
+      data-row
+      className="group flex items-center gap-3 px-5 py-3 transition-colors hover:bg-muted/50"
+    >
       <ItemIcon name={item.name} icon={item.icon} muted={!item.active} />
 
       <div className="min-w-0 flex-1">

@@ -197,9 +197,9 @@ const AppShell = () => {
       mm.add('(prefers-reduced-motion: no-preference)', () => {
         gsap.from(mainRef.current, {
           opacity: 0,
-          y: 12,
-          duration: 0.4,
-          ease: 'power2.out',
+          y: 8,
+          duration: 0.35,
+          ease: 'power3.out',
           clearProps: 'all',
         })
       })

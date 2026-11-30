@@ -556,3 +556,156 @@
     animation: none;
   }
 }
+
+/* ---- Motion system: one easing + three durations used everywhere ---------- */
+:root {
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --dur-fast: 120ms;
+  --dur-base: 220ms;
+  --dur-slow: 320ms;
+}
+
+@layer base {
+  /* Every interactive element animates colour/shadow/transform the same way. */
+  button,
+  a,
+  [role='tab'],
+  [role='radio'],
+  [role='menuitem'],
+  input,
+  select,
+  textarea {
+    transition-property:
+      color, background-color, border-color, box-shadow, opacity, transform;
+    transition-duration: var(--dur-base);
+    transition-timing-function: var(--ease-out);
+  }
+
+  /* Tactile press feedback on buttons and tappable rows. */
+  button:not(:disabled):active,
+  [role='tab']:active,
+  [role='radio']:active {
+    transform: scale(0.97);
+    transition-duration: var(--dur-fast);
+  }
+}
+
+/* Cards that act as links/buttons lift slightly on hover (pointer devices only). */
+@media (hover: hover) {
+  [data-card]:is(a, button, [role='button']):hover {
+    transform: translateY(-2px);
+  }
+}
+
+/* Dialogs, sheets and menus: fade/scale in and out via Radix data-state. */
+@keyframes overlay-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes overlay-out {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes dialog-in {
+  from {
+    opacity: 0;
+    transform: translateY(16px) scale(0.97);
+  }
+}
+@keyframes dialog-out {
+  to {
+    opacity: 0;
+    transform: translateY(12px) scale(0.98);
+  }
+}
+@keyframes sheet-in {
+  from {
+    transform: translateY(100%);
+  }
+}
+@keyframes sheet-out {
+  to {
+    transform: translateY(100%);
+  }
+}
+@keyframes menu-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.97);
+  }
+}
+@keyframes menu-out {
+  to {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.97);
+  }
+}
+
+[data-slot='dialog-overlay'][data-state='open'] {
+  animation: overlay-in var(--dur-base) var(--ease-out) both;
+}
+[data-slot='dialog-overlay'][data-state='closed'] {
+  animation: overlay-out var(--dur-fast) ease-in both;
+}
+[data-slot='dialog-content'][data-state='open'] {
+  animation: sheet-in var(--dur-slow) var(--ease-out) both;
+}
+[data-slot='dialog-content'][data-state='closed'] {
+  animation: sheet-out var(--dur-base) ease-in both;
+}
+@media (min-width: 640px) {
+  [data-slot='dialog-content'][data-state='open'] {
+    animation-name: dialog-in;
+  }
+  [data-slot='dialog-content'][data-state='closed'] {
+    animation-name: dialog-out;
+    animation-duration: var(--dur-fast);
+  }
+}
+[role='menu'][data-state='open'],
+.theme-popover {
+  animation: menu-in var(--dur-base) var(--ease-out) both;
+}
+[role='menu'][data-state='closed'] {
+  animation: menu-out var(--dur-fast) ease-in both;
+}
+
+/* Lists: rows ease in one after another (first 8 only, so long lists stay instant). */
+[data-row] {
+  animation: content-in var(--dur-slow) var(--ease-out) both;
+}
+[data-row]:nth-child(2) {
+  animation-delay: 30ms;
+}
+[data-row]:nth-child(3) {
+  animation-delay: 60ms;
+}
+[data-row]:nth-child(4) {
+  animation-delay: 90ms;
+}
+[data-row]:nth-child(5) {
+  animation-delay: 120ms;
+}
+[data-row]:nth-child(n + 6) {
+  animation-delay: 150ms;
+}
+
+/* Smooth anchor scrolling, and no layout jump when a scrollbar appears. */
+html {
+  scroll-behavior: smooth;
+  scrollbar-gutter: stable;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-row],
+  [data-slot^='dialog'],
+  [role='menu'],
+  .theme-popover {
+    animation: none !important;
+  }
+  button:active {
+    transform: none !important;
+  }
+}

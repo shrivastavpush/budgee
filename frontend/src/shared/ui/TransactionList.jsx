@@ -31,6 +31,7 @@ const TransactionList = ({
         const isIncome = item.type === 'income'
         return (
           <li
+            data-row
             key={item.id}
             className="group flex items-center gap-3 px-5 py-3 transition-colors hover:bg-muted/50"
           >
