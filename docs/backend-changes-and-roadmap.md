@@ -129,3 +129,10 @@ Required: `MONGO_URI`, `JWT_SECRET` (32+ characters).
 Optional: `PORT`, `NODE_ENV`, `CLIENT_URL`, `JWT_REFRESH_SECRET`, `IMAGEKIT_PRIVATE_KEY`, `RENDER_EXTERNAL_URL` (keep-alive), `MONGO_MAX_POOL`, `REDIS_URL`.
 
 See also: [frontend-improvements.md](frontend-improvements.md).
+
+## Request validation (zod)
+
+- Every write and query goes through `middleware/validate.js` with a schema (`auth.schemas.js`, `transaction.schemas.js`, `dashboard.schemas.js`). Parsed values arrive as `req.valid.{body,query,params}`; controllers no longer hand-check input. Errors are `400 { message, errors: [{ path, message }] }` with field-specific messages (for example "Source is required"), and auth messages are unchanged.
+- Schemas normalise as they validate: trimmed names, lowercased emails, amounts converted to integer paise, dates to `Date`, page/limit/days clamped, timezones checked against real IANA zones.
+- `GET /income|expense/overview` now accepts `?tz=` (default `Asia/Kolkata`); the dashboard already did.
+- Tests: schema unit tests plus `app.validation.test.js`, which exercises the real Express app over HTTP (no database needed because validation runs first). `npm --prefix backend test` runs in CI.

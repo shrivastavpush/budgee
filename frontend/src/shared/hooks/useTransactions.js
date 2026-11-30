@@ -70,7 +70,11 @@ export const useTransactions = ({
       const reqId = ++overviewReqRef.current
       try {
         const response = await axiosInstance.get(paths.overview, {
-          params: { days: overviewDays },
+          // Bucket days in the user's own timezone, like the dashboard does.
+          params: {
+            days: overviewDays,
+            tz: Intl.DateTimeFormat().resolvedOptions().timeZone,
+          },
         })
         if (reqId === overviewReqRef.current) setOverview(response.data || [])
       } catch (error) {

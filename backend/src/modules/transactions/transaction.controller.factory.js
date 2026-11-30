@@ -1,17 +1,14 @@
 const xlsx = require('xlsx')
 const mongoose = require('mongoose')
 const sanitize = require('mongo-sanitize')
-const { parseTransactionDate, parsePageLimit } = require('./transaction.query')
+const { parseTransactionDate } = require('./transaction.query')
 const {
-  toCents,
   fromCents,
   serializeTransaction,
   INR_EXCEL_FORMAT,
 } = require('../../utils/money')
 
 const MAX_EXPORT_ROWS = 50000
-const MAX_LABEL_LENGTH = 100
-const MAX_ICON_LENGTH = 200
 
 // Prevent spreadsheet formula injection in exported cells.
 const safeCell = (v) =>
@@ -29,35 +26,12 @@ const asObjectId = (raw) => {
  * field: label field ('source' | 'category'); label/entity: display names.
  */
 module.exports = ({ Model, field, label, entity }) => {
-  const parseBody = (body) => {
-    const name = typeof body[field] === 'string' ? body[field].trim() : ''
-    const amountCents = toCents(body.amount)
-    const date = parseTransactionDate(body.date)
-    const icon = typeof body.icon === 'string' ? body.icon : ''
-    if (
-      !name ||
-      name.length > MAX_LABEL_LENGTH ||
-      icon.length > MAX_ICON_LENGTH ||
-      amountCents == null ||
-      !date
-    ) {
-      return null
-    }
-    return { icon, [field]: name, amountCents, date }
-  }
-
-  const invalid = (res) =>
-    res.status(400).json({
-      message: `${label}, a positive amount, and a valid date are required`,
-    })
-
   const add = async (req, res, next) => {
     try {
-      const data = parseBody(sanitize(req.body) || {})
-      if (!data) return invalid(res)
       const userId = asObjectId(sanitize(req.user?.id))
       if (!userId) return res.status(401).json({ message: 'Unauthorized' })
-      const doc = await Model.create({ userId, ...data })
+      // req.valid.body is parsed by the route's schema (see transaction.schemas.js).
+      const doc = await Model.create({ userId, ...req.valid.body })
       res.status(201).json(doc)
     } catch (e) {
       next(e)
@@ -68,8 +42,9 @@ module.exports = ({ Model, field, label, entity }) => {
     try {
       const userId = asObjectId(sanitize(req.user?.id))
       if (!userId) return res.status(401).json({ message: 'Unauthorized' })
-      const query = sanitize(req.query) || {}
-      const { page, limit, skip } = parsePageLimit(query)
+      const query = req.valid.query
+      const { page, limit } = query
+      const skip = (page - 1) * limit
       const range = parseRange(query)
       if (!range) return res.status(400).json({ message: 'Invalid date range' })
       const filter = { userId: { $eq: userId } }
@@ -122,11 +97,9 @@ module.exports = ({ Model, field, label, entity }) => {
       return res.status(404).json({ message: `${entity} not found` })
     }
     try {
-      const data = parseBody(sanitize(req.body) || {})
-      if (!data) return invalid(res)
       const doc = await Model.findOneAndUpdate(
         { _id: { $eq: _id }, userId: { $eq: userId } },
-        data,
+        req.valid.body,
         { new: true }
       ).lean()
       if (!doc) return res.status(404).json({ message: `${entity} not found` })
@@ -162,7 +135,7 @@ module.exports = ({ Model, field, label, entity }) => {
     try {
       const userId = asObjectId(sanitize(req.user?.id))
       if (!userId) return res.status(401).json({ message: 'Unauthorized' })
-      const range = parseRange(sanitize(req.query) || {})
+      const range = parseRange(req.valid.query)
       if (!range) {
         return res.status(400).json({ message: 'Invalid date range' })
       }
@@ -206,13 +179,12 @@ module.exports = ({ Model, field, label, entity }) => {
   }
 
   // Daily totals for the overview chart (covers all data in the window, not one page).
-  // Days are bucketed in IST since the app is INR-only.
+  // Days are bucketed in the caller's zone (default IST, the app is INR-first).
   const overview = async (req, res, next) => {
     try {
       const userId = asObjectId(sanitize(req.user?.id))
       if (!userId) return res.status(401).json({ message: 'Unauthorized' })
-      const daysRaw = sanitize(req.query?.days)
-      const days = Math.min(Math.max(parseInt(daysRaw, 10) || 30, 1), 365)
+      const { days, tz } = req.valid.query
       const since = new Date(Date.now() - days * 24 * 60 * 60 * 1000)
       const rows = await Model.aggregate([
         {
@@ -227,7 +199,7 @@ module.exports = ({ Model, field, label, entity }) => {
               $dateToString: {
                 format: '%Y-%m-%d',
                 date: '$date',
-                timezone: 'Asia/Kolkata',
+                timezone: tz,
               },
             },
             amountCents: { $sum: '$amountCents' },

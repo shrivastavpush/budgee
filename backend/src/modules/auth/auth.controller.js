@@ -10,11 +10,6 @@ const {
   readRefreshCookie,
 } = require('../../utils/tokens')
 
-const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
-const MIN_PASSWORD_LENGTH = 8
-const MAX_PASSWORD_LENGTH = 72 // bcrypt ignores bytes past 72
-const MAX_EMAIL_LENGTH = 254
-const MAX_NAME_LENGTH = 100
 // Used to equalise timing when the email doesn't exist (prevents user enumeration).
 const DUMMY_HASH = bcrypt.hashSync('timing-equaliser', 10)
 
@@ -34,55 +29,22 @@ const toObjectId = (value) =>
     ? new mongoose.Types.ObjectId(value)
     : null
 
-const normalizeEmail = (email) => String(email).trim().toLowerCase()
-
 exports.registerUser = async (req, res) => {
-  const { fullName, email, password } = req.body
-
-  if (!fullName || !email || !password) {
-    return res.status(400).json({ message: 'All fields are required' })
-  }
-
-  if (
-    typeof fullName !== 'string' ||
-    fullName.trim().length > MAX_NAME_LENGTH
-  ) {
-    return res.status(400).json({ message: 'Invalid name' })
-  }
-
-  if (
-    typeof email !== 'string' ||
-    email.length > MAX_EMAIL_LENGTH ||
-    !EMAIL_REGEX.test(email.trim())
-  ) {
-    return res.status(400).json({ message: 'Invalid email format' })
-  }
-
-  if (typeof password !== 'string' || password.length < MIN_PASSWORD_LENGTH) {
-    return res.status(400).json({
-      message: `Password must be at least ${MIN_PASSWORD_LENGTH} characters`,
-    })
-  }
-
-  if (password.length > MAX_PASSWORD_LENGTH) {
-    return res.status(400).json({
-      message: `Password must be at most ${MAX_PASSWORD_LENGTH} characters`,
-    })
-  }
+  // Validated and normalised by auth.schemas (trimmed name, lowercased email).
+  const { fullName, email, password } = req.valid.body
 
   try {
-    const normalizedEmail = normalizeEmail(email)
     // $eq forces a literal match so a value can never be interpreted as an operator.
     const existingUser = await User.findOne({
-      email: { $eq: normalizedEmail },
+      email: { $eq: email },
     })
     if (existingUser) {
       return res.status(400).json({ message: 'Email already in use' })
     }
 
     const user = await User.create({
-      fullName: String(fullName).trim(),
-      email: normalizedEmail,
+      fullName,
+      email,
       password,
     })
 
@@ -97,23 +59,14 @@ exports.registerUser = async (req, res) => {
 }
 
 exports.loginUser = async (req, res) => {
-  const { email, password } = req.body
-
-  if (!email || !password) {
-    return res.status(400).json({ message: 'All fields are required' })
-  }
-
-  if (typeof email !== 'string' || typeof password !== 'string') {
-    return res.status(400).json({ message: 'Invalid email format' })
-  }
+  const { email, password } = req.valid.body
 
   try {
-    const normalizedEmail = normalizeEmail(email)
-    let user = await User.findOne({ email: { $eq: normalizedEmail } })
+    let user = await User.findOne({ email: { $eq: email } })
     if (!user) {
       // Older accounts may predate the schema's lowercase email normalization.
       user = await User.findOne({
-        email: { $eq: normalizedEmail },
+        email: { $eq: email },
       }).collation({
         locale: 'en',
         strength: 2,

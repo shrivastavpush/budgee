@@ -1,0 +1,99 @@
+// HTTP-level checks through the real Express app. Validation runs before any
+// database access, so no MongoDB is needed (requests that pass validation are
+// not sent).
+process.env.JWT_SECRET = 'x'.repeat(40)
+process.env.NODE_ENV = 'test'
+
+const { test, before, after } = require('node:test')
+const assert = require('node:assert/strict')
+const jwt = require('jsonwebtoken')
+const createApp = require('./app')
+
+let server
+let base
+const token = () =>
+  jwt.sign(
+    { id: '64b7f0c2e1a2b3c4d5e6f708', typ: 'access' },
+    process.env.JWT_SECRET,
+    { algorithm: 'HS256', expiresIn: '5m' }
+  )
+
+before(async () => {
+  server = createApp().listen(0)
+  await new Promise((r) => server.once('listening', r))
+  base = `http://127.0.0.1:${server.address().port}`
+})
+after(() => server.close())
+
+const call = async (method, path, { body, auth } = {}) => {
+  const res = await fetch(base + path, {
+    method,
+    headers: {
+      'Content-Type': 'application/json',
+      ...(auth ? { Authorization: `Bearer ${token()}` } : {}),
+    },
+    body: body === undefined ? undefined : JSON.stringify(body),
+  })
+  return { status: res.status, json: await res.json().catch(() => null) }
+}
+
+test('register: bad input is a 400 with a clear message', async () => {
+  const r = await call('POST', '/api/v1/auth/register', {
+    body: { fullName: 'A', email: 'nope', password: 'longenough1' },
+  })
+  assert.equal(r.status, 400)
+  assert.equal(r.json.message, 'Invalid email format')
+  assert.equal(r.json.errors[0].path, 'email')
+})
+
+test('login: missing and operator-object credentials are rejected', async () => {
+  const missing = await call('POST', '/api/v1/auth/login', { body: {} })
+  assert.equal(missing.status, 400)
+  const injection = await call('POST', '/api/v1/auth/login', {
+    body: { email: { $ne: null }, password: { $ne: null } },
+  })
+  assert.equal(injection.status, 400)
+})
+
+test('transactions: auth is checked before validation', async () => {
+  const r = await call('POST', '/api/v1/income/add', { body: {} })
+  assert.equal(r.status, 401)
+})
+
+test('transactions: invalid payloads get field-specific 400s', async () => {
+  const cases = [
+    [{ source: '', amount: 5, date: '2026-01-01' }, 'Source is required'],
+    [
+      { source: 'x', amount: 0, date: '2026-01-01' },
+      'Amount must be a number greater than 0',
+    ],
+    [{ source: 'x', amount: 5, date: 'nope' }, 'A valid date is required'],
+  ]
+  for (const [body, message] of cases) {
+    const r = await call('POST', '/api/v1/income/add', { body, auth: true })
+    assert.equal(r.status, 400, message)
+    assert.equal(r.json.message, message)
+  }
+  const e = await call('PATCH', '/api/v1/expense/64b7f0c2e1a2b3c4d5e6f708', {
+    body: { category: '', amount: 5, date: '2026-01-01' },
+    auth: true,
+  })
+  assert.equal(e.json.message, 'Category is required')
+})
+
+test('queries: junk pagination and ranges are rejected', async () => {
+  assert.equal(
+    (await call('GET', '/api/v1/income/get?page=abc', { auth: true })).status,
+    400
+  )
+  assert.equal(
+    (await call('GET', '/api/v1/expense/get?from=garbage', { auth: true }))
+      .status,
+    400
+  )
+  assert.equal(
+    (await call('GET', '/api/v1/income/downloadexcel?to=x', { auth: true }))
+      .status,
+    400
+  )
+})

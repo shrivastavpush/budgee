@@ -1,0 +1,75 @@
+const { z } = require('zod')
+const { toCents } = require('../../utils/money')
+const { safeTimeZone } = require('../../utils/timezone')
+
+const MAX_LABEL_LENGTH = 100
+const MAX_ICON_LENGTH = 200
+const DEFAULT_LIMIT = 20
+const MAX_LIMIT = 100
+
+const amount = z
+  .union([z.number(), z.string()], {
+    error: 'Amount must be a number greater than 0',
+  })
+  .transform((v) => toCents(v))
+  .refine((cents) => cents !== null, 'Amount must be a number greater than 0')
+
+const date = z
+  .union([z.string(), z.number()], { error: 'A valid date is required' })
+  .transform((v) => new Date(v))
+  .refine((d) => !Number.isNaN(d.getTime()), 'A valid date is required')
+
+/** Body for create/update. Output is shaped for the model (amountCents, Date). */
+const transactionBody = ({ field, label }) =>
+  z
+    .object({
+      [field]: z
+        .string({ error: `${label} is required` })
+        .trim()
+        .min(1, `${label} is required`)
+        .max(MAX_LABEL_LENGTH, `${label} is too long`),
+      amount,
+      date,
+      icon: z.string().max(MAX_ICON_LENGTH, 'Icon is too long').optional(),
+    })
+    .transform(({ icon, amount: amountCents, date: when, ...rest }) => ({
+      icon: icon ?? '',
+      ...rest,
+      amountCents,
+      date: when,
+    }))
+
+// Optional inclusive range, YYYY-MM-DD or any parseable date.
+const rangeBound = z
+  .string()
+  .refine((v) => !Number.isNaN(new Date(v).getTime()), 'Invalid date range')
+  .optional()
+
+const listQuery = z.object({
+  page: z.coerce.number().int().min(1).default(1),
+  limit: z.coerce
+    .number()
+    .int()
+    .min(1)
+    .default(DEFAULT_LIMIT)
+    .transform((n) => Math.min(n, MAX_LIMIT)),
+  from: rangeBound,
+  to: rangeBound,
+})
+
+const exportQuery = z.object({ from: rangeBound, to: rangeBound })
+
+// Overview buckets days in the caller's zone; IST stays the default (INR-only app).
+const overviewQuery = z.object({
+  days: z.coerce
+    .number()
+    .int()
+    .default(30)
+    .transform((n) => Math.min(Math.max(n, 1), 365)),
+  tz: z
+    .string()
+    .optional()
+    .transform((v) => (v === undefined ? 'Asia/Kolkata' : safeTimeZone(v))),
+})
+
+module.exports = { transactionBody, listQuery, exportQuery, overviewQuery }

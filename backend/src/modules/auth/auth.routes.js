@@ -17,12 +17,19 @@ const {
 
 const { uploadImage } = require('./upload.controller')
 const { env } = require('../../config/env')
+const validate = require('../../middleware/validate')
+const schemas = require('./auth.schemas')
 
 const router = express.Router()
 
 // Auth routes with strict rate limiting and DB operation limiting
-router.post('/register', authLimiter, registerUser)
-router.post('/login', authLimiter, loginUser)
+router.post(
+  '/register',
+  authLimiter,
+  validate({ body: schemas.register }),
+  registerUser
+)
+router.post('/login', authLimiter, validate({ body: schemas.login }), loginUser)
 
 // Local development only: never registered unless NODE_ENV=development and DEV_AUTH_BYPASS=true.
 if (env.devAuthBypass) {

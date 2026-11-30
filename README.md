@@ -94,7 +94,7 @@ Budgee is a comprehensive personal finance management application designed to he
 - **Authentication**: JWT (15-min access token, 7-day refresh cookie)
 - **File Upload**: Multer, ImageKit
 - **Data Export**: XLSX
-- **Security**: Helmet (CSP), CORS allowlist, rate limiting (optional Redis store), mongo-sanitize, hpp
+- **Security**: Helmet (CSP), CORS allowlist, rate limiting (optional Redis store), mongo-sanitize, hpp, zod schema validation on every write and query
 - **Environment**: dotenv
 
 ## 🚀 Getting Started

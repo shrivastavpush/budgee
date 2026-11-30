@@ -1,0 +1,113 @@
+const { test } = require('node:test')
+const assert = require('node:assert/strict')
+const {
+  transactionBody,
+  listQuery,
+  exportQuery,
+  overviewQuery,
+} = require('./transaction.schemas')
+
+const income = transactionBody({ field: 'source', label: 'Source' })
+const first = (schema, input) => {
+  const r = schema.safeParse(input)
+  return r.success ? null : r.error.issues[0].message
+}
+
+test('body is converted to the shape the model stores', () => {
+  const out = income.parse({
+    source: '  Salary ',
+    amount: '1234.56',
+    date: '2026-11-20',
+    icon: '🙂',
+  })
+  assert.equal(out.source, 'Salary')
+  assert.equal(out.amountCents, 123456)
+  assert.ok(out.date instanceof Date)
+  assert.equal(out.date.toISOString().slice(0, 10), '2026-11-20')
+  assert.equal(out.icon, '🙂')
+  assert.ok(!('amount' in out))
+})
+
+test('icon is optional and defaults to empty', () => {
+  assert.equal(
+    income.parse({ source: 'x', amount: 1, date: '2026-01-01' }).icon,
+    ''
+  )
+})
+
+test('body errors name the offending field', () => {
+  const ok = { source: 'x', amount: 5, date: '2026-01-01' }
+  assert.equal(first(income, { ...ok, source: '  ' }), 'Source is required')
+  assert.equal(
+    first(income, { ...ok, source: undefined }),
+    'Source is required'
+  )
+  assert.equal(
+    first(income, { ...ok, source: 'x'.repeat(101) }),
+    'Source is too long'
+  )
+  assert.equal(
+    first(income, { ...ok, amount: 0 }),
+    'Amount must be a number greater than 0'
+  )
+  assert.equal(
+    first(income, { ...ok, amount: -3 }),
+    'Amount must be a number greater than 0'
+  )
+  assert.equal(
+    first(income, { ...ok, amount: 'abc' }),
+    'Amount must be a number greater than 0'
+  )
+  assert.equal(
+    first(income, { ...ok, amount: null }),
+    'Amount must be a number greater than 0'
+  )
+  assert.equal(
+    first(income, { ...ok, date: 'not a date' }),
+    'A valid date is required'
+  )
+  assert.equal(first(income, { ...ok, date: null }), 'A valid date is required')
+  assert.equal(
+    first(income, { ...ok, icon: 'i'.repeat(201) }),
+    'Icon is too long'
+  )
+})
+
+test('operator objects cannot slip through any field', () => {
+  const ok = { source: 'x', amount: 5, date: '2026-01-01' }
+  for (const field of ['source', 'amount', 'date']) {
+    assert.ok(first(income, { ...ok, [field]: { $ne: null } }), field)
+  }
+})
+
+test('list query applies defaults, clamps limit, rejects junk', () => {
+  assert.deepEqual(listQuery.parse({}), { page: 1, limit: 20 })
+  assert.equal(listQuery.parse({ limit: '500' }).limit, 100)
+  assert.equal(listQuery.parse({ page: '3', limit: '10' }).page, 3)
+  assert.ok(first(listQuery, { page: '0' }))
+  assert.ok(first(listQuery, { page: 'abc' }))
+  assert.ok(first(listQuery, { page: { $gt: 1 } }))
+  assert.equal(first(listQuery, { from: 'garbage' }), 'Invalid date range')
+})
+
+test('export query accepts YYYY-MM-DD bounds', () => {
+  assert.deepEqual(
+    exportQuery.parse({ from: '2026-01-01', to: '2026-02-01' }),
+    {
+      from: '2026-01-01',
+      to: '2026-02-01',
+    }
+  )
+  assert.equal(first(exportQuery, { to: 'x' }), 'Invalid date range')
+})
+
+test('overview query clamps days and defaults/guards the timezone', () => {
+  assert.deepEqual(overviewQuery.parse({}), { days: 30, tz: 'Asia/Kolkata' })
+  assert.equal(overviewQuery.parse({ days: '9999' }).days, 365)
+  assert.equal(overviewQuery.parse({ days: '-4' }).days, 1)
+  assert.equal(
+    overviewQuery.parse({ tz: 'America/New_York' }).tz,
+    'America/New_York'
+  )
+  assert.equal(overviewQuery.parse({ tz: 'Bogus/Zone' }).tz, 'UTC')
+})
