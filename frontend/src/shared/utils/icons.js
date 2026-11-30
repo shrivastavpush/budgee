@@ -21,6 +21,7 @@ export {
   LuPalette,
   LuChevronDown,
   LuEye,
+  LuTriangleAlert,
   LuWifiOff,
   LuSmartphone,
   LuEyeOff,

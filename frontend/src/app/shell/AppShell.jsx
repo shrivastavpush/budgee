@@ -5,9 +5,11 @@ import {
   useMemo,
   useRef,
   useState,
+  Suspense,
 } from 'react'
 import {
   Link,
+  Outlet,
   useLocation,
   useNavigate,
   useSearchParams,
@@ -26,6 +28,7 @@ import {
 } from '@/shared/utils/icons'
 import Logo from '@/shared/assets/Budgee.png'
 import axiosInstance from '@/shared/utils/axiosInstance'
+import { clearToken } from '@/shared/utils/tokenStore'
 import { API_PATHS } from '@/shared/utils/apiPaths'
 import { UserContext } from '@/features/auth/context/UserContextValue'
 import { useUserAuth } from '@/features/auth/hooks/useUserAuth'
@@ -38,6 +41,7 @@ import OfflineBanner from '@/shared/pwa/OfflineBanner'
 import { usePwaInstall } from '@/shared/pwa/usePwaInstall'
 import { useOnlineStatus } from '@/shared/pwa/useOnlineStatus'
 import EmptyState from '@/shared/ui/EmptyState'
+import { Skeleton } from '@/shared/ui/primitives/skeleton'
 import QuickAddDialog from './QuickAddDialog'
 import { Button } from '@/shared/ui/primitives/button'
 import {
@@ -69,7 +73,7 @@ const ProfileMenu = () => {
   const handleLogout = () => {
     // Clear the httpOnly refresh cookie server-side; fire-and-forget.
     axiosInstance.post(API_PATHS.AUTH.LOGOUT).catch(() => {})
-    localStorage.removeItem('token')
+    clearToken()
     clearUser()
     navigate('/login')
     toast.success('Logged out successfully')
@@ -82,7 +86,6 @@ const ProfileMenu = () => {
       <DropdownMenuTrigger asChild>
         <button
           type="button"
-          aria-label="Open profile menu"
           className="flex min-h-11 cursor-pointer items-center gap-1.5 rounded-full p-0.5 pr-2 outline-none transition-colors hover:bg-muted focus-visible:ring-[3px] focus-visible:ring-ring/40"
         >
           {user.profileImageUrl ? (
@@ -99,6 +102,7 @@ const ProfileMenu = () => {
               style="text-xs font-bold"
             />
           )}
+          <span className="sr-only">Open profile menu</span>
           <LuChevronDown className="text-muted-foreground" aria-hidden="true" />
         </button>
       </DropdownMenuTrigger>
@@ -123,13 +127,30 @@ const ProfileMenu = () => {
   )
 }
 
-const AppShell = ({ title, children }) => {
+const PageSkeleton = () => (
+  <div className="space-y-4" aria-hidden="true">
+    <Skeleton className="h-10 w-64" />
+    <Skeleton className="h-48" />
+    <Skeleton className="h-72" />
+  </div>
+)
+
+const TITLES = {
+  '/dashboard': 'Overview',
+  '/income': 'Income',
+  '/expense': 'Expense',
+}
+
+// Persistent layout route: the top bar, dock and quick-add dialog stay mounted
+// across tab changes (so the dock indicator can animate); only the page swaps.
+const AppShell = () => {
   useUserAuth()
   const { user } = useContext(UserContext)
   const { addIncome } = useIncome()
   const { addExpense } = useExpense()
   const [refreshKey, setRefreshKey] = useState(0)
   const { pathname } = useLocation()
+  const title = TITLES[pathname]
   const mainRef = useRef(null)
   const online = useOnlineStatus()
   const [searchParams, setSearchParams] = useSearchParams()
@@ -220,7 +241,9 @@ const AppShell = ({ title, children }) => {
             ref={mainRef}
             className="mx-auto max-w-6xl px-4 pt-6 pb-[calc(8rem+env(safe-area-inset-bottom))] sm:px-6 sm:pt-8"
           >
-            {children}
+            <Suspense fallback={<PageSkeleton />}>
+              <Outlet />
+            </Suspense>
           </main>
         )}
         {!user && !online && (

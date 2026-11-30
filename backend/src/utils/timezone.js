@@ -1,0 +1,13 @@
+// Only accept real IANA zones (used to group daily totals by the user's day);
+// anything else falls back to UTC so a bad query param can't break a request.
+const safeTimeZone = (tz) => {
+  if (typeof tz !== 'string' || tz.length > 64) return 'UTC'
+  try {
+    new Intl.DateTimeFormat('en', { timeZone: tz })
+    return tz
+  } catch {
+    return 'UTC'
+  }
+}
+
+module.exports = { safeTimeZone }

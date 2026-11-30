@@ -4,6 +4,7 @@ import toast from 'react-hot-toast'
 import Input from '../../../shared/ui/Input'
 import Button from '../../../shared/ui/Button'
 import { validateEmail } from '../../../shared/utils/helper'
+import { setToken } from '../../../shared/utils/tokenStore'
 import axiosInstance from '../../../shared/utils/axiosInstance'
 import { API_PATHS } from '../../../shared/utils/apiPaths'
 import { UserContext } from '../context/UserContextValue'
@@ -35,7 +36,7 @@ const LoginForm = ({ onSwitch }) => {
       })
       const { token, user } = response.data
       if (token) {
-        localStorage.setItem('token', token)
+        setToken(token)
         updateUser(user)
         navigate('/dashboard')
         toast.success('Login successful')

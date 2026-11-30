@@ -1,5 +1,4 @@
 import { useEffect, useMemo, useState } from 'react'
-import AppShell from '@/app/shell/AppShell'
 import { useShell } from '@/app/shell/ShellContext'
 import { useExpense } from '../hooks/useExpense'
 import QuickAddDialog from '@/app/shell/QuickAddDialog'
@@ -105,10 +104,4 @@ const ExpenseView = () => {
   )
 }
 
-const Expense = () => (
-  <AppShell title="Expense">
-    <ExpenseView />
-  </AppShell>
-)
-
-export default Expense
+export default ExpenseView

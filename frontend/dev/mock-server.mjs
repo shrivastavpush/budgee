@@ -66,6 +66,40 @@ const overview = (list, days) => {
     .sort((a, b) => (a.date < b.date ? -1 : 1))
 }
 
+// Mirrors the real API: totals + chart-ready aggregates over the last 30 days,
+// plus only the 10 latest rows for display.
+const windowBlock = (list, nameField, tz) => {
+  const rows = list.filter((t) => new Date(t.date) >= Date.now() - 30 * DAY)
+  const dayOf = (iso) => {
+    try {
+      return new Date(iso).toLocaleDateString('en-CA', { timeZone: tz })
+    } catch {
+      return dayKey(iso)
+    }
+  }
+  const daily = {}
+  const groups = {}
+  rows.forEach((t) => {
+    daily[dayOf(t.date)] = (daily[dayOf(t.date)] || 0) + t.amount
+    const g = (groups[t[nameField]] ||= {
+      name: t[nameField],
+      icon: t.icon,
+      amount: 0,
+    })
+    g.amount += t.amount
+  })
+  return {
+    total: sum(rows),
+    transactions: [...rows].sort(byDate).slice(0, 10),
+    daily: Object.entries(daily)
+      .map(([date, amount]) => ({ date, amount }))
+      .sort((a, b) => (a.date < b.date ? -1 : 1)),
+    breakdown: Object.values(groups)
+      .sort((a, b) => b.amount - a.amount)
+      .slice(0, 8),
+  }
+}
+
 const collection = (name, list, label) => ({
   [`GET /api/v1/${name}/get`]: ({ query }) => {
     const page = Math.max(1, Number(query.get('page')) || 1)
@@ -121,24 +155,17 @@ const routes = {
   'POST /api/v1/auth/refresh': () => ({ token: 'mock-token' }),
   'POST /api/v1/auth/logout': () => ({ message: 'ok' }),
   'GET /api/v1/auth/getUser': () => user,
-  'GET /api/v1/dashboard': () => ({
-    totalBalance: sum(incomes) - sum(expenses),
-    totalIncome: sum(incomes),
-    totalExpense: sum(expenses),
-    recentTransactions: [...incomes, ...expenses].sort(byDate).slice(0, 8),
-    last30DaysExpenses: {
-      total: sum(expenses),
-      transactions: expenses
-        .filter((t) => new Date(t.date) >= Date.now() - 30 * DAY)
-        .sort(byDate),
-    },
-    last30DaysIncome: {
-      total: sum(incomes),
-      transactions: incomes
-        .filter((t) => new Date(t.date) >= Date.now() - 30 * DAY)
-        .sort(byDate),
-    },
-  }),
+  'GET /api/v1/dashboard': ({ query }) => {
+    const tz = query.get('tz') || 'UTC'
+    return {
+      totalBalance: sum(incomes) - sum(expenses),
+      totalIncome: sum(incomes),
+      totalExpense: sum(expenses),
+      recentTransactions: [...incomes, ...expenses].sort(byDate).slice(0, 8),
+      last30DaysExpenses: windowBlock(expenses, 'category', tz),
+      last30DaysIncome: windowBlock(incomes, 'source', tz),
+    }
+  },
   ...collection('income', incomes, 'source'),
   ...collection('expense', expenses, 'category'),
 }
@@ -191,7 +218,35 @@ export const startMockServer = (port = 8787) =>
         } catch {
           /* ignore */
         }
-        const handler = routes[`${req.method} ${u.pathname}`]
+        // Mimic the real API's httpOnly refresh cookie so session restore works.
+        const COOKIE = 'refreshToken=mock-refresh'
+        const signedIn = (req.headers.cookie || '').includes(COOKIE)
+        const path = `${req.method} ${u.pathname}`
+        if (
+          [
+            'POST /api/v1/auth/login',
+            'POST /api/v1/auth/register',
+            'POST /api/v1/auth/dev-login',
+          ].includes(path)
+        ) {
+          res.setHeader(
+            'Set-Cookie',
+            `${COOKIE}; HttpOnly; Path=/api/v1/auth; SameSite=Lax; Max-Age=604800`
+          )
+        }
+        if (path === 'POST /api/v1/auth/logout') {
+          res.setHeader(
+            'Set-Cookie',
+            'refreshToken=; HttpOnly; Path=/api/v1/auth; Max-Age=0'
+          )
+        }
+        if (path === 'POST /api/v1/auth/refresh' && !signedIn) {
+          res.setHeader('Content-Type', 'application/json')
+          return res
+            .writeHead(401)
+            .end(JSON.stringify({ message: 'No refresh token' }))
+        }
+        const handler = routes[path]
         const result = handler
           ? { status: 200, data: handler({ query: u.searchParams, body }) }
           : mutate(req.method, u.pathname, body)

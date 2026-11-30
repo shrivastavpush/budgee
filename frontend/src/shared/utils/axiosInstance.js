@@ -2,6 +2,7 @@ import axios from 'axios'
 import { API_PATHS } from './apiPaths'
 import { BASE_URL } from './apiPaths'
 import toast from 'react-hot-toast'
+import { clearToken, getToken, hasSessionHint, setToken } from './tokenStore'
 
 const axiosInstance = axios.create({
   baseURL: BASE_URL,
@@ -16,7 +17,7 @@ const axiosInstance = axios.create({
 // Request Interceptor
 axiosInstance.interceptors.request.use(
   (config) => {
-    const accessToken = localStorage.getItem('token')
+    const accessToken = getToken()
     if (accessToken) {
       config.headers.Authorization = `Bearer ${accessToken}`
     }
@@ -38,7 +39,7 @@ const refreshAccessToken = () => {
         { withCredentials: true, timeout: 10000 }
       )
       .then((res) => {
-        localStorage.setItem('token', res.data.token)
+        setToken(res.data.token)
         return res.data.token
       })
       .finally(() => {
@@ -46,6 +47,22 @@ const refreshAccessToken = () => {
       })
   }
   return refreshPromise
+}
+
+// Restores the session on page load from the httpOnly refresh cookie.
+// Resolves true when an access token is available afterwards.
+export const bootstrapSession = async () => {
+  // Tokens used to live in localStorage; drop any left over from older versions.
+  localStorage.removeItem('token')
+  if (getToken()) return true
+  if (!hasSessionHint()) return false // signed-out visitor: no API call needed
+  try {
+    await refreshAccessToken()
+    return true
+  } catch {
+    clearToken()
+    return false
+  }
 }
 
 const AUTH_URLS = [
@@ -79,7 +96,7 @@ axiosInstance.interceptors.response.use(
         }
         const path = window.location.pathname
         if (path !== '/login' && path !== '/signup') {
-          localStorage.removeItem('token')
+          clearToken()
           window.location.href = '/login'
         }
       } else if (error.response.status === 429) {

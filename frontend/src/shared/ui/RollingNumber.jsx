@@ -16,7 +16,8 @@ const RollingNumber = ({ value }) => {
 
   const chars = [...text]
   return (
-    <span aria-label={text} className="inline-flex whitespace-pre">
+    <span className="inline-flex whitespace-pre">
+      <span className="sr-only">{text}</span>
       {chars.map((ch, i) => {
         // Key from the right so existing digits keep their reel when length changes.
         const key = chars.length - i

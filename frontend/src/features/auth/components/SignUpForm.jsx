@@ -5,6 +5,7 @@ import Input from '../../../shared/ui/Input'
 import Button from '../../../shared/ui/Button'
 import ProfilePhotoSelector from './ProfilePhotoSelector'
 import { validateEmail } from '../../../shared/utils/helper'
+import { setToken } from '../../../shared/utils/tokenStore'
 import axiosInstance from '../../../shared/utils/axiosInstance'
 import { API_PATHS } from '../../../shared/utils/apiPaths'
 import { UserContext } from '../context/UserContextValue'
@@ -44,7 +45,7 @@ const SignUpForm = ({ onSwitch }) => {
       })
       const { token, user } = response.data
       if (token) {
-        localStorage.setItem('token', token)
+        setToken(token)
         let finalUser = user
         // Upload needs auth, so it happens right after registration.
         if (profilePic) {

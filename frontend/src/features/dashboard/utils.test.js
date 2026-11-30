@@ -1,6 +1,12 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { dailyTotals, greeting, topBreakdown } from './utils.js'
+import {
+  dailyTotals,
+  fillDaily,
+  greeting,
+  topBreakdown,
+  withShare,
+} from './utils.js'
 
 test('dailyTotals returns one row per day, zero-filled, summing same-day amounts', () => {
   const now = new Date()
@@ -47,4 +53,30 @@ test('greeting follows the time of day', () => {
   assert.equal(greeting(new Date(2026, 0, 1, 8)), 'Good morning')
   assert.equal(greeting(new Date(2026, 0, 1, 14)), 'Good afternoon')
   assert.equal(greeting(new Date(2026, 0, 1, 21)), 'Good evening')
+})
+
+test('fillDaily zero-fills the window and keys rows by local date', () => {
+  const today = new Date()
+  const key = today.toLocaleDateString('en-CA')
+  const rows = fillDaily([{ date: key, amount: 250 }], 5)
+  assert.equal(rows.length, 5)
+  assert.equal(rows.at(-1).amount, 250)
+  assert.equal(rows[0].amount, 0)
+})
+
+test('withShare uses the window total, not just the listed rows', () => {
+  const out = withShare(
+    [
+      { name: 'Rent', amount: 50 },
+      { name: 'Food', amount: 25 },
+    ],
+    200
+  )
+  assert.deepEqual(
+    out.map((r) => [r.name, r.pct]),
+    [
+      ['Rent', 25],
+      ['Food', 12.5],
+    ]
+  )
 })

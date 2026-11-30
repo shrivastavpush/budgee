@@ -1,0 +1,20 @@
+# Local MongoDB for the real backend (`npm run db:up`).
+# Matches MONGO_URI=mongodb://127.0.0.1:27017/budgee in backend/.env.example.
+services:
+  mongo:
+    image: mongo:7
+    container_name: budgee-mongo
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:27017:27017" # bound to localhost only
+    volumes:
+      - budgee-mongo-data:/data/db
+    healthcheck:
+      test:
+        ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  budgee-mongo-data:

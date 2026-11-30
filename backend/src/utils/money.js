@@ -10,7 +10,8 @@ const INR_EXCEL_FORMAT =
 const toCents = (amount) => {
   const value = typeof amount === 'number' ? amount : Number(amount)
   if (!Number.isFinite(value) || value <= 0 || value > MAX_AMOUNT) return null
-  const cents = Math.round(value * 100)
+  // toPrecision(15) strips float noise first (1.005 * 100 = 100.49999999999999).
+  const cents = Math.round(Number((value * 100).toPrecision(15)))
   return cents > 0 ? cents : null
 }
 

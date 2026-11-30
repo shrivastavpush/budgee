@@ -20,14 +20,14 @@ const darkStyles = [
 ]
 
 const accents = [
-  { value: 'emerald', label: 'Emerald', color: '#13845b' },
-  { value: 'cyan', label: 'Cyan', color: '#0e8aa6' },
-  { value: 'blue', label: 'Ocean blue', color: '#3974d8' },
+  { value: 'emerald', label: 'Emerald', color: '#127b55' },
+  { value: 'cyan', label: 'Cyan', color: '#0c768e' },
+  { value: 'blue', label: 'Ocean blue', color: '#2967d1' },
   { value: 'indigo', label: 'Indigo', color: '#4f46e5' },
-  { value: 'violet', label: 'Violet', color: '#805ad5' },
-  { value: 'rose', label: 'Rose', color: '#d94f70' },
-  { value: 'orange', label: 'Sunset', color: '#c8541c' },
-  { value: 'amber', label: 'Amber', color: '#bf780e' },
+  { value: 'violet', label: 'Violet', color: '#7850d2' },
+  { value: 'rose', label: 'Rose', color: '#ce2c53' },
+  { value: 'orange', label: 'Sunset', color: '#b64c19' },
+  { value: 'amber', label: 'Amber', color: '#9b620b' },
   { value: 'slate', label: 'Slate', color: '#475569' },
 ]
 

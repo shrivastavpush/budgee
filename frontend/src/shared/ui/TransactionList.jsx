@@ -44,11 +44,8 @@ const TransactionList = ({
             ) : (
               <span
                 aria-hidden="true"
-                className="flex size-10 shrink-0 items-center justify-center rounded-xl text-sm font-bold"
-                style={{
-                  color: `hsl(${hueOf(item.title)} 60% 48%)`,
-                  background: `color-mix(in srgb, hsl(${hueOf(item.title)} 70% 50%) 16%, var(--surface))`,
-                }}
+                className="avatar-initial flex size-10 shrink-0 items-center justify-center rounded-xl text-sm font-bold"
+                style={{ '--h': hueOf(item.title) }}
               >
                 {(item.title || '?').charAt(0).toUpperCase()}
               </span>

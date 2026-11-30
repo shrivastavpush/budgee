@@ -10,7 +10,7 @@
 [![Express.js](https://img.shields.io/badge/Express.js-404D59?style=for-the-badge)](https://expressjs.com/)
 [![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-38B2AC?style=for-the-badge&logo=tailwind-css&logoColor=white)](https://tailwindcss.com/)
 
-A modern, secure, and intuitive personal finance management application that helps users track their income, expenses, and financial goals.
+A modern, secure, and intuitive personal finance management application that helps users track their income and expenses and see where their money goes.
 
 [Live Demo](https://budgee-rho.vercel.app) · [Report Bug](https://github.com/shrivastavpush/budgee/issues) · [Request Feature](https://github.com/shrivastavpush/budgee/issues)
 
@@ -44,7 +44,7 @@ Budgee is a comprehensive personal finance management application designed to he
 ### Core Features
 
 - 🔐 **Secure User Authentication**
-  - Short-lived JWT access tokens with an httpOnly refresh cookie
+  - Short-lived JWT access tokens with an httpOnly refresh cookie (the access token is kept in memory only, never in localStorage)
   - Protected routes
   - Secure password handling (bcrypt)
 - 👤 **Profile Management**
@@ -75,11 +75,11 @@ Budgee is a comprehensive personal finance management application designed to he
 ### Frontend
 
 - **Framework**: React 19 with Vite 8
-- **Styling**: Tailwind CSS 4, CSS variables for theming
+- **Styling**: Tailwind CSS 4, CSS variables for theming, self-hosted variable fonts
 - **UI**: shadcn/ui primitives (Radix) in `shared/ui/primitives`, React Icons
 - **Animation**: GSAP (ScrollTrigger, SplitText) with `prefers-reduced-motion` respected
 - **State Management**: React Context API
-- **Data Visualization**: Recharts
+- **Data Visualization**: custom SVG charts (no chart library)
 - **HTTP Client**: Axios (automatic token refresh)
 - **Routing**: React Router v7
 - **Tests**: `node:test` for pure utilities
@@ -116,6 +116,8 @@ npm run dev:mock
 Starts an in-memory mock API plus Vite and signs you in as a demo user with sample data. Add, edit, delete and export work; data resets on restart. See [frontend/dev](frontend/dev).
 
 ### Full setup (real backend)
+
+No MongoDB installed? `npm run db:up` starts one in Docker (`docker-compose.yml`, localhost only); `npm run db:down` stops it.
 
 1. **Clone and install**
 
@@ -156,15 +158,16 @@ Production builds are installable on Android, iOS (Share, then Add to Home Scree
 
 Run from the repo root (they delegate to `frontend/` and `backend/`):
 
-| Script                 | What it does                            |
-| ---------------------- | --------------------------------------- |
-| `npm run dev`          | Vite dev server                         |
-| `npm run dev:mock`     | Mock API + Vite, auto-login, no MongoDB |
-| `npm run dev:api`      | Backend with nodemon                    |
-| `npm run build`        | Production build of the frontend        |
-| `npm run lint`         | ESLint for both packages                |
-| `npm run format:check` | Prettier check for both packages        |
-| `npm test`             | Frontend unit tests (`node --test`)     |
+| Script                 | What it does                                    |
+| ---------------------- | ----------------------------------------------- |
+| `npm run dev`          | Vite dev server                                 |
+| `npm run dev:mock`     | Mock API + Vite, auto-login, no MongoDB         |
+| `npm run dev:api`      | Backend with nodemon                            |
+| `npm run db:up`        | Local MongoDB in Docker (`db:down` to stop)     |
+| `npm run build`        | Production build of the frontend                |
+| `npm run lint`         | ESLint for both packages                        |
+| `npm run format:check` | Prettier check for both packages                |
+| `npm test`             | Frontend and backend unit tests (`node --test`) |
 
 CI ([.github/workflows/ci.yml](.github/workflows/ci.yml)) runs lint, format check, tests and build on every push and PR.
 

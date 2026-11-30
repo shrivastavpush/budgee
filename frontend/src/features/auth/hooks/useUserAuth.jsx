@@ -1,6 +1,7 @@
 import { useContext, useEffect } from 'react'
 import { UserContext } from '../context/UserContextValue'
 import { useNavigate } from 'react-router-dom'
+import { clearToken } from '../../../shared/utils/tokenStore'
 import axiosInstance from '../../../shared/utils/axiosInstance'
 import { API_PATHS } from '../../../shared/utils/apiPaths'
 import toast from 'react-hot-toast'
@@ -27,7 +28,7 @@ export const useUserAuth = () => {
         // Only an auth failure means "logged out". For network/server errors keep
         // the session; redirecting would bounce back here via PublicRoute and loop.
         if (error.response?.status === 401) {
-          localStorage.removeItem('token')
+          clearToken()
           clearUser()
           navigate('/login')
         } else {

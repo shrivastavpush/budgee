@@ -91,17 +91,17 @@ export default defineConfig({
         navigateFallback: '/index.html',
         navigateFallbackDenylist: [/^\/api\//],
         globPatterns: ['**/*.{js,css,html,png,webp,ico,svg,woff2}'],
-        globIgnores: ['screenshots/**'],
+        globIgnores: ['screenshots/**', 'assets/emoji-picker-*.js'],
         cleanupOutdatedCaches: true,
         runtimeCaching: [
           {
-            // Fonts are the only third-party assets; keep text styled offline.
-            urlPattern: /^https:\/\/fonts\.(googleapis|gstatic)\.com\/.*/i,
-            handler: 'StaleWhileRevalidate',
+            // The emoji picker (~330 kB) is only needed when someone opens it,
+            // so it is cached on first use instead of at install time.
+            urlPattern: /\/assets\/emoji-picker-.*\.js$/,
+            handler: 'CacheFirst',
             options: {
-              cacheName: 'google-fonts',
-              expiration: { maxEntries: 20, maxAgeSeconds: 60 * 60 * 24 * 365 },
-              cacheableResponse: { statuses: [0, 200] },
+              cacheName: 'emoji-picker',
+              expiration: { maxEntries: 2 },
             },
           },
         ],
@@ -117,10 +117,7 @@ export default defineConfig({
     rolldownOptions: {
       output: {
         codeSplitting: {
-          groups: [
-            { name: 'recharts', test: /recharts/ },
-            { name: 'emoji-picker', test: /emoji-picker-react/ },
-          ],
+          groups: [{ name: 'emoji-picker', test: /emoji-picker-react/ }],
         },
       },
     },

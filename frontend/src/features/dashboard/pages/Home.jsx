@@ -2,7 +2,6 @@ import { useContext, useEffect, useMemo, useRef } from 'react'
 import { Link } from 'react-router-dom'
 import gsap from 'gsap'
 import { useGSAP } from '@gsap/react'
-import AppShell from '@/app/shell/AppShell'
 import { useShell } from '@/app/shell/ShellContext'
 import { UserContext } from '@/features/auth/context/UserContextValue'
 import { Button } from '@/shared/ui/primitives/button'
@@ -28,7 +27,13 @@ import { usePrivacy } from '@/shared/privacy/usePrivacy'
 import Money from '@/shared/ui/Money'
 import Private from '@/shared/privacy/Private'
 import { useDashboard } from '../hooks/useDashboard'
-import { dailyTotals, greeting, topBreakdown } from '../utils'
+import {
+  dailyTotals,
+  fillDaily,
+  greeting,
+  topBreakdown,
+  withShare,
+} from '../utils'
 import Breakdown from '../components/Breakdown'
 
 const DashboardSkeleton = () => (
@@ -59,16 +64,24 @@ const Overview = () => {
     fetchDashboardData()
   }, [fetchDashboardData, refreshKey])
 
-  const expenses = useMemo(
-    () => data?.last30DaysExpenses?.transactions ?? [],
-    [data]
+  // Prefer the server's whole-window aggregates; the 10-row transaction list is
+  // only a fallback (older API) and would under-count.
+  const expenseWindow = data?.last30DaysExpenses
+  const incomeWindow = data?.last30DaysIncome
+  const spendTrend = useMemo(
+    () =>
+      expenseWindow?.daily
+        ? fillDaily(expenseWindow.daily, 30)
+        : dailyTotals(expenseWindow?.transactions ?? [], 30),
+    [expenseWindow]
   )
-  const incomes = useMemo(
-    () => data?.last30DaysIncome?.transactions ?? [],
-    [data]
+  const incomeTrend = useMemo(
+    () =>
+      incomeWindow?.daily
+        ? fillDaily(incomeWindow.daily, 30)
+        : dailyTotals(incomeWindow?.transactions ?? [], 30),
+    [incomeWindow]
   )
-  const spendTrend = useMemo(() => dailyTotals(expenses, 30), [expenses])
-  const incomeTrend = useMemo(() => dailyTotals(incomes, 30), [incomes])
   // Last 7 days of spending vs the 7 days before (null when there's no baseline).
   const weekDelta = useMemo(() => {
     const sumOf = (rows) => rows.reduce((t, r) => t + r.amount, 0)
@@ -77,10 +90,19 @@ const Overview = () => {
     return prior > 0 ? Math.round(((recent - prior) / prior) * 100) : null
   }, [spendTrend])
   const topCategories = useMemo(
-    () => topBreakdown(expenses, 'category'),
-    [expenses]
+    () =>
+      expenseWindow?.breakdown
+        ? withShare(expenseWindow.breakdown, expenseWindow.total)
+        : topBreakdown(expenseWindow?.transactions ?? [], 'category'),
+    [expenseWindow]
   )
-  const topSources = useMemo(() => topBreakdown(incomes, 'source'), [incomes])
+  const topSources = useMemo(
+    () =>
+      incomeWindow?.breakdown
+        ? withShare(incomeWindow.breakdown, incomeWindow.total)
+        : topBreakdown(incomeWindow?.transactions ?? [], 'source'),
+    [incomeWindow]
+  )
   const recent = useMemo(
     () =>
       (data?.recentTransactions ?? []).slice(0, 6).map((t) => ({
@@ -289,10 +311,4 @@ const Overview = () => {
   )
 }
 
-const Home = () => (
-  <AppShell title="Overview">
-    <Overview />
-  </AppShell>
-)
-
-export default Home
+export default Overview

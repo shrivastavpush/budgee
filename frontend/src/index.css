@@ -1,8 +1,64 @@
-@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Inter:wght@500;600;700&display=swap');
 @import 'tailwindcss';
 
+/* Self-hosted fonts: no third-party requests, cached by the service worker.
+   Only latin + latin-ext ship: DM Sans for text, Inter for the ₹ sign. */
+@font-face {
+  font-family: 'DM Sans Variable';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 1000;
+  src: url('../node_modules/@fontsource-variable/dm-sans/files/dm-sans-latin-ext-wght-normal.woff2')
+    format('woff2-variations');
+  unicode-range:
+    U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304,
+    U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB,
+    U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+  font-family: 'DM Sans Variable';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 1000;
+  src: url('../node_modules/@fontsource-variable/dm-sans/files/dm-sans-latin-wght-normal.woff2')
+    format('woff2-variations');
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC,
+    U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212,
+    U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: 'Inter Variable';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url('../node_modules/@fontsource-variable/inter/files/inter-latin-ext-wght-normal.woff2')
+    format('woff2-variations');
+  unicode-range:
+    U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304,
+    U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB,
+    U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+  font-family: 'Inter Variable';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url('../node_modules/@fontsource-variable/inter/files/inter-latin-wght-normal.woff2')
+    format('woff2-variations');
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC,
+    U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212,
+    U+2215, U+FEFF, U+FFFD;
+}
+
+/* Self-hosted fonts (no third-party requests; cached by the service worker).
+   Only the latin + latin-ext subsets ship: DM Sans for text, Inter for the ₹ sign. */
+
 @theme {
-  --font-family: 'DM Sans', sans-serif;
+  --font-family: 'DM Sans Variable', 'DM Sans', sans-serif;
   --color-primary: var(--accent);
   --animate-accordion-down: accordion-down 0.3s ease-out;
   --animate-accordion-up: accordion-up 0.3s ease-out;
@@ -51,50 +107,50 @@
   --surface: #ffffff;
   --surface-muted: #f1f5f2;
   --text-primary: #17231d;
-  --text-secondary: #66756c;
-  --text-subtle: #87938b;
+  --text-secondary: #617067;
+  --text-subtle: #647068;
   --border: #e4ebe6;
-  --accent: #13845b;
-  --accent-strong: #0c704b;
+  --accent: #127b55;
+  --accent-strong: #106b4a;
   --accent-soft: #e8f4ed;
   --accent-border: #b7dfc8;
-  --income-color: #14865d;
+  --income-color: #127b55;
   --income-soft: #e8f5ed;
-  --expense-color: #c94f5c;
+  --expense-color: #c43d4c;
   --expense-soft: #fff0f1;
 }
 
 :root[data-accent='blue'] {
-  --accent: #3974d8;
-  --accent-strong: #285db4;
+  --accent: #2967d1;
+  --accent-strong: #245bba;
   --accent-soft: #eaf1ff;
   --accent-border: #bfd1f4;
 }
 
 :root[data-accent='violet'] {
-  --accent: #805ad5;
-  --accent-strong: #6843bd;
+  --accent: #7850d2;
+  --accent-strong: #6a3ecd;
   --accent-soft: #f0ebff;
   --accent-border: #d3c5f8;
 }
 
 :root[data-accent='rose'] {
-  --accent: #d94f70;
-  --accent-strong: #bd3657;
+  --accent: #ce2c53;
+  --accent-strong: #b52749;
   --accent-soft: #fff0f3;
   --accent-border: #f3c1cd;
 }
 
 :root[data-accent='amber'] {
-  --accent: #bf780e;
-  --accent-strong: #9e6107;
+  --accent: #9b620b;
+  --accent-strong: #88560a;
   --accent-soft: #fff5df;
   --accent-border: #f0d49e;
 }
 
 :root[data-accent='cyan'] {
-  --accent: #0e8aa6;
-  --accent-strong: #0a7088;
+  --accent: #0c768e;
+  --accent-strong: #0b687e;
   --accent-soft: #e6f6fa;
   --accent-border: #b3dfea;
 }
@@ -107,8 +163,8 @@
 }
 
 :root[data-accent='orange'] {
-  --accent: #c8541c;
-  --accent-strong: #a84315;
+  --accent: #b64c19;
+  --accent-strong: #a24416;
   --accent-soft: #fff0e6;
   --accent-border: #f3c9ae;
 }
@@ -129,7 +185,7 @@
   --surface-muted: color-mix(in srgb, var(--accent) 8%, #1d211f);
   --text-primary: #eef2ef;
   --text-secondary: #b4bdb7;
-  --text-subtle: #8f9993;
+  --text-subtle: #9aa59f;
   --border: color-mix(in srgb, var(--accent) 12%, #2a2f2c);
   --accent: #62c893;
   --accent-strong: #79d6a5;
@@ -198,6 +254,19 @@
   z-index: 1;
 }
 
+@layer components {
+  /* Initial-letter avatar: hue per name, text dark enough in light mode and
+     light enough in dark mode to pass WCAG AA on its tinted background. */
+  .avatar-initial {
+    color: hsl(var(--h) 60% 30%);
+    background: color-mix(in srgb, hsl(var(--h) 70% 50%) 16%, var(--surface));
+  }
+
+  :root[data-theme='dark'] .avatar-initial {
+    color: hsl(var(--h) 80% 76%);
+  }
+}
+
 @layer base {
   /* Touch: no grey tap flash, no double-tap-zoom delay on controls. */
   html {
@@ -221,7 +290,7 @@
 
   /* DM Sans has no ₹ glyph; Inter's matches the weight and sits on the baseline. */
   .rupee {
-    font-family: 'Inter', var(--font-family);
+    font-family: 'Inter Variable', 'Inter', var(--font-family);
   }
 
   html {

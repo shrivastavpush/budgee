@@ -15,9 +15,11 @@ export const useDashboard = () => {
   const fetchDashboardData = useCallback(async () => {
     if (isDashboardFresh()) return
     try {
-      const response = await axiosInstance.get(
-        `${API_PATHS.DASHBOARD.GET_DATA}`
-      )
+      // The server groups daily totals by the user's own calendar day.
+      const tz = Intl.DateTimeFormat().resolvedOptions().timeZone
+      const response = await axiosInstance.get(API_PATHS.DASHBOARD.GET_DATA, {
+        params: { tz },
+      })
       if (response.data) {
         setDashboardCache(response.data)
         setDashboardData(response.data)

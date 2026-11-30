@@ -8,9 +8,12 @@ import {
 } from 'react-router-dom'
 import UserProvider from '../features/auth/context/UserContext'
 import { UserContext } from '../features/auth/context/UserContextValue'
-import axiosInstance from '../shared/utils/axiosInstance'
+import axiosInstance, { bootstrapSession } from '../shared/utils/axiosInstance'
+import { hasToken, setToken } from '../shared/utils/tokenStore'
 import { API_PATHS } from '../shared/utils/apiPaths'
 import { Toaster } from 'react-hot-toast'
+import AppShell from './shell/AppShell'
+import ErrorBoundary from './ErrorBoundary'
 import { ThemeProvider } from '../features/theme/context/ThemeProvider'
 import { PrivacyProvider } from '../shared/privacy/PrivacyProvider'
 
@@ -18,8 +21,6 @@ const Landing = lazy(() => import('../features/landing/pages/Landing'))
 const Home = lazy(() => import('../features/dashboard/pages/Home'))
 const Income = lazy(() => import('../features/income/pages/Income'))
 const Expense = lazy(() => import('../features/expense/pages/Expense'))
-
-const hasToken = () => Boolean(localStorage.getItem('token'))
 
 const PrivateRoute = ({ children }) => {
   return hasToken() ? children : <Navigate to="/login" replace />
@@ -52,6 +53,23 @@ const PageFallback = () => (
 const DEV_AUTO_LOGIN =
   import.meta.env.DEV && import.meta.env.VITE_DEV_AUTO_LOGIN === 'true'
 
+// Restores the session (from the refresh cookie) before any route renders, so
+// the guards below can trust hasToken().
+const SessionBootstrap = ({ children }) => {
+  const [ready, setReady] = useState(hasToken)
+
+  useEffect(() => {
+    if (ready) return
+    let active = true
+    bootstrapSession().finally(() => active && setReady(true))
+    return () => {
+      active = false
+    }
+  }, [ready])
+
+  return ready ? children : <PageFallback />
+}
+
 const DevAutoLogin = ({ children }) => {
   const { updateUser } = useContext(UserContext)
   const [ready, setReady] = useState(!DEV_AUTO_LOGIN || hasToken())
@@ -61,7 +79,7 @@ const DevAutoLogin = ({ children }) => {
     axiosInstance
       .post(API_PATHS.AUTH.DEV_LOGIN)
       .then(({ data }) => {
-        localStorage.setItem('token', data.token)
+        setToken(data.token)
         updateUser(data.user)
       })
       .catch(() =>
@@ -81,48 +99,39 @@ const App = () => {
       <PrivacyProvider>
         <UserProvider>
           <Router>
-            <DevAutoLogin>
-              <Suspense fallback={<PageFallback />}>
-                <Routes>
-                  <Route
-                    element={
-                      <PublicRoute>
-                        <Landing />
-                      </PublicRoute>
-                    }
-                  >
-                    <Route path="/" />
-                    <Route path="/login" />
-                    <Route path="/signup" />
-                  </Route>
-                  <Route
-                    path="/dashboard"
-                    element={
-                      <PrivateRoute>
-                        <Home />
-                      </PrivateRoute>
-                    }
-                  />
-                  <Route
-                    path="/income"
-                    element={
-                      <PrivateRoute>
-                        <Income />
-                      </PrivateRoute>
-                    }
-                  />
-                  <Route
-                    path="/expense"
-                    element={
-                      <PrivateRoute>
-                        <Expense />
-                      </PrivateRoute>
-                    }
-                  />
-                  <Route path="*" element={<NotFound />} />
-                </Routes>
-              </Suspense>
-            </DevAutoLogin>
+            <SessionBootstrap>
+              <DevAutoLogin>
+                <ErrorBoundary>
+                  <Suspense fallback={<PageFallback />}>
+                    <Routes>
+                      <Route
+                        element={
+                          <PublicRoute>
+                            <Landing />
+                          </PublicRoute>
+                        }
+                      >
+                        <Route path="/" />
+                        <Route path="/login" />
+                        <Route path="/signup" />
+                      </Route>
+                      <Route
+                        element={
+                          <PrivateRoute>
+                            <AppShell />
+                          </PrivateRoute>
+                        }
+                      >
+                        <Route path="/dashboard" element={<Home />} />
+                        <Route path="/income" element={<Income />} />
+                        <Route path="/expense" element={<Expense />} />
+                      </Route>
+                      <Route path="*" element={<NotFound />} />
+                    </Routes>
+                  </Suspense>
+                </ErrorBoundary>
+              </DevAutoLogin>
+            </SessionBootstrap>
           </Router>
 
           <Toaster

@@ -28,6 +28,36 @@ export const dailyTotals = (transactions = [], days = 30) => {
   return out
 }
 
+// Local YYYY-MM-DD (en-CA) so keys match the server's per-user-timezone days.
+const localKey = (date) => date.toLocaleDateString('en-CA')
+
+// Zero-filled series for the last `days` days from server rows [{ date, amount }].
+export const fillDaily = (rows = [], days = 30) => {
+  const byDate = new Map(rows.map((r) => [r.date, r.amount]))
+  const today = new Date()
+  const out = []
+  for (let i = days - 1; i >= 0; i--) {
+    const d = new Date(
+      today.getFullYear(),
+      today.getMonth(),
+      today.getDate() - i
+    )
+    out.push({
+      label: d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short' }),
+      amount: byDate.get(localKey(d)) || 0,
+    })
+  }
+  return out
+}
+
+// Server breakdown rows [{ name, icon, amount }] -> same shape as topBreakdown (adds pct).
+export const withShare = (rows = [], total, limit = 5) => {
+  const sum = total || rows.reduce((t, r) => t + r.amount, 0)
+  return rows
+    .slice(0, limit)
+    .map((r) => ({ ...r, pct: sum ? (r.amount / sum) * 100 : 0 }))
+}
+
 // Group by a field (category / source), biggest first, with share of total.
 export const topBreakdown = (transactions = [], key, limit = 5) => {
   const groups = new Map()

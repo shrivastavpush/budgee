@@ -2,9 +2,13 @@ const Income = require('../income/income.model')
 const Expense = require('../expense/expense.model')
 const { Types } = require('mongoose')
 const { fromCents, CURRENCY } = require('../../utils/money')
+const { safeTimeZone } = require('../../utils/timezone')
 
 const WINDOW_TRANSACTION_LIMIT = 10
 const RECENT_TRANSACTION_LIMIT = 5
+const BREAKDOWN_LIMIT = 8
+const WINDOW_DAYS = 30
+const DAY = 24 * 60 * 60 * 1000
 
 const incomeFields = {
   _id: 1,
@@ -22,8 +26,10 @@ const expenseFields = {
   icon: 1,
 }
 
-// One aggregation per collection (3 facets) instead of 3, halving round-trips.
-const summary = (userId, since, fields, type) => [
+// One aggregation per collection (several facets) instead of one per number.
+// `nameField` is the grouping label ('source' | 'category'); `timezone` decides
+// which calendar day a transaction belongs to (matches what the user sees).
+const summary = (userId, since, fields, type, nameField, timezone) => [
   { $match: { userId } },
   {
     $facet: {
@@ -32,11 +38,37 @@ const summary = (userId, since, fields, type) => [
         { $match: { date: { $gte: since } } },
         { $group: { _id: null, total: { $sum: '$amountCents' } } },
       ],
+      // Display list only; charts use `daily` / `breakdown` below.
       windowTransactions: [
         { $match: { date: { $gte: since } } },
         { $sort: { date: -1 } },
         { $limit: WINDOW_TRANSACTION_LIMIT },
         { $project: fields },
+      ],
+      // Whole-window daily totals, grouped by the user's calendar day.
+      daily: [
+        { $match: { date: { $gte: since } } },
+        {
+          $group: {
+            _id: {
+              $dateToString: { format: '%Y-%m-%d', date: '$date', timezone },
+            },
+            total: { $sum: '$amountCents' },
+          },
+        },
+        { $sort: { _id: 1 } },
+      ],
+      breakdown: [
+        { $match: { date: { $gte: since } } },
+        {
+          $group: {
+            _id: '$' + nameField,
+            total: { $sum: '$amountCents' },
+            icon: { $last: '$icon' },
+          },
+        },
+        { $sort: { total: -1 } },
+        { $limit: BREAKDOWN_LIMIT },
       ],
       recent: [
         { $sort: { date: -1 } },
@@ -47,23 +79,39 @@ const summary = (userId, since, fields, type) => [
   },
 ]
 
-const DAY = 24 * 60 * 60 * 1000
+// A 30-day window block: totals plus chart-ready aggregates.
+const windowBlock = (part) => ({
+  total: fromCents(part.windowTotal?.[0]?.total),
+  transactions: part.windowTransactions || [],
+  daily: (part.daily || []).map((d) => ({
+    date: d._id,
+    amount: fromCents(d.total),
+  })),
+  breakdown: (part.breakdown || []).map((b) => ({
+    name: b._id || 'Other',
+    icon: b.icon || null,
+    amount: fromCents(b.total),
+  })),
+})
 
 exports.getDashboardData = async (req, res) => {
   try {
     const userObjectId = new Types.ObjectId(req.user.id)
-    const now = Date.now()
+    const since = new Date(Date.now() - WINDOW_DAYS * DAY)
+    const timezone = safeTimeZone(req.query.tz)
 
     const [[income = {}], [expense = {}]] = await Promise.all([
       Income.aggregate(
-        summary(userObjectId, new Date(now - 30 * DAY), incomeFields, 'income')
+        summary(userObjectId, since, incomeFields, 'income', 'source', timezone)
       ),
       Expense.aggregate(
         summary(
           userObjectId,
-          new Date(now - 30 * DAY),
+          since,
           expenseFields,
-          'expense'
+          'expense',
+          'category',
+          timezone
         )
       ),
     ])
@@ -83,14 +131,8 @@ exports.getDashboardData = async (req, res) => {
       totalBalance: totalIncome - totalExpense,
       totalIncome,
       totalExpense,
-      last30DaysExpenses: {
-        total: fromCents(expense.windowTotal?.[0]?.total),
-        transactions: expense.windowTransactions || [],
-      },
-      last30DaysIncome: {
-        total: fromCents(income.windowTotal?.[0]?.total),
-        transactions: income.windowTransactions || [],
-      },
+      last30DaysExpenses: windowBlock(expense),
+      last30DaysIncome: windowBlock(income),
       recentTransactions,
     })
   } catch (error) {

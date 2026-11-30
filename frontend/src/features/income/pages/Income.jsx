@@ -1,5 +1,4 @@
 import { useEffect, useMemo, useState } from 'react'
-import AppShell from '@/app/shell/AppShell'
 import { useShell } from '@/app/shell/ShellContext'
 import { useIncome } from '../hooks/useIncome'
 import QuickAddDialog from '@/app/shell/QuickAddDialog'
@@ -105,10 +104,4 @@ const IncomeView = () => {
   )
 }
 
-const Income = () => (
-  <AppShell title="Income">
-    <IncomeView />
-  </AppShell>
-)
-
-export default Income
+export default IncomeView
