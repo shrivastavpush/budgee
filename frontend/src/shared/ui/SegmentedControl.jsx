@@ -1,0 +1,47 @@
+import { cn } from '@/shared/lib/utils'
+
+// Shared pill switch (auth mode, transaction type). The active "thumb" slides
+// with a CSS transform, so it needs no JS animation. options: [{ value, label, icon }]
+const SegmentedControl = ({ options, value, onChange, label, className }) => {
+  const index = Math.max(
+    0,
+    options.findIndex((o) => o.value === value)
+  )
+  return (
+    <div
+      role="tablist"
+      aria-label={label}
+      className={cn('relative grid gap-1 rounded-xl bg-muted p-1', className)}
+      style={{ gridTemplateColumns: `repeat(${options.length}, 1fr)` }}
+    >
+      <span
+        aria-hidden="true"
+        className="absolute inset-y-1 left-1 rounded-lg bg-card shadow-sm transition-transform duration-300 ease-[var(--ease-out)] motion-reduce:transition-none"
+        style={{
+          width: `calc((100% - 0.5rem - ${(options.length - 1) * 0.25}rem) / ${options.length})`,
+          transform: `translateX(calc(${index * 100}% + ${index * 0.25}rem))`,
+        }}
+      />
+      {options.map(({ value: v, label: text, icon: Icon }) => (
+        <button
+          key={v}
+          type="button"
+          role="tab"
+          aria-selected={value === v}
+          onClick={() => onChange(v)}
+          className={cn(
+            'relative z-10 flex cursor-pointer items-center justify-center gap-2 rounded-lg py-2 text-sm font-semibold outline-none focus-visible:ring-[3px] focus-visible:ring-ring/40',
+            value === v
+              ? 'text-foreground'
+              : 'text-muted-foreground hover:text-foreground'
+          )}
+        >
+          {Icon && <Icon aria-hidden="true" />}
+          {text}
+        </button>
+      ))}
+    </div>
+  )
+}
+
+export default SegmentedControl

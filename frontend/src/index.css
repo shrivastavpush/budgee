@@ -119,6 +119,10 @@
   --expense-color: #c43d4c;
   --warn-color: #946200;
   --expense-soft: #fff0f1;
+  --surface-raised: #ffffff;
+  --overlay: rgb(16 24 20 / 45%);
+  --shadow-pop:
+    0 24px 60px -12px rgb(16 24 20 / 28%), 0 0 0 1px rgb(16 24 20 / 4%);
 }
 
 :root[data-accent='blue'] {
@@ -197,6 +201,10 @@
   --expense-color: #ff909a;
   --warn-color: #f0b64a;
   --expense-soft: color-mix(in srgb, #ff909a 14%, var(--surface));
+  --surface-raised: color-mix(in srgb, var(--accent) 7%, #1b1f1d);
+  --overlay: rgb(0 0 0 / 62%);
+  --shadow-pop:
+    0 24px 60px -12px rgb(0 0 0 / 65%), 0 0 0 1px rgb(255 255 255 / 6%);
 }
 
 :root[data-theme='dark'][data-dark-style='midnight'] {
@@ -369,9 +377,9 @@
   padding: 1rem;
   border: 1px solid var(--border);
   border-radius: 1rem;
-  background: var(--surface);
+  background: var(--surface-raised);
   color: var(--text-primary);
-  box-shadow: 0 20px 50px rgb(0 0 0 / 22%);
+  box-shadow: var(--shadow-pop);
 }
 
 .theme-popover-heading {
@@ -708,4 +716,34 @@ html {
   button:active {
     transform: none !important;
   }
+}
+
+/* Native field quirks, normalised so every input looks the same. */
+input[type='number'] {
+  appearance: textfield;
+  -moz-appearance: textfield;
+}
+input[type='number']::-webkit-outer-spin-button,
+input[type='number']::-webkit-inner-spin-button,
+input[type='search']::-webkit-search-cancel-button {
+  appearance: none;
+  -webkit-appearance: none;
+  display: none;
+}
+input[type='date'] {
+  min-width: 0;
+  /* iOS renders date inputs shorter and centred by default. */
+  -webkit-appearance: none;
+  appearance: none;
+  text-align: left;
+}
+input[type='date']::-webkit-date-and-time-value {
+  text-align: left;
+}
+input[type='date']::-webkit-calendar-picker-indicator {
+  cursor: pointer;
+  opacity: 0.6;
+}
+:root[data-theme='dark'] input[type='date']::-webkit-calendar-picker-indicator {
+  filter: invert(1);
 }

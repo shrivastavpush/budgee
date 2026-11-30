@@ -162,7 +162,7 @@ const TransactionForm = ({ kind, initialData, onSubmit }) => {
         </div>
       </div>
 
-      <Button type="submit" isLoading={submitting} className="h-12">
+      <Button type="submit" isLoading={submitting}>
         {initialData ? 'Save changes' : `Add ${kind}`}
       </Button>
     </form>

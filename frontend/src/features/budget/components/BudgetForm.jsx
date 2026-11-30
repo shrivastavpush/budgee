@@ -73,7 +73,7 @@ const BudgetForm = ({ initial, suggestions = [], onSubmit }) => {
         />
       </div>
 
-      <Button type="submit" isLoading={saving} className="h-12">
+      <Button type="submit" isLoading={saving}>
         {editing ? 'Save budget' : 'Set budget'}
       </Button>
     </form>

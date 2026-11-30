@@ -181,7 +181,7 @@ const RecurringForm = ({ initial, onSubmit }) => {
         </div>
       </div>
 
-      <Button type="submit" isLoading={saving} className="h-12">
+      <Button type="submit" isLoading={saving}>
         {editing ? 'Save changes' : 'Add recurring'}
       </Button>
     </form>

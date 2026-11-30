@@ -19,7 +19,7 @@ const Button = ({
 }) => (
   <UIButton
     variant={variantMap[variant] || 'default'}
-    className={`w-full py-3 ${className || ''}`}
+    className={`h-12 w-full ${className || ''}`}
     disabled={disabled || isLoading}
     {...props}
   >

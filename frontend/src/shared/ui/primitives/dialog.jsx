@@ -21,7 +21,10 @@ const DialogDescription = ({ className, ...props }) => (
 const DialogOverlay = ({ className, ...props }) => (
   <DialogPrimitive.Overlay
     data-slot="dialog-overlay"
-    className={cn('fixed inset-0 z-50 bg-black/50 backdrop-blur-sm', className)}
+    className={cn(
+      'fixed inset-0 z-50 bg-[var(--overlay)] backdrop-blur-[2px]',
+      className
+    )}
     {...props}
   />
 )
@@ -43,11 +46,16 @@ const DialogContent = ({
         ref={contentRef}
         data-slot="dialog-content"
         className={cn(
-          'pointer-events-auto relative w-full max-w-[440px] rounded-t-3xl border border-border bg-card p-6 pb-[calc(1.5rem+env(safe-area-inset-bottom))] text-foreground shadow-2xl outline-none sm:my-auto sm:rounded-3xl sm:p-8',
+          'pointer-events-auto relative w-full max-w-[440px] rounded-t-3xl border border-border bg-[var(--surface-raised)] p-6 pt-8 pb-[calc(1.5rem+env(safe-area-inset-bottom))] text-foreground shadow-[var(--shadow-pop)] outline-none sm:my-auto sm:rounded-3xl sm:p-8',
           className
         )}
         {...props}
       >
+        {/* Grabber: hints the phone bottom sheet. */}
+        <span
+          aria-hidden="true"
+          className="absolute top-2.5 left-1/2 h-1 w-10 -translate-x-1/2 rounded-full bg-border sm:hidden"
+        />
         {children}
         {showClose && (
           <DialogPrimitive.Close
@@ -62,8 +70,27 @@ const DialogContent = ({
   </DialogPrimitive.Portal>
 )
 
+// Shared modal header: accent icon badge + title + description.
+const DialogHeader = ({ icon: Icon, title, description }) => (
+  <div className="flex items-start gap-3 pr-8">
+    {Icon && (
+      <span
+        aria-hidden="true"
+        className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-accent-soft text-xl text-primary"
+      >
+        <Icon />
+      </span>
+    )}
+    <div className="min-w-0">
+      <DialogTitle className="text-xl">{title}</DialogTitle>
+      <DialogDescription className="mt-0.5">{description}</DialogDescription>
+    </div>
+  </div>
+)
+
 export {
   Dialog,
+  DialogHeader,
   DialogTrigger,
   DialogClose,
   DialogContent,

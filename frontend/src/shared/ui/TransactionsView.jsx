@@ -28,6 +28,7 @@ import {
   PopoverTrigger,
 } from '@/shared/ui/primitives/popover'
 import { Input } from '@/shared/ui/primitives/input'
+import { Select } from '@/shared/ui/primitives/select'
 import { Label } from '@/shared/ui/primitives/label'
 import TrendBars from '@/shared/charts/TrendBars'
 import PageHeader from './PageHeader'
@@ -57,7 +58,7 @@ const RangePopover = ({ onDownload, onFilter, disabled }) => {
             <Input
               id="export-from"
               type="date"
-              className="h-9 px-2 text-base sm:text-xs"
+              size="sm"
               value={range.from}
               max={range.to || undefined}
               onChange={(e) => setRange({ ...range, from: e.target.value })}
@@ -68,7 +69,7 @@ const RangePopover = ({ onDownload, onFilter, disabled }) => {
             <Input
               id="export-to"
               type="date"
-              className="h-9 px-2 text-base sm:text-xs"
+              size="sm"
               value={range.to}
               min={range.from || undefined}
               onChange={(e) => setRange({ ...range, to: e.target.value })}
@@ -141,24 +142,27 @@ const FilterBar = ({ filters, onFilters, onClear, kind, activeCount }) => {
           type="search"
           aria-label={`Search ${kind}`}
           placeholder={`Search ${kind}…`}
-          className="h-10 pl-10"
+          size="sm"
+          className="pl-10"
           value={text}
           onChange={(e) => setText(e.target.value)}
         />
       </div>
 
-      <select
-        aria-label="Sort"
-        value={filters.sort || 'newest'}
-        onChange={(e) => onFilters({ sort: e.target.value })}
-        className="h-10 cursor-pointer rounded-xl border border-border bg-muted px-3 text-base outline-none focus-visible:ring-[3px] focus-visible:ring-ring/30 sm:text-sm"
-      >
-        {SORTS.map((s) => (
-          <option key={s.value} value={s.value}>
-            {s.label}
-          </option>
-        ))}
-      </select>
+      <div className="w-36">
+        <Select
+          aria-label="Sort"
+          size="sm"
+          value={filters.sort || 'newest'}
+          onChange={(e) => onFilters({ sort: e.target.value })}
+        >
+          {SORTS.map((s) => (
+            <option key={s.value} value={s.value}>
+              {s.label}
+            </option>
+          ))}
+        </Select>
+      </div>
 
       <Popover>
         <PopoverTrigger asChild>
@@ -176,7 +180,7 @@ const FilterBar = ({ filters, onFilters, onClear, kind, activeCount }) => {
                 type="number"
                 inputMode="decimal"
                 min="0"
-                className="h-9 px-2"
+                size="sm"
                 value={amount.min}
                 onChange={(e) => setAmount({ ...amount, min: e.target.value })}
               />
@@ -188,7 +192,7 @@ const FilterBar = ({ filters, onFilters, onClear, kind, activeCount }) => {
                 type="number"
                 inputMode="decimal"
                 min="0"
-                className="h-9 px-2"
+                size="sm"
                 value={amount.max}
                 onChange={(e) => setAmount({ ...amount, max: e.target.value })}
               />
