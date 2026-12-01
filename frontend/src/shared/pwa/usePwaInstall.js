@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useSyncExternalStore } from 'react'
 
 const isStandalone = () =>
   window.matchMedia('(display-mode: standalone)').matches ||
@@ -10,46 +10,52 @@ const isIOS = () =>
   (window.navigator.platform === 'MacIntel' &&
     window.navigator.maxTouchPoints > 1)
 
-// Keep the event across components/mounts (it only fires once per page load).
+// beforeinstallprompt fires once, often before any component mounts (route chunks,
+// auth check). Capture it at import time (main.jsx) so it is never missed.
 let deferred = null
+let installed = typeof window !== 'undefined' && isStandalone()
+const listeners = new Set()
+const emit = () => listeners.forEach((l) => l())
+
+if (typeof window !== 'undefined') {
+  window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault()
+    deferred = e
+    emit()
+  })
+  window.addEventListener('appinstalled', () => {
+    deferred = null
+    installed = true
+    emit()
+  })
+}
+
+const subscribe = (cb) => {
+  listeners.add(cb)
+  return () => listeners.delete(cb)
+}
+const getAvailable = () => Boolean(deferred)
+const getInstalled = () => installed
 
 export const usePwaInstall = () => {
-  const [available, setAvailable] = useState(Boolean(deferred))
-  const [installed, setInstalled] = useState(isStandalone)
-
-  useEffect(() => {
-    const onPrompt = (e) => {
-      e.preventDefault()
-      deferred = e
-      setAvailable(true)
-    }
-    const onInstalled = () => {
-      deferred = null
-      setAvailable(false)
-      setInstalled(true)
-    }
-    window.addEventListener('beforeinstallprompt', onPrompt)
-    window.addEventListener('appinstalled', onInstalled)
-    return () => {
-      window.removeEventListener('beforeinstallprompt', onPrompt)
-      window.removeEventListener('appinstalled', onInstalled)
-    }
-  }, [])
+  const available = useSyncExternalStore(subscribe, getAvailable)
+  const isInstalled = useSyncExternalStore(subscribe, getInstalled)
 
   const install = useCallback(async () => {
     if (!deferred) return 'unavailable'
-    deferred.prompt()
-    const { outcome } = await deferred.userChoice
+    const evt = deferred
+    // The event is single-use: clear it whether accepted or dismissed.
     deferred = null
-    setAvailable(false)
+    emit()
+    evt.prompt()
+    const { outcome } = await evt.userChoice
     return outcome // 'accepted' | 'dismissed'
   }, [])
 
   return {
-    installed,
-    canInstall: available && !installed,
-    // Show manual steps on iOS Safari where there is no install event.
-    showIosHint: !installed && isIOS(),
+    installed: isInstalled,
+    canInstall: available && !isInstalled,
+    showIosHint: !isInstalled && isIOS(),
     install,
   }
 }
