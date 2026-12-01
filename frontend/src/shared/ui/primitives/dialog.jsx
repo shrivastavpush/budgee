@@ -1,10 +1,59 @@
-import { useRef } from 'react'
+import { useEffect, useRef } from 'react'
 import { Dialog as DialogPrimitive } from 'radix-ui'
 import { haptic } from '@/shared/utils/haptics'
 import { LuX } from '@/shared/utils/icons'
 import { cn } from '@/shared/lib/utils'
 
-const Dialog = (props) => <DialogPrimitive.Root data-slot="dialog" {...props} />
+// Back button (and the Android back gesture) closes an open dialog instead of leaving the
+// page: opening pushes one history entry, Back pops it and closes. If the dialog is closed
+// any other way (X, swipe, Esc) the entry is removed again so history stays clean.
+// The pending removal is deferred a tick so StrictMode's mount/unmount/mount (and one
+// dialog replacing another) reuses the entry instead of racing history.back().
+let pendingBack = null
+const useBackToClose = (active, close) => {
+  const closeRef = useRef(close)
+  useEffect(() => {
+    closeRef.current = close
+  })
+
+  useEffect(() => {
+    if (!active) return
+    if (pendingBack) {
+      clearTimeout(pendingBack)
+      pendingBack = null
+    } else {
+      // Keep the router's own state (its index) so it sees Back as "same page".
+      history.pushState({ ...history.state, __modal: true }, '')
+    }
+    let poppedByUser = false
+    const onPop = () => {
+      poppedByUser = true
+      closeRef.current?.()
+    }
+    window.addEventListener('popstate', onPop)
+    return () => {
+      window.removeEventListener('popstate', onPop)
+      if (poppedByUser) return
+      pendingBack = setTimeout(() => {
+        pendingBack = null
+        if (history.state?.__modal) history.back()
+      }, 0)
+    }
+  }, [active])
+}
+
+// historyBack={false} for dialogs whose open state already lives in the URL (auth).
+const Dialog = ({ open, onOpenChange, historyBack = true, ...props }) => {
+  useBackToClose(Boolean(open) && historyBack, () => onOpenChange?.(false))
+  return (
+    <DialogPrimitive.Root
+      data-slot="dialog"
+      open={open}
+      onOpenChange={onOpenChange}
+      {...props}
+    />
+  )
+}
 const DialogTrigger = (props) => <DialogPrimitive.Trigger {...props} />
 const DialogClose = (props) => <DialogPrimitive.Close {...props} />
 const DialogTitle = ({ className, ...props }) => (

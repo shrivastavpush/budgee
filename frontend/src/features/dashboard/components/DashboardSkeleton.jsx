@@ -30,13 +30,6 @@ export const DashboardBodySkeleton = () => (
             <Skeleton className="h-8 w-24" />
           </div>
         </div>
-        <div className="mt-8">
-          <Skeleton className="h-2 rounded-full" />
-          <div className="mt-2 flex justify-between text-xs text-muted-foreground">
-            <span>Income</span>
-            <span>Expenses</span>
-          </div>
-        </div>
       </Card>
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-1">
         <StatCardSkeleton />
@@ -69,18 +62,15 @@ export const DashboardBodySkeleton = () => (
       </div>
     </Card>
 
-    <section className="grid gap-4 lg:grid-cols-3">
-      <Card className="overflow-hidden lg:col-span-2">
-        <CardHeader className="pb-3">
-          <div>
-            <CardTitle>Recent activity</CardTitle>
-            <CardDescription>Your latest transactions</CardDescription>
-          </div>
-        </CardHeader>
-        <RowsSkeleton rows={5} />
-      </Card>
-      <BreakdownSkeleton title="Income sources" description="Last 30 days" />
-    </section>
+    <Card className="overflow-hidden">
+      <CardHeader className="pb-3">
+        <div>
+          <CardTitle>Recent activity</CardTitle>
+          <CardDescription>Your latest transactions</CardDescription>
+        </div>
+      </CardHeader>
+      <RowsSkeleton rows={5} />
+    </Card>
   </>
 )
 

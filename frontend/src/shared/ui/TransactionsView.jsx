@@ -234,7 +234,6 @@ const TransactionsView = ({
   title,
   description,
   kind, // 'income' | 'expense'
-  icon,
   items,
   loading,
   overview,
@@ -287,75 +286,35 @@ const TransactionsView = ({
               onDownload={onDownload}
               onFilter={onFilters}
             />
-            <Button size="sm" onClick={onAdd}>
-              <LuPlus aria-hidden="true" /> Add {kind}
-            </Button>
           </>
         }
       />
 
-      <div className="grid gap-4 lg:grid-cols-3">
-        {initialLoad ? (
-          <>
-            <div className="grid grid-cols-2 content-start gap-4 lg:col-span-1 lg:grid-cols-1">
-              <StatCardSkeleton />
-              <StatCardSkeleton />
-              <div className="col-span-2 lg:col-span-1">
-                <StatCardSkeleton />
-              </div>
+      {initialLoad ? (
+        <ChartCardSkeleton title={chartTitle} description={chartDescription} />
+      ) : (
+        <Card data-card>
+          <CardHeader>
+            <div>
+              <CardDescription>{chartDescription}</CardDescription>
+              <p className="mt-1 text-3xl font-semibold tracking-tight">
+                <Money value={total} />
+              </p>
             </div>
-            <ChartCardSkeleton
-              title={chartTitle}
-              description={chartDescription}
+          </CardHeader>
+          <CardContent>
+            <TrendBars
+              data={chartData}
+              color={
+                kind === 'income'
+                  ? 'var(--income-color)'
+                  : 'var(--expense-color)'
+              }
+              height={200}
             />
-          </>
-        ) : (
-          <>
-            <div className="grid grid-cols-2 content-start gap-4 lg:col-span-1 lg:grid-cols-1">
-              <StatCard
-                icon={icon}
-                tone={kind}
-                label={`Total ${kind} (last 30 days)`}
-                value={<Money value={total} />}
-                hint={`${overview?.length || 0} active days`}
-              />
-              <StatCard
-                icon={LuCalendarDays}
-                label="Average per active day"
-                value={
-                  <Money
-                    value={overview?.length ? total / overview.length : 0}
-                  />
-                }
-              />
-              <StatCard
-                icon={LuListOrdered}
-                label="Transactions"
-                className="col-span-2 lg:col-span-1"
-                value={String(pagination?.total ?? items.length)}
-              />
-            </div>
-            <Card data-card className="lg:col-span-2">
-              <CardHeader>
-                <div>
-                  <CardTitle>{chartTitle}</CardTitle>
-                  <CardDescription>{chartDescription}</CardDescription>
-                </div>
-              </CardHeader>
-              <CardContent>
-                <TrendBars
-                  data={chartData}
-                  color={
-                    kind === 'income'
-                      ? 'var(--income-color)'
-                      : 'var(--expense-color)'
-                  }
-                />
-              </CardContent>
-            </Card>
-          </>
-        )}
-      </div>
+          </CardContent>
+        </Card>
+      )}
 
       {initialLoad ? (
         <ListCardSkeleton title={`All ${kind}`} description="Newest first" />

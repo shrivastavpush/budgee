@@ -58,7 +58,7 @@ const AuthForm = ({ mode }) => {
         }
       }
       updateUser(user)
-      navigate('/dashboard')
+      navigate('/dashboard', { replace: true }) // Back must not return to the login screen
       toast.success(signup ? 'Signup successful' : 'Login successful')
     } catch (error) {
       toast.error(

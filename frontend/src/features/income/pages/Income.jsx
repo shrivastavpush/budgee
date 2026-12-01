@@ -5,7 +5,6 @@ import QuickAddDialog from '@/app/shell/QuickAddDialog'
 import Modal from '@/shared/ui/Modal'
 import DeleteAlert from '@/shared/ui/DeleteAlert'
 import TransactionsView from '@/shared/ui/TransactionsView'
-import { LuTrendingUp } from '@/shared/utils/icons'
 
 const IncomeView = () => {
   const { openQuickAdd, refreshKey } = useShell()
@@ -68,7 +67,6 @@ const IncomeView = () => {
         title="Income"
         description="Every source of money coming in."
         kind="income"
-        icon={LuTrendingUp}
         items={items}
         loading={loading}
         overview={overview}

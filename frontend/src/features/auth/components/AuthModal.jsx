@@ -37,7 +37,7 @@ const AuthModal = ({ mode, onModeChange, onClose }) => {
   }
 
   return (
-    <Dialog open={open} onOpenChange={handleOpenChange}>
+    <Dialog open={open} onOpenChange={handleOpenChange} historyBack={false}>
       <DialogContent
         className="max-h-[92vh] max-w-[460px] overflow-y-auto"
         onOpenAutoFocus={(e) => e.preventDefault()}

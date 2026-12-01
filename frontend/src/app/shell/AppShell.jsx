@@ -15,7 +15,6 @@ import {
 } from 'react-router-dom'
 import { toast } from 'sonner'
 import {
-  LuChevronDown,
   LuHandCoins,
   LuLogOut,
   LuPlus,
@@ -57,6 +56,7 @@ import {
 } from '@/shared/ui/primitives/dropdown-menu'
 import { ShellContext } from './ShellContext'
 import DashboardDock from './DashboardDock'
+import { useStandaloneBackStack, useTabNavigation } from './useTabNavigation'
 import { StatCardSkeleton } from '@/shared/ui/skeletons'
 import { DashboardPageSkeleton } from '@/features/dashboard/components/DashboardSkeleton'
 
@@ -82,7 +82,7 @@ const ProfileMenu = () => {
     axiosInstance.post(API_PATHS.AUTH.LOGOUT).catch(() => {})
     clearToken()
     clearUser()
-    navigate('/login')
+    navigate('/login', { replace: true })
     toast.success('Logged out successfully')
   }
 
@@ -112,7 +112,6 @@ const ProfileMenu = () => {
             />
           )}
           <span className="sr-only">Open profile menu</span>
-          <LuChevronDown className="text-muted-foreground" aria-hidden="true" />
         </button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end">
@@ -191,6 +190,8 @@ const AppShell = () => {
   const [refreshKey, setRefreshKey] = useState(0)
   const { pathname } = useLocation()
   const title = TITLES[pathname]
+  useStandaloneBackStack()
+  const tabClick = useTabNavigation()
   const online = useOnlineStatus()
   const [searchParams, setSearchParams] = useSearchParams()
 
@@ -234,7 +235,11 @@ const AppShell = () => {
           className="sticky top-0 z-30 border-b border-border bg-background/85 pt-[env(safe-area-inset-top)] backdrop-blur-md"
         >
           <div className="mx-auto flex h-14 max-w-6xl items-center gap-3 px-4 sm:px-6">
-            <Link to="/dashboard" className="flex min-h-11 items-center gap-2">
+            <Link
+              to="/dashboard"
+              onClick={tabClick('/dashboard')}
+              className="flex min-h-11 items-center gap-2"
+            >
               <img src={Logo} alt="" className="size-7 object-contain" />
               <span className="font-semibold tracking-tight">Budgee</span>
             </Link>
@@ -248,14 +253,6 @@ const AppShell = () => {
             )}
 
             <div className="ml-auto flex items-center gap-2">
-              <Button
-                size="sm"
-                aria-label="Add transaction"
-                onClick={() => openQuickAdd()}
-              >
-                <LuPlus aria-hidden="true" />
-                <span className="hidden sm:inline">Add transaction</span>
-              </Button>
               <PrivacyToggle />
               <ThemeControls compact />
               <ProfileMenu />

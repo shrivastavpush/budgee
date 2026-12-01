@@ -176,13 +176,6 @@ const Recurring = () => {
 
       {loading ? (
         <>
-          <div className="grid grid-cols-2 gap-4 lg:grid-cols-3">
-            <StatCardSkeleton />
-            <StatCardSkeleton />
-            <div className="col-span-2 lg:col-span-1">
-              <StatCardSkeleton />
-            </div>
-          </div>
           <ListCardSkeleton title="Scheduled" description="Soonest first" />
         </>
       ) : items.length === 0 ? (
@@ -200,33 +193,15 @@ const Recurring = () => {
         </Card>
       ) : (
         <>
-          <div className="grid grid-cols-2 gap-4 lg:grid-cols-3">
-            <StatCard
-              icon={LuTrendingUp}
-              tone="income"
-              label="Income per month"
-              value={<Money value={monthly.income} />}
-            />
-            <StatCard
-              icon={LuTrendingDown}
-              tone="expense"
-              label="Expenses per month"
-              value={<Money value={monthly.expense} />}
-            />
-            <StatCard
-              icon={LuRepeat}
-              label="Active"
-              className="col-span-2 lg:col-span-1"
-              value={String(active.length)}
-              hint={paused.length ? `${paused.length} paused` : undefined}
-            />
-          </div>
-
           <Card data-card className="overflow-hidden">
             <CardHeader className="pb-3">
               <div>
                 <CardTitle>Scheduled</CardTitle>
-                <CardDescription>Soonest first</CardDescription>
+                <CardDescription>
+                  <Money value={monthly.income} plain /> in ·{' '}
+                  <Money value={monthly.expense} plain /> out per month
+                  {paused.length > 0 && ` · ${paused.length} paused`}
+                </CardDescription>
               </div>
             </CardHeader>
             {active.length ? (

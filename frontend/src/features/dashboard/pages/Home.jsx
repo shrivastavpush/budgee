@@ -87,13 +87,6 @@ const Overview = () => {
         : topBreakdown(expenseWindow?.transactions ?? [], 'category'),
     [expenseWindow]
   )
-  const topSources = useMemo(
-    () =>
-      incomeWindow?.breakdown
-        ? withShare(incomeWindow.breakdown, incomeWindow.total)
-        : topBreakdown(incomeWindow?.transactions ?? [], 'source'),
-    [incomeWindow]
-  )
   const recent = useMemo(
     () =>
       (data?.recentTransactions ?? []).slice(0, 6).map((t) => ({
@@ -112,8 +105,6 @@ const Overview = () => {
   const expense = data?.totalExpense || 0
   const savedPct =
     income > 0 ? Math.max(0, Math.round((balance / income) * 100)) : 0
-  const incomeShare =
-    income + expense > 0 ? (income / (income + expense)) * 100 : 50
 
   const firstName = user?.fullName?.split(' ')[0]
 
@@ -140,7 +131,7 @@ const Overview = () => {
           <section className="grid gap-4 lg:grid-cols-3">
             <Card
               data-card
-              className="bg-[linear-gradient(135deg,var(--accent-soft),var(--surface)_65%)] p-6 lg:col-span-2"
+              className="bg-[linear-gradient(135deg,var(--accent-soft),var(--surface)_65%)] flex flex-col justify-center p-6 lg:col-span-2"
             >
               <div className="flex flex-wrap items-start justify-between gap-4">
                 <div>
@@ -158,36 +149,7 @@ const Overview = () => {
                         : 'Add your first income to see your balance grow.'}
                   </p>
                 </div>
-                <div className="flex gap-2">
-                  <Button size="sm" onClick={() => openQuickAdd('income')}>
-                    <LuPlus aria-hidden="true" /> Income
-                  </Button>
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    onClick={() => openQuickAdd('expense')}
-                  >
-                    <LuPlus aria-hidden="true" /> Expense
-                  </Button>
-                </div>
               </div>
-
-              <Private className="mt-8">
-                <div
-                  className="flex h-2 overflow-hidden rounded-full bg-[var(--expense-color)]/25"
-                  role="img"
-                  aria-label={`Income ${Math.round(incomeShare)} percent, expenses ${Math.round(100 - incomeShare)} percent`}
-                >
-                  <div
-                    className="h-full rounded-full bg-[var(--income-color)]"
-                    style={{ width: `${incomeShare}%` }}
-                  />
-                </div>
-                <div className="mt-2 flex justify-between text-xs text-muted-foreground">
-                  <span>Income</span>
-                  <span>Expenses</span>
-                </div>
-              </Private>
             </Card>
 
             <div className="grid grid-cols-2 gap-4 lg:grid-cols-1">
@@ -258,32 +220,29 @@ const Overview = () => {
             onRemove={removeBudget}
           />
 
-          <section className="grid gap-4 lg:grid-cols-3">
-            <Card data-card className="overflow-hidden lg:col-span-2">
-              <CardHeader className="pb-3">
-                <div>
-                  <CardTitle>Recent activity</CardTitle>
-                  <CardDescription>Your latest transactions</CardDescription>
-                </div>
-              </CardHeader>
-              <TransactionList
-                items={recent}
-                emptyTitle="No transactions yet"
-                emptyText="Record your first income or expense to get started."
-                emptyAction={
-                  <Button size="sm" onClick={() => openQuickAdd('expense')}>
-                    <LuPlus aria-hidden="true" /> Add transaction
-                  </Button>
-                }
-              />
-            </Card>
-            <Breakdown
-              title="Income sources"
-              description="Last 30 days"
-              items={topSources}
-              barClass="bg-[var(--income-color)]"
+          <Card data-card className="overflow-hidden">
+            <CardHeader className="pb-3">
+              <div>
+                <CardTitle>Recent activity</CardTitle>
+                <CardDescription>Your latest transactions</CardDescription>
+              </div>
+              <Button asChild variant="ghost" size="sm">
+                <Link to="/expense">
+                  View all <LuArrowRight aria-hidden="true" />
+                </Link>
+              </Button>
+            </CardHeader>
+            <TransactionList
+              items={recent}
+              emptyTitle="No transactions yet"
+              emptyText="Record your first income or expense to get started."
+              emptyAction={
+                <Button size="sm" onClick={() => openQuickAdd('expense')}>
+                  <LuPlus aria-hidden="true" /> Add transaction
+                </Button>
+              }
             />
-          </section>
+          </Card>
         </>
       )}
     </div>

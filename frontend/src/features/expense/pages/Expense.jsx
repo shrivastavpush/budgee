@@ -5,7 +5,6 @@ import QuickAddDialog from '@/app/shell/QuickAddDialog'
 import Modal from '@/shared/ui/Modal'
 import DeleteAlert from '@/shared/ui/DeleteAlert'
 import TransactionsView from '@/shared/ui/TransactionsView'
-import { LuTrendingDown } from '@/shared/utils/icons'
 
 const ExpenseView = () => {
   const { openQuickAdd, refreshKey } = useShell()
@@ -68,7 +67,6 @@ const ExpenseView = () => {
         title="Expense"
         description="Everything you spend, in one place."
         kind="expense"
-        icon={LuTrendingDown}
         items={items}
         loading={loading}
         overview={overview}
