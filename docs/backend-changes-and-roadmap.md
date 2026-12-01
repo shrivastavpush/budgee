@@ -151,3 +151,13 @@ See also: [frontend-improvements.md](frontend-improvements.md).
 - **Exactly-once:** each occurrence is claimed with a compare-and-set on `nextRunAt` before the row is inserted, so concurrent requests cannot double-create; if the insert fails the claim is rolled back and retried next time. Catch-up is capped at 400 occurrences per rule per call. A rule past its `endDate` is deactivated.
 - **Date maths** (`utils/recurrence.js`): weekly = +7 days; monthly/yearly keep the creation day-of-month and clamp in short months (Jan 31 -> Feb 28 -> Mar 31; Feb 29 -> Feb 28 in common years). Resuming a paused rule skips ahead instead of backfilling the pause.
 - Tests (no database needed): date maths including leap years and month ends, schemas, the materialiser against in-memory models (idempotence, concurrency, end dates, rollback, weekly catch-up) and HTTP validation. Not run against a real MongoDB here: try creating a rule that starts today with `npm run db:up`.
+
+## API response conventions
+
+All shaping lives in `backend/src/utils/http.js`; controllers never hand-build an error body.
+
+- **Errors:** always `{ message, code }`, plus `errors: [{ path, message }]` for validation (`code: 'VALIDATION_ERROR'`). Codes: `BAD_REQUEST`, `UNAUTHORIZED`, `FORBIDDEN`, `NOT_FOUND`, `CONFLICT`, `RATE_LIMITED`, `INTERNAL_ERROR`. Use `sendError(res, status, message)`; unexpected failures call `next(error)` and the central handler answers 500 with nothing internal.
+- **Success:** data endpoints return the resource or a named collection (`{ data, pagination, summary }`, `{ items }`, the created row, `{ created, item }`). Actions with nothing to return use `sendMessage(res, 'X deleted successfully')` -> `{ message }`.
+- **Status codes:** 200 ok, 201 created, 400 bad input, 401 not signed in, 403 not allowed, 404 not found, 409 conflict (taken email, duplicate category), 429 rate limited.
+- **Client side:** `frontend/src/shared/utils/errorMessage.js` turns any of these (or a network failure) into one message; `notify` shows it; `useLoader` + `ErrorState` handle failed loads.
+

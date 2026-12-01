@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { toast } from 'sonner'
+import { notify } from '@/shared/utils/notify'
 import { LuLock } from '@/shared/utils/icons'
 import {
   Dialog,
@@ -44,13 +44,13 @@ const LockSettings = ({ open, onClose }) => {
   }
   const confirmPin = async (pin) => {
     if (pin !== firstPin) {
-      toast.error('The PINs did not match. Try again.')
+      notify.error('The PINs did not match. Try again.')
       setStep('pin')
       return false
     }
     await savePin(pin)
     refresh()
-    toast.success(enabled ? 'PIN changed' : 'App lock is on')
+    notify.success(enabled ? 'PIN changed' : 'App lock is on')
     setStep('main')
     return true
   }
@@ -60,11 +60,11 @@ const LockSettings = ({ open, onClose }) => {
       if (config?.bio) disableBiometrics()
       else {
         await enrollBiometrics()
-        toast.success('Biometric unlock is on')
+        notify.success('Biometric unlock is on')
       }
       refresh()
     } catch {
-      toast.error('Could not set up biometrics on this device.')
+      notify.error('Could not set up biometrics on this device.')
     }
   }
 
@@ -146,7 +146,7 @@ const LockSettings = ({ open, onClose }) => {
                 variant="danger"
                 onClick={() => {
                   disable()
-                  toast('App lock is off')
+                  notify.neutral('App lock is off')
                   close()
                 }}
               >

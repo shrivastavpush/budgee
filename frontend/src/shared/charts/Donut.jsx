@@ -59,7 +59,7 @@ const Donut = ({
               cy="60"
               r={R}
               fill="none"
-              stroke={categoryColor(s.i, s.other)}
+              stroke={s.color ?? categoryColor(s.i, s.other)}
               strokeWidth={activeIndex === s.i ? 17 : 14}
               strokeLinecap="butt"
               strokeDasharray={`${ready ? s.len : 0} ${C}`}

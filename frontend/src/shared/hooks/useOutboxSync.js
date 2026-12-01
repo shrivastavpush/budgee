@@ -1,5 +1,5 @@
 import { useEffect } from 'react'
-import { toast } from 'sonner'
+import { notify } from '@/shared/utils/notify'
 import axiosInstance from '../utils/axiosInstance'
 import { outbox } from '../utils/outbox'
 import { invalidateDashboard } from '../utils/dashboardCache'
@@ -19,14 +19,14 @@ const flush = async () => {
     if (sent) {
       invalidateDashboard()
       kinds.forEach((kind) => emitTx('settled', { kind }))
-      toast.success(
+      notify.success(
         sent === 1
           ? 'Synced 1 saved transaction'
           : `Synced ${sent} saved transactions`
       )
     }
     if (dropped)
-      toast.error(`${dropped} saved transaction(s) were rejected and removed`)
+      notify.error(`${dropped} saved transaction(s) were rejected and removed`)
   } finally {
     flushing = false
   }

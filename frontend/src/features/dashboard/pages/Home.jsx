@@ -10,6 +10,8 @@ import {
   CardHeader,
   CardTitle,
 } from '@/shared/ui/primitives/card'
+import ErrorState from '@/shared/ui/ErrorState'
+import { errorMessage } from '@/shared/utils/errorMessage'
 import { Badge } from '@/shared/ui/primitives/badge'
 import StatCard from '@/shared/ui/StatCard'
 import TransactionList from '@/shared/ui/TransactionList'
@@ -42,11 +44,17 @@ const Overview = () => {
   const { user } = useContext(UserContext)
   const { openQuickAdd, refreshKey } = useShell()
   const { hidden } = usePrivacy()
-  const { dashboardData: data, loading, fetchDashboardData } = useDashboard()
+  const {
+    dashboardData: data,
+    loading,
+    error,
+    fetchDashboardData,
+  } = useDashboard()
   const root = useRef(null)
   const {
     budgets,
     loading: budgetsLoading,
+    error: budgetsError,
     fetchBudgets,
     saveBudget,
     removeBudget,
@@ -137,6 +145,14 @@ const Overview = () => {
 
       {loading && !data ? (
         <DashboardBodySkeleton />
+      ) : error && !data ? (
+        <Card data-card>
+          <ErrorState
+            title="Couldn't load your dashboard"
+            text={errorMessage(error)}
+            onRetry={fetchDashboardData}
+          />
+        </Card>
       ) : (
         <>
           {isNew && (
@@ -235,6 +251,8 @@ const Overview = () => {
                 className="lg:h-full"
                 budgets={budgets}
                 loading={budgetsLoading}
+                error={budgetsError}
+                onRetry={fetchBudgets}
                 suggestions={(expenseWindow?.breakdown ?? []).map(
                   (b) => b.name
                 )}

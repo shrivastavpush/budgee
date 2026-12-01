@@ -1,6 +1,7 @@
 // LOCAL DEVELOPMENT ONLY. Wired up in auth.routes.js behind env.devAuthBypass
 // (NODE_ENV=development + DEV_AUTH_BYPASS=true). Never reachable in production.
 const crypto = require('crypto')
+const { sendError } = require('../../utils/http')
 const User = require('./user.model')
 const Income = require('../income/income.model')
 const Expense = require('../expense/expense.model')
@@ -67,10 +68,10 @@ const seedIfEmpty = async (userId) => {
 
 const LOOPBACK = new Set(['127.0.0.1', '::1', '::ffff:127.0.0.1'])
 
-exports.devLogin = async (req, res) => {
+exports.devLogin = async (req, res, next) => {
   // Defence in depth: only the machine itself may use this, even in a dev setup.
   if (!env.devAuthBypass || !LOOPBACK.has(req.socket.remoteAddress)) {
-    return res.status(404).json({ message: 'Route not found' })
+    return sendError(res, 404, 'Route not found')
   }
   try {
     let user = await User.findOne({ email: DEMO_EMAIL })
@@ -90,7 +91,6 @@ exports.devLogin = async (req, res) => {
       token: signAccessToken(user._id),
     })
   } catch (error) {
-    console.error('Dev login error:', error)
-    res.status(500).json({ message: 'Dev login failed' })
+    next(error)
   }
 }

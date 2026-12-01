@@ -1,6 +1,8 @@
 const xlsx = require('xlsx')
+const { sendError, sendMessage } = require('../../utils/http')
 const { catchUp } = require('../recurring/recurring.catchup')
 const { toObjectId } = require('../../utils/objectId')
+const { canonicalName, exactName } = require('../category/category.service')
 const sanitize = require('mongo-sanitize')
 const {
   parseTransactionDate,
@@ -23,13 +25,20 @@ const safeCell = (v) =>
  * Builds CRUD + export handlers for a transaction model.
  * field: label field ('source' | 'category'); label/entity: display names.
  */
-module.exports = ({ Model, field, label, entity }) => {
+module.exports = ({ Model, field, label, entity, type }) => {
+  // Stores the name the way the category list spells it, and adds new names to it.
+  const withCanonicalName = async (userId, body) => ({
+    ...body,
+    [field]: await canonicalName(userId, type, body[field]),
+  })
+
   const add = async (req, res, next) => {
     try {
       const userId = toObjectId(req.user?.id)
-      if (!userId) return res.status(401).json({ message: 'Unauthorized' })
+      if (!userId) return sendError(res, 401, 'Unauthorized')
       // req.valid.body is parsed by the route's schema (see transaction.schemas.js).
-      const { clientId } = req.valid.body
+      const body = await withCanonicalName(userId, req.valid.body)
+      const { clientId } = body
       // A retried offline write carries the same clientId: answer with the row
       // that already exists instead of adding a duplicate.
       if (clientId) {
@@ -37,7 +46,7 @@ module.exports = ({ Model, field, label, entity }) => {
         if (existing) return res.status(200).json(existing)
       }
       try {
-        const doc = await Model.create({ userId, ...req.valid.body })
+        const doc = await Model.create({ userId, ...body })
         return res.status(201).json(doc)
       } catch (e) {
         if (clientId && e?.code === 11000) {
@@ -55,19 +64,25 @@ module.exports = ({ Model, field, label, entity }) => {
   const getAll = async (req, res, next) => {
     try {
       const userId = toObjectId(req.user?.id)
-      if (!userId) return res.status(401).json({ message: 'Unauthorized' })
+      if (!userId) return sendError(res, 401, 'Unauthorized')
       await catchUp(userId)
       const query = req.valid.query
       const { page, limit } = query
       const skip = (page - 1) * limit
       const range = parseRange(query)
-      if (!range) return res.status(400).json({ message: 'Invalid date range' })
+      if (!range) return sendError(res, 400, 'Invalid date range')
       const filter = { userId: { $eq: userId } }
       if (Object.keys(range).length) filter.date = range
       // q is escaped, so it can only ever match literally (no regex injection).
+      const nameFilters = []
       if (query.q) {
-        filter[field] = { $regex: escapeRegex(query.q), $options: 'i' }
+        nameFilters.push({
+          [field]: { $regex: escapeRegex(query.q), $options: 'i' },
+        })
       }
+      if (query.category)
+        nameFilters.push({ [field]: exactName(query.category) })
+      if (nameFilters.length) filter.$and = nameFilters
       if (query.min !== undefined || query.max !== undefined) {
         filter.amountCents = {}
         if (query.min !== undefined) filter.amountCents.$gte = query.min
@@ -77,7 +92,7 @@ module.exports = ({ Model, field, label, entity }) => {
           filter.amountCents.$lte !== undefined &&
           filter.amountCents.$gte > filter.amountCents.$lte
         ) {
-          return res.status(400).json({ message: 'Invalid amount range' })
+          return sendError(res, 400, 'Invalid amount range')
         }
       }
       const [data, total, sums] = await Promise.all([
@@ -112,16 +127,15 @@ module.exports = ({ Model, field, label, entity }) => {
     const userId = toObjectId(req.user?.id)
     const _id = toObjectId(req.params?.id)
     if (!userId || !_id) {
-      return res.status(404).json({ message: `${entity} not found` })
+      return sendError(res, 404, `${entity} not found`)
     }
     try {
       const deleted = await Model.findOneAndDelete({
         _id: { $eq: _id },
         userId: { $eq: userId },
       }).lean()
-      if (!deleted)
-        return res.status(404).json({ message: `${entity} not found` })
-      res.json({ message: `${entity} deleted successfully` })
+      if (!deleted) return sendError(res, 404, `${entity} not found`)
+      sendMessage(res, `${entity} deleted successfully`)
     } catch (e) {
       next(e)
     }
@@ -131,18 +145,18 @@ module.exports = ({ Model, field, label, entity }) => {
     const userId = toObjectId(req.user?.id)
     const _id = toObjectId(req.params?.id)
     if (!userId || !_id) {
-      return res.status(404).json({ message: `${entity} not found` })
+      return sendError(res, 404, `${entity} not found`)
     }
     try {
       // clientId identifies a create; an edit must never rewrite it.
-      const changes = { ...req.valid.body }
+      const changes = await withCanonicalName(userId, req.valid.body)
       delete changes.clientId
       const doc = await Model.findOneAndUpdate(
         { _id: { $eq: _id }, userId: { $eq: userId } },
         changes,
         { returnDocument: 'after' }
       ).lean()
-      if (!doc) return res.status(404).json({ message: `${entity} not found` })
+      if (!doc) return sendError(res, 404, `${entity} not found`)
       res.json(serializeTransaction(doc))
     } catch (e) {
       next(e)
@@ -174,15 +188,18 @@ module.exports = ({ Model, field, label, entity }) => {
   const downloadExcel = async (req, res, next) => {
     try {
       const userId = toObjectId(req.user?.id)
-      if (!userId) return res.status(401).json({ message: 'Unauthorized' })
+      if (!userId) return sendError(res, 401, 'Unauthorized')
       const range = parseRange(req.valid.query)
       if (!range) {
-        return res.status(400).json({ message: 'Invalid date range' })
+        return sendError(res, 400, 'Invalid date range')
       }
       // Build filter from sanitized literals only; do not sanitize() the filter
       // itself (that would strip intentional $gte/$lte date bounds).
       const filter = { userId: { $eq: userId } }
       if (Object.keys(range).length) filter.date = range
+      if (req.valid.query.category) {
+        filter[field] = exactName(req.valid.query.category)
+      }
 
       const items = await Model.find(filter)
         .sort({ date: -1 })
@@ -223,7 +240,7 @@ module.exports = ({ Model, field, label, entity }) => {
   const overview = async (req, res, next) => {
     try {
       const userId = toObjectId(req.user?.id)
-      if (!userId) return res.status(401).json({ message: 'Unauthorized' })
+      if (!userId) return sendError(res, 401, 'Unauthorized')
       await catchUp(userId)
       const { days, tz, from, to } = req.valid.query
       const date = from

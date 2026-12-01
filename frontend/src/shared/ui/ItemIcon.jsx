@@ -1,5 +1,7 @@
 import { cn } from '@/shared/lib/utils'
 import { emojiFor } from '@/shared/utils/emoji'
+import { useCategoryLook } from '@/shared/utils/categoryStore'
+import { categoryTint } from '@/shared/utils/categoryStyle'
 
 // Stable, pleasant colour per name for the initial-letter fallback.
 const hueOf = (text = '') =>
@@ -15,6 +17,12 @@ const SIZES = {
 //   2. an emoji derived from the name ("Groceries" -> 🛒)
 //   3. the name's first letter on a coloured tile
 const ItemIcon = ({ name, icon, size = 'md', muted = false, className }) => {
+  // A category the user styled (colour, emoji) wins over the derived look.
+  const look = useCategoryLook(name)
+  const tint = categoryTint(look?.color)
+  const tintStyle = tint
+    ? { background: `color-mix(in srgb, ${tint} 20%, var(--surface))` }
+    : undefined
   const base = cn(
     'flex shrink-0 items-center justify-center',
     SIZES[size],
@@ -34,10 +42,14 @@ const ItemIcon = ({ name, icon, size = 'md', muted = false, className }) => {
     )
   }
 
-  const emoji = emojiFor(name)
+  const emoji = look?.icon || emojiFor(name)
   if (emoji) {
     return (
-      <span aria-hidden="true" className={cn(base, 'bg-muted leading-none')}>
+      <span
+        aria-hidden="true"
+        className={cn(base, 'bg-muted leading-none')}
+        style={tintStyle}
+      >
         {emoji}
       </span>
     )

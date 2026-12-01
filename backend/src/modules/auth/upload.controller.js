@@ -1,4 +1,5 @@
 const { toFile } = require('@imagekit/nodejs')
+const { sendError } = require('../../utils/http')
 const imagekit = require('../../config/imagekit')
 const User = require('./user.model')
 
@@ -17,20 +18,18 @@ const hasValidSignature = (buf, ext) => {
   return buf[0] === 0xff && buf[1] === 0xd8 && buf[2] === 0xff
 }
 
-exports.uploadImage = async (req, res) => {
+exports.uploadImage = async (req, res, next) => {
   if (!req.file) {
-    return res.status(400).json({ message: 'No file uploaded' })
+    return sendError(res, 400, 'No file uploaded')
   }
 
   const ext = MIME_TO_EXT[req.file.mimetype]
   if (!ext) {
-    return res
-      .status(400)
-      .json({ message: 'Only .jpeg, .jpg and .png formats are allowed' })
+    return sendError(res, 400, 'Only .jpeg, .jpg and .png formats are allowed')
   }
 
   if (!hasValidSignature(req.file.buffer, ext)) {
-    return res.status(400).json({ message: 'Invalid image file' })
+    return sendError(res, 400, 'Invalid image file')
   }
 
   try {
@@ -45,7 +44,6 @@ exports.uploadImage = async (req, res) => {
 
     res.status(200).json({ imageUrl: result.url })
   } catch (error) {
-    console.error('ImageKit Upload Error:', error)
-    res.status(500).json({ message: 'Image upload failed' })
+    next(error)
   }
 }

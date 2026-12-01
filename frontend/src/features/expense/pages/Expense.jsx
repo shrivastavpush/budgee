@@ -9,6 +9,7 @@ const ExpenseView = () => {
   const {
     expenseData,
     loading,
+    error,
     fetchExpenseDetails,
     editExpense,
     deleteExpense,
@@ -61,6 +62,11 @@ const ExpenseView = () => {
         kind="expense"
         items={items}
         loading={loading}
+        error={error}
+        onRetry={() => {
+          fetchExpenseDetails(1)
+          fetchExpenseOverview()
+        }}
         overview={overview}
         pagination={pagination}
         onPageChange={fetchExpenseDetails}

@@ -4,7 +4,7 @@ import { useNavigate } from 'react-router-dom'
 import { clearToken } from '../../../shared/utils/tokenStore'
 import axiosInstance from '../../../shared/utils/axiosInstance'
 import { API_PATHS } from '../../../shared/utils/apiPaths'
-import { toast } from 'sonner'
+import { notify } from '@/shared/utils/notify'
 
 export const useUserAuth = () => {
   const { user, updateUser, clearUser } = useContext(UserContext)
@@ -32,7 +32,7 @@ export const useUserAuth = () => {
           clearUser()
           navigate('/login')
         } else {
-          toast.error('Could not load your profile. Please refresh.')
+          notify.error(error, "Couldn't load your profile. Please refresh.")
         }
       }
     }

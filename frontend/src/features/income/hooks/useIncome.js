@@ -22,6 +22,7 @@ export const useIncome = () => {
   return {
     incomeData: t.items,
     loading: t.loading,
+    error: t.error,
     pagination: t.pagination,
     overview: t.overview,
     fetchIncomeOverview: t.fetchOverview,

@@ -1,7 +1,7 @@
 import { useState, useCallback } from 'react'
 import axiosInstance from '../../../shared/utils/axiosInstance'
 import { API_PATHS } from '../../../shared/utils/apiPaths'
-import { toast } from 'sonner'
+import { notify } from '../../../shared/utils/notify'
 import {
   getDashboardCache,
   isDashboardFresh,
@@ -11,6 +11,7 @@ import {
 export const useDashboard = () => {
   const [dashboardData, setDashboardData] = useState(getDashboardCache)
   const [loading, setLoading] = useState(() => !getDashboardCache())
+  const [error, setError] = useState(null)
 
   const fetchDashboardData = useCallback(async () => {
     if (isDashboardFresh()) return
@@ -23,10 +24,14 @@ export const useDashboard = () => {
       if (response.data) {
         setDashboardCache(response.data)
         setDashboardData(response.data)
+        setError(null)
       }
-    } catch (error) {
-      console.error('Error fetching dashboard data:', error)
-      toast.error('Failed to load dashboard data')
+    } catch (e) {
+      console.error('Error fetching dashboard data:', e)
+      // With a snapshot on screen keep it and tell the user; otherwise the page
+      // shows the standard error state.
+      if (getDashboardCache()) notify.error(e, "Couldn't refresh the dashboard")
+      else setError(e)
     } finally {
       setLoading(false)
     }
@@ -35,6 +40,7 @@ export const useDashboard = () => {
   return {
     dashboardData,
     loading,
+    error,
     fetchDashboardData,
   }
 }

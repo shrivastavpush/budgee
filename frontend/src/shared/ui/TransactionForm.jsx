@@ -6,6 +6,7 @@ import SuggestionChips from './SuggestionChips'
 import { AMOUNT_TONE } from './tone'
 import { Input } from '@/shared/ui/primitives/input'
 import { Label } from '@/shared/ui/primitives/label'
+import { useCategoryNames } from '@/shared/utils/categoryStore'
 
 // Focusing on phones opens the keyboard mid sheet-animation, which makes it jump.
 const isTouch =
@@ -46,6 +47,9 @@ const dayString = (offset = 0) => {
 // One form for both income and expense: big amount first, quick picks for the rest.
 const TransactionForm = ({ kind, initialData, onSubmit }) => {
   const cfg = CONFIG[kind]
+  // The user's own categories once loaded; the starter picks until then.
+  const saved = useCategoryNames(kind)
+  const picks = saved.length ? saved.slice(0, 12) : cfg.suggestions
   const [values, setValues] = useState(() => ({
     name: initialData?.[cfg.field] || '',
     amount: initialData?.amount ?? '',
@@ -115,7 +119,7 @@ const TransactionForm = ({ kind, initialData, onSubmit }) => {
           onChange={(e) => set('name', e.target.value)}
         />
         <SuggestionChips
-          items={cfg.suggestions}
+          items={picks}
           value={values.name}
           onPick={(s) => set('name', s)}
         />

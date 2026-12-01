@@ -9,6 +9,7 @@ const IncomeView = () => {
   const {
     incomeData,
     loading,
+    error,
     fetchIncomeDetails,
     editIncome,
     deleteIncome,
@@ -61,6 +62,11 @@ const IncomeView = () => {
         kind="income"
         items={items}
         loading={loading}
+        error={error}
+        onRetry={() => {
+          fetchIncomeDetails(1)
+          fetchIncomeOverview()
+        }}
         overview={overview}
         pagination={pagination}
         onPageChange={fetchIncomeDetails}

@@ -14,6 +14,8 @@ import Money from '@/shared/ui/Money'
 import Modal from '@/shared/ui/Modal'
 import DeleteAlert from '@/shared/ui/DeleteAlert'
 import EmptyState from '@/shared/ui/EmptyState'
+import ErrorState from '@/shared/ui/ErrorState'
+import { errorMessage } from '@/shared/utils/errorMessage'
 import ItemIcon from '@/shared/ui/ItemIcon'
 import SwipeRow from '@/shared/ui/SwipeRow'
 import IconButton from '@/shared/ui/IconButton'
@@ -139,7 +141,8 @@ const Row = ({ item, onToggle, onEdit, onDelete }) => {
 }
 
 const Recurring = () => {
-  const { items, loading, fetchItems, create, update, remove } = useRecurring()
+  const { items, loading, error, fetchItems, create, update, remove } =
+    useRecurring()
   const [dialog, setDialog] = useState(null) // null | { item? }
   const [deleting, setDeleting] = useState(null)
 
@@ -226,6 +229,14 @@ const Recurring = () => {
             />
           </div>
         </div>
+      ) : error && items.length === 0 ? (
+        <Card data-card>
+          <ErrorState
+            title="Couldn't load recurring items"
+            text={errorMessage(error)}
+            onRetry={fetchItems}
+          />
+        </Card>
       ) : items.length === 0 ? (
         <Card data-card>
           <EmptyState

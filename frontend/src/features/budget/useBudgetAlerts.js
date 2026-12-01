@@ -1,5 +1,5 @@
 import { useEffect } from 'react'
-import { toast } from 'sonner'
+import { notify } from '@/shared/utils/notify'
 import axiosInstance from '@/shared/utils/axiosInstance'
 import { API_PATHS } from '@/shared/utils/apiPaths'
 import { formatINRWhole } from '@/shared/utils/helper'
@@ -36,7 +36,7 @@ const check = async () => {
     haptic('warning')
     const over = alerts.filter((a) => a.level === 100)
     if (alerts.length > 1) {
-      toast.warning(`${alerts.length} budgets need attention`, {
+      notify.warning(`${alerts.length} budgets need attention`, {
         description: alerts
           .map(
             (a) => `${a.category} ${a.level === 100 ? 'is over' : 'is at 80%'}`
@@ -45,12 +45,12 @@ const check = async () => {
       })
     } else if (over.length) {
       const a = over[0]
-      toast.error(`${a.category} budget exceeded`, {
+      notify.error(`${a.category} budget exceeded`, undefined, {
         description: `${formatINRWhole(a.spent - a.limit)} over your ${formatINRWhole(a.limit)} limit.`,
       })
     } else {
       const a = alerts[0]
-      toast.warning(`${a.category} is at 80% of its budget`, {
+      notify.warning(`${a.category} is at 80% of its budget`, {
         description: `${formatINRWhole(a.limit - a.spent)} left this month.`,
       })
     }

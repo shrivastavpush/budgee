@@ -73,6 +73,8 @@ const listQuery = z.object({
     .transform((n) => Math.min(n, MAX_LIMIT)),
   from: rangeBound,
   to: rangeBound,
+  // Exactly this name (source/category), case-insensitive.
+  category: z.string().trim().max(100, 'Category is too long').optional(),
   // Search the name (source/category), literal and case-insensitive.
   q: z.string().trim().max(100, 'Search is too long').optional(),
   min: money('Minimum amount'),
@@ -80,7 +82,11 @@ const listQuery = z.object({
   sort: z.enum(SORT_KEYS, { error: 'Invalid sort' }).default('newest'),
 })
 
-const exportQuery = z.object({ from: rangeBound, to: rangeBound })
+const exportQuery = z.object({
+  from: rangeBound,
+  to: rangeBound,
+  category: z.string().trim().max(100, 'Category is too long').optional(),
+})
 
 // Overview buckets days in the caller's zone; IST stays the default (INR-only app).
 const ymd = z

@@ -1,5 +1,6 @@
 const jwt = require('jsonwebtoken')
 const { allowedOrigins } = require('../config/origins')
+const { sendError } = require('../utils/http')
 const { toObjectId } = require('../utils/objectId')
 const { env } = require('../config/env')
 
@@ -9,7 +10,7 @@ exports.protect = (req, res, next) => {
   const header = req.headers.authorization
   const token = header?.startsWith('Bearer ') ? header.slice(7) : null
   if (!token) {
-    return res.status(401).json({ message: 'Not authorized, no token' })
+    return sendError(res, 401, 'Not authorized, no token')
   }
 
   try {
@@ -23,12 +24,12 @@ exports.protect = (req, res, next) => {
       !toObjectId(id) ||
       decoded.typ === 'refresh'
     ) {
-      return res.status(401).json({ message: 'Not authorized, token failed' })
+      return sendError(res, 401, 'Not authorized, token failed')
     }
     req.user = { id, _id: id }
     next()
   } catch {
-    return res.status(401).json({ message: 'Not authorized, token failed' })
+    return sendError(res, 401, 'Not authorized, token failed')
   }
 }
 
@@ -37,7 +38,7 @@ exports.protect = (req, res, next) => {
 exports.requireTrustedOrigin = (req, res, next) => {
   const origin = req.headers.origin
   if (origin && !allowedOrigins.includes(origin)) {
-    return res.status(403).json({ message: 'Untrusted origin' })
+    return sendError(res, 403, 'Untrusted origin')
   }
   next()
 }

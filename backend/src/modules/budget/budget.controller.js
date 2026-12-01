@@ -1,4 +1,6 @@
 const Budget = require('./budget.model')
+const { canonicalName } = require('../category/category.service')
+const { sendError, sendMessage } = require('../../utils/http')
 const Expense = require('../expense/expense.model')
 const { fromCents } = require('../../utils/money')
 const { DAY } = require('../../utils/recurrence')
@@ -39,7 +41,7 @@ const spentThisMonth = async (userId, tz) => {
 exports.listBudgets = async (req, res, next) => {
   try {
     const userId = toObjectId(req.user?.id)
-    if (!userId) return res.status(401).json({ message: 'Unauthorized' })
+    if (!userId) return sendError(res, 401, 'Unauthorized')
     const { tz } = req.valid.query
     const [budgets, spent] = await Promise.all([
       Budget.find({ userId: { $eq: userId } })
@@ -60,8 +62,14 @@ exports.listBudgets = async (req, res, next) => {
 exports.upsertBudget = async (req, res, next) => {
   try {
     const userId = toObjectId(req.user?.id)
-    if (!userId) return res.status(401).json({ message: 'Unauthorized' })
-    const { category, categoryKey, limitCents } = req.valid.body
+    if (!userId) return sendError(res, 401, 'Unauthorized')
+    const { categoryKey, limitCents } = req.valid.body
+    // Spelled like the expense category list; a new name joins it.
+    const category = await canonicalName(
+      userId,
+      'expense',
+      req.valid.body.category
+    )
     const existing = await Budget.countDocuments({ userId: { $eq: userId } })
     if (existing >= MAX_BUDGETS) {
       const has = await Budget.exists({
@@ -69,9 +77,7 @@ exports.upsertBudget = async (req, res, next) => {
         categoryKey: { $eq: categoryKey },
       })
       if (!has) {
-        return res
-          .status(400)
-          .json({ message: `You can have up to ${MAX_BUDGETS} budgets` })
+        return sendError(res, 400, `You can have up to ${MAX_BUDGETS} budgets`)
       }
     }
     const doc = await Budget.findOneAndUpdate(
@@ -91,14 +97,14 @@ exports.deleteBudget = async (req, res, next) => {
     const userId = toObjectId(req.user?.id)
     const _id = toObjectId(req.params?.id)
     if (!userId || !_id) {
-      return res.status(404).json({ message: 'Budget not found' })
+      return sendError(res, 404, 'Budget not found')
     }
     const deleted = await Budget.findOneAndDelete({
       _id: { $eq: _id },
       userId: { $eq: userId },
     }).lean()
-    if (!deleted) return res.status(404).json({ message: 'Budget not found' })
-    res.json({ message: 'Budget deleted successfully' })
+    if (!deleted) return sendError(res, 404, 'Budget not found')
+    sendMessage(res, 'Budget deleted successfully')
   } catch (e) {
     next(e)
   }

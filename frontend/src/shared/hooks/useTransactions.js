@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { toast } from 'sonner'
+import { notify } from '../utils/notify'
+import { refreshCategories } from '../utils/categoryStore'
 import axiosInstance from '../utils/axiosInstance'
 import { downloadFile } from '../utils/downloadUtils'
 import { emitTx, onTx } from '../utils/txEvents'
@@ -30,8 +31,11 @@ export const useTransactions = ({
   const [loading, setLoading] = useState(!cached)
   const [pagination, setPagination] = useState(cached?.pagination ?? null)
   const [overview, setOverview] = useState(cached?.overview ?? [])
+  const [error, setError] = useState(null) // set when the list can't load at all
+  const loadedRef = useRef(Boolean(cached)) // something is on screen already
   const [summary, setSummary] = useState(cached?.summary ?? null) // totals for the current filters
-  const [filters, setFilters] = useState({}) // { from, to, q, min, max, sort }
+  const [filters, setFilters] = useState({}) // { from, to, q, min, max, sort, category }
+  const label = kind[0].toUpperCase() + kind.slice(1)
   const pageRef = useRef(1)
   const filtersRef = useRef({}) // same as `filters`, readable inside callbacks
   const listReqRef = useRef(0) // ignore out-of-order list responses
@@ -64,6 +68,8 @@ export const useTransactions = ({
         setItems(data)
         setPagination(response.data?.pagination ?? null)
         setSummary(response.data?.summary ?? null)
+        setError(null)
+        loadedRef.current = true
         pageRef.current = response.data?.pagination?.page || currentPage
         // Only the unfiltered first page is worth replaying on the next visit.
         if (pageRef.current === 1 && !Object.keys(filtersRef.current).length) {
@@ -74,10 +80,12 @@ export const useTransactions = ({
             summary: response.data?.summary ?? null,
           })
         }
-      } catch (error) {
+      } catch (e) {
         if (reqId !== listReqRef.current) return
-        console.error(`Failed to fetch ${kind}`, error)
-        toast.error(`Failed to fetch ${kind} details`)
+        console.error(`Failed to fetch ${kind}`, e)
+        // Keep what is on screen and say so; with nothing to show, expose `error`.
+        if (loadedRef.current) notify.error(e, `Couldn't refresh ${kind}`)
+        else setError(e)
       } finally {
         if (reqId === listReqRef.current) setLoading(false)
       }
@@ -111,10 +119,10 @@ export const useTransactions = ({
             overview: response.data || [],
           })
         }
-      } catch (error) {
+      } catch (e) {
         if (reqId !== overviewReqRef.current) return
-        console.error(`Failed to fetch ${kind} overview`, error)
-        toast.error(`Failed to load ${kind} overview`)
+        console.error(`Failed to fetch ${kind} overview`, e)
+        notify.error(e, `Couldn't load the ${kind} chart`)
       }
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -144,7 +152,7 @@ export const useTransactions = ({
   const add = async (values) => {
     const problem = validate(values)
     if (problem) {
-      toast.error(problem)
+      notify.error(problem)
       return false
     }
     const tempId = `pending-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`
@@ -164,9 +172,8 @@ export const useTransactions = ({
       .post(paths.add, payload)
       .then(() => {
         invalidateDashboard()
-        toast.success(
-          `${kind[0].toUpperCase()}${kind.slice(1)} added successfully`
-        )
+        notify.success(`${label} added`)
+        refreshCategories() // a new name becomes a category
         emitTx('settled', { kind })
       })
       .catch((error) => {
@@ -174,12 +181,12 @@ export const useTransactions = ({
           // No connection: keep it on this device and send it when we're back.
           outbox.add({ id: clientId, kind, url: paths.add, payload })
           emitTx('queued', { kind, id: tempId })
-          toast.info('Saved on this device. It will sync when you are online.')
+          notify.info('Saved on this device. It will sync when you are online.')
           return
         }
         console.error(`Error while adding ${kind}`, error)
         emitTx('failed', { kind, id: tempId })
-        toast.error(error.response?.data?.message || `Error adding ${kind}`)
+        notify.error(error, `Couldn't add ${kind}`)
       })
     return true
   }
@@ -213,7 +220,7 @@ export const useTransactions = ({
   const edit = async (id, values) => {
     const problem = validate(values)
     if (problem) {
-      toast.error(problem)
+      notify.error(problem)
       return false
     }
     const snapshot = items
@@ -233,16 +240,15 @@ export const useTransactions = ({
       .patch(paths.update(id), payloadOf(values))
       .then(() => {
         invalidateDashboard()
-        toast.success(
-          `${kind[0].toUpperCase()}${kind.slice(1)} updated successfully`
-        )
+        notify.success(`${label} updated`)
+        refreshCategories()
         fetchDetails()
         fetchOverview()
       })
       .catch((error) => {
         console.error(`Error while updating ${kind}`, error)
         setItems(snapshot)
-        toast.error(error.response?.data?.message || `Error updating ${kind}`)
+        notify.error(error, `Couldn't update ${kind}`)
       })
     return true
   }
@@ -250,7 +256,6 @@ export const useTransactions = ({
   // Delete with Undo: the row disappears now, the request is sent after the Undo
   // window. Undo (or a failure) brings the row back.
   const remove = async (id) => {
-    const label = kind[0].toUpperCase() + kind.slice(1)
     setItems((prev) => prev.filter((t) => t._id !== id))
     let undone = false
     const timer = setTimeout(async () => {
@@ -262,11 +267,11 @@ export const useTransactions = ({
         fetchOverview()
       } catch (error) {
         console.error(`Error while deleting ${kind}`, error)
-        toast.error(`Failed to delete ${kind}. It has been restored.`)
+        notify.error(error, `Couldn't delete ${kind}. It has been restored.`)
         fetchDetails()
       }
     }, UNDO_MS)
-    toast(`${label} deleted`, {
+    notify.neutral(`${label} deleted`, {
       duration: UNDO_MS,
       action: {
         label: 'Undo',
@@ -306,12 +311,15 @@ export const useTransactions = ({
     const params = {}
     if (from) params.from = from
     if (to) params.to = to
+    if (filtersRef.current.category)
+      params.category = filtersRef.current.category
     return downloadFile(paths.download, `${kind}-details.xlsx`, params)
   }
 
   return {
     items,
     loading,
+    error,
     pagination,
     overview,
     fetchDetails,

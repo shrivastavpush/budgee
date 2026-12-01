@@ -6,4 +6,5 @@ module.exports = factory({
   field: 'source',
   label: 'Source',
   entity: 'Income',
+  type: 'income',
 })

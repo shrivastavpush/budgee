@@ -1,7 +1,13 @@
 import { lazy, Suspense, useContext, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { toast } from 'sonner'
-import { LuLock, LuLogOut, LuSmartphone, LuVibrate } from '@/shared/utils/icons'
+import { notify } from '@/shared/utils/notify'
+import {
+  LuLock,
+  LuLogOut,
+  LuSmartphone,
+  LuTags,
+  LuVibrate,
+} from '@/shared/utils/icons'
 import {
   haptic,
   isHapticsEnabled,
@@ -43,7 +49,7 @@ export const ProfileMenu = () => {
     if (canInstall) {
       await install()
     } else {
-      toast("In Safari, tap Share, then 'Add to Home Screen'.", {
+      notify.neutral("In Safari, tap Share, then 'Add to Home Screen'.", {
         duration: 6000,
       })
     }
@@ -57,7 +63,7 @@ export const ProfileMenu = () => {
     clearToken()
     clearUser()
     navigate('/login', { replace: true })
-    toast.success('Logged out successfully')
+    notify.success('Logged out successfully')
   }
 
   // Reserve the avatar's space so the header doesn't shift when the user loads.
@@ -102,6 +108,9 @@ export const ProfileMenu = () => {
               <LuSmartphone aria-hidden="true" /> Install app
             </DropdownMenuItem>
           )}
+          <DropdownMenuItem onSelect={() => navigate('/categories')}>
+            <LuTags aria-hidden="true" /> Categories
+          </DropdownMenuItem>
           <DropdownMenuItem onSelect={() => setLockOpen(true)}>
             <LuLock aria-hidden="true" /> App lock:{' '}
             {lock.enabled ? 'On' : 'Off'}

@@ -2,6 +2,8 @@
 // typed values are available as req.valid.{params,query,body}; the raw req.*
 // objects are left untouched (Express 5 makes req.query read-only anyway).
 // On failure: 400 { message, errors } where message is the first problem.
+const { sendError } = require('../utils/http')
+
 const validate = (schemas) => (req, res, next) => {
   const valid = {}
   for (const part of ['params', 'query', 'body']) {
@@ -10,8 +12,8 @@ const validate = (schemas) => (req, res, next) => {
     const result = schema.safeParse(req[part] ?? {})
     if (!result.success) {
       const { issues } = result.error
-      return res.status(400).json({
-        message: issues[0].message,
+      return sendError(res, 400, issues[0].message, {
+        code: 'VALIDATION_ERROR',
         errors: issues.map((i) => ({
           path: i.path.join('.'),
           message: i.message,

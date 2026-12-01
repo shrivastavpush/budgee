@@ -1,6 +1,6 @@
 import { useContext, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { toast } from 'sonner'
+import { notify } from '@/shared/utils/notify'
 import Input from '@/shared/ui/Input'
 import Button from '@/shared/ui/Button'
 import ProfilePhotoSelector from './ProfilePhotoSelector'
@@ -35,7 +35,7 @@ const AuthForm = ({ mode }) => {
   const handleSubmit = async (e) => {
     e.preventDefault()
     const problem = validate()
-    if (problem) return toast.error(problem)
+    if (problem) return notify.error(problem)
 
     setIsLoading(true)
     try {
@@ -54,17 +54,14 @@ const AuthForm = ({ mode }) => {
           const { imageUrl } = await uploadImage(profilePic)
           user = { ...user, profileImageUrl: imageUrl }
         } catch {
-          toast.error('Profile photo upload failed. You can retry later.')
+          notify.error('Profile photo upload failed. You can retry later.')
         }
       }
       updateUser(user)
       navigate('/dashboard', { replace: true }) // Back must not return to the login screen
-      toast.success(signup ? 'Signup successful' : 'Login successful')
+      notify.success(signup ? 'Signup successful' : 'Login successful')
     } catch (error) {
-      toast.error(
-        error.response?.data?.message ||
-          'Something went wrong. Please try again.'
-      )
+      notify.error(error, 'Something went wrong. Please try again.')
     } finally {
       setIsLoading(false)
     }

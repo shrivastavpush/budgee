@@ -12,7 +12,10 @@ const authLimiter = make('auth', {
   windowMs: 15 * 60 * 1000,
   limit: 20,
   skipSuccessfulRequests: true,
-  message: { message: 'Too many attempts, please try again after 15 minutes' },
+  message: {
+    message: 'Too many attempts, please try again after 15 minutes',
+    code: 'RATE_LIMITED',
+  },
 })
 
 // Sign-ups: only failures count (a taken email is the signal an attacker is probing),
@@ -21,7 +24,10 @@ const registerLimiter = make('register', {
   windowMs: 60 * 60 * 1000,
   limit: 8,
   skipSuccessfulRequests: true,
-  message: { message: 'Too many attempts, please try again later' },
+  message: {
+    message: 'Too many attempts, please try again later',
+    code: 'RATE_LIMITED',
+  },
 })
 
 // Per-account brute-force protection: the per-IP limit above does not stop an attacker
@@ -31,20 +37,29 @@ const loginAccountLimiter = make('login-account', {
   limit: 10,
   skipSuccessfulRequests: true,
   keyGenerator: (req) => `acct:${req.valid?.body?.email ?? 'unknown'}`,
-  message: { message: 'Too many attempts, please try again after 15 minutes' },
+  message: {
+    message: 'Too many attempts, please try again after 15 minutes',
+    code: 'RATE_LIMITED',
+  },
 })
 
 // General API traffic (dashboard loads fire several calls per page view).
 const apiLimiter = make('api', {
   windowMs: 15 * 60 * 1000,
   limit: 600,
-  message: { message: 'Too many requests, please try again later' },
+  message: {
+    message: 'Too many requests, please try again later',
+    code: 'RATE_LIMITED',
+  },
 })
 
 const uploadLimiter = make('upload', {
   windowMs: 60 * 60 * 1000,
   limit: 10,
-  message: { message: 'Too many upload attempts, please try again later' },
+  message: {
+    message: 'Too many upload attempts, please try again later',
+    code: 'RATE_LIMITED',
+  },
 })
 
 module.exports = {

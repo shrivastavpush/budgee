@@ -1,4 +1,6 @@
 const Recurring = require('./recurring.model')
+const { canonicalName } = require('../category/category.service')
+const { sendError, sendMessage } = require('../../utils/http')
 const { materializeDue } = require('./recurring.catchup')
 const { toObjectId } = require('../../utils/objectId')
 const { fromCents } = require('../../utils/money')
@@ -26,7 +28,7 @@ const listRules = (userId) =>
 exports.listRecurring = async (req, res, next) => {
   try {
     const userId = toObjectId(req.user?.id)
-    if (!userId) return res.status(401).json({ message: 'Unauthorized' })
+    if (!userId) return sendError(res, 401, 'Unauthorized')
     // Opening the page also creates anything that came due while away.
     const created = await materializeDue(userId)
     const rules = await listRules(userId)
@@ -39,15 +41,23 @@ exports.listRecurring = async (req, res, next) => {
 exports.createRecurring = async (req, res, next) => {
   try {
     const userId = toObjectId(req.user?.id)
-    if (!userId) return res.status(401).json({ message: 'Unauthorized' })
+    if (!userId) return sendError(res, 401, 'Unauthorized')
     if (
       (await Recurring.countDocuments({ userId: { $eq: userId } })) >= MAX_RULES
     ) {
-      return res
-        .status(400)
-        .json({ message: `You can have up to ${MAX_RULES} recurring items` })
+      return sendError(
+        res,
+        400,
+        `You can have up to ${MAX_RULES} recurring items`
+      )
     }
-    const doc = await Recurring.create({ userId, ...req.valid.body })
+    // Same spelling as the category list ("food" -> "Food"); new names join it.
+    const name = await canonicalName(
+      userId,
+      req.valid.body.type,
+      req.valid.body.name
+    )
+    const doc = await Recurring.create({ userId, ...req.valid.body, name })
     // A rule starting today shows up immediately.
     const created = await materializeDue(userId)
     const fresh = await Recurring.findById(doc._id).lean()
@@ -62,17 +72,20 @@ exports.updateRecurring = async (req, res, next) => {
     const userId = toObjectId(req.user?.id)
     const _id = toObjectId(req.params?.id)
     if (!userId || !_id) {
-      return res.status(404).json({ message: 'Recurring item not found' })
+      return sendError(res, 404, 'Recurring item not found')
     }
     const existing = await Recurring.findOne({
       _id: { $eq: _id },
       userId: { $eq: userId },
     }).lean()
     if (!existing) {
-      return res.status(404).json({ message: 'Recurring item not found' })
+      return sendError(res, 404, 'Recurring item not found')
     }
 
     const patch = { ...req.valid.body }
+    if (patch.name !== undefined) {
+      patch.name = await canonicalName(userId, existing.type, patch.name)
+    }
     // Resuming after a pause must not backfill the paused period: skip ahead.
     if (patch.active === true && !existing.active) {
       const today = toUtcDay(new Date())
@@ -104,17 +117,17 @@ exports.deleteRecurring = async (req, res, next) => {
     const userId = toObjectId(req.user?.id)
     const _id = toObjectId(req.params?.id)
     if (!userId || !_id) {
-      return res.status(404).json({ message: 'Recurring item not found' })
+      return sendError(res, 404, 'Recurring item not found')
     }
     const deleted = await Recurring.findOneAndDelete({
       _id: { $eq: _id },
       userId: { $eq: userId },
     }).lean()
     if (!deleted) {
-      return res.status(404).json({ message: 'Recurring item not found' })
+      return sendError(res, 404, 'Recurring item not found')
     }
     // Rows it already created stay: they are real history.
-    res.json({ message: 'Recurring item deleted successfully' })
+    sendMessage(res, 'Recurring item deleted successfully')
   } catch (e) {
     next(e)
   }

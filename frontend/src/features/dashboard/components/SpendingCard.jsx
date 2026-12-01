@@ -15,6 +15,8 @@ import Money from '@/shared/ui/Money'
 import TrendBars from '@/shared/charts/TrendBars'
 import Donut from '@/shared/charts/Donut'
 import { categoryColor } from '@/shared/charts/categoryColor'
+import { useCategoryState } from '@/shared/utils/categoryStore'
+import { categoryTint } from '@/shared/utils/categoryStyle'
 
 const VIEWS = [
   { value: 'daily', label: 'Daily' },
@@ -27,7 +29,12 @@ const SpendingCard = ({ trend, categories, total, weekDelta, hidden }) => {
   const [active, setActive] = useState(null)
 
   // Top categories, with the rest folded into "Other" so the ring adds up to the total.
-  const shown = categories.map((c) => ({ ...c }))
+  // A colour the user chose for the category wins over the automatic one.
+  const { byKey } = useCategoryState()
+  const shown = categories.map((c) => ({
+    ...c,
+    color: categoryTint(byKey.get(c.name.toLowerCase())?.color) ?? undefined,
+  }))
   const rest = total - shown.reduce((t, c) => t + c.amount, 0)
   if (rest > total * 0.005)
     shown.push({
@@ -97,7 +104,7 @@ const SpendingCard = ({ trend, categories, total, weekDelta, hidden }) => {
                   <span
                     aria-hidden="true"
                     className="size-3 shrink-0 rounded-full"
-                    style={{ background: categoryColor(i, c.other) }}
+                    style={{ background: c.color ?? categoryColor(i, c.other) }}
                   />
                   <span className="min-w-0 flex-1 truncate">{c.name}</span>
                   <span className="text-xs text-muted-foreground">

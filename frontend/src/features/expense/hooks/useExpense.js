@@ -22,6 +22,7 @@ export const useExpense = () => {
   return {
     expenseData: t.items,
     loading: t.loading,
+    error: t.error,
     pagination: t.pagination,
     overview: t.overview,
     fetchExpenseOverview: t.fetchOverview,

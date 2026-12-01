@@ -26,6 +26,7 @@ export {
   LuTarget,
   LuSearch,
   LuTriangleAlert,
+  LuRefreshCw,
   LuWifiOff,
   LuSmartphone,
   LuVibrate,
@@ -39,6 +40,8 @@ export {
   LuCheck,
   LuCalendarDays,
   LuListOrdered,
+  LuTags,
+  LuGitMerge,
 } from 'react-icons/lu'
 
 export { HiOutlineMenu, HiOutlineX } from 'react-icons/hi'

@@ -43,6 +43,57 @@ const incomes = [
   date: iso(d),
 }))
 
+// In-memory categories. Like the real API, the list is completed from the names in
+// use (plus a starter set the first time) whenever it is read.
+const categories = []
+const STARTER = {
+  expense: [
+    ['Food', 'orange', '🍔'],
+    ['Groceries', 'green', '🛒'],
+    ['Rent', 'violet', '🏠'],
+    ['Travel', 'cyan', '🚗'],
+  ],
+  income: [
+    ['Salary', 'green', '💼'],
+    ['Freelance', 'blue', '💻'],
+  ],
+}
+const lists = () => ({ expense: expenses, income: incomes })
+const labelOf = { expense: 'category', income: 'source' }
+const syncCategories = () => {
+  for (const type of ['expense', 'income']) {
+    const have = (n) =>
+      categories.some(
+        (c) => c.type === type && c.name.toLowerCase() === n.toLowerCase()
+      )
+    if (!categories.some((c) => c.type === type))
+      STARTER[type].forEach(([name, color, icon]) =>
+        categories.push({ id: `c${seq++}`, type, name, color, icon })
+      )
+    lists()[type].forEach((t) => {
+      const name = t[labelOf[type]]
+      if (name && !have(name))
+        categories.push({
+          id: `c${seq++}`,
+          type,
+          name,
+          color: null,
+          icon: null,
+        })
+    })
+  }
+}
+const countOf = (c) =>
+  lists()[c.type].filter(
+    (t) => String(t[labelOf[c.type]]).toLowerCase() === c.name.toLowerCase()
+  ).length
+const publicCategory = (c) => ({ ...c, count: countOf(c) })
+const relabel = (c, name) =>
+  lists()[c.type].forEach((t) => {
+    if (String(t[labelOf[c.type]]).toLowerCase() === c.name.toLowerCase())
+      t[labelOf[c.type]] = name
+  })
+
 // In-memory budgets (monthly category limits).
 const budgets = [
   { id: 'b1', category: 'Groceries', limit: 6000 },
@@ -171,6 +222,9 @@ const collection = (name, list, label) => ({
     const matches = list.filter(
       (t) =>
         (!q || String(t[label]).toLowerCase().includes(q)) &&
+        (!query.get('category') ||
+          String(t[label]).toLowerCase() ===
+            query.get('category').toLowerCase()) &&
         (min === null || t.amount >= min) &&
         (max === null || t.amount <= max) &&
         (!from || new Date(t.date) >= from) &&
@@ -252,6 +306,39 @@ const routes = {
   },
   ...collection('income', incomes, 'source'),
   ...collection('expense', expenses, 'category'),
+  'GET /api/v1/category': ({ query }) => {
+    syncCategories()
+    const type = query.get('type')
+    return {
+      items: categories
+        .filter((c) => !type || c.type === type)
+        .sort((a, b) => a.name.localeCompare(b.name))
+        .map(publicCategory),
+    }
+  },
+  'POST /api/v1/category': ({ body }) => {
+    const name = String(body.name || '').trim()
+    syncCategories()
+    if (
+      categories.some(
+        (c) =>
+          c.type === body.type && c.name.toLowerCase() === name.toLowerCase()
+      )
+    )
+      return {
+        __status: 409,
+        message: `A category named "${name}" already exists`,
+      }
+    const item = {
+      id: `c${seq++}`,
+      type: body.type,
+      name,
+      color: body.color ?? null,
+      icon: body.icon ?? null,
+    }
+    categories.push(item)
+    return publicCategory(item)
+  },
   'GET /api/v1/recurring': () => ({
     created: 0,
     items: [...recurring].sort(
@@ -335,6 +422,39 @@ const mutate = (method, url, body) => {
     }
     return { status: 200, data: { created: 0, item: recurring[i] ?? null } }
   }
+  const cm = url.match(/^\/api\/v1\/category\/([^/]+)(\/merge)?$/)
+  if (cm) {
+    const c = categories.find((x) => x.id === cm[1])
+    if (!c) return { status: 404, data: { message: 'Category not found' } }
+    if (cm[2]) {
+      const into = categories.find(
+        (x) => x.id === body.into && x.type === c.type
+      )
+      if (!into) return { status: 404, data: { message: 'Category not found' } }
+      relabel(c, into.name)
+      categories.splice(categories.indexOf(c), 1)
+      return { status: 200, data: { message: 'Categories merged' } }
+    }
+    if (method === 'DELETE') {
+      if (countOf(c) > 0)
+        return {
+          status: 409,
+          data: {
+            message:
+              'These transactions use this category. Merge it into another one instead.',
+          },
+        }
+      categories.splice(categories.indexOf(c), 1)
+      return { status: 200, data: { message: 'ok' } }
+    }
+    if (body.name && body.name !== c.name) {
+      relabel(c, body.name)
+      c.name = body.name
+    }
+    if (body.color !== undefined) c.color = body.color
+    if (body.icon !== undefined) c.icon = body.icon
+    return { status: 200, data: publicCategory(c) }
+  }
   const bm = url.match(/^\/api\/v1\/budget\/([^/]+)$/)
   if (bm && method === 'DELETE') {
     const i = budgets.findIndex((b) => b.id === bm[1])
@@ -417,9 +537,16 @@ export const startMockServer = (port = 8787) =>
             .end(JSON.stringify({ message: 'No refresh token' }))
         }
         const handler = routes[path]
-        const result = handler
-          ? { status: 200, data: handler({ query: u.searchParams, body }) }
-          : mutate(req.method, u.pathname, body)
+        let result
+        if (handler) {
+          const data = handler({ query: u.searchParams, body })
+          // A handler can answer with an error: { __status, message }.
+          result = data?.__status
+            ? { status: data.__status, data: { message: data.message } }
+            : { status: 200, data }
+        } else {
+          result = mutate(req.method, u.pathname, body)
+        }
         if (result?.data?.__csv !== undefined) {
           return res
             .writeHead(200, {

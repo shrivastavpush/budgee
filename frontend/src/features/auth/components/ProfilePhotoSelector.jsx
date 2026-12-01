@@ -1,6 +1,6 @@
 import { useRef, useState, useEffect } from 'react'
 import { LuUser, LuUpload, LuTrash } from '../../../shared/utils/icons'
-import { toast } from 'sonner'
+import { notify } from '@/shared/utils/notify'
 
 const safeImageSrc = (v) =>
   typeof v === 'string' && /^(https?:\/\/|blob:|\/)/i.test(v) ? v : null
@@ -30,7 +30,7 @@ const ProfilePhotoSelector = ({ image, setImage }) => {
     // Only allow image files
     const allowedTypes = ['image/jpeg', 'image/png', 'image/jpg']
     if (!allowedTypes.includes(file.type)) {
-      toast.error('Only JPEG, JPG and PNG images are allowed.')
+      notify.error('Only JPEG, JPG and PNG images are allowed.')
       return
     }
 

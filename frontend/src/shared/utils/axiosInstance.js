@@ -1,7 +1,6 @@
 import axios from 'axios'
 import { API_PATHS } from './apiPaths'
 import { BASE_URL } from './apiPaths'
-import { toast } from 'sonner'
 import { clearToken, getToken, hasSessionHint, setToken } from './tokenStore'
 
 const axiosInstance = axios.create({
@@ -99,18 +98,10 @@ axiosInstance.interceptors.response.use(
           clearToken()
           window.location.href = '/login'
         }
-      } else if (error.response.status === 429) {
-        // Rate limit error
-        const message =
-          error.response.data?.message ||
-          'Too many requests. Please try again later.'
-        toast.error(message)
-      } else if (error.response.status === 500) {
-        toast.error('Server error, Please try again later.')
       }
-    } else if (error.code === 'ECONNABORTED') {
-      toast.error('Request timeout, Please try again.')
     }
+    // Everything else is reported by the caller through notify / errorMessage,
+    // so one failure shows exactly one message.
     return Promise.reject(error)
   }
 )

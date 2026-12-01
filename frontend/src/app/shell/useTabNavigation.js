@@ -1,6 +1,6 @@
 import { useCallback, useEffect } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
-import { toast } from 'sonner'
+import { notify } from '@/shared/utils/notify'
 import { useDevice } from '../device/DeviceContext'
 
 const HOME = '/dashboard'
@@ -63,7 +63,7 @@ const useExitConfirm = () => {
         return
       }
       exitArmedUntil = Date.now() + EXIT_WINDOW_MS
-      toast('Press back again to exit', {
+      notify.neutral('Press back again to exit', {
         id: 'exit-confirm',
         duration: EXIT_WINDOW_MS,
       })

@@ -261,3 +261,133 @@ test('sign-ups for a taken email are rejected and rate limited', async () => {
     last = await api('POST', '/api/v1/auth/register', taken)
   assert.equal(last.status, 429)
 })
+
+test('categories: starter set, canonical names, rename, merge and delete rules', async () => {
+  // A new name typed on a transaction becomes a category; "tea" reuses "Tea".
+  await api('POST', '/api/v1/expense/add', {
+    category: 'Tea',
+    amount: 20,
+    date: day(1),
+  })
+  const again = await api('POST', '/api/v1/expense/add', {
+    category: 'tea',
+    amount: 30,
+    date: day(1),
+  })
+  assert.equal(again.data.category, 'Tea')
+
+  const list = await api('GET', '/api/v1/category?type=expense')
+  const names = list.data.items.map((c) => c.name)
+  assert.ok(names.includes('Food'), 'starter set is seeded')
+  const tea = list.data.items.find((c) => c.name === 'Tea')
+  assert.equal(tea.count, 2)
+
+  // Duplicate names clash regardless of case.
+  const dup = await api('POST', '/api/v1/category', {
+    type: 'expense',
+    name: 'TEA',
+  })
+  assert.equal(dup.status, 409)
+
+  // A budget follows a rename, and past transactions are relabelled.
+  await api('PUT', '/api/v1/budget', { category: 'Tea', limit: 500 })
+  const renamed = await api('PATCH', `/api/v1/category/${tea.id}`, {
+    name: 'Chai',
+    color: 'amber',
+  })
+  assert.equal(renamed.status, 200)
+  assert.equal(renamed.data.color, 'amber')
+  const chai = await api('GET', '/api/v1/expense/get?category=chai')
+  assert.equal(chai.data.data.length, 2)
+  const budgets = await api('GET', '/api/v1/budget')
+  assert.ok(budgets.data.budgets.some((b) => b.category === 'Chai'))
+
+  // A used category can't be deleted; merging moves everything and removes it.
+  assert.equal((await api('DELETE', `/api/v1/category/${tea.id}`)).status, 409)
+  const food = list.data.items.find((c) => c.name === 'Food')
+  const foodBefore = (await api('GET', '/api/v1/expense/get?category=food'))
+    .data.data.length
+  const merged = await api('POST', `/api/v1/category/${tea.id}/merge`, {
+    into: food.id,
+  })
+  assert.equal(merged.status, 200)
+  const foodRows = await api('GET', '/api/v1/expense/get?category=food')
+  assert.equal(foodRows.data.data.length, foodBefore + 2)
+  const after = await api('GET', '/api/v1/category?type=expense')
+  assert.ok(!after.data.items.some((c) => c.name === 'Chai'))
+
+  // An unused category can be deleted.
+  const made = await api('POST', '/api/v1/category', {
+    type: 'income',
+    name: 'Side gig',
+  })
+  assert.equal(made.status, 201)
+  assert.equal(
+    (await api('DELETE', `/api/v1/category/${made.data.id}`)).status,
+    200
+  )
+})
+
+test('every error leaves as { message, code } and deletes answer { message }', async () => {
+  const missing = await api(
+    'DELETE',
+    '/api/v1/expense/507f1f77bcf86cd799439011'
+  )
+  assert.equal(missing.status, 404)
+  assert.deepEqual(missing.data, {
+    message: 'Expense not found',
+    code: 'NOT_FOUND',
+  })
+
+  const invalid = await api('POST', '/api/v1/expense/add', {
+    category: '',
+    amount: -1,
+  })
+  assert.equal(invalid.status, 400)
+  assert.equal(invalid.data.code, 'VALIDATION_ERROR')
+  assert.ok(Array.isArray(invalid.data.errors))
+
+  const unknown = await api('GET', '/api/v1/nope')
+  assert.equal(unknown.data.code, 'NOT_FOUND')
+
+  const saved = token
+  token = null
+  const anon = await api('GET', '/api/v1/dashboard')
+  token = saved
+  assert.equal(anon.status, 401)
+  assert.equal(anon.data.code, 'UNAUTHORIZED')
+
+  const made = await api('POST', '/api/v1/expense/add', {
+    category: 'Tmp',
+    amount: 5,
+    date: day(1),
+  })
+  const gone = await api('DELETE', `/api/v1/expense/${made.data._id}`)
+  assert.deepEqual(gone.data, { message: 'Expense deleted successfully' })
+})
+
+test('recurring rules and budgets use the category list spelling and follow renames', async () => {
+  const made = await api('POST', '/api/v1/category', {
+    type: 'expense',
+    name: 'Gym',
+  })
+  const startDate = new Date().toISOString().slice(0, 10)
+  const rule = await api('POST', '/api/v1/recurring', {
+    type: 'expense',
+    name: 'gym',
+    amount: 999,
+    frequency: 'monthly',
+    startDate,
+  })
+  assert.equal(rule.data.item.name, 'Gym')
+  const budget = await api('PUT', '/api/v1/budget', {
+    category: 'GYM',
+    limit: 2000,
+  })
+  assert.equal(budget.data.category, 'Gym')
+
+  await api('PATCH', `/api/v1/category/${made.data.id}`, { name: 'Fitness' })
+  const rules = await api('GET', '/api/v1/recurring')
+  assert.ok(rules.data.items.some((r) => r.name === 'Fitness'))
+  assert.ok(!rules.data.items.some((r) => r.name === 'Gym'))
+})

@@ -94,7 +94,7 @@ const windowBlock = (part) => ({
   })),
 })
 
-exports.getDashboardData = async (req, res) => {
+exports.getDashboardData = async (req, res, next) => {
   try {
     const userObjectId = toObjectId(req.user.id)
     const since = new Date(Date.now() - WINDOW_DAYS * DAY)
@@ -140,7 +140,6 @@ exports.getDashboardData = async (req, res) => {
       recentTransactions,
     })
   } catch (error) {
-    console.error('Dashboard data error:', error)
-    res.status(500).json({ message: 'Server Error' })
+    next(error)
   }
 }

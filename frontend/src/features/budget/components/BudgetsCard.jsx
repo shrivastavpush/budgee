@@ -5,6 +5,9 @@ import Money from '@/shared/ui/Money'
 import Modal from '@/shared/ui/Modal'
 import Private from '@/shared/privacy/Private'
 import EmptyState from '@/shared/ui/EmptyState'
+import { useCategoryNames } from '@/shared/utils/categoryStore'
+import ErrorState from '@/shared/ui/ErrorState'
+import { errorMessage } from '@/shared/utils/errorMessage'
 import { Button } from '@/shared/ui/primitives/button'
 import { Skeleton } from '@/shared/ui/primitives/skeleton'
 import {
@@ -35,12 +38,18 @@ const BudgetsCard = ({
   className,
   budgets,
   loading,
+  error,
+  onRetry,
   suggestions = [],
   onSave,
   onRemove,
 }) => {
   const [dialog, setDialog] = useState(null) // null | { budget? }
-  const picks = [...new Set([...suggestions, ...DEFAULT_SUGGESTIONS])].filter(
+  // Your own categories first, then what you spend in, then a few common ones.
+  const categories = useCategoryNames('expense')
+  const picks = [
+    ...new Set([...categories, ...suggestions, ...DEFAULT_SUGGESTIONS]),
+  ].filter(
     (s) => !budgets.some((b) => b.category.toLowerCase() === s.toLowerCase())
   )
 
@@ -78,6 +87,12 @@ const BudgetsCard = ({
           <Skeleton className="h-20" />
           <Skeleton className="h-20" />
         </div>
+      ) : error && budgets.length === 0 ? (
+        <ErrorState
+          title="Couldn't load budgets"
+          text={errorMessage(error)}
+          onRetry={onRetry}
+        />
       ) : budgets.length === 0 ? (
         <EmptyState
           icon={LuTarget}

@@ -1,5 +1,5 @@
 import axiosInstance from './axiosInstance'
-import { toast } from 'sonner'
+import { notify } from './notify'
 
 export const downloadFile = async (url, filename, params) => {
   try {
@@ -20,7 +20,7 @@ export const downloadFile = async (url, filename, params) => {
     return true
   } catch (error) {
     console.error('Error downloading file:', error)
-    toast.error('Failed to download file. Try again.')
+    notify.error(error, "Couldn't download the file. Try again.")
     return false
   }
 }

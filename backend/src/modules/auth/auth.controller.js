@@ -1,4 +1,5 @@
 const User = require('./user.model')
+const { sendError, sendMessage } = require('../../utils/http')
 const { toObjectId } = require('../../utils/objectId')
 const bcrypt = require('bcryptjs')
 const { toPublicUser } = require('../../utils/userResponse')
@@ -23,7 +24,7 @@ const issueSession = (res, user, status) => {
   })
 }
 
-exports.registerUser = async (req, res) => {
+exports.registerUser = async (req, res, next) => {
   // Validated and normalised by auth.schemas (trimmed name, lowercased email).
   const { fullName, email, password } = req.valid.body
 
@@ -35,7 +36,7 @@ exports.registerUser = async (req, res) => {
     if (existingUser) {
       // Same work as a real sign-up, so response time does not reveal the email exists.
       await bcrypt.hash(password, User.BCRYPT_ROUNDS)
-      return res.status(400).json({ message: 'Email already in use' })
+      return sendError(res, 409, 'Email already in use')
     }
 
     const user = await User.create({
@@ -47,14 +48,13 @@ exports.registerUser = async (req, res) => {
     issueSession(res, user, 201)
   } catch (error) {
     if (error?.code === 11000) {
-      return res.status(400).json({ message: 'Email already in use' })
+      return sendError(res, 409, 'Email already in use')
     }
-    console.error('Register Error:', error)
-    res.status(500).json({ message: 'Error registering user' })
+    next(error)
   }
 }
 
-exports.loginUser = async (req, res) => {
+exports.loginUser = async (req, res, next) => {
   const { email, password } = req.valid.body
 
   try {
@@ -71,28 +71,26 @@ exports.loginUser = async (req, res) => {
 
     const valid = await bcrypt.compare(password, user?.password ?? DUMMY_HASH)
     if (!user || !valid) {
-      return res.status(400).json({ message: 'Invalid credentials' })
+      return sendError(res, 400, 'Invalid credentials')
     }
 
     issueSession(res, user, 200)
   } catch (error) {
-    console.error('Login Error:', error)
-    res.status(500).json({ message: 'Error logging in' })
+    next(error)
   }
 }
 
-exports.getUserInfo = async (req, res) => {
+exports.getUserInfo = async (req, res, next) => {
   try {
     const user = await User.findById(toObjectId(req.user.id)).lean()
 
     if (!user) {
-      return res.status(404).json({ message: 'User not found' })
+      return sendError(res, 404, 'User not found')
     }
 
     res.status(200).json(toPublicUser(user))
   } catch (error) {
-    console.error('GetUser Error:', error)
-    res.status(500).json({ message: 'Error fetching user info' })
+    next(error)
   }
 }
 
@@ -100,35 +98,35 @@ exports.getUserInfo = async (req, res) => {
 exports.refreshToken = async (req, res) => {
   const token = readRefreshCookie(req)
   if (!token) {
-    return res.status(401).json({ message: 'No refresh token' })
+    return sendError(res, 401, 'No refresh token')
   }
 
   try {
     const decoded = verifyRefreshToken(token)
     if (!decoded) {
       clearRefreshCookie(res)
-      return res.status(401).json({ message: 'Invalid refresh token' })
+      return sendError(res, 401, 'Invalid refresh token')
     }
 
     // One DB read per refresh (every ~15 min) also catches deleted accounts.
     const userId = toObjectId(decoded.id)
     if (!userId) {
       clearRefreshCookie(res)
-      return res.status(401).json({ message: 'Invalid refresh token' })
+      return sendError(res, 401, 'Invalid refresh token')
     }
 
     const user = await User.findById(userId).select('_id tokenVersion').lean()
     // Missing user, or token issued before the last logout/revocation.
     if (!user || (decoded.v ?? 0) !== (user.tokenVersion ?? 0)) {
       clearRefreshCookie(res)
-      return res.status(401).json({ message: 'User not found' })
+      return sendError(res, 401, 'User not found')
     }
 
     setRefreshCookie(res, user._id, user.tokenVersion ?? 0)
     res.json({ token: signAccessToken(user._id) })
   } catch {
     clearRefreshCookie(res)
-    res.status(401).json({ message: 'Invalid refresh token' })
+    sendError(res, 401, 'Invalid refresh token')
   }
 }
 
@@ -145,5 +143,5 @@ exports.logoutUser = async (req, res) => {
     // Invalid/expired cookie: nothing to revoke.
   }
   clearRefreshCookie(res)
-  res.status(200).json({ message: 'Logged out' })
+  sendMessage(res, 'Logged out')
 }
