@@ -33,6 +33,7 @@ const DashboardDock = () => {
     <nav
       ref={nav}
       aria-label="Main navigation"
+      style={{ viewTransitionName: 'dock' }}
       className="fixed bottom-[max(1.25rem,env(safe-area-inset-bottom))] left-1/2 z-40 flex -translate-x-1/2 items-center gap-1 rounded-full border border-border bg-card/90 p-1.5 shadow-xl backdrop-blur-md"
     >
       <span
@@ -44,6 +45,7 @@ const DashboardDock = () => {
         <NavLink
           key={id}
           to={path}
+          viewTransition
           aria-label={label}
           onClick={() => pathname !== path && haptic('select')}
           className={({ isActive }) =>

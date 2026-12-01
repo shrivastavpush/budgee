@@ -1,4 +1,6 @@
+import { useRef } from 'react'
 import { Dialog as DialogPrimitive } from 'radix-ui'
+import { haptic } from '@/shared/utils/haptics'
 import { LuX } from '@/shared/utils/icons'
 import { cn } from '@/shared/lib/utils'
 
@@ -29,46 +31,114 @@ const DialogOverlay = ({ className, ...props }) => (
   />
 )
 
-// Content is centered with flex (not transforms) so GSAP can animate its transform freely.
-const DialogContent = ({
-  className,
-  children,
-  showClose = true,
-  overlayRef,
-  contentRef,
-  ...props
-}) => (
-  <DialogPrimitive.Portal>
-    <DialogOverlay ref={overlayRef} />
-    {/* Bottom sheet on phones, centered card from sm up. */}
-    <div className="pointer-events-none fixed inset-0 z-50 flex items-end justify-center overflow-y-auto sm:items-center sm:p-4">
-      <DialogPrimitive.Content
-        ref={contentRef}
-        data-slot="dialog-content"
-        className={cn(
-          'pointer-events-auto relative w-full max-w-[440px] rounded-t-3xl border border-border bg-[var(--surface-raised)] p-6 pt-8 pb-[calc(1.5rem+env(safe-area-inset-bottom))] text-foreground shadow-[var(--shadow-pop)] outline-none sm:my-auto sm:rounded-3xl sm:p-8',
-          className
-        )}
-        {...props}
-      >
-        {/* Grabber: hints the phone bottom sheet. */}
-        <span
-          aria-hidden="true"
-          className="absolute top-2.5 left-1/2 h-1 w-10 -translate-x-1/2 rounded-full bg-border sm:hidden"
-        />
-        {children}
-        {showClose && (
+// Phone sheets can be dragged down to dismiss (handle at the top). The drag is
+// applied straight to the element's style, so it follows the finger with no re-renders.
+const DISMISS_DISTANCE = 110
+const DISMISS_VELOCITY = 0.6 // px per ms
+
+const useSheetDrag = (sheetRef, closeRef) => {
+  const drag = useRef(null)
+
+  const onPointerDown = (e) => {
+    const el = sheetRef.current
+    if (!el) return
+    e.currentTarget.setPointerCapture(e.pointerId)
+    el.style.animation = 'none'
+    el.style.transition = 'none'
+    drag.current = { y: e.clientY, t: performance.now(), dy: 0, v: 0 }
+    haptic('tick')
+  }
+
+  const onPointerMove = (e) => {
+    const d = drag.current
+    if (!d) return
+    const dy = Math.max(0, e.clientY - d.y)
+    const now = performance.now()
+    d.v = (dy - d.dy) / Math.max(now - d.t, 1)
+    d.dy = dy
+    d.t = now
+    sheetRef.current.style.transform = `translateY(${dy}px)`
+  }
+
+  const onPointerUp = () => {
+    const d = drag.current
+    const el = sheetRef.current
+    drag.current = null
+    if (!d || !el) return
+    // A flick counts only if the finger was still moving when it lifted.
+    const flick = performance.now() - d.t < 80 && d.v > DISMISS_VELOCITY
+    if (d.dy > DISMISS_DISTANCE || (flick && d.dy > 24)) {
+      haptic('select')
+      el.style.transition = 'transform 240ms cubic-bezier(0.4, 0, 0.9, 0.4)'
+      el.style.transform = 'translateY(100%)'
+      setTimeout(() => closeRef.current?.click(), 200)
+    } else {
+      // Not far enough: spring back.
+      el.style.transition = 'transform 320ms cubic-bezier(0.32, 0.72, 0, 1)'
+      el.style.transform = 'translateY(0)'
+      setTimeout(() => {
+        el.style.transition = ''
+        el.style.transform = ''
+        el.style.animation = ''
+      }, 330)
+    }
+  }
+
+  return {
+    onPointerDown,
+    onPointerMove,
+    onPointerUp,
+    onPointerCancel: onPointerUp,
+  }
+}
+
+const DialogContent = ({ className, children, showClose = true, ...props }) => {
+  const sheetRef = useRef(null)
+  const closeRef = useRef(null)
+  const handlers = useSheetDrag(sheetRef, closeRef)
+
+  return (
+    <DialogPrimitive.Portal>
+      <DialogOverlay />
+      {/* Bottom sheet on phones, centered card from sm up. */}
+      <div className="pointer-events-none fixed inset-0 z-50 flex items-end justify-center overflow-y-auto sm:items-center sm:p-4">
+        <DialogPrimitive.Content
+          ref={sheetRef}
+          data-slot="dialog-content"
+          onOpenAutoFocus={(e) => e.preventDefault()}
+          className={cn(
+            'pointer-events-auto relative w-full max-w-[440px] rounded-t-3xl border border-border bg-[var(--surface-raised)] p-6 pt-8 pb-[calc(1.5rem+env(safe-area-inset-bottom))] text-foreground shadow-[var(--shadow-pop)] outline-none sm:my-auto sm:rounded-3xl sm:p-8',
+            className
+          )}
+          {...props}
+        >
+          {/* Drag handle: phones only. */}
+          <div
+            aria-hidden="true"
+            data-sheet-handle
+            className="absolute inset-x-0 top-0 flex h-9 touch-none items-start justify-center pt-2.5 sm:hidden"
+            {...handlers}
+          >
+            <span className="h-1 w-10 rounded-full bg-border" />
+          </div>
+          {children}
+          {/* Always rendered (hidden when showClose is off) so a swipe can close the sheet. */}
           <DialogPrimitive.Close
+            ref={closeRef}
             aria-label="Close"
-            className="absolute top-4 right-4 cursor-pointer rounded-full p-2 text-muted-foreground transition hover:bg-muted hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none"
+            tabIndex={showClose ? 0 : -1}
+            className={cn(
+              'absolute top-4 right-4 cursor-pointer rounded-full p-2 text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none',
+              !showClose && 'sr-only'
+            )}
           >
             <LuX />
           </DialogPrimitive.Close>
-        )}
-      </DialogPrimitive.Content>
-    </div>
-  </DialogPrimitive.Portal>
-)
+        </DialogPrimitive.Content>
+      </div>
+    </DialogPrimitive.Portal>
+  )
+}
 
 // Shared modal header: accent icon badge + title + description.
 const DialogHeader = ({ icon: Icon, title, description }) => (

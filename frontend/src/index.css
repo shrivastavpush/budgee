@@ -815,3 +815,32 @@ input[type='date']::-webkit-calendar-picker-indicator {
     animation: none;
   }
 }
+
+/* Route changes: the page crossfades with a small rise; top bar and dock stay put. */
+@keyframes vt-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+@keyframes vt-out {
+  to {
+    opacity: 0;
+  }
+}
+::view-transition-old(root) {
+  animation: vt-out 120ms ease-in both;
+}
+::view-transition-new(root) {
+  animation: vt-in 240ms var(--ease-out) 60ms both;
+}
+::view-transition-group(dock),
+::view-transition-group(topbar) {
+  animation-duration: 0s;
+}
+
+/* Sheets and menus never scroll the page behind them. */
+[data-slot='dialog-content'],
+[role='menu'] {
+  overscroll-behavior: contain;
+}

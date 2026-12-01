@@ -28,6 +28,7 @@ export {
   LuTriangleAlert,
   LuWifiOff,
   LuSmartphone,
+  LuVibrate,
   LuEyeOff,
   LuCheck,
   LuCalendarDays,

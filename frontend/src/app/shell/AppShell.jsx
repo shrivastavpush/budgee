@@ -20,10 +20,16 @@ import {
   LuLogOut,
   LuPlus,
   LuSmartphone,
+  LuVibrate,
   LuWalletMinimal,
   LuWifiOff,
 } from '@/shared/utils/icons'
 import Logo from '@/shared/assets/Budgee.png'
+import {
+  haptic,
+  isHapticsEnabled,
+  setHapticsEnabled,
+} from '@/shared/utils/haptics'
 import axiosInstance from '@/shared/utils/axiosInstance'
 import { clearToken } from '@/shared/utils/tokenStore'
 import { API_PATHS } from '@/shared/utils/apiPaths'
@@ -58,6 +64,8 @@ const ProfileMenu = () => {
   const { user, clearUser } = useContext(UserContext)
   const navigate = useNavigate()
   const { canInstall, showIosHint, install } = usePwaInstall()
+  const [haptics, setHaptics] = useState(isHapticsEnabled)
+  const isTouch = window.matchMedia('(pointer: coarse)').matches
 
   const handleInstall = async () => {
     if (canInstall) {
@@ -118,6 +126,19 @@ const ProfileMenu = () => {
         {(canInstall || showIosHint) && (
           <DropdownMenuItem onSelect={handleInstall}>
             <LuSmartphone aria-hidden="true" /> Install app
+          </DropdownMenuItem>
+        )}
+        {isTouch && (
+          <DropdownMenuItem
+            onSelect={(e) => {
+              e.preventDefault() // keep the menu open so the change is visible
+              const next = !haptics
+              setHapticsEnabled(next)
+              setHaptics(next)
+              if (next) haptic('success')
+            }}
+          >
+            <LuVibrate aria-hidden="true" /> Haptics: {haptics ? 'On' : 'Off'}
           </DropdownMenuItem>
         )}
         <DropdownMenuItem onSelect={handleLogout}>
@@ -208,7 +229,10 @@ const AppShell = () => {
   return (
     <ShellContext.Provider value={ctx}>
       <div className="min-h-dvh bg-background text-foreground">
-        <header className="sticky top-0 z-30 border-b border-border bg-background/85 pt-[env(safe-area-inset-top)] backdrop-blur-md">
+        <header
+          style={{ viewTransitionName: 'topbar' }}
+          className="sticky top-0 z-30 border-b border-border bg-background/85 pt-[env(safe-area-inset-top)] backdrop-blur-md"
+        >
           <div className="mx-auto flex h-14 max-w-6xl items-center gap-3 px-4 sm:px-6">
             <Link to="/dashboard" className="flex min-h-11 items-center gap-2">
               <img src={Logo} alt="" className="size-7 object-contain" />

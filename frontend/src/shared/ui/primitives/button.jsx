@@ -1,6 +1,7 @@
 import { Slot } from 'radix-ui'
 import { cva } from 'class-variance-authority'
 import { cn } from '@/shared/lib/utils'
+import { haptic } from '@/shared/utils/haptics'
 
 const buttonVariants = cva(
   "inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 rounded-xl text-sm font-semibold whitespace-nowrap transition-[color,background-color,border-color,box-shadow] outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-60 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
@@ -26,12 +27,23 @@ const buttonVariants = cva(
   }
 )
 
-const Button = ({ className, variant, size, asChild = false, ...props }) => {
+const Button = ({
+  className,
+  variant,
+  size,
+  asChild = false,
+  onClick,
+  ...props
+}) => {
   const Comp = asChild ? Slot.Root : 'button'
   return (
     <Comp
       data-slot="button"
       className={cn(buttonVariants({ variant, size, className }))}
+      onClick={(e) => {
+        haptic(variant === 'destructive' ? 'medium' : 'light')
+        onClick?.(e)
+      }}
       {...props}
     />
   )
