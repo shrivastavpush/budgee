@@ -151,6 +151,7 @@ const BudgetsCard = ({
       <Modal
         isOpen={dialog !== null}
         onClose={() => setDialog(null)}
+        icon={LuTarget}
         title={dialog?.budget ? 'Edit budget' : 'Set a budget'}
         description="Limits reset on the 1st of every month."
       >

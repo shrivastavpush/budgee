@@ -1,4 +1,4 @@
-import { checkPin, makePinRecord } from './pin'
+import { checkPin, makePinRecord } from './pin.js'
 
 const KEY = 'budgee-lock'
 const COOLDOWN_KEY = 'budgee-lock-cooldown'
@@ -97,4 +97,24 @@ export const verifyBiometrics = async () => {
     },
   })
   return Boolean(assertion)
+}
+
+// ---- Reload vs. fresh launch
+// A page reload while you are using the app must not lock it; coming back after the
+// chosen delay, or opening the app fresh, must. `lastActive` is refreshed while the
+// app is in use; the sessionStorage flag exists only for the current app session
+// (it survives a reload, not a new launch).
+const ACTIVE_KEY = 'budgee-lock-active'
+const SESSION_KEY = 'budgee-lock-ok'
+const RELOAD_GRACE_MS = 10_000
+
+export const markActive = () =>
+  localStorage.setItem(ACTIVE_KEY, String(Date.now()))
+export const markUnlocked = () => sessionStorage.setItem(SESSION_KEY, '1')
+
+export const shouldStartLocked = (config = readConfig(), now = Date.now()) => {
+  if (!config?.pin) return false
+  if (!sessionStorage.getItem(SESSION_KEY)) return true // fresh launch
+  const away = now - (Number(localStorage.getItem(ACTIVE_KEY)) || 0)
+  return away >= Math.max(config.timeoutMs ?? 60_000, RELOAD_GRACE_MS)
 }

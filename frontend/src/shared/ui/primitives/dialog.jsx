@@ -190,7 +190,7 @@ const DialogContent = ({ className, children, showClose = true, ...props }) => {
 }
 
 // Shared modal header: accent icon badge + title + description.
-const DialogHeader = ({ icon: Icon, title, description }) => (
+const DialogHeader = ({ icon: Icon, title, description, hideDescription }) => (
   <div className="flex items-start gap-3 pr-8">
     {Icon && (
       <span
@@ -202,7 +202,9 @@ const DialogHeader = ({ icon: Icon, title, description }) => (
     )}
     <div className="min-w-0">
       <DialogTitle className="text-xl">{title}</DialogTitle>
-      <DialogDescription className="mt-0.5">{description}</DialogDescription>
+      <DialogDescription className={hideDescription ? 'sr-only' : 'mt-0.5'}>
+        {description}
+      </DialogDescription>
     </div>
   </div>
 )

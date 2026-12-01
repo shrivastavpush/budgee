@@ -1,7 +1,13 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { LockContext } from './LockContext'
 import LockScreen from './LockScreen'
-import { clearLock, readConfig } from './lockStore'
+import {
+  clearLock,
+  markActive,
+  markUnlocked,
+  readConfig,
+  shouldStartLocked,
+} from './lockStore'
 
 // Locks the app when it opens, and again when it returns from the background after
 // the chosen time. While it is in the background an opaque cover hides the screen,
@@ -9,10 +15,25 @@ import { clearLock, readConfig } from './lockStore'
 export const LockProvider = ({ children }) => {
   const [config, setConfig] = useState(readConfig)
   const enabled = Boolean(config?.pin)
-  const [locked, setLocked] = useState(enabled)
+  const [locked, setLocked] = useState(shouldStartLocked)
   const [covered, setCovered] = useState(false)
 
   const refresh = useCallback(() => setConfig(readConfig()), [])
+
+  // While unlocked and in use: remember that, so a reload is not mistaken for coming back later.
+  useEffect(() => {
+    if (!enabled || locked) return
+    markUnlocked()
+    markActive()
+    const id = setInterval(() => {
+      if (document.visibilityState === 'visible') markActive()
+    }, 5000)
+    window.addEventListener('pagehide', markActive)
+    return () => {
+      clearInterval(id)
+      window.removeEventListener('pagehide', markActive)
+    }
+  }, [enabled, locked])
 
   useEffect(() => {
     if (!enabled) return
@@ -20,6 +41,7 @@ export const LockProvider = ({ children }) => {
     const onChange = () => {
       if (document.visibilityState === 'hidden') {
         hiddenAt = Date.now()
+        markActive()
         setCovered(true)
         return
       }

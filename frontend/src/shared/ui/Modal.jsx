@@ -1,18 +1,20 @@
 import {
   Dialog,
   DialogContent,
-  DialogDescription,
-  DialogTitle,
+  DialogHeader,
 } from '@/shared/ui/primitives/dialog'
 
 // App-level wrapper over the shadcn Dialog (focus trap, Esc, aria handled by Radix).
-const Modal = ({ isOpen, onClose, title, description, children }) => (
+// Same header as every other dialog: icon badge, title, description.
+const Modal = ({ isOpen, onClose, title, description, icon, children }) => (
   <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
-    <DialogContent className="max-w-[480px]">
-      <DialogTitle className="pr-8 text-lg">{title}</DialogTitle>
-      <DialogDescription className={description ? 'mt-1' : 'sr-only'}>
-        {description || title}
-      </DialogDescription>
+    <DialogContent className="max-h-[92vh] max-w-[460px] overflow-y-auto">
+      <DialogHeader
+        icon={icon}
+        title={title}
+        description={description || title}
+        hideDescription={!description}
+      />
       <div className="mt-5">{children}</div>
     </DialogContent>
   </Dialog>

@@ -984,3 +984,18 @@ input[type='date']::-webkit-calendar-picker-indicator {
 .pin-shake {
   animation: pin-shake 380ms ease-in-out;
 }
+
+/* Toasts: never wider than the screen minus the safe areas (landscape notches). */
+.toaster[data-sonner-toaster] {
+  --width: min(
+    356px,
+    calc(
+      100vw -
+        max(
+          24px,
+          env(safe-area-inset-left, 0px) + env(safe-area-inset-right, 0px) +
+            24px
+        )
+    )
+  );
+}

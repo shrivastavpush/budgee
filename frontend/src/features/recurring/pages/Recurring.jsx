@@ -236,6 +236,7 @@ const Recurring = () => {
       <Modal
         isOpen={dialog !== null}
         onClose={() => setDialog(null)}
+        icon={LuRepeat}
         title={dialog?.item ? 'Edit recurring' : 'New recurring'}
         description="Starts on the date you pick and repeats until you pause or end it."
       >
@@ -251,6 +252,7 @@ const Recurring = () => {
       <Modal
         isOpen={deleting !== null}
         onClose={() => setDeleting(null)}
+        icon={LuTrash2}
         title="Delete recurring"
       >
         <DeleteAlert

@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { cn } from '@/shared/lib/utils'
 import Button from './Button'
+import Chip from './Chip'
 import { Input } from '@/shared/ui/primitives/input'
 import { Label } from '@/shared/ui/primitives/label'
 
@@ -39,19 +40,6 @@ const dayString = (offset = 0) => {
   d.setDate(d.getDate() + offset)
   return d.toLocaleDateString('en-CA')
 }
-
-const Chip = ({ active, ...props }) => (
-  <button
-    type="button"
-    className={cn(
-      'cursor-pointer rounded-full border px-3 py-1 text-xs font-medium transition-colors outline-none focus-visible:ring-[3px] focus-visible:ring-ring/40',
-      active
-        ? 'border-primary bg-accent-soft text-primary'
-        : 'border-border text-muted-foreground hover:bg-muted hover:text-foreground'
-    )}
-    {...props}
-  />
-)
 
 // One form for both income and expense: big amount first, quick picks for the rest.
 const TransactionForm = ({ kind, initialData, onSubmit }) => {

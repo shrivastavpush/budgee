@@ -9,6 +9,8 @@ import {
   LuX,
 } from '@/shared/utils/icons'
 import { haptic } from '@/shared/utils/haptics'
+import { monthOf, monthRange } from '@/shared/utils/dateRange'
+import { AmountModal, RangeModal } from './FilterModals'
 import { prepareOverviewData } from '@/shared/utils/helper'
 import Money from './Money'
 import { Button } from '@/shared/ui/primitives/button'
@@ -24,34 +26,13 @@ import {
   CardHeader,
   CardTitle,
 } from '@/shared/ui/primitives/card'
-import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from '@/shared/ui/primitives/popover'
 import { Input } from '@/shared/ui/primitives/input'
 import { Select } from '@/shared/ui/primitives/select'
-import { Label } from '@/shared/ui/primitives/label'
 import TrendBars from '@/shared/charts/TrendBars'
 import PageHeader from './PageHeader'
 import StatCard from './StatCard'
 import TransactionList from './TransactionList'
 
-const pad = (n) => String(n).padStart(2, '0')
-const monthRange = (y, m) => {
-  const last = new Date(y, m + 1, 0).getDate()
-  return {
-    from: `${y}-${pad(m + 1)}-01`,
-    to: `${y}-${pad(m + 1)}-${pad(last)}`,
-  }
-}
-// Is the active from/to exactly one calendar month? -> { y, m } (m is 0-based)
-const monthOf = ({ from, to } = {}) => {
-  if (!from || !to) return null
-  const [y, m, d] = from.split('-').map(Number)
-  const r = monthRange(y, m - 1)
-  return d === 1 && r.from === from && r.to === to ? { y, m: m - 1 } : null
-}
 const monthLabel = ({ y, m }) =>
   new Date(y, m, 1).toLocaleDateString('en-IN', {
     month: 'long',
@@ -89,7 +70,7 @@ const MonthStepper = ({ filters, onChange }) => {
       </button>
       <span
         aria-live="polite"
-        className="min-w-28 px-1 text-center text-sm font-medium"
+        className="min-w-24 px-1 text-center text-sm font-medium"
       >
         {month ? monthLabel(month) : custom ? 'Custom range' : 'Last 30 days'}
       </span>
@@ -106,76 +87,6 @@ const MonthStepper = ({ filters, onChange }) => {
   )
 }
 
-// Custom date range: filters the list on screen and drives the Excel export.
-const RangePopover = ({ onDownload, onFilter, disabled }) => {
-  const [range, setRange] = useState({ from: '', to: '' })
-  const active = Boolean(range.from || range.to)
-  return (
-    <Popover>
-      <PopoverTrigger asChild>
-        <Button variant="outline" size="sm" disabled={disabled}>
-          <LuCalendarDays aria-hidden="true" />{' '}
-          {active ? 'Custom range' : 'Date range'}
-        </Button>
-      </PopoverTrigger>
-      <PopoverContent>
-        <p className="text-sm font-semibold">Custom range</p>
-        <p className="mt-0.5 text-xs text-muted-foreground">
-          Show on screen or export to Excel. Leave empty for everything.
-        </p>
-        <div className="mt-4 grid grid-cols-2 gap-3">
-          <div className="space-y-1.5">
-            <Label htmlFor="export-from">From</Label>
-            <Input
-              id="export-from"
-              type="date"
-              size="sm"
-              value={range.from}
-              max={range.to || undefined}
-              onChange={(e) => setRange({ ...range, from: e.target.value })}
-            />
-          </div>
-          <div className="space-y-1.5">
-            <Label htmlFor="export-to">To</Label>
-            <Input
-              id="export-to"
-              type="date"
-              size="sm"
-              value={range.to}
-              min={range.from || undefined}
-              onChange={(e) => setRange({ ...range, to: e.target.value })}
-            />
-          </div>
-        </div>
-        <div className="mt-4 grid grid-cols-2 gap-3">
-          <Button size="sm" onClick={() => onFilter(range)}>
-            Apply
-          </Button>
-          <Button
-            size="sm"
-            variant="outline"
-            disabled={!active}
-            onClick={() => {
-              setRange({ from: '', to: '' })
-              onFilter({ from: '', to: '' })
-            }}
-          >
-            Clear
-          </Button>
-        </div>
-        <Button
-          className="mt-3 w-full"
-          size="sm"
-          variant="outline"
-          onClick={() => onDownload(range)}
-        >
-          <LuDownload aria-hidden="true" /> Download
-        </Button>
-      </PopoverContent>
-    </Popover>
-  )
-}
-
 const SORTS = [
   { value: 'newest', label: 'Newest first' },
   { value: 'oldest', label: 'Oldest first' },
@@ -187,10 +98,6 @@ const SORTS = [
 // keystroke doesn't hit the API.
 const FilterBar = ({ filters, onFilters, onClear, kind, activeCount }) => {
   const [text, setText] = useState(filters.q || '')
-  const [amount, setAmount] = useState({
-    min: filters.min ?? '',
-    max: filters.max ?? '',
-  })
 
   useEffect(() => {
     if (text === (filters.q || '')) return
@@ -235,61 +142,11 @@ const FilterBar = ({ filters, onFilters, onClear, kind, activeCount }) => {
         </Select>
       </div>
 
-      <Popover>
-        <PopoverTrigger asChild>
-          <Button variant={amountActive ? 'default' : 'outline'} size="sm">
-            Amount
-          </Button>
-        </PopoverTrigger>
-        <PopoverContent>
-          <p className="text-sm font-semibold">Amount range (₹)</p>
-          <div className="mt-3 grid grid-cols-2 gap-3">
-            <div className="space-y-1.5">
-              <Label htmlFor="amount-min">Min</Label>
-              <Input
-                id="amount-min"
-                type="number"
-                inputMode="decimal"
-                min="0"
-                size="sm"
-                value={amount.min}
-                onChange={(e) => setAmount({ ...amount, min: e.target.value })}
-              />
-            </div>
-            <div className="space-y-1.5">
-              <Label htmlFor="amount-max">Max</Label>
-              <Input
-                id="amount-max"
-                type="number"
-                inputMode="decimal"
-                min="0"
-                size="sm"
-                value={amount.max}
-                onChange={(e) => setAmount({ ...amount, max: e.target.value })}
-              />
-            </div>
-          </div>
-          <div className="mt-4 flex gap-2">
-            <Button
-              size="sm"
-              className="flex-1"
-              onClick={() => onFilters({ min: amount.min, max: amount.max })}
-            >
-              Apply
-            </Button>
-            <Button
-              size="sm"
-              variant="outline"
-              onClick={() => {
-                setAmount({ min: '', max: '' })
-                onFilters({ min: '', max: '' })
-              }}
-            >
-              Reset
-            </Button>
-          </div>
-        </PopoverContent>
-      </Popover>
+      <AmountModal
+        filters={filters}
+        onApply={onFilters}
+        active={amountActive}
+      />
 
       {activeCount > 0 && (
         <Button variant="ghost" size="sm" onClick={onClear}>
@@ -337,6 +194,8 @@ const TransactionsView = ({
   )
   const initialLoad = loading && items.length === 0
   const [clearCount, setClearCount] = useState(0) // remounts inputs on "Clear"
+  // A from/to that is not one calendar month is a custom range (the stepper shows months).
+  const customRange = Boolean(filters.from || filters.to) && !monthOf(filters)
   const activeCount = ['q', 'min', 'max', 'from', 'to'].filter(
     (k) => filters[k]
   ).length
@@ -352,17 +211,12 @@ const TransactionsView = ({
         description={description}
         actions={
           <>
-            <MonthStepper
+            <MonthStepper filters={filters} onChange={onFilters} />
+            <RangeModal
               filters={filters}
-              onChange={(range) => {
-                setClearCount((n) => n + 1) // resets the custom-range popover
-                onFilters(range)
-              }}
-            />
-            <RangePopover
-              key={`range-${clearCount}`}
+              onApply={onFilters}
               onDownload={onDownload}
-              onFilter={onFilters}
+              active={customRange}
             />
           </>
         }
