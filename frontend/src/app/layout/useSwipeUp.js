@@ -1,5 +1,6 @@
 import { useRef } from 'react'
 import { haptic } from '@/shared/utils/haptics'
+import { animateSpring } from '@/shared/utils/spring'
 
 const TRIGGER_DISTANCE = 56
 const TRIGGER_VELOCITY = 0.5 // px per ms
@@ -9,12 +10,19 @@ const TRIGGER_VELOCITY = 0.5 // px per ms
 export const useSwipeUp = (onTrigger, getLift) => {
   const g = useRef(null)
 
-  const reset = () => {
+  // Let go: the lifted element springs back to rest (with its own overshoot).
+  const reset = (from) => {
     const el = getLift()
     if (!el) return
-    el.style.transition = 'translate 320ms cubic-bezier(0.32, 0.72, 0, 1)'
-    el.style.removeProperty('--tw-translate-y')
-    setTimeout(() => (el.style.transition = ''), 330)
+    el.style.transition = 'none'
+    animateSpring({
+      from,
+      to: 0,
+      stiffness: 380,
+      damping: 22,
+      onUpdate: (y) => el.style.setProperty('--tw-translate-y', `${y}px`),
+      onDone: () => el.style.removeProperty('--tw-translate-y'),
+    })
   }
 
   return {
@@ -66,12 +74,12 @@ export const useSwipeUp = (onTrigger, getLift) => {
       if (!d?.on) return
       const flick = performance.now() - d.t < 80 && d.v > TRIGGER_VELOCITY
       if (d.dy > TRIGGER_DISTANCE || (flick && d.dy > 24)) onTrigger()
-      reset()
+      reset(-Math.min(d.dy, 120) * 0.55)
     },
     onPointerCancel: () => {
       const d = g.current
       g.current = null
-      if (d?.on) reset()
+      if (d?.on) reset(-Math.min(d.dy, 120) * 0.55)
     },
   }
 }

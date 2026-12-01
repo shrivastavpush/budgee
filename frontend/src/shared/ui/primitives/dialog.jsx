@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react'
 import { Dialog as DialogPrimitive } from 'radix-ui'
 import { haptic } from '@/shared/utils/haptics'
+import { animateSpring } from '@/shared/utils/spring'
 import { LuX } from '@/shared/utils/icons'
 import { cn } from '@/shared/lib/utils'
 
@@ -116,21 +117,28 @@ const useSheetDrag = (sheetRef, closeRef) => {
     if (!d || !el) return
     // A flick counts only if the finger was still moving when it lifted.
     const flick = performance.now() - d.t < 80 && d.v > DISMISS_VELOCITY
-    if (d.dy > DISMISS_DISTANCE || (flick && d.dy > 24)) {
-      haptic('select')
-      el.style.transition = 'transform 240ms cubic-bezier(0.4, 0, 0.9, 0.4)'
-      el.style.transform = 'translateY(100%)'
-      setTimeout(() => closeRef.current?.click(), 200)
-    } else {
-      // Not far enough: spring back.
-      el.style.transition = 'transform 320ms cubic-bezier(0.32, 0.72, 0, 1)'
-      el.style.transform = 'translateY(0)'
-      setTimeout(() => {
-        el.style.transition = ''
-        el.style.transform = ''
-        el.style.animation = ''
-      }, 330)
-    }
+    const dismiss = d.dy > DISMISS_DISTANCE || (flick && d.dy > 24)
+    const height = el.offsetHeight
+    if (dismiss) haptic('select')
+    // Spring carries the release velocity: a flick keeps going, a short drag settles back.
+    animateSpring({
+      from: d.dy,
+      to: dismiss ? height : 0,
+      velocity: d.v * 1000,
+      stiffness: dismiss ? 260 : 380,
+      damping: dismiss ? 30 : 32,
+      onUpdate: (y) => {
+        el.style.transform = `translateY(${Math.max(y, 0)}px)`
+      },
+      onDone: () => {
+        if (dismiss) {
+          closeRef.current?.click()
+        } else {
+          el.style.transform = ''
+          el.style.animation = ''
+        }
+      },
+    })
   }
 
   return {

@@ -149,7 +149,7 @@ const TrendBars = ({ data = [], color = 'var(--accent)', height = 260 }) => {
                     transformBox: 'fill-box',
                     transformOrigin: 'bottom',
                     transform: `scaleY(${ready ? 1 : 0})`,
-                    transition: `transform 600ms cubic-bezier(.2,.8,.2,1) ${i * 12}ms`,
+                    transition: `transform 720ms var(--spring-settle) ${i * 14}ms`,
                   }}
                   className="motion-reduce:transition-none"
                 />

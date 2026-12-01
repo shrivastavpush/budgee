@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { ThemeContext } from './ThemeContext'
 import { syncAppIcon } from '@/shared/pwa/appIcon'
 
@@ -33,6 +33,15 @@ const systemQuery = () => window.matchMedia('(prefers-color-scheme: dark)')
 
 const resolve = (mode) =>
   mode === 'system' ? (systemQuery().matches ? 'dark' : 'light') : mode
+
+// Colours cross-fade for a moment (see html[data-theme-switching] in index.css).
+let switchTimer
+const markSwitching = () => {
+  const root = document.documentElement
+  root.dataset.themeSwitching = ''
+  clearTimeout(switchTimer)
+  switchTimer = setTimeout(() => delete root.dataset.themeSwitching, 380)
+}
 
 const applyToDom = (mode, accent, darkStyle) => {
   const root = document.documentElement
@@ -72,7 +81,10 @@ export const ThemeProvider = ({ children }) => {
   }, [])
 
   // Apply + persist
+  const first = useRef(true)
   useEffect(() => {
+    if (!first.current) markSwitching()
+    first.current = false
     applyToDom(mode, accent, darkStyle)
     localStorage.setItem(KEYS.mode, mode)
     localStorage.setItem(KEYS.accent, accent)

@@ -15,6 +15,8 @@ import Modal from '@/shared/ui/Modal'
 import DeleteAlert from '@/shared/ui/DeleteAlert'
 import EmptyState from '@/shared/ui/EmptyState'
 import ItemIcon from '@/shared/ui/ItemIcon'
+import SwipeRow from '@/shared/ui/SwipeRow'
+import { useDevice } from '@/app/device/DeviceContext'
 import PageHeader from '@/shared/ui/PageHeader'
 import StatCard from '@/shared/ui/StatCard'
 import { Badge } from '@/shared/ui/primitives/badge'
@@ -43,83 +45,117 @@ const PER_MONTH = {
   yearly: 1 / 12,
 }
 
+// One rule. Phones and the installed app: a calm two-line row (no inline buttons, no
+// type badge): tap to edit, swipe right to pause/resume, swipe left to delete.
+// Desktop: hover buttons.
 const Row = ({ item, onToggle, onEdit, onDelete }) => {
+  const { isTouch } = useDevice()
   const isIncome = item.type === 'income'
   const act =
-    'rounded-lg p-2 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground pointer-coarse:p-3'
+    'rounded-lg p-2 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground'
   return (
-    <li
-      data-row
-      className="group flex items-center gap-3 px-5 py-3 transition-colors hover:bg-muted/50"
+    <SwipeRow
+      swipeRight={{
+        label: item.active ? 'Pause' : 'Resume',
+        icon: item.active ? LuPause : LuPlay,
+        tone: 'warn',
+        onCommit: () => onToggle(item),
+      }}
+      swipeLeft={{
+        label: 'Delete',
+        icon: LuTrash2,
+        tone: 'danger',
+        onCommit: () => onDelete(item), // confirms first, so the row stays put
+      }}
     >
-      <ItemIcon name={item.name} icon={item.icon} muted={!item.active} />
-
-      <div className="min-w-0 flex-1">
-        <p
-          className={cn(
-            'flex items-center gap-2 truncate text-sm font-medium',
-            !item.active && 'text-muted-foreground'
-          )}
-        >
-          {item.name}
-          <Badge variant={isIncome ? 'income' : 'expense'}>
-            {isIncome ? 'Income' : 'Expense'}
-          </Badge>
-        </p>
-        <p className="text-xs text-muted-foreground">
-          {FREQ_LABEL[item.frequency]} ·{' '}
-          {item.active
-            ? `next ${formatTransactionDate(item.nextRunAt, 'recent')}`
-            : 'paused'}
-          {item.endDate &&
-            ` · until ${formatTransactionDate(item.endDate, 'recent')}`}
-        </p>
-      </div>
-
-      <div className="flex items-center gap-1 [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-focus-within:opacity-100 [@media(hover:hover)]:group-hover:opacity-100">
-        <button
-          type="button"
-          className={act}
-          aria-label={`${item.active ? 'Pause' : 'Resume'} ${item.name}`}
-          onClick={() => onToggle(item)}
-        >
-          {item.active ? <LuPause size={17} /> : <LuPlay size={17} />}
-        </button>
-        <button
-          type="button"
-          className={act}
-          aria-label={`Edit ${item.name}`}
-          onClick={() => onEdit(item)}
-        >
-          <TbEdit size={17} />
-        </button>
-        <button
-          type="button"
-          className={cn(
-            act,
-            'hover:bg-[var(--expense-soft)] hover:text-[var(--expense-color)]'
-          )}
-          aria-label={`Delete ${item.name}`}
-          onClick={() => onDelete(item)}
-        >
-          <LuTrash2 size={17} />
-        </button>
-      </div>
-
-      <p
+      <div
+        onClick={isTouch ? () => onEdit(item) : undefined}
         className={cn(
-          'shrink-0 text-sm font-semibold',
-          !item.active
-            ? 'text-muted-foreground'
-            : isIncome
-              ? 'text-[var(--income-color)]'
-              : 'text-[var(--expense-color)]'
+          'group flex items-center gap-3 px-4 py-3.5 transition-colors sm:px-5 hover:bg-muted/50',
+          isTouch && 'cursor-pointer active:bg-muted/60'
         )}
       >
-        {isIncome ? '+' : '−'}
-        <Money value={item.amount} plain />
-      </p>
-    </li>
+        <ItemIcon name={item.name} icon={item.icon} muted={!item.active} />
+
+        <div className="min-w-0 flex-1">
+          <p
+            className={cn(
+              'flex items-center gap-2 text-sm font-medium',
+              !item.active && 'text-muted-foreground'
+            )}
+          >
+            <span className="truncate">{item.name}</span>
+            <Badge
+              variant={isIncome ? 'income' : 'expense'}
+              className="hidden sm:inline-flex"
+            >
+              {isIncome ? 'Income' : 'Expense'}
+            </Badge>
+          </p>
+          <p className="mt-0.5 flex flex-wrap items-center gap-x-1.5 text-xs text-muted-foreground">
+            <span className="rounded-full bg-muted px-2 py-0.5 font-medium text-foreground/80">
+              {FREQ_LABEL[item.frequency]}
+            </span>
+            {item.active ? (
+              <span>
+                Next {formatTransactionDate(item.nextRunAt, 'recent')}
+              </span>
+            ) : (
+              <span className="font-medium text-[var(--warn-color)]">
+                Paused
+              </span>
+            )}
+          </p>
+        </div>
+
+        {/* Desktop only: touch screens use tap and swipe instead. */}
+        {!isTouch && (
+          <div className="flex items-center gap-1 [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-focus-within:opacity-100 [@media(hover:hover)]:group-hover:opacity-100">
+            <button
+              type="button"
+              className={act}
+              aria-label={`${item.active ? 'Pause' : 'Resume'} ${item.name}`}
+              onClick={() => onToggle(item)}
+            >
+              {item.active ? <LuPause size={17} /> : <LuPlay size={17} />}
+            </button>
+            <button
+              type="button"
+              className={act}
+              aria-label={`Edit ${item.name}`}
+              onClick={() => onEdit(item)}
+            >
+              <TbEdit size={17} />
+            </button>
+            <button
+              type="button"
+              className={cn(
+                act,
+                'hover:bg-[var(--expense-soft)] hover:text-[var(--expense-color)]'
+              )}
+              aria-label={`Delete ${item.name}`}
+              onClick={() => onDelete(item)}
+            >
+              <LuTrash2 size={17} />
+            </button>
+          </div>
+        )}
+
+        <p
+          className={cn(
+            'shrink-0 text-sm font-semibold',
+            !item.active
+              ? 'text-muted-foreground'
+              : isIncome
+                ? 'text-[var(--income-color)]'
+                : 'text-[var(--expense-color)]'
+          )}
+        >
+          {isIncome ? '+' : '−'}
+          <Money value={item.amount} plain />
+        </p>
+      </div>
+    </SwipeRow>
   )
 }
 

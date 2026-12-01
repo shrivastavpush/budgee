@@ -365,6 +365,29 @@
   --dur-fast: 120ms;
   --dur-base: 220ms;
   --dur-slow: 320ms;
+  /* Spring curves (CSS linear()): `settle` has no overshoot (sheets, toasts, charts);
+     `soft` gives a small overshoot (thumbs, chips, press release). */
+  --spring-settle: linear(
+    0,
+    0.28 5%,
+    0.62 10%,
+    0.83 16%,
+    0.94 24%,
+    0.985 34%,
+    1
+  );
+  --spring-soft: linear(
+    0,
+    0.2 4%,
+    0.56 9%,
+    0.84 15%,
+    1.02 22%,
+    1.06 28%,
+    1.04 35%,
+    1.01 45%,
+    1 60%,
+    1
+  );
 }
 
 @layer base {
@@ -377,10 +400,13 @@
   input,
   select,
   textarea {
-    transition-property:
-      color, background-color, border-color, box-shadow, opacity, transform;
-    transition-duration: var(--dur-base);
-    transition-timing-function: var(--ease-out);
+    transition:
+      color var(--dur-base) var(--ease-out),
+      background-color var(--dur-base) var(--ease-out),
+      border-color var(--dur-base) var(--ease-out),
+      box-shadow var(--dur-base) var(--ease-out),
+      opacity var(--dur-base) var(--ease-out),
+      transform 380ms var(--spring-soft);
   }
 
   /* Tactile press feedback on buttons and tappable rows. */
@@ -457,7 +483,7 @@
   backface-visibility: hidden;
 }
 [data-slot='dialog-content'][data-state='open'] {
-  animation: sheet-in 460ms cubic-bezier(0.32, 0.72, 0, 1) both;
+  animation: sheet-in 560ms var(--spring-settle) both;
 }
 [data-slot='dialog-content'][data-state='closed'] {
   animation: sheet-out 280ms cubic-bezier(0.4, 0, 0.9, 0.4) both;
@@ -471,6 +497,8 @@
 @media (min-width: 640px) {
   [data-slot='dialog-content'][data-state='open'] {
     animation-name: dialog-in;
+    animation-duration: 520ms;
+    animation-timing-function: var(--spring-soft);
   }
   [data-slot='dialog-content'][data-state='closed'] {
     animation-name: dialog-out;
@@ -696,7 +724,7 @@ input[type='date']::-webkit-calendar-picker-indicator {
   display: grid;
   grid-template-rows: 1fr;
   transition:
-    grid-template-rows 240ms var(--ease-out),
+    grid-template-rows 380ms var(--spring-settle),
     opacity 200ms ease;
 }
 .tx-row > * {
@@ -715,7 +743,7 @@ input[type='date']::-webkit-calendar-picker-indicator {
   }
 }
 .tx-row[data-entering] {
-  animation: row-grow 320ms var(--ease-out) both;
+  animation: row-grow 420ms var(--spring-settle) both;
 }
 
 /* Action strips revealed behind a swiped row: they start faint and turn solid as the
@@ -734,49 +762,45 @@ input[type='date']::-webkit-calendar-picker-indicator {
   font-size: 0.6875rem;
   font-weight: 600;
   white-space: nowrap;
+  /* Faint tint first; solid as the swipe nears the commit point. */
+  background: color-mix(
+    in srgb,
+    var(--tone) calc(18% + var(--swipe, 0) * 82%),
+    transparent
+  );
+  /* Tone-coloured on the faint tint, white once solid. */
+  color: color-mix(
+    in srgb,
+    #fff clamp(0%, calc((var(--swipe, 0) - 0.45) * 180%), 100%),
+    var(--tone)
+  );
+}
+.tx-strip[data-tone='accent'] {
+  --tone: var(--accent);
+}
+.tx-strip[data-tone='danger'] {
+  --tone: var(--expense-color);
+}
+.tx-strip[data-tone='warn'] {
+  --tone: var(--warn-color);
+}
+.tx-strip[data-side='left'] {
+  left: 0;
+  width: var(--r, 0px);
+}
+.tx-strip[data-side='right'] {
+  right: 0;
+  width: var(--l, 0px);
 }
 .tx-strip span {
   opacity: clamp(0.55, calc(0.55 + var(--swipe, 0) * 2), 1);
 }
 .tx-strip svg {
   flex-shrink: 0;
-  transition: transform 160ms var(--ease-out);
+  transition: transform 220ms var(--spring-soft, ease-out);
 }
 [data-armed='1'] .tx-strip svg {
-  transform: scale(1.2);
-}
-.tx-strip-edit {
-  left: 0;
-  width: var(--r, 0px);
-  background: color-mix(
-    in srgb,
-    var(--accent) calc(18% + var(--swipe, 0) * 82%),
-    transparent
-  );
-  /* accent-coloured on the faint tint, white once it is solid */
-  color: color-mix(
-    in srgb,
-    #fff clamp(0%, calc((var(--swipe, 0) - 0.45) * 180%), 100%),
-    var(--accent)
-  );
-}
-.tx-strip-delete {
-  right: 0;
-  width: var(--l, 0px);
-  background: color-mix(
-    in srgb,
-    var(--expense-color) calc(18% + var(--swipe, 0) * 82%),
-    transparent
-  );
-  color: color-mix(
-    in srgb,
-    #fff clamp(0%, calc((var(--swipe, 0) - 0.45) * 180%), 100%),
-    var(--expense-color)
-  );
-}
-/* Follow the row while it springs back or flies off; no lag while the finger drags. */
-[data-anim='1'] .tx-strip {
-  transition: width 300ms cubic-bezier(0.32, 0.72, 0, 1);
+  transform: scale(1.25);
 }
 @media (prefers-reduced-motion: reduce) {
   .tx-row,
@@ -824,4 +848,41 @@ input[type='date']::-webkit-calendar-picker-indicator {
 [data-slot='dialog-overlay'][data-clear] {
   background: transparent;
   backdrop-filter: none;
+}
+
+/* ---- Springy toasts ------------------------------------------------------- */
+[data-sonner-toast] {
+  transition:
+    transform 520ms var(--spring-settle),
+    opacity 260ms ease,
+    height 320ms var(--spring-settle),
+    box-shadow 200ms !important;
+}
+
+/* ---- Theme / accent switch: colours cross-fade instead of snapping ---------- */
+html[data-theme-switching] *,
+html[data-theme-switching] *::before,
+html[data-theme-switching] *::after {
+  transition:
+    background-color 320ms ease,
+    color 320ms ease,
+    border-color 320ms ease,
+    fill 320ms ease,
+    stroke 320ms ease,
+    box-shadow 320ms ease !important;
+}
+
+/* Anchored scrolling lands below the sticky top bar. */
+html {
+  scroll-padding-top: 4.5rem;
+}
+
+/* Touch-only devices: no focus ring after a tap or when a menu returns focus (it showed
+   as a border around buttons). Keyboards and mice keep their rings. */
+@media (hover: none) and (pointer: coarse) {
+  :focus-visible {
+    outline: none !important;
+    --tw-ring-shadow: 0 0 #0000 !important;
+    --tw-ring-offset-shadow: 0 0 #0000 !important;
+  }
 }

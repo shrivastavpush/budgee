@@ -59,8 +59,7 @@ export const ProfileMenu = () => {
   }
 
   // Reserve the avatar's space so the header doesn't shift when the user loads.
-  if (!user)
-    return <div className="h-11 w-[4.25rem] shrink-0" aria-hidden="true" />
+  if (!user) return <div className="size-9 shrink-0" aria-hidden="true" />
 
   return (
     <>
@@ -68,19 +67,19 @@ export const ProfileMenu = () => {
         <DropdownMenuTrigger asChild>
           <button
             type="button"
-            className="flex min-h-11 cursor-pointer items-center gap-1.5 rounded-full p-0.5 pr-2 outline-none transition-colors hover:bg-muted focus-visible:ring-[3px] focus-visible:ring-ring/40"
+            className="relative flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-full outline-none after:absolute after:-inset-1.5 after:content-[''] focus-visible:ring-[3px] focus-visible:ring-ring/40"
           >
             {user.profileImageUrl ? (
               <img
                 src={user.profileImageUrl}
                 alt=""
-                className="size-8 rounded-full object-cover"
+                className="size-9 rounded-full object-cover"
               />
             ) : (
               <CharAvatar
                 fullName={user.fullName || ''}
-                width="size-8"
-                height="size-8"
+                width="size-9"
+                height="size-9"
                 style="text-xs font-bold"
               />
             )}

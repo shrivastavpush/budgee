@@ -1,4 +1,5 @@
 import { Link, useLocation } from 'react-router-dom'
+import { haptic } from '@/shared/utils/haptics'
 import Logo from '@/shared/assets/Budgee.png'
 import PrivacyToggle from '@/shared/privacy/PrivacyToggle'
 import ThemeControls from '@/features/theme/components/ThemeControls'
@@ -18,6 +19,13 @@ const TopBar = () => {
   return (
     <header
       style={{ viewTransitionName: 'topbar' }}
+      // Tap the empty part of the bar to jump to the top, like a native app.
+      onClick={(e) => {
+        if (e.target !== e.currentTarget && e.target.tagName !== 'DIV') return
+        if (window.scrollY < 40) return
+        haptic('tick')
+        window.scrollTo({ top: 0, behavior: 'smooth' })
+      }}
       className="sticky top-0 z-30 border-b border-border bg-background/85 pt-[env(safe-area-inset-top)] backdrop-blur-md"
     >
       <div

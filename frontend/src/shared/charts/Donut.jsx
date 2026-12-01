@@ -69,7 +69,7 @@ const Donut = ({
               onPointerLeave={() => onActive?.(null)}
               style={{
                 transition:
-                  'stroke-dasharray 700ms cubic-bezier(.2,.8,.2,1), stroke-width 160ms, opacity 160ms',
+                  'stroke-dasharray 900ms var(--spring-settle), stroke-width 220ms var(--spring-soft), opacity 160ms',
                 cursor: 'pointer',
               }}
             />
