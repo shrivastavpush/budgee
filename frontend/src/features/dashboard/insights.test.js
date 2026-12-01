@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { buildInsights, safeToSpend } from './insights.js'
+import { safeToSpend } from './insights.js'
 
 const DEC_10 = new Date(2026, 11, 10)
 const bud = (category, spent, limit) => ({ category, spent, limit })
@@ -21,22 +21,4 @@ test('safe to spend never goes negative when over budget', () => {
   const s = safeToSpend([bud('Food', 4000, 3000)], DEC_10)
   assert.equal(s.perDay, 0)
   assert.equal(s.over, true)
-})
-
-test('over and near budgets come first, capped at three', () => {
-  const out = buildInsights(
-    {
-      budgets: [bud('Food', 1500, 1000), bud('Fun', 850, 1000)],
-      weekDelta: 40,
-      topCategories: [{ name: 'Rent', pct: 60 }],
-    },
-    DEC_10
-  )
-  assert.equal(out.length, 3)
-  assert.match(out[0].text, /Food is over budget by ₹500/)
-  assert.match(out[1].text, /Fun is at 85%/)
-})
-
-test('quiet when there is nothing to say', () => {
-  assert.deepEqual(buildInsights({}, DEC_10), [])
 })

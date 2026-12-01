@@ -32,9 +32,8 @@ import {
   withShare,
 } from '../utils'
 import HeroCard from '../components/HeroCard'
-import InsightsRail from '../components/InsightsRail'
 import SpendingCard from '../components/SpendingCard'
-import { buildInsights, safeToSpend } from '../insights'
+import { safeToSpend } from '../insights'
 import { DashboardBodySkeleton } from '../components/DashboardSkeleton'
 import BudgetsCard from '../../budget/components/BudgetsCard'
 import { useBudgets } from '../../budget/hooks/useBudgets'
@@ -114,15 +113,10 @@ const Overview = () => {
     income > 0 ? Math.max(0, Math.round((balance / income) * 100)) : 0
 
   const safe = useMemo(() => safeToSpend(budgets), [budgets])
-  const insights = useMemo(
-    () => buildInsights({ budgets, weekDelta, topCategories }),
-    [budgets, weekDelta, topCategories]
-  )
 
   // Nothing recorded yet: show the get-started steps instead of empty charts.
   const isNew = Boolean(data) && income === 0 && expense === 0
 
-  const showInsights = insights.length > 0 && !hidden
   const firstName = user?.fullName?.split(' ')[0]
 
   return (
@@ -201,15 +195,10 @@ const Overview = () => {
             </Card>
           )}
 
-          {/* One grid for every screen: stacked on phones, 8 + 4 columns on large screens. */}
+          {/* One grid for every screen: stacked on phones; on large screens balance
+              is full width, then trend and recent activity (8) beside a tall budgets column (4). */}
           <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:gap-8">
-            <div
-              className={
-                showInsights
-                  ? 'min-w-0 lg:col-span-8'
-                  : 'min-w-0 lg:col-span-12'
-              }
-            >
+            <div className="min-w-0 lg:col-span-12">
               <HeroCard
                 balance={balance}
                 income30={income30}
@@ -225,11 +214,6 @@ const Overview = () => {
                 }
               />
             </div>
-            {showInsights && (
-              <div className="lg:col-span-4">
-                <InsightsRail items={insights} stacked />
-              </div>
-            )}
 
             <div className="min-w-0 lg:col-span-8">
               <SpendingCard
@@ -241,9 +225,14 @@ const Overview = () => {
               />
             </div>
 
-            <div id="budgets" className="scroll-mt-20 lg:col-span-4">
+            {/* Spans two rows so it sits beside both the trend and the activity list. */}
+            <div
+              id="budgets"
+              className="scroll-mt-20 lg:col-span-4 lg:row-span-2"
+            >
               <BudgetsCard
                 compact
+                className="lg:h-full"
                 budgets={budgets}
                 loading={budgetsLoading}
                 suggestions={(expenseWindow?.breakdown ?? []).map(
@@ -254,7 +243,7 @@ const Overview = () => {
               />
             </div>
 
-            <Card data-card className="overflow-hidden lg:col-span-12">
+            <Card data-card className="overflow-hidden lg:col-span-8">
               <CardHeader className="pb-3">
                 <div>
                   <CardTitle>Recent activity</CardTitle>

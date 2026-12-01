@@ -4,9 +4,9 @@ import {
   LuPlay,
   LuPlus,
   LuRepeat,
+  LuSearch,
   LuTrash2,
-  LuTrendingDown,
-  LuTrendingUp,
+  LuX,
   TbEdit,
 } from '@/shared/utils/icons'
 import { formatTransactionDate } from '@/shared/utils/helper'
@@ -20,10 +20,11 @@ import IconButton from '@/shared/ui/IconButton'
 import Amount from '@/shared/ui/Amount'
 import { useDevice } from '@/app/device/DeviceContext'
 import PageHeader from '@/shared/ui/PageHeader'
-import StatCard from '@/shared/ui/StatCard'
 import { Badge } from '@/shared/ui/primitives/badge'
 import { Button } from '@/shared/ui/primitives/button'
-import { ListCardSkeleton, StatCardSkeleton } from '@/shared/ui/skeletons'
+import { ChartCardSkeleton, ListCardSkeleton } from '@/shared/ui/skeletons'
+import { Input } from '@/shared/ui/primitives/input'
+import { Select } from '@/shared/ui/primitives/select'
 import {
   Card,
   CardContent,
@@ -155,8 +156,21 @@ const Recurring = () => {
     return { income: total('income'), expense: total('expense') }
   }, [items])
 
-  const active = items.filter((i) => i.active)
-  const paused = items.filter((i) => !i.active)
+  const [query, setQuery] = useState('')
+  const [view, setView] = useState('all') // all | income | expense | paused
+
+  const visible = useMemo(() => {
+    const q = query.trim().toLowerCase()
+    return items.filter(
+      (i) =>
+        (!q || i.name.toLowerCase().includes(q)) &&
+        (view === 'all' || (view === 'paused' ? !i.active : i.type === view))
+    )
+  }, [items, query, view])
+  const active = visible.filter((i) => i.active)
+  const paused = visible.filter((i) => !i.active)
+  const pausedTotal = items.filter((i) => !i.active).length
+  const filtering = query.trim() !== '' || view !== 'all'
 
   const save = async (values) => {
     const ok = dialog?.item
@@ -186,6 +200,8 @@ const Recurring = () => {
     </ul>
   )
 
+  const net = monthly.income - monthly.expense
+
   return (
     <div className="space-y-6 lg:space-y-8">
       <PageHeader
@@ -199,9 +215,17 @@ const Recurring = () => {
       />
 
       {loading ? (
-        <>
-          <ListCardSkeleton title="Scheduled" description="Soonest first" />
-        </>
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-start lg:gap-8">
+          <div className="lg:col-span-5">
+            <ChartCardSkeleton title="Per month" description="Active rules" />
+          </div>
+          <div className="lg:col-span-7">
+            <ListCardSkeleton
+              title="All recurring"
+              description="Soonest first"
+            />
+          </div>
+        </div>
       ) : items.length === 0 ? (
         <Card data-card>
           <EmptyState
@@ -216,46 +240,18 @@ const Recurring = () => {
           />
         </Card>
       ) : (
-        <>
-          <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-start lg:gap-8">
-            <Card data-card className="overflow-hidden lg:col-span-8">
-              <CardHeader className="pb-3">
-                <div>
-                  <CardTitle>Scheduled</CardTitle>
-                  <CardDescription className="lg:hidden">
-                    <Money value={monthly.income} plain /> in ·{' '}
-                    <Money value={monthly.expense} plain /> out per month
-                    {paused.length > 0 && ` · ${paused.length} paused`}
-                  </CardDescription>
-                </div>
-              </CardHeader>
-              {active.length ? (
-                list(active)
-              ) : (
-                <p className="px-5 pb-5 text-sm text-muted-foreground">
-                  Everything is paused.
-                </p>
-              )}
-              {paused.length > 0 && (
-                <>
-                  <p className="border-t border-border px-5 py-3 text-xs font-semibold tracking-wide text-muted-foreground uppercase">
-                    Paused
-                  </p>
-                  {list(paused)}
-                </>
-              )}
-            </Card>
-
-            <Card
-              data-card
-              className="hidden lg:sticky lg:top-24 lg:col-span-4 lg:block"
-            >
+        // Same shape as Income and Expense: summary on the left, list on the right.
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-start lg:gap-8">
+          <div className="lg:sticky lg:top-24 lg:col-span-5">
+            <Card data-card>
               <CardHeader>
                 <div>
-                  <CardTitle>Per month</CardTitle>
                   <CardDescription>
-                    What your active rules add up to
+                    Net per month, from active rules
                   </CardDescription>
+                  <p className="mt-1 text-3xl font-semibold tracking-tight">
+                    <Money value={net} />
+                  </p>
                 </div>
               </CardHeader>
               <CardContent className="space-y-3">
@@ -274,15 +270,91 @@ const Recurring = () => {
                   </div>
                 ))}
                 <div className="flex items-baseline justify-between border-t border-border pt-3 text-sm">
-                  <span className="text-muted-foreground">Net</span>
-                  <span className="text-lg font-semibold">
-                    <Money value={monthly.income - monthly.expense} plain />
+                  <span className="text-muted-foreground">Rules</span>
+                  <span className="font-medium">
+                    {items.length - pausedTotal} active
+                    {pausedTotal > 0 && ` · ${pausedTotal} paused`}
                   </span>
                 </div>
               </CardContent>
             </Card>
           </div>
-        </>
+
+          <div className="min-w-0 lg:col-span-7">
+            <Card data-card className="overflow-hidden">
+              <CardHeader className="pb-3">
+                <div>
+                  <CardTitle>All recurring</CardTitle>
+                  <CardDescription>
+                    {filtering ? `${visible.length} matching` : 'Soonest first'}
+                  </CardDescription>
+                </div>
+              </CardHeader>
+              <div className="flex flex-wrap items-center gap-2 px-5 pb-3">
+                <div className="relative min-w-48 flex-1">
+                  <LuSearch
+                    aria-hidden="true"
+                    className="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-muted-foreground"
+                  />
+                  <Input
+                    type="search"
+                    aria-label="Search recurring"
+                    placeholder="Search recurring…"
+                    size="sm"
+                    className="pl-10"
+                    value={query}
+                    onChange={(e) => setQuery(e.target.value)}
+                  />
+                </div>
+                <div className="w-36">
+                  <Select
+                    aria-label="Filter"
+                    size="sm"
+                    value={view}
+                    onChange={(e) => setView(e.target.value)}
+                  >
+                    <option value="all">All</option>
+                    <option value="income">Income</option>
+                    <option value="expense">Expenses</option>
+                    <option value="paused">Paused</option>
+                  </Select>
+                </div>
+                {filtering && (
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => {
+                      setQuery('')
+                      setView('all')
+                    }}
+                  >
+                    <LuX aria-hidden="true" /> Clear filters
+                  </Button>
+                )}
+              </div>
+
+              {visible.length === 0 ? (
+                <EmptyState
+                  icon={LuRepeat}
+                  title="No matches"
+                  text="Nothing fits those filters. Try loosening them."
+                />
+              ) : (
+                <>
+                  {active.length > 0 && list(active)}
+                  {paused.length > 0 && (
+                    <>
+                      <p className="border-t border-border px-5 py-3 text-xs font-semibold tracking-wide text-muted-foreground uppercase">
+                        Paused
+                      </p>
+                      {list(paused)}
+                    </>
+                  )}
+                </>
+              )}
+            </Card>
+          </div>
+        </div>
       )}
 
       <Modal

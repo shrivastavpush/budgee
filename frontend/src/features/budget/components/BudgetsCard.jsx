@@ -32,6 +32,7 @@ const monthLabel = () =>
 
 const BudgetsCard = ({
   compact = false,
+  className,
   budgets,
   loading,
   suggestions = [],
@@ -48,15 +49,20 @@ const BudgetsCard = ({
   }
 
   return (
-    <Card data-card>
+    <Card data-card className={className}>
       <CardHeader>
         <div>
           <CardTitle>Budgets</CardTitle>
           <CardDescription>Monthly limits · {monthLabel()}</CardDescription>
         </div>
         {budgets.length > 0 && (
-          <Button size="sm" variant="outline" onClick={() => setDialog({})}>
-            <LuPlus aria-hidden="true" /> Add budget
+          <Button
+            size="sm"
+            variant="outline"
+            className="shrink-0"
+            onClick={() => setDialog({})}
+          >
+            <LuPlus aria-hidden="true" /> {compact ? 'Add' : 'Add budget'}
           </Button>
         )}
       </CardHeader>

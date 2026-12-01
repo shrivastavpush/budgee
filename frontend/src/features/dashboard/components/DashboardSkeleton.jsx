@@ -10,11 +10,7 @@ import { CardHeaderSkeleton, RowsSkeleton } from '@/shared/ui/skeletons'
 
 export const DashboardBodySkeleton = () => (
   <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:gap-8">
-    <Skeleton className="h-64 rounded-card sm:h-72 lg:col-span-8" />
-    <div className="hidden gap-4 lg:col-span-4 lg:grid">
-      <Skeleton className="h-full rounded-card" />
-      <Skeleton className="h-full rounded-card" />
-    </div>
+    <Skeleton className="h-64 rounded-card sm:h-72 lg:col-span-12 lg:h-56" />
     <Card className="lg:col-span-8">
       <CardHeaderSkeleton title="Spending" description="Last 30 days" />
       <CardContent>
@@ -22,7 +18,7 @@ export const DashboardBodySkeleton = () => (
         <Skeleton className="h-[220px]" />
       </CardContent>
     </Card>
-    <Card className="lg:col-span-4">
+    <Card className="lg:col-span-4 lg:row-span-2">
       <CardHeaderSkeleton title="Budgets" description="Monthly limits" />
       <div className="grid gap-4 p-5">
         <Skeleton className="h-16" />
@@ -30,7 +26,7 @@ export const DashboardBodySkeleton = () => (
         <Skeleton className="h-16" />
       </div>
     </Card>
-    <Card className="overflow-hidden lg:col-span-12">
+    <Card className="overflow-hidden lg:col-span-8">
       <CardHeader className="pb-3">
         <div>
           <CardTitle>Recent activity</CardTitle>
