@@ -32,6 +32,7 @@ import {
   withShare,
 } from '../utils'
 import Breakdown from '../components/Breakdown'
+import { buildInsights, safeToSpend } from '../insights'
 import { DashboardBodySkeleton } from '../components/DashboardSkeleton'
 import BudgetsCard from '../../budget/components/BudgetsCard'
 import { useBudgets } from '../../budget/hooks/useBudgets'
@@ -106,6 +107,12 @@ const Overview = () => {
   const savedPct =
     income > 0 ? Math.max(0, Math.round((balance / income) * 100)) : 0
 
+  const safe = useMemo(() => safeToSpend(budgets), [budgets])
+  const insights = useMemo(
+    () => buildInsights({ budgets, weekDelta, topCategories }),
+    [budgets, weekDelta, topCategories]
+  )
+
   const firstName = user?.fullName?.split(' ')[0]
 
   return (
@@ -150,6 +157,26 @@ const Overview = () => {
                   </p>
                 </div>
               </div>
+
+              {safe && !hidden && (
+                <div className="mt-5 flex flex-wrap items-center gap-x-6 gap-y-1 rounded-xl border border-border bg-card/70 px-4 py-3">
+                  <div>
+                    <p className="text-xs font-medium text-muted-foreground">
+                      Safe to spend today
+                    </p>
+                    <p
+                      className={`text-xl font-semibold ${safe.over ? 'text-[var(--expense-color)]' : ''}`}
+                    >
+                      <Money value={safe.perDay} plain />
+                    </p>
+                  </div>
+                  <p className="text-xs text-muted-foreground">
+                    {safe.over
+                      ? 'Your budgets are used up for this month.'
+                      : `${safe.daysLeft} days left across ${safe.count} ${safe.count === 1 ? 'budget' : 'budgets'}.`}
+                  </p>
+                </div>
+              )}
             </Card>
 
             <div className="grid grid-cols-2 gap-4 lg:grid-cols-1">
@@ -169,6 +196,30 @@ const Overview = () => {
               />
             </div>
           </section>
+
+          {insights.length > 0 && !hidden && (
+            <ul data-card className="grid gap-2 sm:grid-cols-3">
+              {insights.map((i) => (
+                <li
+                  key={i.id}
+                  className={`flex items-start gap-3 rounded-2xl border px-4 py-3 text-sm ${
+                    i.tone === 'bad'
+                      ? 'border-transparent bg-[var(--expense-soft)]'
+                      : i.tone === 'warn'
+                        ? 'border-border bg-card'
+                        : i.tone === 'good'
+                          ? 'border-transparent bg-[var(--income-soft)]'
+                          : 'border-border bg-card'
+                  }`}
+                >
+                  <span aria-hidden="true" className="text-lg leading-5">
+                    {i.emoji}
+                  </span>
+                  <span className="text-foreground">{i.text}</span>
+                </li>
+              ))}
+            </ul>
+          )}
 
           <section className="grid gap-4 lg:grid-cols-3">
             <Card data-card className="lg:col-span-2">

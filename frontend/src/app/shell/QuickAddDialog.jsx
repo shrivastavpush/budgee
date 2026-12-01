@@ -5,6 +5,7 @@ import {
   DialogContent,
   DialogHeader,
 } from '@/shared/ui/primitives/dialog'
+import QuickEntry from './QuickEntry'
 import AddIncomeForm from '@/features/income/components/AddIncomeForm'
 import AddExpenseForm from '@/features/expense/components/AddExpenseForm'
 
@@ -42,12 +43,26 @@ const QuickAddDialog = ({
         />
 
         {!editing && (
+          <QuickEntry
+            onAdd={(kind, payload) =>
+              kind === 'income' ? onAddIncome(payload) : onAddExpense(payload)
+            }
+          />
+        )}
+
+        {!editing && (
+          <p className="mt-5 flex items-center gap-3 text-xs text-muted-foreground before:h-px before:flex-1 before:bg-border after:h-px after:flex-1 after:bg-border">
+            or fill in the details
+          </p>
+        )}
+
+        {!editing && (
           <SegmentedControl
             label="Transaction type"
             options={TYPES}
             value={type}
             onChange={onTypeChange}
-            className="mt-5"
+            className="mt-4"
           />
         )}
 

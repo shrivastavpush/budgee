@@ -1,7 +1,9 @@
-import { useCallback, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { toast } from 'sonner'
 import axiosInstance from '../utils/axiosInstance'
 import { downloadFile } from '../utils/downloadUtils'
+import { emitTx, onTx } from '../utils/txEvents'
+import { newClientId, outbox } from '../utils/outbox'
 import {
   getListCache,
   invalidateDashboard,
@@ -9,6 +11,7 @@ import {
 } from '../utils/dashboardCache'
 
 const PAGE_SIZE = 20
+const UNDO_MS = 5000
 
 // Shared data layer for income and expense (the two only differ in endpoints,
 // the name field, and the overview window). See useIncome / useExpense.
@@ -130,25 +133,74 @@ export const useTransactions = ({
     date: values.date,
   })
 
+  // Optimistic: the row appears at once (and the dialog can close), the request
+  // finishes in the background. The page refetches when it settles.
   const add = async (values) => {
     const problem = validate(values)
     if (problem) {
       toast.error(problem)
       return false
     }
-    try {
-      await axiosInstance.post(paths.add, payloadOf(values))
-      invalidateDashboard()
-      toast.success(
-        `${kind[0].toUpperCase()}${kind.slice(1)} added successfully`
-      )
-      return true
-    } catch (error) {
-      console.error(`Error while adding ${kind}`, error)
-      toast.error(error.response?.data?.message || `Error adding ${kind}`)
-      return false
-    }
+    const tempId = `pending-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`
+    emitTx('pending', {
+      kind,
+      item: {
+        _id: tempId,
+        [nameField]: String(values[nameField]).trim(),
+        amount: Number(values.amount),
+        date: values.date,
+        pending: true,
+      },
+    })
+    const clientId = newClientId()
+    const payload = { ...payloadOf(values), clientId }
+    axiosInstance
+      .post(paths.add, payload)
+      .then(() => {
+        invalidateDashboard()
+        toast.success(
+          `${kind[0].toUpperCase()}${kind.slice(1)} added successfully`
+        )
+        emitTx('settled', { kind })
+      })
+      .catch((error) => {
+        if (!error.response) {
+          // No connection: keep it on this device and send it when we're back.
+          outbox.add({ id: clientId, kind, url: paths.add, payload })
+          emitTx('queued', { kind, id: tempId })
+          toast.info('Saved on this device. It will sync when you are online.')
+          return
+        }
+        console.error(`Error while adding ${kind}`, error)
+        emitTx('failed', { kind, id: tempId })
+        toast.error(error.response?.data?.message || `Error adding ${kind}`)
+      })
+    return true
   }
+
+  // Show other instances' optimistic rows (only on the unfiltered list).
+  useEffect(() => {
+    const offPending = onTx('pending', (e) => {
+      if (e.kind !== kind || Object.keys(filtersRef.current).length) return
+      setItems((prev) => [e.item, ...prev])
+    })
+    const offQueued = onTx('queued', (e) => {
+      if (e.kind !== kind) return
+      setItems((prev) =>
+        prev.map((t) => (t._id === e.id ? { ...t, queued: true } : t))
+      )
+    })
+    const offFailed = onTx('failed', (e) => {
+      if (e.kind === kind)
+        setItems((prev) => prev.filter((t) => t._id !== e.id))
+    })
+    return () => {
+      offPending()
+      offQueued()
+      offFailed()
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
 
   const edit = async (id, values) => {
     const problem = validate(values)
@@ -171,24 +223,37 @@ export const useTransactions = ({
     }
   }
 
+  // Delete with Undo: the row disappears now, the request is sent after the Undo
+  // window. Undo (or a failure) brings the row back.
   const remove = async (id) => {
-    // Optimistic: drop the row immediately, restore it if the request fails.
-    const snapshot = items
+    const label = kind[0].toUpperCase() + kind.slice(1)
     setItems((prev) => prev.filter((t) => t._id !== id))
-    try {
-      await axiosInstance.delete(paths.remove(id))
-      invalidateDashboard()
-      toast.success(
-        `${kind[0].toUpperCase()}${kind.slice(1)} deleted successfully`
-      )
-      fetchDetails()
-      return true
-    } catch (error) {
-      console.error(`Error while deleting ${kind}`, error)
-      setItems(snapshot)
-      toast.error(`Failed to delete ${kind}. Try again.`)
-      return false
-    }
+    let undone = false
+    const timer = setTimeout(async () => {
+      if (undone) return
+      try {
+        await axiosInstance.delete(paths.remove(id))
+        invalidateDashboard()
+        fetchDetails()
+        fetchOverview()
+      } catch (error) {
+        console.error(`Error while deleting ${kind}`, error)
+        toast.error(`Failed to delete ${kind}. It has been restored.`)
+        fetchDetails()
+      }
+    }, UNDO_MS)
+    toast(`${label} deleted`, {
+      duration: UNDO_MS,
+      action: {
+        label: 'Undo',
+        onClick: () => {
+          undone = true
+          clearTimeout(timer)
+          fetchDetails()
+        },
+      },
+    })
+    return true
   }
 
   // Merge a partial filter set (empty values clear a key) and reload page 1.

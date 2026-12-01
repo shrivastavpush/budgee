@@ -160,6 +160,14 @@ test('a failed insert gives the occurrence back so it is retried', async () => {
   assert.equal(await run('u1', d('2026-11-20')), 1) // retried successfully
 })
 
+test('daily rules catch up day by day', async () => {
+  const w = makeWorld([
+    rule({ frequency: 'daily', nextRunAt: d('2026-11-28') }),
+  ])
+  const created = await createMaterializer(w)('u1', d('2026-12-01'))
+  assert.equal(created, 4) // 28, 29, 30 Nov and 1 Dec
+})
+
 test('weekly rules catch up week by week', async () => {
   const w = makeWorld([
     rule({ frequency: 'weekly', nextRunAt: d('2026-11-02') }),

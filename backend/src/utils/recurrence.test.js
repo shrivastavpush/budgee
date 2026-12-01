@@ -5,6 +5,12 @@ const { nextOccurrence, toUtcDay } = require('./recurrence')
 const d = (iso) => new Date(`${iso}T00:00:00Z`)
 const iso = (date) => date.toISOString().slice(0, 10)
 
+test('daily adds one day (also across month and year ends)', () => {
+  assert.equal(iso(nextOccurrence(d('2026-11-26'), 'daily')), '2026-11-27')
+  assert.equal(iso(nextOccurrence(d('2026-12-31'), 'daily')), '2027-01-01')
+  assert.equal(iso(nextOccurrence(d('2028-02-28'), 'daily')), '2028-02-29')
+})
+
 test('weekly adds exactly seven days (also across a month end)', () => {
   assert.equal(iso(nextOccurrence(d('2026-11-26'), 'weekly')), '2026-12-03')
 })
@@ -52,7 +58,7 @@ test('yearly on Feb 29 uses Feb 28 in common years and 29 again in leap years', 
 })
 
 test('unknown frequency throws instead of looping forever', () => {
-  assert.throws(() => nextOccurrence(d('2026-01-01'), 'daily'))
+  assert.throws(() => nextOccurrence(d('2026-01-01'), 'hourly'))
 })
 
 test('toUtcDay drops the time of day', () => {

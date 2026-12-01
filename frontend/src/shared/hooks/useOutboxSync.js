@@ -1,0 +1,48 @@
+import { useEffect } from 'react'
+import { toast } from 'sonner'
+import axiosInstance from '../utils/axiosInstance'
+import { outbox } from '../utils/outbox'
+import { invalidateDashboard } from '../utils/dashboardCache'
+import { emitTx } from '../utils/txEvents'
+
+let flushing = false
+
+const flush = async () => {
+  if (flushing || !outbox.size()) return
+  flushing = true
+  try {
+    const kinds = new Set()
+    const { sent, dropped } = await outbox.flush(async (entry) => {
+      await axiosInstance.post(entry.url, entry.payload)
+      kinds.add(entry.kind)
+    })
+    if (sent) {
+      invalidateDashboard()
+      kinds.forEach((kind) => emitTx('settled', { kind }))
+      toast.success(
+        sent === 1
+          ? 'Synced 1 saved transaction'
+          : `Synced ${sent} saved transactions`
+      )
+    }
+    if (dropped)
+      toast.error(`${dropped} saved transaction(s) were rejected and removed`)
+  } finally {
+    flushing = false
+  }
+}
+
+// Sends queued offline transactions on start, on reconnect and when the app returns to the foreground.
+export const useOutboxSync = () => {
+  useEffect(() => {
+    const start = setTimeout(flush, 1500)
+    const onVisible = () => document.visibilityState === 'visible' && flush()
+    window.addEventListener('online', flush)
+    document.addEventListener('visibilitychange', onVisible)
+    return () => {
+      clearTimeout(start)
+      window.removeEventListener('online', flush)
+      document.removeEventListener('visibilitychange', onVisible)
+    }
+  }, [])
+}

@@ -2,8 +2,6 @@ import { useEffect, useMemo, useState } from 'react'
 import { useShell } from '@/app/shell/ShellContext'
 import { useIncome } from '../hooks/useIncome'
 import QuickAddDialog from '@/app/shell/QuickAddDialog'
-import Modal from '@/shared/ui/Modal'
-import DeleteAlert from '@/shared/ui/DeleteAlert'
 import TransactionsView from '@/shared/ui/TransactionsView'
 
 const IncomeView = () => {
@@ -25,7 +23,6 @@ const IncomeView = () => {
   } = useIncome()
 
   const [editing, setEditing] = useState(null)
-  const [deletingId, setDeletingId] = useState(null)
 
   // Refetch on mount and whenever the quick-add dialog saves something.
   useEffect(() => {
@@ -42,6 +39,8 @@ const IncomeView = () => {
         date: t.date,
         amount: t.amount,
         type: 'income',
+        pending: t.pending,
+        queued: t.queued,
         raw: t,
       })),
     [incomeData]
@@ -50,13 +49,6 @@ const IncomeView = () => {
   const handleEdit = async (payload) => {
     if (await editIncome(editing._id, payload)) {
       setEditing(null)
-      fetchIncomeOverview()
-    }
-  }
-
-  const handleDelete = async () => {
-    if (await deleteIncome(deletingId)) {
-      setDeletingId(null)
       fetchIncomeOverview()
     }
   }
@@ -74,7 +66,7 @@ const IncomeView = () => {
         onPageChange={fetchIncomeDetails}
         onAdd={() => openQuickAdd('income')}
         onEdit={setEditing}
-        onDelete={setDeletingId}
+        onDelete={deleteIncome}
         onDownload={downloadIncomeReport}
         filters={filters}
         summary={summary}
@@ -92,18 +84,6 @@ const IncomeView = () => {
         onClose={() => setEditing(null)}
         onAddIncome={handleEdit}
       />
-
-      <Modal
-        isOpen={deletingId !== null}
-        onClose={() => setDeletingId(null)}
-        title="Delete income"
-      >
-        <DeleteAlert
-          message="Are you sure you want to delete this income? This can't be undone."
-          onDelete={handleDelete}
-          onCancel={() => setDeletingId(null)}
-        />
-      </Modal>
     </>
   )
 }

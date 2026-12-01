@@ -4,6 +4,7 @@ const { safeTimeZone } = require('../../utils/timezone')
 
 const MAX_LABEL_LENGTH = 100
 const MAX_ICON_LENGTH = 200
+const MAX_CLIENT_ID_LENGTH = 64
 const DEFAULT_LIMIT = 20
 const MAX_LIMIT = 100
 
@@ -31,15 +32,24 @@ const transactionBody = ({ field, label }) =>
       amount,
       date,
       icon: z.string().max(MAX_ICON_LENGTH, 'Icon is too long').optional(),
+      clientId: z
+        .string()
+        .trim()
+        .min(1)
+        .max(MAX_CLIENT_ID_LENGTH, 'Client id is too long')
+        .optional(),
     })
     // `icon` is only included when sent: editing a row from a client that no
     // longer has an icon picker must not wipe an icon saved earlier.
-    .transform(({ icon, amount: amountCents, date: when, ...rest }) => ({
-      ...(icon !== undefined && { icon }),
-      ...rest,
-      amountCents,
-      date: when,
-    }))
+    .transform(
+      ({ icon, clientId, amount: amountCents, date: when, ...rest }) => ({
+        ...(icon !== undefined && { icon }),
+        ...(clientId !== undefined && { clientId }),
+        ...rest,
+        amountCents,
+        date: when,
+      })
+    )
 
 // Optional inclusive range, YYYY-MM-DD or any parseable date.
 const rangeBound = z

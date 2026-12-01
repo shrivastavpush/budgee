@@ -12,6 +12,8 @@ const IncomeSchema = new mongoose.Schema(
     source: { type: String, required: true }, //source of income
     amountCents: amountField, // integer cents; API exposes decimal `amount`
     date: { type: Date, default: Date.now },
+    // Set by clients that queue writes offline, so a retried request is not added twice.
+    clientId: { type: String },
   },
   { timestamps: true, toJSON: { transform: jsonTransform } }
 )
@@ -19,5 +21,10 @@ const IncomeSchema = new mongoose.Schema(
 // Index for optimizing dashboard queries
 // amountCents included so dashboard totals/windows are served from the index alone
 IncomeSchema.index({ userId: 1, date: -1, amountCents: 1 })
+
+IncomeSchema.index(
+  { userId: 1, clientId: 1 },
+  { unique: true, partialFilterExpression: { clientId: { $type: 'string' } } }
+)
 
 module.exports = mongoose.model('Income', IncomeSchema)

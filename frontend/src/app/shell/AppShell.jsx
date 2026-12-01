@@ -20,6 +20,7 @@ import {
   LuPlus,
   LuSmartphone,
   LuVibrate,
+  LuLock,
   LuWalletMinimal,
   LuWifiOff,
 } from '@/shared/utils/icons'
@@ -30,6 +31,7 @@ import {
   setHapticsEnabled,
 } from '@/shared/utils/haptics'
 import axiosInstance from '@/shared/utils/axiosInstance'
+import { outbox } from '@/shared/utils/outbox'
 import { clearToken } from '@/shared/utils/tokenStore'
 import { API_PATHS } from '@/shared/utils/apiPaths'
 import { UserContext } from '@/features/auth/context/UserContextValue'
@@ -54,6 +56,11 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/shared/ui/primitives/dropdown-menu'
+import { onTx } from '@/shared/utils/txEvents'
+import LockSettings from '@/features/lock/LockSettings'
+import { useLock } from '@/features/lock/LockContext'
+import { useOutboxSync } from '@/shared/hooks/useOutboxSync'
+import { useBudgetAlerts } from '@/features/budget/useBudgetAlerts'
 import { ShellContext } from './ShellContext'
 import DashboardDock from './DashboardDock'
 import { useStandaloneBackStack, useTabNavigation } from './useTabNavigation'
@@ -65,6 +72,8 @@ const ProfileMenu = () => {
   const navigate = useNavigate()
   const { canInstall, showIosHint, install } = usePwaInstall()
   const [haptics, setHaptics] = useState(isHapticsEnabled)
+  const [lockOpen, setLockOpen] = useState(false)
+  const lock = useLock()
   const isTouch = window.matchMedia('(pointer: coarse)').matches
 
   const handleInstall = async () => {
@@ -80,6 +89,8 @@ const ProfileMenu = () => {
   const handleLogout = () => {
     // Clear the httpOnly refresh cookie server-side; fire-and-forget.
     axiosInstance.post(API_PATHS.AUTH.LOGOUT).catch(() => {})
+    lock.disable() // the lock belongs to this account on this device
+    outbox.clear() // never carry one account's unsent rows to the next
     clearToken()
     clearUser()
     navigate('/login', { replace: true })
@@ -91,60 +102,67 @@ const ProfileMenu = () => {
     return <div className="h-11 w-[4.25rem] shrink-0" aria-hidden="true" />
 
   return (
-    <DropdownMenu>
-      <DropdownMenuTrigger asChild>
-        <button
-          type="button"
-          className="flex min-h-11 cursor-pointer items-center gap-1.5 rounded-full p-0.5 pr-2 outline-none transition-colors hover:bg-muted focus-visible:ring-[3px] focus-visible:ring-ring/40"
-        >
-          {user.profileImageUrl ? (
-            <img
-              src={user.profileImageUrl}
-              alt=""
-              className="size-8 rounded-full object-cover"
-            />
-          ) : (
-            <CharAvatar
-              fullName={user.fullName || ''}
-              width="size-8"
-              height="size-8"
-              style="text-xs font-bold"
-            />
-          )}
-          <span className="sr-only">Open profile menu</span>
-        </button>
-      </DropdownMenuTrigger>
-      <DropdownMenuContent align="end">
-        <DropdownMenuLabel>
-          <p className="truncate text-sm font-semibold">{user.fullName}</p>
-          <p className="truncate text-xs font-normal text-muted-foreground">
-            {user.email}
-          </p>
-        </DropdownMenuLabel>
-        <DropdownMenuSeparator />
-        {(canInstall || showIosHint) && (
-          <DropdownMenuItem onSelect={handleInstall}>
-            <LuSmartphone aria-hidden="true" /> Install app
-          </DropdownMenuItem>
-        )}
-        {isTouch && (
-          <DropdownMenuItem
-            onSelect={(e) => {
-              e.preventDefault() // keep the menu open so the change is visible
-              const next = !haptics
-              setHapticsEnabled(next)
-              setHaptics(next)
-              if (next) haptic('success')
-            }}
+    <>
+      <DropdownMenu>
+        <DropdownMenuTrigger asChild>
+          <button
+            type="button"
+            className="flex min-h-11 cursor-pointer items-center gap-1.5 rounded-full p-0.5 pr-2 outline-none transition-colors hover:bg-muted focus-visible:ring-[3px] focus-visible:ring-ring/40"
           >
-            <LuVibrate aria-hidden="true" /> Haptics: {haptics ? 'On' : 'Off'}
+            {user.profileImageUrl ? (
+              <img
+                src={user.profileImageUrl}
+                alt=""
+                className="size-8 rounded-full object-cover"
+              />
+            ) : (
+              <CharAvatar
+                fullName={user.fullName || ''}
+                width="size-8"
+                height="size-8"
+                style="text-xs font-bold"
+              />
+            )}
+            <span className="sr-only">Open profile menu</span>
+          </button>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="end">
+          <DropdownMenuLabel>
+            <p className="truncate text-sm font-semibold">{user.fullName}</p>
+            <p className="truncate text-xs font-normal text-muted-foreground">
+              {user.email}
+            </p>
+          </DropdownMenuLabel>
+          <DropdownMenuSeparator />
+          {(canInstall || showIosHint) && (
+            <DropdownMenuItem onSelect={handleInstall}>
+              <LuSmartphone aria-hidden="true" /> Install app
+            </DropdownMenuItem>
+          )}
+          <DropdownMenuItem onSelect={() => setLockOpen(true)}>
+            <LuLock aria-hidden="true" /> App lock:{' '}
+            {lock.enabled ? 'On' : 'Off'}
           </DropdownMenuItem>
-        )}
-        <DropdownMenuItem onSelect={handleLogout}>
-          <LuLogOut aria-hidden="true" /> Log out
-        </DropdownMenuItem>
-      </DropdownMenuContent>
-    </DropdownMenu>
+          {isTouch && (
+            <DropdownMenuItem
+              onSelect={(e) => {
+                e.preventDefault() // keep the menu open so the change is visible
+                const next = !haptics
+                setHapticsEnabled(next)
+                setHaptics(next)
+                if (next) haptic('success')
+              }}
+            >
+              <LuVibrate aria-hidden="true" /> Haptics: {haptics ? 'On' : 'Off'}
+            </DropdownMenuItem>
+          )}
+          <DropdownMenuItem onSelect={handleLogout}>
+            <LuLogOut aria-hidden="true" /> Log out
+          </DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
+      <LockSettings open={lockOpen} onClose={() => setLockOpen(false)} />
+    </>
   )
 }
 
@@ -191,6 +209,8 @@ const AppShell = () => {
   const { pathname } = useLocation()
   const title = TITLES[pathname]
   useStandaloneBackStack()
+  useBudgetAlerts()
+  useOutboxSync()
   const tabClick = useTabNavigation()
   const online = useOnlineStatus()
   const [searchParams, setSearchParams] = useSearchParams()
@@ -215,12 +235,11 @@ const AppShell = () => {
     [pathname]
   )
 
+  // Adding is optimistic: close at once; pages refetch when the server confirms.
   const handleAdd = (add) => async (payload) => {
-    if (await add(payload)) {
-      setQuickAdd(null)
-      setRefreshKey((k) => k + 1)
-    }
+    if (await add(payload)) setQuickAdd(null)
   }
+  useEffect(() => onTx('settled', () => setRefreshKey((k) => k + 1)), [])
 
   const ctx = useMemo(
     () => ({ openQuickAdd, refreshKey }),

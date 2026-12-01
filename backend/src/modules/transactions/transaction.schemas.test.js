@@ -134,3 +134,16 @@ test('list query rejects bad search/amount/sort values', () => {
   assert.equal(first(listQuery, { sort: 'random' }), 'Invalid sort')
   assert.ok(first(listQuery, { q: { $ne: '' } }))
 })
+
+test('clientId is optional, trimmed and kept only when sent', () => {
+  const ok = { source: 'x', amount: 1, date: '2026-01-01' }
+  assert.ok(!('clientId' in income.parse(ok)))
+  assert.equal(
+    income.parse({ ...ok, clientId: ' abc-123 ' }).clientId,
+    'abc-123'
+  )
+  assert.equal(
+    first(income, { ...ok, clientId: 'c'.repeat(65) }),
+    'Client id is too long'
+  )
+})

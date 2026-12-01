@@ -1,53 +1,29 @@
 import { useState } from 'react'
 import { cn } from '@/shared/lib/utils'
+import SegmentedControl from '@/shared/ui/SegmentedControl'
 import Button from '@/shared/ui/Button'
 import { Input } from '@/shared/ui/primitives/input'
 import { Label } from '@/shared/ui/primitives/label'
 
 const FREQUENCIES = [
+  { value: 'daily', label: 'Daily' },
   { value: 'weekly', label: 'Weekly' },
   { value: 'monthly', label: 'Monthly' },
   { value: 'yearly', label: 'Yearly' },
 ]
 
 const SUGGESTIONS = {
-  expense: ['Rent', 'Bills', 'Subscriptions', 'Insurance', 'EMI'],
+  expense: ['Bus', 'Cab', 'Rent', 'Bills', 'Subscriptions', 'EMI'],
   income: ['Salary', 'Rent received', 'Dividends'],
 }
 
 const today = () => new Date().toLocaleDateString('en-CA')
 
-const Segmented = ({ label, options, value, onChange, disabled }) => (
+// Label above the shared sliding switch.
+const Segmented = ({ label, ...props }) => (
   <div>
     <Label className="mb-2">{label}</Label>
-    <div
-      role="radiogroup"
-      aria-label={label}
-      className={cn(
-        'grid gap-1 rounded-xl bg-muted p-1',
-        options.length === 2 ? 'grid-cols-2' : 'grid-cols-3'
-      )}
-    >
-      {options.map((o) => (
-        <button
-          key={o.value}
-          type="button"
-          role="radio"
-          aria-checked={value === o.value}
-          disabled={disabled}
-          onClick={() => onChange(o.value)}
-          className={cn(
-            'cursor-pointer rounded-lg py-2 text-sm font-semibold transition-all outline-none focus-visible:ring-[3px] focus-visible:ring-ring/40 disabled:cursor-not-allowed',
-            value === o.value
-              ? 'bg-card text-foreground shadow-sm'
-              : 'text-muted-foreground hover:text-foreground',
-            disabled && value !== o.value && 'opacity-50'
-          )}
-        >
-          {o.label}
-        </button>
-      ))}
-    </div>
+    <SegmentedControl label={label} {...props} />
   </div>
 )
 

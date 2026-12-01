@@ -30,8 +30,18 @@ import { cn } from '@/shared/lib/utils'
 import { useRecurring } from '../hooks/useRecurring'
 import RecurringForm from '../components/RecurringForm'
 
-const FREQ_LABEL = { weekly: 'Weekly', monthly: 'Monthly', yearly: 'Yearly' }
-const PER_MONTH = { weekly: 52 / 12, monthly: 1, yearly: 1 / 12 }
+const FREQ_LABEL = {
+  daily: 'Daily',
+  weekly: 'Weekly',
+  monthly: 'Monthly',
+  yearly: 'Yearly',
+}
+const PER_MONTH = {
+  daily: 365 / 12,
+  weekly: 52 / 12,
+  monthly: 1,
+  yearly: 1 / 12,
+}
 
 const Row = ({ item, onToggle, onEdit, onDelete }) => {
   const isIncome = item.type === 'income'

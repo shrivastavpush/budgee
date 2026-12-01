@@ -38,7 +38,7 @@ const createBody = z
     name,
     amount,
     frequency: z.enum(FREQUENCIES, {
-      error: 'Frequency must be weekly, monthly or yearly',
+      error: 'Frequency must be daily, weekly, monthly or yearly',
     }),
     startDate: day('A valid start date is required').refine(
       notInPast,

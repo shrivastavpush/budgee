@@ -36,8 +36,24 @@ module.exports = ({ Model, field, label, entity }) => {
       const userId = asObjectId(sanitize(req.user?.id))
       if (!userId) return res.status(401).json({ message: 'Unauthorized' })
       // req.valid.body is parsed by the route's schema (see transaction.schemas.js).
-      const doc = await Model.create({ userId, ...req.valid.body })
-      res.status(201).json(doc)
+      const { clientId } = req.valid.body
+      // A retried offline write carries the same clientId: answer with the row
+      // that already exists instead of adding a duplicate.
+      if (clientId) {
+        const existing = await Model.findOne({ userId, clientId })
+        if (existing) return res.status(200).json(existing)
+      }
+      try {
+        const doc = await Model.create({ userId, ...req.valid.body })
+        return res.status(201).json(doc)
+      } catch (e) {
+        if (clientId && e?.code === 11000) {
+          // Lost a race with the same retry: return the winner.
+          const existing = await Model.findOne({ userId, clientId })
+          if (existing) return res.status(200).json(existing)
+        }
+        throw e
+      }
     } catch (e) {
       next(e)
     }
@@ -125,9 +141,12 @@ module.exports = ({ Model, field, label, entity }) => {
       return res.status(404).json({ message: `${entity} not found` })
     }
     try {
+      // clientId identifies a create; an edit must never rewrite it.
+      const changes = { ...req.valid.body }
+      delete changes.clientId
       const doc = await Model.findOneAndUpdate(
         { _id: { $eq: _id }, userId: { $eq: userId } },
-        req.valid.body,
+        changes,
         { new: true }
       ).lean()
       if (!doc) return res.status(404).json({ message: `${entity} not found` })

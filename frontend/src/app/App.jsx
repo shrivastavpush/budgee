@@ -15,6 +15,7 @@ import { Toaster } from '@/shared/ui/primitives/sonner'
 import AppShell from './shell/AppShell'
 import ErrorBoundary from './ErrorBoundary'
 import { ThemeProvider } from '../features/theme/context/ThemeProvider'
+import { LockProvider } from '../features/lock/LockProvider'
 import { PrivacyProvider } from '../shared/privacy/PrivacyProvider'
 
 const pages = {
@@ -139,42 +140,44 @@ const App = () => {
     <ThemeProvider>
       <PrivacyProvider>
         <UserProvider>
-          <Router>
-            <SessionBootstrap>
-              <DevAutoLogin>
-                <ErrorBoundary>
-                  <Suspense fallback={<PageFallback />}>
-                    <Routes>
-                      <Route
-                        element={
-                          <PublicRoute>
-                            <Landing />
-                          </PublicRoute>
-                        }
-                      >
-                        <Route path="/" />
-                        <Route path="/login" />
-                        <Route path="/signup" />
-                      </Route>
-                      <Route
-                        element={
-                          <PrivateRoute>
-                            <AppShell />
-                          </PrivateRoute>
-                        }
-                      >
-                        <Route path="/dashboard" element={<Home />} />
-                        <Route path="/income" element={<Income />} />
-                        <Route path="/expense" element={<Expense />} />
-                        <Route path="/recurring" element={<Recurring />} />
-                      </Route>
-                      <Route path="*" element={<NotFound />} />
-                    </Routes>
-                  </Suspense>
-                </ErrorBoundary>
-              </DevAutoLogin>
-            </SessionBootstrap>
-          </Router>
+          <LockProvider>
+            <Router>
+              <SessionBootstrap>
+                <DevAutoLogin>
+                  <ErrorBoundary>
+                    <Suspense fallback={<PageFallback />}>
+                      <Routes>
+                        <Route
+                          element={
+                            <PublicRoute>
+                              <Landing />
+                            </PublicRoute>
+                          }
+                        >
+                          <Route path="/" />
+                          <Route path="/login" />
+                          <Route path="/signup" />
+                        </Route>
+                        <Route
+                          element={
+                            <PrivateRoute>
+                              <AppShell />
+                            </PrivateRoute>
+                          }
+                        >
+                          <Route path="/dashboard" element={<Home />} />
+                          <Route path="/income" element={<Income />} />
+                          <Route path="/expense" element={<Expense />} />
+                          <Route path="/recurring" element={<Recurring />} />
+                        </Route>
+                        <Route path="*" element={<NotFound />} />
+                      </Routes>
+                    </Suspense>
+                  </ErrorBoundary>
+                </DevAutoLogin>
+              </SessionBootstrap>
+            </Router>
+          </LockProvider>
 
           <Toaster />
         </UserProvider>

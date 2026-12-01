@@ -1,0 +1,102 @@
+import { useEffect, useState } from 'react'
+import { LuDelete } from '@/shared/utils/icons'
+import { cn } from '@/shared/lib/utils'
+import { haptic } from '@/shared/utils/haptics'
+
+const KEYS = ['1', '2', '3', '4', '5', '6', '7', '8', '9']
+
+// Dots + number pad. `onComplete(pin)` resolves true when accepted; on false the
+// dots shake and clear. `extra` fills the empty key (e.g. a fingerprint button).
+const PinPad = ({ length = 4, onComplete, disabled, extra }) => {
+  const [value, setValue] = useState('')
+  const [shake, setShake] = useState(false)
+
+  const press = async (digit) => {
+    if (disabled || value.length >= length) return
+    haptic('tick')
+    const next = value + digit
+    setValue(next)
+    if (next.length < length) return
+    const ok = await onComplete(next)
+    if (ok === false) {
+      setShake(true)
+      haptic('error')
+      setTimeout(() => {
+        setShake(false)
+        setValue('')
+      }, 380)
+    }
+  }
+  const back = () => !disabled && setValue((v) => v.slice(0, -1))
+
+  // Desktop keyboards.
+  useEffect(() => {
+    const onKey = (e) => {
+      if (/^\d$/.test(e.key)) press(e.key)
+      else if (e.key === 'Backspace') back()
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  })
+
+  const key =
+    'flex h-16 w-16 cursor-pointer items-center justify-center rounded-full bg-muted text-2xl font-semibold text-foreground outline-none select-none active:bg-accent-soft focus-visible:ring-[3px] focus-visible:ring-ring/40 disabled:opacity-40'
+
+  return (
+    <div className="flex flex-col items-center">
+      <div
+        aria-live="polite"
+        aria-label={`${value.length} of ${length} digits entered`}
+        className={cn('flex gap-4', shake && 'pin-shake')}
+      >
+        {Array.from({ length }, (_, i) => (
+          <span
+            key={i}
+            className={cn(
+              'size-3.5 rounded-full border-2 transition-colors duration-150',
+              i < value.length
+                ? 'border-primary bg-primary'
+                : 'border-border bg-transparent'
+            )}
+          />
+        ))}
+      </div>
+
+      <div className="mt-8 grid grid-cols-3 gap-x-6 gap-y-4">
+        {KEYS.map((d) => (
+          <button
+            key={d}
+            type="button"
+            disabled={disabled}
+            onClick={() => press(d)}
+            className={key}
+          >
+            {d}
+          </button>
+        ))}
+        <span className="flex h-16 w-16 items-center justify-center">
+          {extra}
+        </span>
+        <button
+          type="button"
+          disabled={disabled}
+          onClick={() => press('0')}
+          className={key}
+        >
+          0
+        </button>
+        <button
+          type="button"
+          aria-label="Delete last digit"
+          disabled={disabled}
+          onClick={back}
+          className="flex h-16 w-16 cursor-pointer items-center justify-center rounded-full text-2xl text-muted-foreground outline-none active:bg-muted focus-visible:ring-[3px] focus-visible:ring-ring/40"
+        >
+          <LuDelete aria-hidden="true" />
+        </button>
+      </div>
+    </div>
+  )
+}
+
+export default PinPad

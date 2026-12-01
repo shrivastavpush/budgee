@@ -1,7 +1,7 @@
 // Date maths for recurring transactions. All dates are UTC midnight, the same
 // way the app stores a transaction's calendar date.
 const DAY = 24 * 60 * 60 * 1000
-const FREQUENCIES = ['weekly', 'monthly', 'yearly']
+const FREQUENCIES = ['daily', 'weekly', 'monthly', 'yearly']
 
 const daysInMonth = (year, month) =>
   new Date(Date.UTC(year, month + 1, 0)).getUTCDate()
@@ -12,6 +12,7 @@ const daysInMonth = (year, month) =>
 const nextOccurrence = (date, frequency, anchorDay = date.getUTCDate()) => {
   const year = date.getUTCFullYear()
   const month = date.getUTCMonth()
+  if (frequency === 'daily') return new Date(date.getTime() + DAY)
   if (frequency === 'weekly') return new Date(date.getTime() + 7 * DAY)
   if (frequency === 'monthly') {
     const y = year + Math.floor((month + 1) / 12)

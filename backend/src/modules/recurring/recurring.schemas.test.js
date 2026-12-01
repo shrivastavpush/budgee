@@ -41,8 +41,8 @@ test('create: field-specific errors', () => {
     'Amount must be a number greater than 0'
   )
   assert.equal(
-    first(createBody, { ...ok, frequency: 'daily' }),
-    'Frequency must be weekly, monthly or yearly'
+    first(createBody, { ...ok, frequency: 'hourly' }),
+    'Frequency must be daily, weekly, monthly or yearly'
   )
   assert.equal(
     first(createBody, { ...ok, startDate: 'nope' }),

@@ -3,7 +3,7 @@ import { LuUser, LuUpload, LuTrash } from '../../../shared/utils/icons'
 import { toast } from 'sonner'
 
 const safeImageSrc = (v) =>
-  typeof v === 'string' && /^(https?:\/\/|\/)/i.test(v) ? v : null
+  typeof v === 'string' && /^(https?:\/\/|blob:|\/)/i.test(v) ? v : null
 
 const ProfilePhotoSelector = ({ image, setImage }) => {
   const [prevURL, setPrevURL] = useState(null)
@@ -78,7 +78,7 @@ const ProfilePhotoSelector = ({ image, setImage }) => {
       ) : (
         <div className="relative">
           <img
-            src={prevURL || safeImageSrc(image)}
+            src={safeImageSrc(prevURL) || safeImageSrc(image)}
             alt="profile photo"
             className="w-20 h-20 rounded-full object-cover
                         "

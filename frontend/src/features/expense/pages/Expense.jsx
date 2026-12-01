@@ -2,8 +2,6 @@ import { useEffect, useMemo, useState } from 'react'
 import { useShell } from '@/app/shell/ShellContext'
 import { useExpense } from '../hooks/useExpense'
 import QuickAddDialog from '@/app/shell/QuickAddDialog'
-import Modal from '@/shared/ui/Modal'
-import DeleteAlert from '@/shared/ui/DeleteAlert'
 import TransactionsView from '@/shared/ui/TransactionsView'
 
 const ExpenseView = () => {
@@ -25,7 +23,6 @@ const ExpenseView = () => {
   } = useExpense()
 
   const [editing, setEditing] = useState(null)
-  const [deletingId, setDeletingId] = useState(null)
 
   // Refetch on mount and whenever the quick-add dialog saves something.
   useEffect(() => {
@@ -42,6 +39,8 @@ const ExpenseView = () => {
         date: t.date,
         amount: t.amount,
         type: 'expense',
+        pending: t.pending,
+        queued: t.queued,
         raw: t,
       })),
     [expenseData]
@@ -50,13 +49,6 @@ const ExpenseView = () => {
   const handleEdit = async (payload) => {
     if (await editExpense(editing._id, payload)) {
       setEditing(null)
-      fetchExpenseOverview()
-    }
-  }
-
-  const handleDelete = async () => {
-    if (await deleteExpense(deletingId)) {
-      setDeletingId(null)
       fetchExpenseOverview()
     }
   }
@@ -74,7 +66,7 @@ const ExpenseView = () => {
         onPageChange={fetchExpenseDetails}
         onAdd={() => openQuickAdd('expense')}
         onEdit={setEditing}
-        onDelete={setDeletingId}
+        onDelete={deleteExpense}
         onDownload={downloadExpenseReport}
         filters={filters}
         summary={summary}
@@ -92,18 +84,6 @@ const ExpenseView = () => {
         onClose={() => setEditing(null)}
         onAddExpense={handleEdit}
       />
-
-      <Modal
-        isOpen={deletingId !== null}
-        onClose={() => setDeletingId(null)}
-        title="Delete expense"
-      >
-        <DeleteAlert
-          message="Are you sure you want to delete this expense? This can't be undone."
-          onDelete={handleDelete}
-          onCancel={() => setDeletingId(null)}
-        />
-      </Modal>
     </>
   )
 }

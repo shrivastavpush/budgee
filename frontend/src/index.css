@@ -855,6 +855,7 @@ input[type='date']::-webkit-calendar-picker-indicator {
   --toast-border: color-mix(in srgb, var(--accent) 38%, #0f1512);
   --toast-accent: color-mix(in oklab, var(--accent) 55%, white);
   --toast-danger: #ff909a;
+  --toast-warn: #f0b64a;
 }
 :root[data-theme='dark'] {
   --toast-bg: color-mix(in srgb, var(--accent) 9%, #ffffff);
@@ -863,6 +864,7 @@ input[type='date']::-webkit-calendar-picker-indicator {
   --toast-border: color-mix(in srgb, var(--accent) 30%, #ffffff);
   --toast-accent: color-mix(in oklab, var(--accent) 60%, black);
   --toast-danger: #c43d4c;
+  --toast-warn: #946200;
 }
 .toaster[data-sonner-toaster][data-sonner-theme] {
   --normal-bg: var(--toast-bg);
@@ -883,8 +885,8 @@ input[type='date']::-webkit-calendar-picker-indicator {
 .budgee-toast[data-type='error'] [data-icon] {
   color: var(--toast-danger);
 }
-.budgee-toast [data-description] {
-  color: var(--toast-muted);
+.budgee-toast[data-sonner-toast] [data-description] {
+  color: var(--toast-muted) !important;
 }
 .budgee-toast [data-button]:not([data-cancel]) {
   background: var(--toast-accent);
@@ -896,4 +898,89 @@ input[type='date']::-webkit-calendar-picker-indicator {
   background: var(--toast-bg);
   border-color: var(--toast-border);
   color: var(--toast-fg);
+}
+
+/* ---- Transaction rows: swipe actions + smooth add/remove ------------------- */
+.tx-row {
+  display: grid;
+  grid-template-rows: 1fr;
+  transition:
+    grid-template-rows 240ms var(--ease-out),
+    opacity 200ms ease;
+}
+.tx-row > * {
+  min-height: 0;
+  overflow: hidden;
+}
+.tx-row[data-leaving] {
+  grid-template-rows: 0fr;
+  opacity: 0;
+  border-color: transparent;
+}
+@keyframes row-grow {
+  from {
+    grid-template-rows: 0fr;
+    opacity: 0;
+  }
+}
+.tx-row[data-entering] {
+  animation: row-grow 320ms var(--ease-out) both;
+}
+
+.tx-swipe-bg {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 1.25rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  opacity: var(--swipe, 0);
+}
+.tx-swipe-bg span {
+  display: none;
+  align-items: center;
+  gap: 0.5rem;
+}
+.tx-row[data-dir='left'] .tx-swipe-bg {
+  background: var(--expense-color);
+  color: #fff;
+}
+.tx-row[data-dir='left'] .tx-swipe-delete {
+  display: flex;
+  margin-left: auto;
+}
+.tx-row[data-dir='right'] .tx-swipe-bg {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+.tx-row[data-dir='right'] .tx-swipe-edit {
+  display: flex;
+}
+@media (prefers-reduced-motion: reduce) {
+  .tx-row,
+  .tx-row[data-entering] {
+    transition: none;
+    animation: none;
+  }
+}
+
+.budgee-toast[data-type='warning'] [data-icon] {
+  color: var(--toast-warn);
+}
+
+/* PIN dots: a short shake on a wrong PIN. */
+@keyframes pin-shake {
+  20%,
+  60% {
+    transform: translateX(-8px);
+  }
+  40%,
+  80% {
+    transform: translateX(8px);
+  }
+}
+.pin-shake {
+  animation: pin-shake 380ms ease-in-out;
 }

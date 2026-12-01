@@ -2,7 +2,14 @@ import { cn } from '@/shared/lib/utils'
 
 // Shared pill switch (auth mode, transaction type). The active "thumb" slides
 // with a CSS transform, so it needs no JS animation. options: [{ value, label, icon }]
-const SegmentedControl = ({ options, value, onChange, label, className }) => {
+const SegmentedControl = ({
+  options,
+  value,
+  onChange,
+  label,
+  className,
+  disabled,
+}) => {
   const index = Math.max(
     0,
     options.findIndex((o) => o.value === value)
@@ -27,13 +34,16 @@ const SegmentedControl = ({ options, value, onChange, label, className }) => {
           key={v}
           type="button"
           role="tab"
+          disabled={disabled}
           aria-selected={value === v}
           onClick={() => onChange(v)}
           className={cn(
             'relative z-10 flex cursor-pointer items-center justify-center gap-2 rounded-lg py-2 text-sm font-semibold outline-none focus-visible:ring-[3px] focus-visible:ring-ring/40',
+            'disabled:cursor-not-allowed',
             value === v
               ? 'text-foreground'
-              : 'text-muted-foreground hover:text-foreground'
+              : 'text-muted-foreground hover:text-foreground',
+            disabled && value !== v && 'opacity-50'
           )}
         >
           {Icon && <Icon aria-hidden="true" />}

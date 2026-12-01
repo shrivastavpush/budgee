@@ -138,8 +138,8 @@ test('recurring: auth first, then field-specific validation', async () => {
   const cases = [
     [{ ...base, name: '' }, 'Name is required'],
     [
-      { ...base, frequency: 'daily' },
-      'Frequency must be weekly, monthly or yearly',
+      { ...base, frequency: 'hourly' },
+      'Frequency must be daily, weekly, monthly or yearly',
     ],
     [{ ...base, startDate: '2001-01-01' }, "Start date can't be in the past"],
   ]
