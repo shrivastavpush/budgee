@@ -141,14 +141,21 @@ const useSheetDrag = (sheetRef, closeRef) => {
   }
 }
 
-const DialogContent = ({ className, children, showClose = true, ...props }) => {
+// clearOverlay: no dimming, so changes made inside (e.g. theme) are visible behind.
+const DialogContent = ({
+  className,
+  children,
+  showClose = true,
+  clearOverlay = false,
+  ...props
+}) => {
   const sheetRef = useRef(null)
   const closeRef = useRef(null)
   const handlers = useSheetDrag(sheetRef, closeRef)
 
   return (
     <DialogPrimitive.Portal>
-      <DialogOverlay />
+      <DialogOverlay data-clear={clearOverlay || undefined} />
       {/* Bottom sheet on phones, centered card from sm up. */}
       <div className="pointer-events-none fixed inset-0 z-50 flex items-end justify-center overflow-y-auto sm:items-center sm:p-4">
         <DialogPrimitive.Content

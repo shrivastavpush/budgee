@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useState } from 'react'
 import {
   LuCheck,
   LuMonitor,
@@ -6,23 +6,36 @@ import {
   LuPalette,
   LuSun,
 } from '../../../shared/utils/icons'
+import { Button } from '@/shared/ui/primitives/button'
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+} from '@/shared/ui/primitives/dialog'
+import SegmentedControl from '@/shared/ui/SegmentedControl'
+import { cn } from '@/shared/lib/utils'
+import {
+  isIconSyncEnabled,
+  setIconSyncEnabled,
+  syncAppIcon,
+} from '@/shared/pwa/appIcon'
 import { useTheme } from '../context/useTheme'
 
-const modes = [
+const MODES = [
   { value: 'light', label: 'Light', icon: LuSun },
   { value: 'dark', label: 'Dark', icon: LuMoon },
   { value: 'system', label: 'Auto', icon: LuMonitor },
 ]
 
-const darkStyles = [
+const DARK_STYLES = [
   { value: 'soft', label: 'Soft' },
   { value: 'midnight', label: 'Midnight' },
 ]
 
-const accents = [
+const ACCENTS = [
   { value: 'emerald', label: 'Emerald', color: '#127b55' },
   { value: 'cyan', label: 'Cyan', color: '#0c768e' },
-  { value: 'blue', label: 'Ocean blue', color: '#2967d1' },
+  { value: 'blue', label: 'Ocean', color: '#2967d1' },
   { value: 'indigo', label: 'Indigo', color: '#4f46e5' },
   { value: 'violet', label: 'Violet', color: '#7850d2' },
   { value: 'rose', label: 'Rose', color: '#ce2c53' },
@@ -31,9 +44,16 @@ const accents = [
   { value: 'slate', label: 'Slate', color: '#475569' },
 ]
 
-const ThemeControls = ({ compact = false }) => {
-  const [open, setOpen] = useState(false)
-  const ref = useRef(null)
+const Label = ({ id, children }) => (
+  <p
+    id={id}
+    className="mt-5 mb-2 text-xs font-semibold tracking-wide text-muted-foreground uppercase"
+  >
+    {children}
+  </p>
+)
+
+const Appearance = () => {
   const {
     mode,
     setMode,
@@ -43,142 +63,136 @@ const ThemeControls = ({ compact = false }) => {
     darkStyle,
     setDarkStyle,
   } = useTheme()
-
-  useEffect(() => {
-    if (!open) return
-    const onPointer = (e) => {
-      if (!ref.current?.contains(e.target)) setOpen(false)
-    }
-    const onKey = (e) => e.key === 'Escape' && setOpen(false)
-    document.addEventListener('pointerdown', onPointer)
-    document.addEventListener('keydown', onKey)
-    return () => {
-      document.removeEventListener('pointerdown', onPointer)
-      document.removeEventListener('keydown', onKey)
-    }
-  }, [open])
-
-  const TriggerIcon = resolvedMode === 'dark' ? LuMoon : LuSun
+  const [iconSync, setIconSync] = useState(isIconSyncEnabled)
 
   return (
-    <div className="theme-control" ref={ref}>
+    <div>
+      <Label id="theme-mode-label">Theme</Label>
+      <SegmentedControl
+        label="Theme"
+        options={MODES}
+        value={mode}
+        onChange={(v, e) => setMode(v, { x: e.clientX, y: e.clientY })}
+        className="[&_button]:min-h-11"
+      />
+
+      {resolvedMode === 'dark' && (
+        <>
+          <Label>Dark style</Label>
+          <SegmentedControl
+            label="Dark style"
+            options={DARK_STYLES}
+            value={darkStyle}
+            onChange={setDarkStyle}
+            className="[&_button]:min-h-11"
+          />
+        </>
+      )}
+
+      <Label id="theme-accent-label">Accent colour</Label>
+      <div
+        role="radiogroup"
+        aria-labelledby="theme-accent-label"
+        className="grid grid-cols-3 gap-2"
+      >
+        {ACCENTS.map(({ value, label, color }) => {
+          const selected = accent === value
+          return (
+            <button
+              key={value}
+              type="button"
+              role="radio"
+              aria-checked={selected}
+              onClick={() => setAccent(value)}
+              className={cn(
+                'flex min-h-12 cursor-pointer items-center gap-2.5 rounded-xl border px-3 text-sm font-medium outline-none focus-visible:ring-[3px] focus-visible:ring-ring/40',
+                selected
+                  ? 'border-primary bg-accent-soft text-foreground'
+                  : 'border-border text-muted-foreground'
+              )}
+            >
+              <span
+                aria-hidden="true"
+                className="flex size-6 shrink-0 items-center justify-center rounded-full text-xs text-white"
+                style={{ background: color }}
+              >
+                {selected && <LuCheck />}
+              </span>
+              <span className="truncate">{label}</span>
+            </button>
+          )
+        })}
+      </div>
+
       <button
         type="button"
-        className="theme-control-trigger"
-        aria-label="Appearance settings"
-        aria-expanded={open}
-        aria-haspopup="dialog"
-        onClick={() => setOpen((isOpen) => !isOpen)}
+        role="switch"
+        aria-checked={iconSync}
+        onClick={() => {
+          const next = !iconSync
+          setIconSyncEnabled(next)
+          setIconSync(next)
+          syncAppIcon()
+        }}
+        className="mt-5 flex min-h-14 w-full cursor-pointer items-center justify-between gap-4 rounded-xl border border-border px-4 text-left outline-none focus-visible:ring-[3px] focus-visible:ring-ring/40"
       >
-        <LuPalette aria-hidden="true" className="text-[var(--accent)]" />
-        {!compact && <span>Appearance</span>}
-      </button>
-
-      {open && (
-        <div className="theme-popover" role="dialog" aria-label="Appearance">
-          <div className="theme-popover-heading">
-            <div>
-              <p className="theme-popover-title">Your appearance</p>
-              <p className="theme-popover-description">
-                <TriggerIcon
-                  className="inline -mt-0.5 mr-1"
-                  aria-hidden="true"
-                />
-                Using {resolvedMode} mode
-                {mode === 'system' ? ' (from your device)' : ''}
-              </p>
-            </div>
-            <button
-              type="button"
-              className="theme-popover-close"
-              aria-label="Close appearance settings"
-              onClick={() => setOpen(false)}
-            >
-              ×
-            </button>
-          </div>
-
-          <p className="theme-option-label" id="theme-mode-label">
-            Theme
-          </p>
-          <div
-            className="theme-mode-options"
-            role="radiogroup"
-            aria-labelledby="theme-mode-label"
-          >
-            {modes.map(({ value, label, icon: Icon }) => (
-              <button
-                type="button"
-                key={value}
-                role="radio"
-                aria-checked={mode === value}
-                className={`theme-mode-option ${mode === value ? 'is-selected' : ''}`}
-                onClick={(e) => setMode(value, { x: e.clientX, y: e.clientY })}
-              >
-                <Icon aria-hidden="true" />
-                <span>{label}</span>
-              </button>
-            ))}
-          </div>
-
-          {resolvedMode === 'dark' && (
-            <>
-              <p className="theme-option-label" id="theme-dark-label">
-                Dark style
-              </p>
-              <div
-                className="theme-dark-options"
-                role="radiogroup"
-                aria-labelledby="theme-dark-label"
-              >
-                {darkStyles.map(({ value, label }) => (
-                  <button
-                    type="button"
-                    key={value}
-                    role="radio"
-                    aria-checked={darkStyle === value}
-                    className={`theme-mode-option ${darkStyle === value ? 'is-selected' : ''}`}
-                    onClick={() => setDarkStyle(value)}
-                  >
-                    <span>{label}</span>
-                  </button>
-                ))}
-              </div>
-            </>
+        <span>
+          <span className="block text-sm font-medium">Match the app icon</span>
+          <span className="block text-xs text-muted-foreground">
+            Icon follows your theme and accent when you add the app to your home
+            screen.
+          </span>
+        </span>
+        <span
+          aria-hidden="true"
+          className={cn(
+            'relative h-6 w-11 shrink-0 rounded-full',
+            iconSync ? 'bg-primary' : 'bg-border'
           )}
-
-          <p className="theme-option-label" id="theme-accent-label">
-            Accent color
-          </p>
-          <div
-            className="theme-accent-options"
-            role="radiogroup"
-            aria-labelledby="theme-accent-label"
-          >
-            {accents.map(({ value, label, color }) => (
-              <button
-                type="button"
-                key={value}
-                role="radio"
-                aria-checked={accent === value}
-                className={`theme-accent-option ${accent === value ? 'is-selected' : ''}`}
-                aria-label={label}
-                title={label}
-                onClick={() => setAccent(value)}
-              >
-                <span
-                  className="theme-accent-swatch"
-                  style={{ '--swatch-color': color }}
-                >
-                  {accent === value && <LuCheck aria-hidden="true" />}
-                </span>
-                <span className="truncate">{label}</span>
-              </button>
-            ))}
-          </div>
-        </div>
-      )}
+        >
+          <span
+            className="absolute top-0.5 left-0.5 size-5 rounded-full bg-white shadow transition-transform duration-200"
+            style={{ transform: iconSync ? 'translateX(20px)' : undefined }}
+          />
+        </span>
+      </button>
     </div>
+  )
+}
+
+// Opens the shared bottom-sheet / dialog; no outside-tap popover to mis-hit.
+const ThemeControls = ({ compact = false }) => {
+  const [open, setOpen] = useState(false)
+  const { mode, resolvedMode } = useTheme()
+
+  return (
+    <>
+      <Button
+        type="button"
+        variant="outline"
+        size={compact ? 'icon' : 'default'}
+        aria-label="Appearance settings"
+        aria-haspopup="dialog"
+        onClick={() => setOpen(true)}
+      >
+        <LuPalette aria-hidden="true" className="text-primary" />
+        {!compact && <span>Appearance</span>}
+      </Button>
+
+      <Dialog open={open} onOpenChange={setOpen}>
+        <DialogContent
+          clearOverlay
+          className="max-h-[92vh] max-w-[420px] overflow-y-auto"
+        >
+          <DialogHeader
+            icon={LuPalette}
+            title="Appearance"
+            description={`Using ${resolvedMode} mode${mode === 'system' ? ' (from your device)' : ''}`}
+          />
+          <Appearance />
+        </DialogContent>
+      </Dialog>
+    </>
   )
 }
 

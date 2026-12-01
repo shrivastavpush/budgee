@@ -36,7 +36,7 @@ const SegmentedControl = ({
           role="tab"
           disabled={disabled}
           aria-selected={value === v}
-          onClick={() => onChange(v)}
+          onClick={(e) => onChange(v, e)}
           className={cn(
             'relative z-10 flex cursor-pointer items-center justify-center gap-2 rounded-lg py-2 text-sm font-semibold outline-none focus-visible:ring-[3px] focus-visible:ring-ring/40',
             'disabled:cursor-not-allowed',

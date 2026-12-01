@@ -20,6 +20,8 @@ const Row = ({ item, onEdit, onDelete, entering }) => {
   const isIncome = item.type === 'income'
   const canSwipe = Boolean(onEdit || onDelete) && !item.pending
 
+  // Moves the row and drives the action strips behind it (--r / --l are how far each
+  // side is revealed, --swipe is 0..1 progress toward the commit distance).
   const setX = (x, animate) => {
     const el = inner.current
     if (!el) return
@@ -27,12 +29,15 @@ const Row = ({ item, onEdit, onDelete, entering }) => {
       ? 'transform 300ms cubic-bezier(0.32, 0.72, 0, 1)'
       : 'none'
     el.style.transform = x ? `translateX(${x}px)` : ''
-    // Background actions fade in with the drag.
-    el.parentElement.style.setProperty(
+    const box = el.parentElement
+    box.dataset.anim = animate ? '1' : ''
+    box.style.setProperty('--r', `${Math.max(x, 0)}px`)
+    box.style.setProperty('--l', `${Math.max(-x, 0)}px`)
+    box.style.setProperty(
       '--swipe',
       String(Math.min(Math.abs(x) / COMMIT_DISTANCE, 1))
     )
-    el.parentElement.dataset.dir = x < 0 ? 'left' : x > 0 ? 'right' : ''
+    box.dataset.armed = Math.abs(x) >= COMMIT_DISTANCE ? '1' : ''
   }
 
   const remove = () => {
@@ -118,14 +123,18 @@ const Row = ({ item, onEdit, onDelete, entering }) => {
     >
       <div className="relative overflow-hidden">
         {canSwipe && (
-          <div aria-hidden="true" className="tx-swipe-bg">
-            <span className="tx-swipe-edit">
-              <TbEdit size={20} /> Edit
-            </span>
-            <span className="tx-swipe-delete">
-              Delete <LuTrash2 size={20} />
-            </span>
-          </div>
+          <>
+            {onEdit && (
+              <div aria-hidden="true" className="tx-strip tx-strip-edit">
+                <TbEdit size={20} /> <span>Edit</span>
+              </div>
+            )}
+            {onDelete && (
+              <div aria-hidden="true" className="tx-strip tx-strip-delete">
+                <LuTrash2 size={20} /> <span>Delete</span>
+              </div>
+            )}
+          </>
         )}
         <div
           ref={inner}

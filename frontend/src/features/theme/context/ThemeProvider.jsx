@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { ThemeContext } from './ThemeContext'
+import { syncAppIcon } from '@/shared/pwa/appIcon'
 
 const MODES = ['light', 'dark', 'system']
 const ACCENTS = [
@@ -76,6 +77,7 @@ export const ThemeProvider = ({ children }) => {
     localStorage.setItem(KEYS.mode, mode)
     localStorage.setItem(KEYS.accent, accent)
     localStorage.setItem(KEYS.darkStyle, darkStyle)
+    syncAppIcon() // favicon, touch icon and manifest follow the theme
   }, [mode, accent, darkStyle, systemDark])
 
   // Sync across tabs
@@ -97,7 +99,10 @@ export const ThemeProvider = ({ children }) => {
       const reduce = window.matchMedia(
         '(prefers-reduced-motion: reduce)'
       ).matches
-      if (!document.startViewTransition || reduce || next === mode) {
+      // On touch screens the reveal freezes input for its whole duration (taps in the
+      // appearance sheet got swallowed), so switch instantly there.
+      const touch = window.matchMedia('(pointer: coarse)').matches
+      if (!document.startViewTransition || reduce || touch || next === mode) {
         setModeState(next)
         return
       }
