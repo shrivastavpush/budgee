@@ -18,6 +18,7 @@ import EmptyState from '@/shared/ui/EmptyState'
 import { Button } from '@/shared/ui/primitives/button'
 import { onTx } from '@/shared/utils/txEvents'
 import { invalidateDashboard } from '@/shared/utils/dashboardCache'
+import { prefetchWhenIdle } from '@/shared/utils/prefetch'
 import { useOutboxSync } from '@/shared/hooks/useOutboxSync'
 import { useBudgetAlerts } from '@/features/budget/useBudgetAlerts'
 import { useDevice } from '../device/DeviceContext'
@@ -29,6 +30,7 @@ import PullIndicator from '../layout/PullIndicator'
 import QuickAddDialog from './QuickAddDialog'
 import { ShellContext } from './ShellContext'
 import { useStandaloneBackStack } from './useTabNavigation'
+import { useShortcuts } from './useShortcuts'
 import { usePullToRefresh } from './usePullToRefresh'
 
 // Persistent layout route: navigation, top bar and the quick-add dialog stay mounted
@@ -49,6 +51,10 @@ const AppShell = () => {
   useStandaloneBackStack()
   useBudgetAlerts()
   useOutboxSync()
+  useEffect(() => {
+    const id = setTimeout(prefetchWhenIdle, 1500) // after the first screen has settled
+    return () => clearTimeout(id)
+  }, [])
   const online = useOnlineStatus()
   const [searchParams, setSearchParams] = useSearchParams()
 
@@ -77,6 +83,8 @@ const AppShell = () => {
     if (await add(payload)) setQuickAdd(null)
   }
   useEffect(() => onTx('settled', () => setRefreshKey((k) => k + 1)), [])
+
+  useShortcuts(openQuickAdd)
 
   const ctx = useMemo(
     () => ({ openQuickAdd, refreshKey }),

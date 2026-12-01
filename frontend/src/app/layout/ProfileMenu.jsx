@@ -1,4 +1,4 @@
-import { useContext, useState } from 'react'
+import { lazy, Suspense, useContext, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { toast } from 'sonner'
 import { LuLock, LuLogOut, LuSmartphone, LuVibrate } from '@/shared/utils/icons'
@@ -14,7 +14,6 @@ import { API_PATHS } from '@/shared/utils/apiPaths'
 import { UserContext } from '@/features/auth/context/UserContextValue'
 import CharAvatar from '@/shared/ui/cards/CharAvatar'
 import { usePwaInstall } from '@/shared/pwa/usePwaInstall'
-import LockSettings from '@/features/lock/LockSettings'
 import { useLock } from '@/features/lock/LockContext'
 import {
   DropdownMenu,
@@ -25,6 +24,9 @@ import {
   DropdownMenuTrigger,
 } from '@/shared/ui/primitives/dropdown-menu'
 import { useDevice } from '../device/DeviceContext'
+
+// Loaded only when opened (it carries the PIN pad and the biometric code).
+const LockSettings = lazy(() => import('@/features/lock/LockSettings'))
 
 // Profile menu. Items depend on the device: "Install app" only outside the installed
 // app, "Haptics" only on touch screens.
@@ -122,7 +124,11 @@ export const ProfileMenu = () => {
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
-      <LockSettings open={lockOpen} onClose={() => setLockOpen(false)} />
+      {lockOpen && (
+        <Suspense fallback={null}>
+          <LockSettings open onClose={() => setLockOpen(false)} />
+        </Suspense>
+      )}
     </>
   )
 }

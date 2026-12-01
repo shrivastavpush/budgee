@@ -191,3 +191,61 @@ test('dashboard totals, Excel export and delete', async () => {
     200
   )
 })
+
+test('responses never include password or tokenVersion', async () => {
+  const me = await api('GET', '/api/v1/auth/getUser')
+  assert.equal(me.status, 200)
+  for (const field of ['password', 'tokenVersion', '__v'])
+    assert.ok(!(field in me.data), `${field} leaked from getUser`)
+  const login = await api('POST', '/api/v1/auth/login', {
+    email: 'test@example.com',
+    password: 'password123',
+  })
+  for (const field of ['password', 'tokenVersion', '__v'])
+    assert.ok(!(field in login.data.user), `${field} leaked from login`)
+})
+
+test("another user cannot read, edit or delete someone else's data", async () => {
+  const owned = (await api('GET', '/api/v1/expense/get?limit=1')).data.data[0]
+  const mine = token
+  const reg = await api('POST', '/api/v1/auth/register', {
+    fullName: 'Other',
+    email: 'other@example.com',
+    password: 'password123',
+  })
+  token = reg.data.token
+  try {
+    assert.equal((await api('GET', '/api/v1/expense/get')).data.data.length, 0)
+    const edit = await api('PATCH', `/api/v1/expense/${owned._id}`, {
+      category: 'Hacked',
+      amount: 1,
+      date: day(0),
+    })
+    assert.equal(edit.status, 404)
+    assert.equal(
+      (await api('DELETE', `/api/v1/expense/${owned._id}`)).status,
+      404
+    )
+  } finally {
+    token = mine
+  }
+  // Still intact for the owner.
+  const still = await api('GET', '/api/v1/expense/get?q=hacked')
+  assert.equal(still.data.data.length, 0)
+})
+
+test('failed logins are throttled per account, even from many IPs', async () => {
+  let last
+  for (let i = 0; i < 11; i++)
+    last = await api('POST', '/api/v1/auth/login', {
+      email: 'victim@example.com',
+      password: `wrong-${i}`,
+    })
+  assert.equal(last.status, 429)
+  // A different account is unaffected.
+  const other = await api('POST', '/api/v1/auth/login', {
+    email: 'test@example.com',
+    password: 'password123',
+  })
+  assert.equal(other.status, 200)
+})

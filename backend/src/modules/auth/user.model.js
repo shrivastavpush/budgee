@@ -1,6 +1,9 @@
 const mongoose = require('mongoose')
 const bcrypt = require('bcryptjs')
 
+// Work factor for password hashes (2^12 rounds). Older accounts hashed at 10 still verify.
+const BCRYPT_ROUNDS = 12
+
 const UserSchema = new mongoose.Schema(
   {
     fullName: { type: String, required: true, trim: true },
@@ -23,7 +26,7 @@ const UserSchema = new mongoose.Schema(
 UserSchema.pre('save', async function () {
   if (!this.isModified('password')) return
 
-  const salt = await bcrypt.genSalt(10) // Generate salt
+  const salt = await bcrypt.genSalt(BCRYPT_ROUNDS) // Generate salt
   this.password = await bcrypt.hash(this.password, salt) // Hash password
 })
 
@@ -32,4 +35,6 @@ UserSchema.methods.comparePassword = async function (candidatePassword) {
   return await bcrypt.compare(candidatePassword, this.password)
 }
 
-module.exports = mongoose.model('User', UserSchema)
+const User = mongoose.model('User', UserSchema)
+User.BCRYPT_ROUNDS = BCRYPT_ROUNDS
+module.exports = User

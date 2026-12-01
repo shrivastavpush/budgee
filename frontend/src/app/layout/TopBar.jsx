@@ -26,7 +26,7 @@ const TopBar = () => {
         haptic('tick')
         window.scrollTo({ top: 0, behavior: 'smooth' })
       }}
-      className="sticky top-0 z-30 border-b border-border bg-background/85 pt-[env(safe-area-inset-top)] backdrop-blur-md"
+      className="sticky top-0 z-30 border-b border-border bg-background/95 pt-[env(safe-area-inset-top)] lg:bg-background/85 lg:backdrop-blur-md"
     >
       <div
         className={

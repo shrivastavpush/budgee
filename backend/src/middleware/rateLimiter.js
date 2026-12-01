@@ -15,6 +15,16 @@ const authLimiter = make('auth', {
   message: { message: 'Too many attempts, please try again after 15 minutes' },
 })
 
+// Per-account brute-force protection: the per-IP limit above does not stop an attacker
+// who rotates IPs against one email, so failed logins also count against the account.
+const loginAccountLimiter = make('login-account', {
+  windowMs: 15 * 60 * 1000,
+  limit: 10,
+  skipSuccessfulRequests: true,
+  keyGenerator: (req) => `acct:${req.valid?.body?.email ?? 'unknown'}`,
+  message: { message: 'Too many attempts, please try again after 15 minutes' },
+})
+
 // General API traffic (dashboard loads fire several calls per page view).
 const apiLimiter = make('api', {
   windowMs: 15 * 60 * 1000,
@@ -28,4 +38,9 @@ const uploadLimiter = make('upload', {
   message: { message: 'Too many upload attempts, please try again later' },
 })
 
-module.exports = { authLimiter, apiLimiter, uploadLimiter }
+module.exports = {
+  authLimiter,
+  loginAccountLimiter,
+  apiLimiter,
+  uploadLimiter,
+}

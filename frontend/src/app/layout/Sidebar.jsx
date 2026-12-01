@@ -54,7 +54,7 @@ const Sidebar = () => {
       </nav>
 
       <p className="mt-auto px-3 text-xs text-muted-foreground">
-        Tip: type “coffee 120” in Add transaction.
+        Shortcuts: N add · / search · G then D, E, I or R to go to a page.
       </p>
     </aside>
   )

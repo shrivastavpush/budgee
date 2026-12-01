@@ -1,6 +1,12 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import {
+  lazy,
+  Suspense,
+  useCallback,
+  useEffect,
+  useMemo,
+  useState,
+} from 'react'
 import { LockContext } from './LockContext'
-import LockScreen from './LockScreen'
 import {
   clearLock,
   markActive,
@@ -8,6 +14,13 @@ import {
   readConfig,
   shouldStartLocked,
 } from './lockStore'
+
+const LockScreen = lazy(() => import('./LockScreen'))
+
+// Opaque stand-in while the lock screen code loads, so nothing behind it flashes.
+const LockCover = () => (
+  <div className="fixed inset-0 z-[200] bg-background" aria-hidden="true" />
+)
 
 // Locks the app when it opens, and again when it returns from the background after
 // the chosen time. While it is in the background an opaque cover hides the screen,
@@ -74,7 +87,11 @@ export const LockProvider = ({ children }) => {
     <LockContext.Provider value={value}>
       {/* inert: nothing behind the lock can be focused or read by assistive tech */}
       <div inert={showLock || covered || undefined}>{children}</div>
-      {showLock && <LockScreen onUnlock={() => setLocked(false)} />}
+      {showLock && (
+        <Suspense fallback={<LockCover />}>
+          <LockScreen onUnlock={() => setLocked(false)} />
+        </Suspense>
+      )}
       {covered && !showLock && (
         <div className="fixed inset-0 z-[190] flex items-center justify-center bg-background">
           <img

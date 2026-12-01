@@ -208,25 +208,43 @@ export const useTransactions = ({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
+  // Optimistic: the row shows the new values at once and the dialog closes; if the
+  // server refuses, the old values come back and an error says why.
   const edit = async (id, values) => {
     const problem = validate(values)
     if (problem) {
       toast.error(problem)
       return false
     }
-    try {
-      await axiosInstance.patch(paths.update(id), payloadOf(values))
-      invalidateDashboard()
-      toast.success(
-        `${kind[0].toUpperCase()}${kind.slice(1)} updated successfully`
+    const snapshot = items
+    setItems((prev) =>
+      prev.map((t) =>
+        t._id === id
+          ? {
+              ...t,
+              [nameField]: String(values[nameField]).trim(),
+              amount: Number(values.amount),
+              date: values.date,
+            }
+          : t
       )
-      fetchDetails()
-      return true
-    } catch (error) {
-      console.error(`Error while updating ${kind}`, error)
-      toast.error(error.response?.data?.message || `Error updating ${kind}`)
-      return false
-    }
+    )
+    axiosInstance
+      .patch(paths.update(id), payloadOf(values))
+      .then(() => {
+        invalidateDashboard()
+        toast.success(
+          `${kind[0].toUpperCase()}${kind.slice(1)} updated successfully`
+        )
+        fetchDetails()
+        fetchOverview()
+      })
+      .catch((error) => {
+        console.error(`Error while updating ${kind}`, error)
+        setItems(snapshot)
+        toast.error(error.response?.data?.message || `Error updating ${kind}`)
+      })
+    return true
   }
 
   // Delete with Undo: the row disappears now, the request is sent after the Undo

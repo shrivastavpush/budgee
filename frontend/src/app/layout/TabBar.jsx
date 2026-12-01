@@ -93,7 +93,7 @@ const TabBar = () => {
     <nav
       aria-label="Main navigation"
       style={{ viewTransitionName: 'tabbar' }}
-      className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-card/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-md"
+      className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-card pb-[env(safe-area-inset-bottom)]"
       {...swipe}
     >
       <div className="mx-auto grid max-w-lg touch-none grid-cols-5 items-end px-2 pt-1">

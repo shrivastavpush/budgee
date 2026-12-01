@@ -4,6 +4,7 @@ const upload = require('../../middleware/upload')
 
 const {
   authLimiter,
+  loginAccountLimiter,
   apiLimiter,
   uploadLimiter,
 } = require('../../middleware/rateLimiter')
@@ -29,7 +30,13 @@ router.post(
   validate({ body: schemas.register }),
   registerUser
 )
-router.post('/login', authLimiter, validate({ body: schemas.login }), loginUser)
+router.post(
+  '/login',
+  authLimiter,
+  validate({ body: schemas.login }),
+  loginAccountLimiter,
+  loginUser
+)
 
 // Local development only: never registered unless NODE_ENV=development and DEV_AUTH_BYPASS=true.
 if (env.devAuthBypass) {

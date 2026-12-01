@@ -11,7 +11,7 @@ const {
 } = require('../../utils/tokens')
 
 // Used to equalise timing when the email doesn't exist (prevents user enumeration).
-const DUMMY_HASH = bcrypt.hashSync('timing-equaliser', 10)
+const DUMMY_HASH = bcrypt.hashSync('timing-equaliser', User.BCRYPT_ROUNDS)
 
 // Short-lived access token in the body, long-lived refresh token in an httpOnly cookie.
 const issueSession = (res, user, status) => {
@@ -87,15 +87,13 @@ exports.loginUser = async (req, res) => {
 
 exports.getUserInfo = async (req, res) => {
   try {
-    const user = await User.findById(toObjectId(req.user.id))
-      .select('-password')
-      .lean()
+    const user = await User.findById(toObjectId(req.user.id)).lean()
 
     if (!user) {
       return res.status(404).json({ message: 'User not found' })
     }
 
-    res.status(200).json(user)
+    res.status(200).json(toPublicUser(user))
   } catch (error) {
     console.error('GetUser Error:', error)
     res.status(500).json({ message: 'Error fetching user info' })
