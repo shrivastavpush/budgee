@@ -1,7 +1,7 @@
 import { useState } from 'react'
-import { cn } from '@/shared/lib/utils'
 import SegmentedControl from '@/shared/ui/SegmentedControl'
 import Button from '@/shared/ui/Button'
+import SuggestionChips from '@/shared/ui/SuggestionChips'
 import { Input } from '@/shared/ui/primitives/input'
 import { Label } from '@/shared/ui/primitives/label'
 
@@ -85,23 +85,11 @@ const RecurringForm = ({ initial, onSubmit }) => {
           onChange={(e) => set('name', e.target.value)}
         />
         {!editing && (
-          <div className="mt-2 flex flex-wrap gap-1.5">
-            {SUGGESTIONS[v.type].map((s) => (
-              <button
-                key={s}
-                type="button"
-                onClick={() => set('name', s)}
-                className={cn(
-                  'cursor-pointer rounded-full border px-3 py-1 text-xs font-medium transition-colors',
-                  v.name === s
-                    ? 'border-primary bg-accent-soft text-primary'
-                    : 'border-border text-muted-foreground hover:bg-muted hover:text-foreground'
-                )}
-              >
-                {s}
-              </button>
-            ))}
-          </div>
+          <SuggestionChips
+            items={SUGGESTIONS[v.type]}
+            value={v.name}
+            onPick={(s) => set('name', s)}
+          />
         )}
       </div>
 

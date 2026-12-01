@@ -2,6 +2,8 @@ import { useState } from 'react'
 import { cn } from '@/shared/lib/utils'
 import Button from './Button'
 import Chip from './Chip'
+import SuggestionChips from './SuggestionChips'
+import { AMOUNT_TONE } from './tone'
 import { Input } from '@/shared/ui/primitives/input'
 import { Label } from '@/shared/ui/primitives/label'
 
@@ -69,10 +71,7 @@ const TransactionForm = ({ kind, initialData, onSubmit }) => {
     }
   }
 
-  const accent =
-    kind === 'income'
-      ? 'text-[var(--income-color)]'
-      : 'text-[var(--expense-color)]'
+  const accent = AMOUNT_TONE[kind]
 
   return (
     <form onSubmit={handleSubmit} className="space-y-5">
@@ -115,17 +114,11 @@ const TransactionForm = ({ kind, initialData, onSubmit }) => {
           value={values.name}
           onChange={(e) => set('name', e.target.value)}
         />
-        <div className="mt-2 flex flex-wrap gap-1.5">
-          {cfg.suggestions.map((s) => (
-            <Chip
-              key={s}
-              active={values.name === s}
-              onClick={() => set('name', s)}
-            >
-              {s}
-            </Chip>
-          ))}
-        </div>
+        <SuggestionChips
+          items={cfg.suggestions}
+          value={values.name}
+          onPick={(s) => set('name', s)}
+        />
       </div>
 
       <div>

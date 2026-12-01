@@ -108,7 +108,7 @@ Budgee is a comprehensive personal finance management application designed to he
 
 ### Prerequisites
 
-- Node.js 22.12 or higher (`nvm use` reads `.nvmrc`)
+- Node.js 24 or higher (26 LTS recommended) (`nvm use` reads `.nvmrc`)
 - npm 10 or higher
 - MongoDB 6 or higher, **only** if you run the real backend (see mock mode below)
 

@@ -11,6 +11,7 @@ import {
 import { haptic } from '@/shared/utils/haptics'
 import { monthOf, monthRange } from '@/shared/utils/dateRange'
 import { AmountModal, RangeModal } from './FilterModals'
+import IconButton from './IconButton'
 import { prepareOverviewData } from '@/shared/utils/helper'
 import Money from './Money'
 import { Button } from '@/shared/ui/primitives/button'
@@ -56,33 +57,27 @@ const MonthStepper = ({ filters, onChange }) => {
       onChange({ from: '', to: '' }) // past this month: back to rolling
     else onChange(monthRange(next.getFullYear(), next.getMonth()))
   }
-  const btn =
-    'flex size-9 cursor-pointer items-center justify-center rounded-full text-muted-foreground outline-none hover:bg-muted hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/40 disabled:cursor-not-allowed disabled:opacity-40 pointer-coarse:size-11'
   return (
     <div className="flex items-center rounded-full border border-border bg-card">
-      <button
-        type="button"
-        aria-label={month ? 'Previous month' : 'Show by month'}
+      <IconButton
+        size="round"
+        icon={LuChevronLeft}
+        label={month ? 'Previous month' : 'Show by month'}
         onClick={() => step(-1)}
-        className={btn}
-      >
-        <LuChevronLeft aria-hidden="true" />
-      </button>
+      />
       <span
         aria-live="polite"
         className="min-w-24 px-1 text-center text-sm font-medium"
       >
         {month ? monthLabel(month) : custom ? 'Custom range' : 'Last 30 days'}
       </span>
-      <button
-        type="button"
-        aria-label="Next month"
+      <IconButton
+        size="round"
+        icon={LuChevronRight}
+        label="Next month"
         disabled={!month}
         onClick={() => step(1)}
-        className={btn}
-      >
-        <LuChevronRight aria-hidden="true" />
-      </button>
+      />
     </div>
   )
 }

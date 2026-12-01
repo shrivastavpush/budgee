@@ -1,3 +1,5 @@
+import { formatINRWhole } from '../../shared/utils/helper.js'
+
 // Plain-language readouts built from numbers the dashboard already has.
 
 export const daysInMonth = (now) =>
@@ -20,8 +22,6 @@ export const safeToSpend = (budgets, now = new Date()) => {
   }
 }
 
-const rupees = (n) => `₹${Math.round(n).toLocaleString('en-IN')}`
-
 // Returns up to `max` insights, most important first.
 // { id, tone: 'bad' | 'warn' | 'good' | 'info', emoji, text }
 export const buildInsights = (
@@ -39,7 +39,7 @@ export const buildInsights = (
         tone: 'bad',
         rank: 0,
         emoji: '🚨',
-        text: `${b.category} is over budget by ${rupees(b.spent - b.limit)}.`,
+        text: `${b.category} is over budget by ${formatINRWhole(b.spent - b.limit)}.`,
       })
     else if (ratio >= 0.8)
       out.push({
@@ -66,8 +66,8 @@ export const buildInsights = (
         emoji: diff >= 0 ? '🎯' : '📈',
         text:
           diff >= 0
-            ? `At this pace you'll finish ${rupees(diff)} under your budgets.`
-            : `At this pace you'll overshoot your budgets by ${rupees(-diff)}.`,
+            ? `At this pace you'll finish ${formatINRWhole(diff)} under your budgets.`
+            : `At this pace you'll overshoot your budgets by ${formatINRWhole(-diff)}.`,
       })
   }
 

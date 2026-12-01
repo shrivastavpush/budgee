@@ -1,120 +1,704 @@
 // Picks an emoji from what a transaction is called (its category or source), so
 // nobody has to choose an icon. Pure text matching: no library, no network.
 //
-// Each rule is [emoji, regex source]. Patterns match whole words (an optional
-// plural "s"/"es" is allowed), so "car" matches "Cars" but not "Carpenter".
-// Order matters: the first rule that matches wins, so specific phrases come
-// before general ones ("rent received" before "rent").
+// How a name is read:
+//   1. Exact: whole words (an optional plural "s"/"es" is allowed), so "car" matches
+//      "Cars" but not "Carpenter". Rules are tried in order and the first match wins,
+//      so specific phrases come before general words ("rent received" before "rent").
+//   2. Typos: if nothing matched, long words are compared to the vocabulary and one
+//      slip is forgiven ("groceris", "electrcity", "restraunt").
+//   3. Otherwise null, and the caller falls back to a letter tile.
+//
+// To teach it a new word: add it to the right `rule(...)` line below (lowercase).
+
+const rule = (emoji, ...keywords) => ({ emoji, keywords })
 
 const RULES = [
-  // Income first: phrases that would otherwise hit an expense word.
-  ['🏘️', 'rent received|rental income|tenant'],
-  ['💼', 'salary|salaries|paycheck|paycheque|payroll|wages?|stipend'],
-  ['💻', 'freelance|freelancing|consulting|contract work|side hustle|gig'],
-  ['🎉', 'bonus|incentive|commission|reward'],
-  [
+  // ---- Income: phrases that would otherwise hit an expense word come first
+  rule('🏘️', 'rent received', 'rental income', 'rent income', 'tenant'),
+  rule(
+    '💼',
+    'salary',
+    'salaries',
+    'paycheck',
+    'paycheque',
+    'payroll',
+    'wage',
+    'stipend',
+    'pay slip',
+    'ctc'
+  ),
+  rule(
+    '💻',
+    'freelance',
+    'freelancing',
+    'consulting',
+    'contract work',
+    'side hustle',
+    'gig',
+    'upwork',
+    'fiverr',
+    'client payment',
+    'project payment'
+  ),
+  rule('🎉', 'bonus', 'incentive', 'commission', 'reward', 'award'),
+  rule('🪙', 'gold', 'silver', 'sovereign gold bond', 'sgb', 'digital gold'),
+  rule(
     '📈',
-    'invest(?:ment)?|stocks?|shares?|mutual funds?|sip|equity|crypto|bitcoin|trading|demat|ppf|nps',
-  ],
-  ['🏦', 'interest|fd|fixed deposit|recurring deposit|savings?'],
-  ['💰', 'dividends?|profit|investment returns?'],
-  ['↩️', 'refunds?|cashback|reimburse(?:ment)?|chargeback'],
+    'investment',
+    'invest',
+    'stock',
+    'share',
+    'mutual fund',
+    'sip',
+    'equity',
+    'crypto',
+    'bitcoin',
+    'ethereum',
+    'trading',
+    'demat',
+    'ppf',
+    'nps',
+    'etf',
+    'bond',
+    'zerodha',
+    'groww'
+  ),
+  rule(
+    '🏦',
+    'interest',
+    'fd',
+    'fixed deposit',
+    'recurring deposit',
+    'saving',
+    'savings'
+  ),
+  rule(
+    '💰',
+    'dividend',
+    'profit',
+    'investment return',
+    'capital gain',
+    'earnings'
+  ),
+  rule(
+    '↩️',
+    'refund',
+    'cashback',
+    'reimburse',
+    'reimbursement',
+    'chargeback',
+    'money back'
+  ),
+  rule('🤝', 'udhaar', 'udhar', 'borrowed', 'lent', 'paid back', 'loan repaid'),
+  rule('💵', 'pocket money', 'allowance', 'cash received', 'cash deposit'),
 
-  // Housing & bills
-  [
+  // ---- Housing & bills
+  rule('💍', 'jewellery', 'jewelry', 'ornament', 'diamond', 'necklace'),
+  rule(
     '🏠',
-    'rent|rental|kiraya|housing|house|mortgage|maintenance|society|flat|apartment',
-  ],
-  ['💡', 'electric(?:ity)?|bijli|power|utilit(?:y|ies)|energy'],
-  ['💧', 'water'],
-  ['📶', 'internet|wi-?fi|broadband|fibre|fiber'],
-  ['📱', 'phone|mobile|recharge|prepaid|postpaid|data pack|telecom'],
-  ['🔥', 'gas|lpg|cylinder|png'],
+    'rent',
+    'rental',
+    'kiraya',
+    'housing',
+    'house',
+    'mortgage',
+    'maintenance',
+    'society',
+    'flat',
+    'apartment',
+    'pg'
+  ),
+  rule(
+    '💡',
+    'electricity',
+    'electric',
+    'bijli',
+    'power',
+    'utility',
+    'utilities',
+    'energy',
+    'light bill',
+    'eb bill'
+  ),
+  rule('💧', 'water', 'paani'),
+  rule(
+    '📶',
+    'internet',
+    'wifi',
+    'wi-fi',
+    'broadband',
+    'fibre',
+    'fiber',
+    'router',
+    'jiofiber'
+  ),
+  rule('📡', 'dth', 'tata play', 'dish tv', 'cable', 'set top box'),
+  rule(
+    '📱',
+    'phone',
+    'mobile',
+    'recharge',
+    'prepaid',
+    'postpaid',
+    'data pack',
+    'telecom',
+    'jio',
+    'airtel',
+    'bsnl',
+    'sim'
+  ),
+  rule('🔥', 'gas', 'lpg', 'cylinder', 'png', 'indane'),
 
-  [
+  // ---- Education, taxes, loans, insurance
+  rule(
     '🎓',
-    'education|school|college|tuition|course|courses|class(?:es)?|exam|university|coaching|learning|udemy',
-  ],
-  ['🧾', 'bills?|taxes|tax|gst|itr|challan|fees?'],
-  ['🏦', 'emi|loans?|credit card|repayment'],
-  ['🛡️', 'insurance|premium|lic|policy'],
+    'education',
+    'school',
+    'college',
+    'tuition',
+    'course',
+    'class',
+    'exam',
+    'university',
+    'coaching',
+    'learning',
+    'udemy',
+    'coursera',
+    'byju',
+    'unacademy',
+    'kindergarten'
+  ),
+  rule('⚖️', 'lawyer', 'legal', 'court', 'advocate'),
+  rule(
+    '🏦',
+    'emi',
+    'loan',
+    'credit card',
+    'repayment',
+    'home loan',
+    'car loan',
+    'debt'
+  ),
+  rule(
+    '🧾',
+    'bill',
+    'tax',
+    'gst',
+    'itr',
+    'challan',
+    'fee',
+    'fine',
+    'penalty',
+    'stamp duty'
+  ),
+  rule('🛡️', 'insurance', 'premium', 'lic', 'policy', 'mediclaim', 'term plan'),
 
-  // Food & drink
-  [
-    '🛒',
-    'grocer(?:y|ies)|kirana|supermarket|bigbasket|blinkit|zepto|instamart|vegetables?|sabzi|fruits?|milk|doodh',
-  ],
-  ['☕', 'coffee|cafe|café|chai|tea|starbucks'],
-  ['🍕', 'pizza|burger|fast food|snacks?'],
-  [
-    '🍽️',
-    'food|dining|restaurants?|lunch|dinner|breakfast|meals?|swiggy|zomato|takeaway|takeout|eating out|canteen',
-  ],
-  ['🍺', 'bar|beer|wine|alcohol|drinks?|pub'],
-
-  // Getting around
-  ['⛽', 'fuel|petrol|diesel|cng|gasoline'],
-  ['🚕', 'uber|ola|rapido|taxi|cab|auto rickshaw|rickshaw'],
-  ['✈️', 'flights?|airfare|airline|air ticket'],
-  ['🏨', 'hotels?|stay|airbnb|resort|hostel|lodging'],
-  ['🚆', 'train|railway|irctc|metro|bus|commute|transport|transit|toll|fastag'],
-  ['🚗', 'cars?|vehicle|parking|car repair|bike|scooter'],
-  ['🧳', 'travel|trips?|vacation|holiday|tour|tourism'],
-
-  // Shopping & lifestyle
-  [
-    '👕',
-    'clothes|clothing|clothe|apparel|fashion|shoes?|footwear|myntra|garments?',
-  ],
-  ['🛍️', 'shopping|amazon|flipkart|mall|retail|purchase|ecommerce|e-commerce'],
-  ['📦', 'furniture|appliances?|electronics?|gadgets?|household|home goods'],
-  ['💄', 'beauty|salon|spa|cosmetics?|grooming|haircut|skincare'],
-  ['🏋️', 'gym|fitness|workout|yoga|sports?|cult'],
-  [
-    '🎬',
-    'movies?|cinema|film|theatre|theater|entertainment|bookmyshow|concert|show',
-  ],
-  ['🎮', 'games?|gaming|playstation|xbox|steam'],
-  [
-    '📺',
-    'netflix|prime video|hotstar|disney|spotify|youtube|streaming|subscriptions?|ott|membership',
-  ],
-  ['🎵', 'music|concerts?'],
-  ['📚', 'books?|kindle|library|stationery'],
-  [
+  // Occasions beat what is bought for them ("birthday cake", "mom's birthday").
+  rule(
     '🎁',
-    'gifts?|presents?|donation|charity|wedding|festival|diwali|birthday|celebration',
-  ],
-  ['🐾', 'pets?|dog|cat|vet|veterinary'],
-  ['🧸', 'kids?|child(?:ren)?|baby|toys?|daycare|nursery'],
+    'gift',
+    'present',
+    'wedding',
+    'birthday',
+    'celebration',
+    'anniversary',
+    'party',
+    'shagun',
+    'eidi',
+    'rakhi',
+    'christmas'
+  ),
 
-  // Health & learning
-  [
+  // ---- Food & drink
+  rule(
+    '🛒',
+    'grocery',
+    'groceries',
+    'kirana',
+    'supermarket',
+    'bigbasket',
+    'blinkit',
+    'zepto',
+    'instamart',
+    'dmart',
+    'jiomart',
+    'vegetable',
+    'sabzi',
+    'fruit',
+    'milk',
+    'doodh',
+    'eggs',
+    'bread',
+    'atta'
+  ),
+  rule(
+    '☕',
+    'coffee',
+    'cafe',
+    'café',
+    'chai',
+    'tea',
+    'starbucks',
+    'ccd',
+    'chaayos',
+    'latte',
+    'cappuccino'
+  ),
+  rule(
+    '🍕',
+    'pizza',
+    'burger',
+    'fast food',
+    'snack',
+    'fries',
+    'sandwich',
+    'momos',
+    'dominos',
+    'kfc',
+    'mcdonald',
+    'subway'
+  ),
+  rule('🍜', 'noodles', 'ramen', 'maggi', 'chinese', 'pasta'),
+  rule(
+    '🍛',
+    'biryani',
+    'thali',
+    'curry',
+    'dosa',
+    'idli',
+    'paratha',
+    'roti',
+    'north indian',
+    'south indian'
+  ),
+  rule(
+    '🍰',
+    'dessert',
+    'cake',
+    'ice cream',
+    'icecream',
+    'sweets',
+    'mithai',
+    'bakery',
+    'chocolate'
+  ),
+  rule('🥤', 'juice', 'soda', 'cold drink', 'smoothie', 'shake', 'lassi'),
+  rule(
+    '🍽️',
+    'food',
+    'dining',
+    'restaurant',
+    'lunch',
+    'dinner',
+    'breakfast',
+    'meal',
+    'swiggy',
+    'zomato',
+    'takeaway',
+    'takeout',
+    'eating out',
+    'canteen',
+    'tiffin',
+    'khana',
+    'nashta',
+    'mess',
+    'dhaba',
+    'eatsure'
+  ),
+  rule(
+    '🍺',
+    'bar',
+    'beer',
+    'wine',
+    'alcohol',
+    'drink',
+    'pub',
+    'whisky',
+    'vodka',
+    'liquor',
+    'cocktail'
+  ),
+  rule('🚬', 'cigarette', 'smoking', 'tobacco', 'smoke'),
+
+  // ---- Getting around
+  rule('⛽', 'fuel', 'petrol', 'diesel', 'cng', 'gasoline'),
+  rule(
+    '🚕',
+    'uber',
+    'ola',
+    'rapido',
+    'taxi',
+    'cab',
+    'auto rickshaw',
+    'rickshaw',
+    'indrive',
+    'bike taxi'
+  ),
+  rule(
+    '✈️',
+    'flight',
+    'airfare',
+    'airline',
+    'air ticket',
+    'indigo',
+    'vistara',
+    'air india',
+    'spicejet'
+  ),
+  rule(
+    '🏨',
+    'hotel',
+    'stay',
+    'airbnb',
+    'resort',
+    'hostel',
+    'lodging',
+    'oyo',
+    'homestay'
+  ),
+  rule(
+    '🚆',
+    'train',
+    'railway',
+    'irctc',
+    'metro',
+    'bus',
+    'commute',
+    'transport',
+    'transit',
+    'toll',
+    'fastag',
+    'redbus'
+  ),
+  rule('🏍️', 'bike', 'motorcycle', 'scooter', 'two wheeler', 'helmet'),
+  rule('🚗', 'car', 'vehicle', 'parking', 'car repair', 'car wash', 'driver'),
+  rule(
+    '🧳',
+    'travel',
+    'trip',
+    'vacation',
+    'holiday',
+    'tour',
+    'tourism',
+    'visa',
+    'passport',
+    'luggage',
+    'trek'
+  ),
+
+  // ---- Family, pets, kids
+  rule('🐾', 'pet', 'dog', 'cat', 'vet', 'veterinary', 'pet grooming'),
+  rule(
+    '🧸',
+    'kid',
+    'child',
+    'children',
+    'baby',
+    'toy',
+    'daycare',
+    'nursery',
+    'diaper',
+    'creche'
+  ),
+  rule('👪', 'family', 'parents', 'mom', 'dad', 'mummy', 'papa'),
+
+  // ---- Shopping & lifestyle
+  rule('👟', 'sneakers', 'sandals', 'footwear', 'shoe'),
+  rule(
+    '👕',
+    'clothes',
+    'clothing',
+    'clothe',
+    'apparel',
+    'fashion',
+    'myntra',
+    'garment',
+    'shirt',
+    'jeans',
+    'saree',
+    'kurta',
+    'dress',
+    'tailor',
+    'ajio',
+    'zara'
+  ),
+  rule('👓', 'glasses', 'spectacles', 'lenses', 'optical'),
+  rule(
+    '💄',
+    'beauty',
+    'salon',
+    'spa',
+    'cosmetics',
+    'grooming',
+    'haircut',
+    'skincare',
+    'makeup',
+    'barber',
+    'parlour',
+    'facial',
+    'nykaa'
+  ),
+  rule(
+    '🛍️',
+    'shopping',
+    'amazon',
+    'flipkart',
+    'mall',
+    'retail',
+    'purchase',
+    'ecommerce',
+    'e-commerce',
+    'meesho'
+  ),
+  rule('🎧', 'headphones', 'earbuds', 'speaker', 'earphones'),
+  rule('🖥️', 'laptop', 'computer', 'macbook', 'keyboard', 'monitor'),
+  rule(
+    '📦',
+    'furniture',
+    'appliance',
+    'electronics',
+    'gadget',
+    'household',
+    'home goods',
+    'courier',
+    'parcel'
+  ),
+  rule(
+    '🏋️',
+    'gym',
+    'fitness',
+    'workout',
+    'yoga',
+    'sports',
+    'cult',
+    'cultfit',
+    'protein',
+    'supplement',
+    'swimming',
+    'trainer'
+  ),
+  rule('⚽', 'football', 'cricket', 'badminton', 'tennis', 'turf'),
+  rule(
+    '🎬',
+    'movie',
+    'cinema',
+    'film',
+    'theatre',
+    'theater',
+    'entertainment',
+    'bookmyshow',
+    'concert',
+    'show',
+    'pvr',
+    'inox',
+    'multiplex',
+    'popcorn'
+  ),
+  rule(
+    '🎮',
+    'game',
+    'gaming',
+    'playstation',
+    'xbox',
+    'steam',
+    'nintendo',
+    'bgmi',
+    'valorant'
+  ),
+  rule(
+    '🎵',
+    'music',
+    'spotify',
+    'gaana',
+    'jiosaavn',
+    'youtube music',
+    'apple music'
+  ),
+  rule(
+    '📺',
+    'netflix',
+    'prime video',
+    'prime',
+    'hotstar',
+    'disney',
+    'youtube',
+    'streaming',
+    'subscription',
+    'ott',
+    'membership',
+    'sonyliv',
+    'zee5',
+    'jiocinema'
+  ),
+  rule(
+    '☁️',
+    'hosting',
+    'domain',
+    'aws',
+    'azure',
+    'cloud',
+    'github',
+    'vercel',
+    'icloud',
+    'google one',
+    'app store',
+    'play store',
+    'software'
+  ),
+  rule(
+    '📚',
+    'book',
+    'kindle',
+    'library',
+    'stationery',
+    'magazine',
+    'newspaper'
+  ),
+  rule('🪔', 'diwali', 'puja', 'pooja', 'aarti', 'temple', 'festival'),
+  rule('🙏', 'donation', 'charity', 'ngo', 'zakat', 'tithe'),
+
+  // ---- Health
+  rule(
     '🩺',
-    'health|medical|medicines?|pharmacy|chemist|doctor|hospital|clinic|dental|dentist|checkup|therapy|lab test',
-  ],
+    'health',
+    'medical',
+    'medicine',
+    'pharmacy',
+    'chemist',
+    'doctor',
+    'hospital',
+    'clinic',
+    'dental',
+    'dentist',
+    'checkup',
+    'therapy',
+    'lab test',
+    'apollo',
+    'pharmeasy',
+    'netmeds',
+    'dawai',
+    'dawa',
+    'consultation',
+    'surgery'
+  ),
 
-  // Work & misc
-  ['💼', 'office|business|work|salary advance'],
-  ['🔧', 'tools?|hardware|plumber|electrician|handyman|renovation'],
-  ['🧺', 'laundry|cleaning|maid|housekeeping|domestic help'],
-  ['🌱', 'garden|plants?'],
+  // ---- Work, home services, misc
+  rule('💼', 'office', 'business', 'work', 'salary advance', 'coworking'),
+  rule(
+    '🔧',
+    'tool',
+    'hardware',
+    'plumber',
+    'electrician',
+    'handyman',
+    'renovation',
+    'repair',
+    'mechanic',
+    'servicing'
+  ),
+  rule('🧺', 'laundry', 'dhobi', 'dry clean', 'ironing'),
+  rule('🧹', 'cleaning', 'maid', 'housekeeping', 'domestic help', 'bai'),
+  rule('🌱', 'garden', 'plant'),
+  rule(
+    '💸',
+    'transfer',
+    'upi',
+    'sent money',
+    'send money',
+    'phonepe',
+    'gpay',
+    'google pay',
+    'paytm',
+    'neft',
+    'imps',
+    'rtgs',
+    'remittance'
+  ),
+  rule('🏧', 'atm', 'cash withdrawal', 'withdrawal', 'cash'),
+  rule('📌', 'misc', 'miscellaneous', 'other', 'others', 'general'),
 ]
 
-// Compile once. `u` keeps accented letters ("café") working with \b via the lookarounds.
-const COMPILED = RULES.map(([emoji, source]) => [
+// ---- Exact matching ---------------------------------------------------------
+
+const escape = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+
+// "wi-fi" matches "wifi" and "wi fi"; spaces match any run of spaces or hyphens.
+const pattern = (keyword) =>
+  keyword
+    .split('-')
+    .map((part) => escape(part).replace(/\s+/g, '[\\s-]+'))
+    .join('[\\s-]?')
+
+// `u` keeps accented letters ("café") working with the word-edge lookarounds.
+const COMPILED = RULES.map(({ emoji, keywords }) => [
   emoji,
   new RegExp(
-    `(?<![\\p{L}\\p{N}])(?:${source})(?:es|s)?(?![\\p{L}\\p{N}])`,
+    `(?<![\\p{L}\\p{N}])(?:${keywords.map(pattern).join('|')})(?:es|s)?(?![\\p{L}\\p{N}])`,
     'iu'
   ),
 ])
 
-export const emojiFor = (name) => {
-  const text = String(name ?? '').trim()
-  if (!text) return null
+// ---- Typo tolerance ---------------------------------------------------------
+
+// Edit distance with swaps counting as one slip ("recieve" -> "receive").
+const distance = (a, b, limit) => {
+  if (Math.abs(a.length - b.length) > limit) return limit + 1
+  const rows = [Array.from({ length: b.length + 1 }, (_, j) => j)]
+  for (let i = 1; i <= a.length; i++) {
+    rows[i] = [i]
+    for (let j = 1; j <= b.length; j++) {
+      const cost = a[i - 1] === b[j - 1] ? 0 : 1
+      rows[i][j] = Math.min(
+        rows[i - 1][j] + 1,
+        rows[i][j - 1] + 1,
+        rows[i - 1][j - 1] + cost
+      )
+      if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1])
+        rows[i][j] = Math.min(rows[i][j], rows[i - 2][j - 2] + 1)
+    }
+  }
+  return rows[a.length][b.length]
+}
+
+// One-word keywords of 6+ letters are the typo vocabulary (short words would
+// collide: "salad" must never become "salary").
+const WORDS = RULES.flatMap(({ emoji, keywords }, order) =>
+  keywords
+    .filter((k) => /^\p{L}{6,}$/u.test(k))
+    .map((word) => ({ word, emoji, order }))
+)
+
+const fuzzy = (text) => {
+  let best = null
+  for (const token of text.toLowerCase().match(/\p{L}{6,}/gu) ?? []) {
+    const limit = token.length >= 9 ? 2 : 1
+    for (const entry of WORDS) {
+      const d = distance(token, entry.word, limit)
+      if (d > limit) continue
+      if (!best || d < best.d || (d === best.d && entry.order < best.order))
+        best = { d, order: entry.order, emoji: entry.emoji }
+    }
+  }
+  return best?.emoji ?? null
+}
+
+// Names repeat constantly (every row of "Groceries"), so remember the answers.
+const cache = new Map()
+
+const lookup = (text) => {
   for (const [emoji, re] of COMPILED) {
     if (re.test(text)) return emoji
   }
-  return null
+  return fuzzy(text)
+}
+
+export const emojiFor = (name) => {
+  const text = String(name ?? '').trim()
+  if (!text) return null
+  if (!cache.has(text)) {
+    if (cache.size > 500) cache.clear()
+    cache.set(text, lookup(text))
+  }
+  return cache.get(text)
 }

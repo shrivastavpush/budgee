@@ -3,7 +3,7 @@
   "private": true,
   "description": "Budgee monorepo: convenience scripts that delegate to frontend/ and backend/.",
   "engines": {
-    "node": ">=22.12.0"
+    "node": ">=24.0.0"
   },
   "scripts": {
     "dev": "npm --prefix frontend run dev",

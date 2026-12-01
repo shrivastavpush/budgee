@@ -2,12 +2,12 @@ import { useEffect } from 'react'
 import { toast } from 'sonner'
 import axiosInstance from '@/shared/utils/axiosInstance'
 import { API_PATHS } from '@/shared/utils/apiPaths'
+import { formatINRWhole } from '@/shared/utils/helper'
 import { haptic } from '@/shared/utils/haptics'
 import { onTx } from '@/shared/utils/txEvents'
 import { evaluateAlerts } from './alerts'
 
 const KEY = 'budgee-budget-alerts'
-const rupees = (n) => `₹${Math.round(n).toLocaleString('en-IN')}`
 
 const read = () => {
   try {
@@ -46,12 +46,12 @@ const check = async () => {
     } else if (over.length) {
       const a = over[0]
       toast.error(`${a.category} budget exceeded`, {
-        description: `${rupees(a.spent - a.limit)} over your ${rupees(a.limit)} limit.`,
+        description: `${formatINRWhole(a.spent - a.limit)} over your ${formatINRWhole(a.limit)} limit.`,
       })
     } else {
       const a = alerts[0]
       toast.warning(`${a.category} is at 80% of its budget`, {
-        description: `${rupees(a.limit - a.spent)} left this month.`,
+        description: `${formatINRWhole(a.limit - a.spent)} left this month.`,
       })
     }
   } catch {

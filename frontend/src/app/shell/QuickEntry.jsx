@@ -2,12 +2,11 @@ import { useMemo, useState } from 'react'
 import { LuSparkles } from '@/shared/utils/icons'
 import { cn } from '@/shared/lib/utils'
 import { haptic } from '@/shared/utils/haptics'
+import { formatINR } from '@/shared/utils/helper'
 import { parseQuickEntry } from '@/shared/utils/quickEntry'
 import { emojiFor } from '@/shared/utils/emoji'
 import { Input } from '@/shared/ui/primitives/input'
-
-const rupees = (n) =>
-  `₹${n.toLocaleString('en-IN', { maximumFractionDigits: 2 })}`
+import { Button } from '@/shared/ui/primitives/button'
 
 const FIELD = { income: 'source', expense: 'category' }
 
@@ -69,7 +68,7 @@ const QuickEntry = ({ onAdd }) => {
                 {emojiFor(parsed.name) ?? '•'} {parsed.name}
               </span>
               <span className={cn(chip, 'font-semibold text-foreground')}>
-                {rupees(parsed.amount)}
+                {formatINR(parsed.amount)}
               </span>
               <span className={cn(chip, 'text-muted-foreground')}>
                 {parsed.dateLabel}
@@ -91,12 +90,9 @@ const QuickEntry = ({ onAdd }) => {
               >
                 {type === 'income' ? 'Income' : 'Expense'}
               </button>
-              <button
-                type="submit"
-                className="ml-auto cursor-pointer rounded-full bg-primary px-3.5 py-1.5 text-xs font-semibold text-primary-foreground"
-              >
+              <Button type="submit" size="sm" className="ml-auto">
                 Add
-              </button>
+              </Button>
             </>
           ) : (
             <span className="text-xs text-muted-foreground">

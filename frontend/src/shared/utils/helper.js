@@ -43,6 +43,10 @@ export const formatINR = (amount) => {
   return inrFormatter.format(value)
 }
 
+// Whole rupees for sentences ("₹1,200 left"): no decimals.
+export const formatINRWhole = (amount) =>
+  `₹${Math.round(Number(amount) || 0).toLocaleString('en-IN')}`
+
 // Compact axis labels in the Indian system: 1.5K, 2.3L (lakh), 1.2Cr (crore).
 export const formatINRCompact = (amount) => {
   const value = Number(amount)

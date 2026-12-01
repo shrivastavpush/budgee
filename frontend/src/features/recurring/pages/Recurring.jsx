@@ -16,6 +16,8 @@ import DeleteAlert from '@/shared/ui/DeleteAlert'
 import EmptyState from '@/shared/ui/EmptyState'
 import ItemIcon from '@/shared/ui/ItemIcon'
 import SwipeRow from '@/shared/ui/SwipeRow'
+import IconButton from '@/shared/ui/IconButton'
+import Amount from '@/shared/ui/Amount'
 import { useDevice } from '@/app/device/DeviceContext'
 import PageHeader from '@/shared/ui/PageHeader'
 import StatCard from '@/shared/ui/StatCard'
@@ -52,8 +54,6 @@ const PER_MONTH = {
 const Row = ({ item, onToggle, onEdit, onDelete }) => {
   const { isTouch } = useDevice()
   const isIncome = item.type === 'income'
-  const act =
-    'rounded-control p-2 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground'
   return (
     <SwipeRow
       swipeRight={{
@@ -112,49 +112,26 @@ const Row = ({ item, onToggle, onEdit, onDelete }) => {
         {/* Desktop only: touch screens use tap and swipe instead. */}
         {!isTouch && (
           <div className="flex items-center gap-1 [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-focus-within:opacity-100 [@media(hover:hover)]:group-hover:opacity-100">
-            <button
-              type="button"
-              className={act}
-              aria-label={`${item.active ? 'Pause' : 'Resume'} ${item.name}`}
+            <IconButton
+              icon={item.active ? LuPause : LuPlay}
+              label={`${item.active ? 'Pause' : 'Resume'} ${item.name}`}
               onClick={() => onToggle(item)}
-            >
-              {item.active ? <LuPause size={17} /> : <LuPlay size={17} />}
-            </button>
-            <button
-              type="button"
-              className={act}
-              aria-label={`Edit ${item.name}`}
+            />
+            <IconButton
+              icon={TbEdit}
+              label={`Edit ${item.name}`}
               onClick={() => onEdit(item)}
-            >
-              <TbEdit size={17} />
-            </button>
-            <button
-              type="button"
-              className={cn(
-                act,
-                'hover:bg-[var(--expense-soft)] hover:text-[var(--expense-color)]'
-              )}
-              aria-label={`Delete ${item.name}`}
+            />
+            <IconButton
+              icon={LuTrash2}
+              tone="danger"
+              label={`Delete ${item.name}`}
               onClick={() => onDelete(item)}
-            >
-              <LuTrash2 size={17} />
-            </button>
+            />
           </div>
         )}
 
-        <p
-          className={cn(
-            'shrink-0 text-sm font-semibold',
-            !item.active
-              ? 'text-muted-foreground'
-              : isIncome
-                ? 'text-[var(--income-color)]'
-                : 'text-[var(--expense-color)]'
-          )}
-        >
-          {isIncome ? '+' : '−'}
-          <Money value={item.amount} plain />
-        </p>
+        <Amount type={item.type} value={item.amount} muted={!item.active} />
       </div>
     </SwipeRow>
   )

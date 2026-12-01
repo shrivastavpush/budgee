@@ -1,6 +1,6 @@
 import { useState } from 'react'
-import { cn } from '@/shared/lib/utils'
 import Button from '@/shared/ui/Button'
+import SuggestionChips from '@/shared/ui/SuggestionChips'
 import { Input } from '@/shared/ui/primitives/input'
 import { Label } from '@/shared/ui/primitives/label'
 
@@ -36,23 +36,11 @@ const BudgetForm = ({ initial, suggestions = [], onSubmit }) => {
           onChange={(e) => setCategory(e.target.value)}
         />
         {!editing && suggestions.length > 0 && (
-          <div className="mt-2 flex flex-wrap gap-1.5">
-            {suggestions.map((s) => (
-              <button
-                key={s}
-                type="button"
-                onClick={() => setCategory(s)}
-                className={cn(
-                  'cursor-pointer rounded-full border px-3 py-1 text-xs font-medium transition-colors',
-                  category === s
-                    ? 'border-primary bg-accent-soft text-primary'
-                    : 'border-border text-muted-foreground hover:bg-muted hover:text-foreground'
-                )}
-              >
-                {s}
-              </button>
-            ))}
-          </div>
+          <SuggestionChips
+            items={suggestions}
+            value={category}
+            onPick={setCategory}
+          />
         )}
       </div>
 

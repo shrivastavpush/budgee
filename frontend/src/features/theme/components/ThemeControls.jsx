@@ -13,6 +13,7 @@ import {
   DialogHeader,
 } from '@/shared/ui/primitives/dialog'
 import SegmentedControl from '@/shared/ui/SegmentedControl'
+import SwitchRow from '@/shared/ui/SwitchRow'
 import { cn } from '@/shared/lib/utils'
 import { isIconSyncEnabled, setIconSyncEnabled } from '@/shared/pwa/iconPrefs'
 import { syncAppIconLazy } from '@/shared/pwa/syncAppIcon'
@@ -95,38 +96,18 @@ const Appearance = () => {
         })}
       </div>
 
-      <button
-        type="button"
-        role="switch"
-        aria-checked={iconSync}
-        onClick={() => {
-          const next = !iconSync
-          setIconSyncEnabled(next)
-          setIconSync(next)
-          syncAppIconLazy()
-        }}
-        className="mt-5 flex min-h-14 w-full cursor-pointer items-center justify-between gap-4 rounded-control border border-border px-4 text-left outline-none focus-visible:ring-[3px] focus-visible:ring-ring/40"
-      >
-        <span>
-          <span className="block text-sm font-medium">Match the app icon</span>
-          <span className="block text-xs text-muted-foreground">
-            Icon follows your theme and accent when you add the app to your home
-            screen.
-          </span>
-        </span>
-        <span
-          aria-hidden="true"
-          className={cn(
-            'relative h-6 w-11 shrink-0 rounded-full',
-            iconSync ? 'bg-primary' : 'bg-border'
-          )}
-        >
-          <span
-            className="absolute top-0.5 left-0.5 size-5 rounded-full bg-white shadow-card transition-transform duration-200"
-            style={{ transform: iconSync ? 'translateX(20px)' : undefined }}
-          />
-        </span>
-      </button>
+      <div className="mt-5">
+        <SwitchRow
+          title="Match the app icon"
+          description="Icon follows your theme and accent when you add the app to your home screen."
+          checked={iconSync}
+          onCheckedChange={(next) => {
+            setIconSyncEnabled(next)
+            setIconSync(next)
+            syncAppIconLazy()
+          }}
+        />
+      </div>
     </div>
   )
 }

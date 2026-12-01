@@ -14,6 +14,7 @@ import {
   CardTitle,
 } from '@/shared/ui/primitives/card'
 import ItemIcon from '@/shared/ui/ItemIcon'
+import IconButton from '@/shared/ui/IconButton'
 import BudgetForm from './BudgetForm'
 
 const DEFAULT_SUGGESTIONS = ['Food', 'Groceries', 'Rent', 'Travel', 'Bills']
@@ -100,22 +101,19 @@ const BudgetsCard = ({
                     <span className="truncate">{b.category}</span>
                   </p>
                   <div className="flex items-center gap-0.5 [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-focus-within:opacity-100 [@media(hover:hover)]:group-hover:opacity-100">
-                    <button
-                      type="button"
-                      aria-label={`Edit ${b.category} budget`}
+                    <IconButton
+                      size="sm"
+                      icon={TbEdit}
+                      label={`Edit ${b.category} budget`}
                       onClick={() => setDialog({ budget: b })}
-                      className="rounded-control p-1.5 text-muted-foreground hover:bg-muted hover:text-foreground pointer-coarse:p-2.5"
-                    >
-                      <TbEdit size={16} />
-                    </button>
-                    <button
-                      type="button"
-                      aria-label={`Remove ${b.category} budget`}
+                    />
+                    <IconButton
+                      size="sm"
+                      icon={LuTrash2}
+                      tone="danger"
+                      label={`Remove ${b.category} budget`}
                       onClick={() => onRemove(b.id)}
-                      className="rounded-control p-1.5 text-muted-foreground hover:bg-[var(--expense-soft)] hover:text-[var(--expense-color)] pointer-coarse:p-2.5"
-                    >
-                      <LuTrash2 size={16} />
-                    </button>
+                    />
                   </div>
                 </div>
                 <p className="mt-0.5 text-xs text-muted-foreground">

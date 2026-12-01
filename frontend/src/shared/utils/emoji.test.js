@@ -92,3 +92,89 @@ test('unknown, empty and non-string input give null (caller falls back)', () => 
   assert.equal(emojiFor(undefined), null)
   assert.equal(emojiFor({ $ne: 1 }), null)
 })
+
+const more = {
+  // food & drink
+  Biryani: '🍛',
+  'Masala dosa': '🍛',
+  Maggi: '🍜',
+  'Ice cream': '🍰',
+  'Birthday cake': '🎁', // the occasion wins over the cake
+  Lassi: '🥤',
+  Whisky: '🍺',
+  Swiggy: '🍽️',
+  Dmart: '🛒',
+  'Chai and snacks': '☕',
+  // transport
+  Rapido: '🚕',
+  'Auto rickshaw': '🚕',
+  IRCTC: '🚆',
+  FASTag: '🚆',
+  Motorcycle: '🏍️',
+  'Car wash': '🚗',
+  Indigo: '✈️',
+  // home & bills
+  Broadband: '📶',
+  'Tata Play': '📡',
+  'Gas cylinder': '🔥',
+  Plumber: '🔧',
+  Maid: '🧹',
+  Dhobi: '🧺',
+  // money
+  'Gold coin': '🪙',
+  'Fixed deposit': '🏦',
+  'Home loan EMI': '🏦',
+  'Credit card bill': '🏦',
+  PhonePe: '💸',
+  'ATM withdrawal': '🏧',
+  'Cash received': '💵',
+  Udhaar: '🤝',
+  // life
+  Spotify: '🎵',
+  'Prime Video': '📺',
+  Hotstar: '📺',
+  Github: '☁️',
+  Laptop: '🖥️',
+  Headphones: '🎧',
+  Sneakers: '👟',
+  Spectacles: '👓',
+  Diwali: '🪔',
+  Donation: '🙏',
+  Wedding: '🎁',
+  Football: '⚽',
+  Barber: '💄',
+  Pharmeasy: '🩺',
+  Dawai: '🩺',
+  Daycare: '🧸',
+  Misc: '📌',
+}
+
+for (const [name, emoji] of Object.entries(more)) {
+  test(`vocabulary: "${name}" -> ${emoji}`, () =>
+    assert.equal(emojiFor(name), emoji))
+}
+
+test('natural phrases around the keyword still match', () => {
+  assert.equal(emojiFor('Paid for electricity bill'), '💡')
+  assert.equal(emojiFor("McDonald's"), '🍕')
+  assert.equal(emojiFor('uber ride to airport'), '🚕')
+  assert.equal(emojiFor("Mom's birthday"), '🎁')
+  assert.equal(emojiFor('Wi-Fi recharge'), '📶')
+  assert.equal(emojiFor('wi fi'), '📶')
+})
+
+test('one typo is forgiven in longer words', () => {
+  assert.equal(emojiFor('Groceris'), '🛒')
+  assert.equal(emojiFor('Electrcity'), '💡')
+  assert.equal(emojiFor('Resturant'), '🍽️')
+  assert.equal(emojiFor('Pharmcy'), '🩺')
+  assert.equal(emojiFor('Netflx'), '📺')
+})
+
+test('typo matching never turns unrelated or short words into something else', () => {
+  assert.equal(emojiFor('Salad'), null) // not "salary"
+  assert.equal(emojiFor('Dan'), null) // a name, not "donation"
+  assert.equal(emojiFor('Cartoon'), null)
+  assert.equal(emojiFor('Carpenter'), null)
+  assert.equal(emojiFor('Tuesday'), null)
+})
