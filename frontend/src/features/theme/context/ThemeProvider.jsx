@@ -107,11 +107,16 @@ export const ThemeProvider = ({ children }) => {
         Math.max(x, window.innerWidth - x),
         Math.max(y, window.innerHeight - y)
       )
+      // Marks this as the theme reveal so route-transition styles stay out of it.
+      document.documentElement.dataset.vt = 'theme'
       const transition = document.startViewTransition(() => {
         // Apply synchronously so the "after" snapshot is the new theme.
         applyToDom(next, accent, darkStyle)
         setModeState(next)
       })
+      transition.finished.finally(
+        () => delete document.documentElement.dataset.vt
+      )
       transition.ready
         .then(() =>
           document.documentElement.animate(

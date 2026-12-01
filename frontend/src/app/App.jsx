@@ -11,7 +11,7 @@ import { UserContext } from '../features/auth/context/UserContextValue'
 import axiosInstance, { bootstrapSession } from '../shared/utils/axiosInstance'
 import { hasSessionHint, hasToken, setToken } from '../shared/utils/tokenStore'
 import { API_PATHS } from '../shared/utils/apiPaths'
-import { Toaster } from 'react-hot-toast'
+import { Toaster } from '@/shared/ui/primitives/sonner'
 import AppShell from './shell/AppShell'
 import ErrorBoundary from './ErrorBoundary'
 import { ThemeProvider } from '../features/theme/context/ThemeProvider'
@@ -176,14 +176,7 @@ const App = () => {
             </SessionBootstrap>
           </Router>
 
-          <Toaster
-            toastOptions={{
-              className: '',
-              style: {
-                fontSize: '13px',
-              },
-            }}
-          />
+          <Toaster />
         </UserProvider>
       </PrivacyProvider>
     </ThemeProvider>

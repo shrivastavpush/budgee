@@ -828,10 +828,12 @@ input[type='date']::-webkit-calendar-picker-indicator {
     opacity: 0;
   }
 }
-::view-transition-old(root) {
+/* (not during the theme reveal, which has its own animation) */
+:root:not([data-vt='theme'])::view-transition-old(root) {
   animation: vt-out 120ms ease-in both;
 }
-::view-transition-new(root) {
+/* */
+:root:not([data-vt='theme'])::view-transition-new(root) {
   animation: vt-in 240ms var(--ease-out) 60ms both;
 }
 ::view-transition-group(dock),
@@ -843,4 +845,55 @@ input[type='date']::-webkit-calendar-picker-indicator {
 [data-slot='dialog-content'],
 [role='menu'] {
   overscroll-behavior: contain;
+}
+
+/* ---- Toasts (Sonner): inverse of the page theme, tinted by the accent ------ */
+:root {
+  --toast-bg: color-mix(in srgb, var(--accent) 12%, #0f1512);
+  --toast-fg: #f1f5f2;
+  --toast-muted: #aab5ae;
+  --toast-border: color-mix(in srgb, var(--accent) 38%, #0f1512);
+  --toast-accent: color-mix(in oklab, var(--accent) 55%, white);
+  --toast-danger: #ff909a;
+}
+:root[data-theme='dark'] {
+  --toast-bg: color-mix(in srgb, var(--accent) 9%, #ffffff);
+  --toast-fg: #17231d;
+  --toast-muted: #4d5a53;
+  --toast-border: color-mix(in srgb, var(--accent) 30%, #ffffff);
+  --toast-accent: color-mix(in oklab, var(--accent) 60%, black);
+  --toast-danger: #c43d4c;
+}
+.toaster[data-sonner-toaster][data-sonner-theme] {
+  --normal-bg: var(--toast-bg);
+  --normal-text: var(--toast-fg);
+  --normal-border: var(--toast-border);
+  --border-radius: 1rem;
+  font-family: var(--font-family);
+}
+[data-sonner-toast].budgee-toast {
+  font-size: 0.8125rem;
+  font-weight: 500;
+  box-shadow: var(--shadow-pop);
+  padding: 0.75rem 1rem;
+}
+.budgee-toast [data-icon] {
+  color: var(--toast-accent);
+}
+.budgee-toast[data-type='error'] [data-icon] {
+  color: var(--toast-danger);
+}
+.budgee-toast [data-description] {
+  color: var(--toast-muted);
+}
+.budgee-toast [data-button]:not([data-cancel]) {
+  background: var(--toast-accent);
+  color: var(--toast-bg);
+  font-weight: 600;
+  border-radius: 0.6rem;
+}
+.budgee-toast [data-close-button] {
+  background: var(--toast-bg);
+  border-color: var(--toast-border);
+  color: var(--toast-fg);
 }

@@ -1,7 +1,7 @@
 import { useState, useCallback } from 'react'
 import axiosInstance from '../../../shared/utils/axiosInstance'
 import { API_PATHS } from '../../../shared/utils/apiPaths'
-import toast from 'react-hot-toast'
+import { toast } from 'sonner'
 import {
   getDashboardCache,
   isDashboardFresh,

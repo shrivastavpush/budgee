@@ -1,5 +1,5 @@
 import axiosInstance from './axiosInstance'
-import toast from 'react-hot-toast'
+import { toast } from 'sonner'
 
 export const downloadFile = async (url, filename, params) => {
   try {

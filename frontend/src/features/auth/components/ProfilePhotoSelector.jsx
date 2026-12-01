@@ -1,6 +1,6 @@
 import { useRef, useState, useEffect } from 'react'
 import { LuUser, LuUpload, LuTrash } from '../../../shared/utils/icons'
-import { toast } from 'react-hot-toast'
+import { toast } from 'sonner'
 
 const safeImageSrc = (v) =>
   typeof v === 'string' && /^(https?:\/\/|\/)/i.test(v) ? v : null

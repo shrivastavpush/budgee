@@ -1,4 +1,4 @@
-import toast from 'react-hot-toast'
+import { toast } from 'sonner'
 
 // Haptic feedback. Android/Chrome: Vibration API. iOS 18+ (Safari and installed
 // PWAs): toggling a hidden `switch` checkbox fires the system tap. Does nothing on

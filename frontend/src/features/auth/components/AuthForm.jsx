@@ -1,6 +1,6 @@
 import { useContext, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import toast from 'react-hot-toast'
+import { toast } from 'sonner'
 import Input from '@/shared/ui/Input'
 import Button from '@/shared/ui/Button'
 import ProfilePhotoSelector from './ProfilePhotoSelector'

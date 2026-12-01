@@ -1,7 +1,7 @@
 import axios from 'axios'
 import { API_PATHS } from './apiPaths'
 import { BASE_URL } from './apiPaths'
-import toast from 'react-hot-toast'
+import { toast } from 'sonner'
 import { clearToken, getToken, hasSessionHint, setToken } from './tokenStore'
 
 const axiosInstance = axios.create({

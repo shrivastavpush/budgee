@@ -1,5 +1,5 @@
 import { useCallback, useState } from 'react'
-import toast from 'react-hot-toast'
+import { toast } from 'sonner'
 import axiosInstance from '../../../shared/utils/axiosInstance'
 import { API_PATHS } from '../../../shared/utils/apiPaths'
 import { invalidateDashboard } from '../../../shared/utils/dashboardCache'
