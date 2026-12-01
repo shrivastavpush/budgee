@@ -10,7 +10,8 @@
     "lint:fix": "eslint . --fix",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "test": "node --test \"src/**/*.test.js\""
+    "test": "node --test \"src/**/*.test.js\"",
+    "test:integration": "node --test --test-concurrency=1 \"test-integration/**/*.test.js\""
   },
   "keywords": [],
   "author": "",
@@ -42,6 +43,7 @@
     "eslint-config-prettier": "^10.1.8",
     "eslint-plugin-prettier": "^5.5.7",
     "globals": "^17.14.0",
+    "mongodb-memory-server": "^11.4.0",
     "nodemon": "^3.1.14",
     "prettier": "^3.10.1"
   },

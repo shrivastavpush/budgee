@@ -1,16 +1,11 @@
 import mascotUrl from '@/shared/assets/mascot.png'
+import { isIconSyncEnabled } from './iconPrefs'
 
 // Draws the app icon in the current theme: a tile in the accent colour on light,
 // a dark tile with an accent glow on dark. The result replaces the browser favicon,
 // the Apple touch icon (what "Add to Home Screen" copies on iOS) and the manifest
 // icons (what Chrome copies when installing). An already-installed app keeps the
 // icon it was installed with until it is re-added; that is an OS rule.
-const KEY = 'budgee-icon-sync'
-
-export const isIconSyncEnabled = () => localStorage.getItem(KEY) !== 'off'
-export const setIconSyncEnabled = (on) =>
-  localStorage.setItem(KEY, on ? 'on' : 'off')
-
 // ---- colour helpers (hex in, hex out)
 const toRgb = (hex) => {
   const h = hex.replace('#', '')
@@ -183,60 +178,61 @@ export const restoreStaticIcons = () => {
   if (t && originals.touch) t.href = originals.touch
 }
 
+// Yield to the browser between the heavy canvas/PNG steps so none of them blocks input.
+const idle = () =>
+  new Promise((resolve) =>
+    'requestIdleCallback' in window
+      ? requestIdleCallback(resolve, { timeout: 1000 })
+      : setTimeout(resolve, 50)
+  )
+
 let timer
 export const syncAppIcon = () => {
   clearTimeout(timer)
   // Wait a frame so the new theme's CSS variables are applied.
-  timer = setTimeout(async () => {
-    const f = link('link[rel="icon"]')
-    originals.favicon ??= f?.getAttribute('href')
-    originals.touch ??= link('link[rel="apple-touch-icon"]')?.getAttribute(
-      'href'
-    )
-    if (!isIconSyncEnabled()) return restoreStaticIcons()
+  timer = setTimeout(() => {
+    // Icon rendering is heavy (canvas + PNG encode): never during a theme repaint.
+    const run = () => paint()
+    if ('requestIdleCallback' in window)
+      requestIdleCallback(run, { timeout: 2000 })
+    else run()
+  }, 700)
+}
 
-    try {
-      const root = document.documentElement
-      const css = getComputedStyle(root)
-      const accent = normalize(
-        css.getPropertyValue('--accent').trim(),
-        '#127b55'
-      )
-      const dark = root.dataset.theme === 'dark'
-      const page = normalize(
-        css.getPropertyValue('--page-bg').trim(),
-        '#f5f7f5'
-      )
-      const mascot = await loadMascot()
-      const make = (size, maskable, bleed) =>
-        renderIcon(mascot, { size, accent, dark, maskable, bleed })
+const paint = async () => {
+  const f = link('link[rel="icon"]')
+  originals.favicon ??= f?.getAttribute('href')
+  originals.touch ??= link('link[rel="apple-touch-icon"]')?.getAttribute('href')
+  if (!isIconSyncEnabled()) return restoreStaticIcons()
 
-      setLinks({ favicon: make(64), touch: make(180, false, true) })
-      await swapManifest(
-        [
-          {
-            src: make(192),
-            sizes: '192x192',
-            type: 'image/png',
-            purpose: 'any',
-          },
-          {
-            src: make(512),
-            sizes: '512x512',
-            type: 'image/png',
-            purpose: 'any',
-          },
-          {
-            src: make(512, true),
-            sizes: '512x512',
-            type: 'image/png',
-            purpose: 'maskable',
-          },
-        ],
-        page
-      )
-    } catch {
-      // Icons are cosmetic: never break the app over them.
+  try {
+    const root = document.documentElement
+    const css = getComputedStyle(root)
+    const accent = normalize(css.getPropertyValue('--accent').trim(), '#127b55')
+    const dark = root.dataset.theme === 'dark'
+    const page = normalize(css.getPropertyValue('--page-bg').trim(), '#f5f7f5')
+    const mascot = await loadMascot()
+    const make = (size, maskable, bleed) =>
+      renderIcon(mascot, { size, accent, dark, maskable, bleed })
+
+    setLinks({ favicon: make(64), touch: make(180, false, true) })
+    await idle()
+    const icons = []
+    for (const [size, maskable] of [
+      [192, false],
+      [512, false],
+      [512, true],
+    ]) {
+      icons.push({
+        src: make(size, maskable),
+        sizes: `${size}x${size}`,
+        type: 'image/png',
+        purpose: maskable ? 'maskable' : 'any',
+      })
+      await idle()
     }
-  }, 120)
+    await swapManifest(icons, page)
+  } catch {
+    // Icons are cosmetic: never break the app over them.
+  }
 }

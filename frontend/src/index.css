@@ -647,12 +647,10 @@ input[type='date']::-webkit-calendar-picker-indicator {
     opacity: 0;
   }
 }
-/* (not during the theme reveal, which has its own animation) */
-:root:not([data-vt='theme'])::view-transition-old(root) {
+::view-transition-old(root) {
   animation: vt-out 120ms ease-in both;
 }
-/* */
-:root:not([data-vt='theme'])::view-transition-new(root) {
+::view-transition-new(root) {
   animation: vt-in 240ms var(--ease-out) 60ms both;
 }
 ::view-transition-group(dock),
@@ -857,19 +855,6 @@ input[type='date']::-webkit-calendar-picker-indicator {
     opacity 260ms ease,
     height 320ms var(--spring-settle),
     box-shadow 200ms !important;
-}
-
-/* ---- Theme / accent switch: colours cross-fade instead of snapping ---------- */
-html[data-theme-switching] *,
-html[data-theme-switching] *::before,
-html[data-theme-switching] *::after {
-  transition:
-    background-color 320ms ease,
-    color 320ms ease,
-    border-color 320ms ease,
-    fill 320ms ease,
-    stroke 320ms ease,
-    box-shadow 320ms ease !important;
 }
 
 /* Anchored scrolling lands below the sticky top bar. */

@@ -30,28 +30,6 @@ export const CardHeaderSkeleton = ({ title, description }) => (
   </CardHeader>
 )
 
-export const BreakdownSkeleton = ({ title, description }) => (
-  <Card>
-    <CardHeaderSkeleton title={title} description={description} />
-    <CardContent>
-      <ul className="space-y-4">
-        {[0, 1, 2, 3, 4].map((i) => (
-          <li key={i}>
-            <div className="flex items-center justify-between gap-3">
-              <span className="flex items-center gap-2">
-                <Skeleton className="size-6 rounded-lg" />
-                <Skeleton className="h-4 w-24" />
-              </span>
-              <Skeleton className="h-4 w-14" />
-            </div>
-            <Skeleton className="mt-1.5 h-1.5 rounded-full" />
-          </li>
-        ))}
-      </ul>
-    </CardContent>
-  </Card>
-)
-
 export const RowsSkeleton = ({ rows = 5 }) => (
   <ul className="divide-y divide-border">
     {Array.from({ length: rows }, (_, i) => (

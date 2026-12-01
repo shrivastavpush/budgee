@@ -147,7 +147,7 @@ module.exports = ({ Model, field, label, entity }) => {
       const doc = await Model.findOneAndUpdate(
         { _id: { $eq: _id }, userId: { $eq: userId } },
         changes,
-        { new: true }
+        { returnDocument: 'after' }
       ).lean()
       if (!doc) return res.status(404).json({ message: `${entity} not found` })
       res.json(serializeTransaction(doc))

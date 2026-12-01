@@ -14,11 +14,8 @@ import {
 } from '@/shared/ui/primitives/dialog'
 import SegmentedControl from '@/shared/ui/SegmentedControl'
 import { cn } from '@/shared/lib/utils'
-import {
-  isIconSyncEnabled,
-  setIconSyncEnabled,
-  syncAppIcon,
-} from '@/shared/pwa/appIcon'
+import { isIconSyncEnabled, setIconSyncEnabled } from '@/shared/pwa/iconPrefs'
+import { syncAppIconLazy } from '@/shared/pwa/syncAppIcon'
 import { useTheme } from '../context/useTheme'
 
 const MODES = [
@@ -72,7 +69,7 @@ const Appearance = () => {
         label="Theme"
         options={MODES}
         value={mode}
-        onChange={(v, e) => setMode(v, { x: e.clientX, y: e.clientY })}
+        onChange={setMode}
         className="[&_button]:min-h-11"
       />
 
@@ -132,7 +129,7 @@ const Appearance = () => {
           const next = !iconSync
           setIconSyncEnabled(next)
           setIconSync(next)
-          syncAppIcon()
+          syncAppIconLazy()
         }}
         className="mt-5 flex min-h-14 w-full cursor-pointer items-center justify-between gap-4 rounded-xl border border-border px-4 text-left outline-none focus-visible:ring-[3px] focus-visible:ring-ring/40"
       >

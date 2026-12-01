@@ -1,6 +1,6 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { ThemeContext } from './ThemeContext'
-import { syncAppIcon } from '@/shared/pwa/appIcon'
+import { syncAppIconLazy } from '@/shared/pwa/syncAppIcon'
 
 const MODES = ['light', 'dark', 'system']
 const ACCENTS = [
@@ -33,15 +33,6 @@ const systemQuery = () => window.matchMedia('(prefers-color-scheme: dark)')
 
 const resolve = (mode) =>
   mode === 'system' ? (systemQuery().matches ? 'dark' : 'light') : mode
-
-// Colours cross-fade for a moment (see html[data-theme-switching] in index.css).
-let switchTimer
-const markSwitching = () => {
-  const root = document.documentElement
-  root.dataset.themeSwitching = ''
-  clearTimeout(switchTimer)
-  switchTimer = setTimeout(() => delete root.dataset.themeSwitching, 380)
-}
 
 const applyToDom = (mode, accent, darkStyle) => {
   const root = document.documentElement
@@ -81,15 +72,12 @@ export const ThemeProvider = ({ children }) => {
   }, [])
 
   // Apply + persist
-  const first = useRef(true)
   useEffect(() => {
-    if (!first.current) markSwitching()
-    first.current = false
     applyToDom(mode, accent, darkStyle)
     localStorage.setItem(KEYS.mode, mode)
     localStorage.setItem(KEYS.accent, accent)
     localStorage.setItem(KEYS.darkStyle, darkStyle)
-    syncAppIcon() // favicon, touch icon and manifest follow the theme
+    syncAppIconLazy() // favicon, touch icon and manifest follow the theme (idle, lazy)
   }, [mode, accent, darkStyle, systemDark])
 
   // Sync across tabs
@@ -105,55 +93,9 @@ export const ThemeProvider = ({ children }) => {
     return () => window.removeEventListener('storage', onStorage)
   }, [])
 
-  // Mode change with a circular reveal from the click point (View Transitions API).
-  const setMode = useCallback(
-    (next, origin) => {
-      const reduce = window.matchMedia(
-        '(prefers-reduced-motion: reduce)'
-      ).matches
-      // On touch screens the reveal freezes input for its whole duration (taps in the
-      // appearance sheet got swallowed), so switch instantly there.
-      const touch = window.matchMedia('(pointer: coarse)').matches
-      if (!document.startViewTransition || reduce || touch || next === mode) {
-        setModeState(next)
-        return
-      }
-      const x = origin?.x ?? window.innerWidth / 2
-      const y = origin?.y ?? 0
-      const radius = Math.hypot(
-        Math.max(x, window.innerWidth - x),
-        Math.max(y, window.innerHeight - y)
-      )
-      // Marks this as the theme reveal so route-transition styles stay out of it.
-      document.documentElement.dataset.vt = 'theme'
-      const transition = document.startViewTransition(() => {
-        // Apply synchronously so the "after" snapshot is the new theme.
-        applyToDom(next, accent, darkStyle)
-        setModeState(next)
-      })
-      transition.finished.finally(
-        () => delete document.documentElement.dataset.vt
-      )
-      transition.ready
-        .then(() =>
-          document.documentElement.animate(
-            {
-              clipPath: [
-                `circle(0px at ${x}px ${y}px)`,
-                `circle(${radius}px at ${x}px ${y}px)`,
-              ],
-            },
-            {
-              duration: 550,
-              easing: 'ease-in-out',
-              pseudoElement: '::view-transition-new(root)',
-            }
-          )
-        )
-        .catch(() => {})
-    },
-    [mode, accent, darkStyle]
-  )
+  // Theme changes apply instantly: no transition, so nothing animates (or lags) when
+  // the whole page repaints. `origin` is accepted for callers that still pass a tap point.
+  const setMode = useCallback((next) => setModeState(next), [])
 
   const value = useMemo(
     () => ({

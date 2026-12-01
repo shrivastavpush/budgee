@@ -1,0 +1,193 @@
+// End-to-end checks against a real (in-memory) MongoDB: the paths the unit tests cannot
+// reach (queries, aggregations, unique indexes, catch-up). Run with `npm run test:integration`.
+// The first run downloads a mongod binary (~100 MB) into the cache.
+const { test, before, after } = require('node:test')
+const assert = require('node:assert/strict')
+const { MongoMemoryServer } = require('mongodb-memory-server')
+
+let mongod
+let server
+let base
+let token
+let mongoose
+
+const api = async (method, url, body) => {
+  const r = await fetch(base + url, {
+    method,
+    headers: {
+      'content-type': 'application/json',
+      ...(token && { authorization: `Bearer ${token}` }),
+    },
+    body: body && JSON.stringify(body),
+  })
+  let data = null
+  try {
+    data = await r.json()
+  } catch {
+    // no JSON body (e.g. a file download)
+  }
+  return { status: r.status, data, headers: r.headers }
+}
+
+const day = (daysAgo) =>
+  new Date(Date.now() - daysAgo * 864e5).toISOString().slice(0, 10)
+
+before(async () => {
+  mongod = await MongoMemoryServer.create()
+  process.env.MONGO_URI = mongod.getUri('budgee')
+  process.env.NODE_ENV = 'test'
+  process.env.JWT_SECRET = 'x'.repeat(40)
+  process.env.CLIENT_URL = 'http://localhost:5173'
+  mongoose = require('mongoose')
+  await require('../src/config/db')()
+  server = require('../src/app')().listen(0)
+  base = `http://127.0.0.1:${server.address().port}`
+
+  const reg = await api('POST', '/api/v1/auth/register', {
+    fullName: 'Test User',
+    email: 'test@example.com',
+    password: 'password123',
+  })
+  token = reg.data.token
+})
+
+after(async () => {
+  server?.close()
+  await mongoose?.disconnect()
+  await mongod?.stop()
+})
+
+test('a retried add with the same clientId is stored once', async () => {
+  const body = {
+    source: 'Salary',
+    amount: 85000,
+    date: day(3),
+    clientId: 'abc-1',
+  }
+  const first = await api('POST', '/api/v1/income/add', body)
+  const again = await api('POST', '/api/v1/income/add', body)
+  assert.equal(first.status, 201)
+  assert.equal(again.status, 200)
+  assert.equal(again.data._id, first.data._id)
+  const list = await api('GET', '/api/v1/income/get')
+  assert.equal(list.data.data.length, 1)
+
+  // An edit cannot rewrite the clientId, so the dedupe keeps working.
+  const edit = await api('PATCH', `/api/v1/income/${first.data._id}`, {
+    source: 'Salary',
+    amount: 90000,
+    date: day(3),
+    clientId: 'changed',
+  })
+  assert.equal(edit.status, 200)
+  const retry = await api('POST', '/api/v1/income/add', body)
+  assert.equal(retry.data._id, first.data._id)
+})
+
+test('list: search, amount range, sort, paging and date range', async () => {
+  for (const [category, amount, ago] of [
+    ['Food', 400, 1],
+    ['Food', 1400, 2],
+    ['Rent', 18000, 3],
+    ['Coffee', 120, 0],
+    ['Travel', 900, 5],
+  ])
+    await api('POST', '/api/v1/expense/add', {
+      category,
+      amount,
+      date: day(ago),
+    })
+
+  const food = await api('GET', '/api/v1/expense/get?q=food')
+  assert.equal(food.data.data.length, 2)
+  assert.equal(food.data.summary.totalAmount, 1800)
+
+  // `q` is a literal substring, never a regex.
+  const regex = await api('GET', '/api/v1/expense/get?q=.*')
+  assert.equal(regex.data.data.length, 0)
+
+  const range = await api('GET', '/api/v1/expense/get?min=500&max=2000')
+  assert.deepEqual(
+    range.data.data.map((r) => r.amount).sort((a, b) => a - b),
+    [900, 1400]
+  )
+
+  const top = await api('GET', '/api/v1/expense/get?sort=highest&limit=2')
+  assert.equal(top.data.data[0].amount, 18000)
+  assert.equal(top.data.pagination.pages, 3)
+
+  const dates = await api(
+    'GET',
+    `/api/v1/expense/get?from=${day(2)}&to=${day(1)}`
+  )
+  assert.equal(dates.data.data.length, 2)
+})
+
+test('overview: rolling window, explicit month range, and validation', async () => {
+  const rolling = await api(
+    'GET',
+    '/api/v1/expense/overview?days=30&tz=Asia/Kolkata'
+  )
+  assert.ok(rolling.data.length >= 4)
+
+  const ranged = await api(
+    'GET',
+    `/api/v1/expense/overview?from=${day(2)}&to=${day(1)}`
+  )
+  assert.equal(ranged.data.length, 2)
+  assert.equal(
+    ranged.data.reduce((t, r) => t + r.amount, 0),
+    1800
+  )
+
+  assert.equal(
+    (await api('GET', '/api/v1/expense/overview?from=2026-01-01')).status,
+    400
+  )
+})
+
+test("budgets report this month's spend", async () => {
+  const saved = await api('PUT', '/api/v1/budget', {
+    category: 'Food',
+    limit: 3000,
+  })
+  assert.ok([200, 201].includes(saved.status))
+  const list = await api('GET', '/api/v1/budget?tz=Asia/Kolkata')
+  const food = list.data.budgets.find(
+    (b) => b.category.toLowerCase() === 'food'
+  )
+  assert.equal(food.limit, 3000)
+  assert.equal(typeof food.spent, 'number')
+})
+
+test('recurring rules are listed and catch up into transactions', async () => {
+  const created = await api('POST', '/api/v1/recurring', {
+    type: 'expense',
+    name: 'Bus',
+    amount: 40,
+    frequency: 'daily',
+    startDate: day(0),
+  })
+  assert.ok([200, 201].includes(created.status))
+  const before = (await api('GET', '/api/v1/expense/get?q=bus')).data.data
+    .length
+  assert.ok(before >= 1, "a rule that starts today adds today's entry")
+})
+
+test('dashboard totals, Excel export and delete', async () => {
+  const dash = await api('GET', '/api/v1/dashboard?tz=Asia/Kolkata')
+  assert.equal(dash.status, 200)
+  assert.equal(dash.data.totalIncome, 90000)
+
+  const dl = await fetch(base + '/api/v1/expense/downloadexcel', {
+    headers: { authorization: `Bearer ${token}` },
+  })
+  assert.equal(dl.status, 200)
+  assert.match(dl.headers.get('content-type') || '', /spreadsheet/)
+
+  const income = (await api('GET', '/api/v1/income/get')).data.data[0]
+  assert.equal(
+    (await api('DELETE', `/api/v1/income/${income._id}`)).status,
+    200
+  )
+})

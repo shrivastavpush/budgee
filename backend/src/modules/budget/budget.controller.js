@@ -82,7 +82,7 @@ exports.upsertBudget = async (req, res, next) => {
     const doc = await Budget.findOneAndUpdate(
       { userId: { $eq: userId }, categoryKey: { $eq: categoryKey } },
       { userId, category, categoryKey, limitCents },
-      { upsert: true, new: true, setDefaultsOnInsert: true }
+      { upsert: true, returnDocument: 'after', setDefaultsOnInsert: true }
     ).lean()
     res.status(200).json(publicBudget(doc))
   } catch (e) {

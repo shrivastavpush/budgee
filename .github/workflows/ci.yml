@@ -65,3 +65,10 @@ jobs:
       - run: npm run lint
       - run: npm run format:check
       - run: npm test
+      - name: Cache the MongoDB binary used by the integration tests
+        uses: actions/cache@v4
+        with:
+          path: backend/node_modules/.cache/mongodb-memory-server
+          key: mongod-${{ runner.os }}-${{ hashFiles('backend/package-lock.json') }}
+      - name: Integration tests (real MongoDB)
+        run: npm run test:integration

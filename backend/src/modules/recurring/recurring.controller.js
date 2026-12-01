@@ -95,7 +95,7 @@ exports.updateRecurring = async (req, res, next) => {
     const doc = await Recurring.findOneAndUpdate(
       { _id: { $eq: _id }, userId: { $eq: userId } },
       { $set: patch },
-      { new: true }
+      { returnDocument: 'after' }
     ).lean()
     const created = patch.active === true ? await materializeDue(userId) : 0
     res.json({ created, item: publicRule(doc) })
