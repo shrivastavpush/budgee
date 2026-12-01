@@ -1,0 +1,86 @@
+import { useEffect, useState } from 'react'
+import Private from '@/shared/privacy/Private'
+import { categoryColor } from './categoryColor'
+
+const R = 46
+const C = 2 * Math.PI * R
+const GAP = 1.5 // degrees of breathing room between slices
+
+// Ring chart without a library. data: [{ name, amount }]; `children` is drawn in the hole.
+const Donut = ({
+  data,
+  activeIndex = null,
+  onActive,
+  size = 176,
+  children,
+}) => {
+  const [ready, setReady] = useState(false)
+  useEffect(() => {
+    const id = requestAnimationFrame(() => setReady(true))
+    return () => cancelAnimationFrame(id)
+  }, [])
+
+  const total = data.reduce((t, d) => t + d.amount, 0)
+  // Each slice starts where the previous one ended (running sum of the fractions).
+  const slices = data.map((d, i) => {
+    const before = data.slice(0, i).reduce((t, x) => t + x.amount, 0)
+    const frac = total ? d.amount / total : 0
+    return {
+      ...d,
+      i,
+      len: Math.max(frac * C - (GAP / 360) * C, 0),
+      offset: -(total ? before / total : 0) * C,
+    }
+  })
+
+  return (
+    <div className="relative shrink-0" style={{ width: size, height: size }}>
+      <Private>
+        <svg
+          viewBox="0 0 120 120"
+          width={size}
+          height={size}
+          role="img"
+          aria-label={`Spending split across ${data.length} categories`}
+          className="-rotate-90"
+        >
+          <circle
+            cx="60"
+            cy="60"
+            r={R}
+            fill="none"
+            stroke="var(--surface-muted)"
+            strokeWidth="14"
+          />
+          {slices.map((s) => (
+            <circle
+              key={s.name}
+              cx="60"
+              cy="60"
+              r={R}
+              fill="none"
+              stroke={categoryColor(s.i, s.other)}
+              strokeWidth={activeIndex === s.i ? 17 : 14}
+              strokeLinecap="butt"
+              strokeDasharray={`${ready ? s.len : 0} ${C}`}
+              strokeDashoffset={s.offset}
+              opacity={activeIndex === null || activeIndex === s.i ? 1 : 0.35}
+              onPointerEnter={() => onActive?.(s.i)}
+              onPointerLeave={() => onActive?.(null)}
+              style={{
+                transition:
+                  'stroke-dasharray 700ms cubic-bezier(.2,.8,.2,1), stroke-width 160ms, opacity 160ms',
+                cursor: 'pointer',
+              }}
+            />
+          ))}
+        </svg>
+      </Private>
+      <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center text-center">
+        {children}
+      </div>
+    </div>
+  )
+}
+
+export default Donut

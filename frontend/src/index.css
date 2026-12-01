@@ -119,6 +119,8 @@
   --expense-color: #c43d4c;
   --warn-color: #946200;
   --expense-soft: #fff0f1;
+  --cat-s: 62%;
+  --cat-l: 46%;
   --surface-raised: #ffffff;
   --overlay: rgb(16 24 20 / 45%);
   --shadow-pop:
@@ -201,6 +203,8 @@
   --expense-color: #ff909a;
   --warn-color: #f0b64a;
   --expense-soft: color-mix(in srgb, #ff909a 14%, var(--surface));
+  --cat-s: 68%;
+  --cat-l: 64%;
   --surface-raised: color-mix(in srgb, var(--accent) 7%, #1b1f1d);
   --overlay: rgb(0 0 0 / 62%);
   --shadow-pop:

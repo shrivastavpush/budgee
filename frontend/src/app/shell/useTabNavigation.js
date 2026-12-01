@@ -1,12 +1,9 @@
 import { useCallback, useEffect } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { toast } from 'sonner'
+import { useDevice } from '../device/DeviceContext'
 
 const HOME = '/dashboard'
-
-export const isStandalone = () =>
-  window.matchMedia('(display-mode: standalone)').matches ||
-  window.navigator.standalone === true
 
 // Installed app: Back should behave like a native app, not retrace every tab.
 //   Dashboard -> tab        push     (history: dashboard, tab)
@@ -15,6 +12,7 @@ export const isStandalone = () =>
 //   Back on the dashboard   exits the app (nothing left to go back to)
 // In a normal browser tab this does nothing, so Back keeps working as usual.
 export const useTabNavigation = () => {
+  const { isPwa } = useDevice()
   const navigate = useNavigate()
   const { pathname } = useLocation()
 
@@ -22,7 +20,7 @@ export const useTabNavigation = () => {
   // link behaviour outside the installed app.
   return useCallback(
     (path) => (e) => {
-      if (!isStandalone() || path === pathname) return
+      if (!isPwa || path === pathname) return
       e.preventDefault()
       if (path === HOME) {
         if ((window.history.state?.idx ?? 0) > 0) navigate(-1)
@@ -34,7 +32,7 @@ export const useTabNavigation = () => {
         })
       }
     },
-    [navigate, pathname]
+    [navigate, pathname, isPwa]
   )
 }
 
@@ -45,10 +43,11 @@ let exitArmedUntil = 0
 // second (within 2s) really leaves. A guard history entry sits above the dashboard so
 // the first Back has something to pop instead of closing the app.
 const useExitConfirm = () => {
+  const { isPwa } = useDevice()
   const { pathname } = useLocation()
 
   useEffect(() => {
-    if (!isStandalone() || pathname !== HOME) return
+    if (!isPwa || pathname !== HOME) return
     const pushGuard = () =>
       history.pushState({ ...history.state, __exitGuard: true }, '')
     if (!history.state?.__exitGuard) pushGuard()
@@ -72,18 +71,19 @@ const useExitConfirm = () => {
     }
     window.addEventListener('popstate', onPop)
     return () => window.removeEventListener('popstate', onPop)
-  }, [pathname])
+  }, [pathname, isPwa])
 }
 
 // Call once in the shell. Opened straight onto a tab (shortcut, deep link)? Put the
 // dashboard underneath it so Back goes there first.
 export const useStandaloneBackStack = () => {
   useExitConfirm()
+  const { isPwa } = useDevice()
   const navigate = useNavigate()
   const { pathname } = useLocation()
 
   useEffect(() => {
-    if (!isStandalone() || pathname === HOME) return
+    if (!isPwa || pathname === HOME) return
     if ((window.history.state?.idx ?? 0) > 0) return
     const here = window.location.pathname + window.location.search
     navigate(HOME, { replace: true })

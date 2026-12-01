@@ -1,0 +1,36 @@
+import { cn } from '@/shared/lib/utils'
+
+const TONE = {
+  bad: 'bg-[var(--expense-soft)] border-transparent',
+  good: 'bg-[var(--income-soft)] border-transparent',
+  warn: 'bg-card border-border',
+  info: 'bg-card border-border',
+}
+
+// Short plain-language readouts. Phones: a swipeable rail; larger screens: a row.
+const InsightsRail = ({ items, stacked = false }) => (
+  <ul
+    data-card
+    className={cn(
+      '-mx-4 flex snap-x snap-mandatory scroll-px-4 gap-3 overflow-x-auto px-4 pb-1 [scrollbar-width:none] sm:mx-0 sm:grid sm:grid-cols-3 sm:overflow-visible sm:px-0 [&::-webkit-scrollbar]:hidden',
+      stacked && 'lg:grid-cols-1 lg:content-start'
+    )}
+  >
+    {items.map((i) => (
+      <li
+        key={i.id}
+        className={cn(
+          'flex min-w-[17rem] snap-start items-start gap-3 rounded-2xl border px-4 py-3.5 text-sm sm:min-w-0',
+          TONE[i.tone] ?? TONE.info
+        )}
+      >
+        <span aria-hidden="true" className="text-xl leading-5">
+          {i.emoji}
+        </span>
+        <span className="text-foreground">{i.text}</span>
+      </li>
+    ))}
+  </ul>
+)
+
+export default InsightsRail

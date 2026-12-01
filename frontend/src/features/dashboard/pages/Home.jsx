@@ -31,7 +31,9 @@ import {
   topBreakdown,
   withShare,
 } from '../utils'
-import Breakdown from '../components/Breakdown'
+import HeroCard from '../components/HeroCard'
+import InsightsRail from '../components/InsightsRail'
+import SpendingCard from '../components/SpendingCard'
 import { buildInsights, safeToSpend } from '../insights'
 import { DashboardBodySkeleton } from '../components/DashboardSkeleton'
 import BudgetsCard from '../../budget/components/BudgetsCard'
@@ -104,6 +106,10 @@ const Overview = () => {
   const balance = data?.totalBalance || 0
   const income = data?.totalIncome || 0
   const expense = data?.totalExpense || 0
+  const income30 =
+    incomeWindow?.total ?? incomeTrend.reduce((t, d) => t + d.amount, 0)
+  const expense30 =
+    expenseWindow?.total ?? spendTrend.reduce((t, d) => t + d.amount, 0)
   const savedPct =
     income > 0 ? Math.max(0, Math.round((balance / income) * 100)) : 0
 
@@ -119,7 +125,7 @@ const Overview = () => {
   const firstName = user?.fullName?.split(' ')[0]
 
   return (
-    <div ref={root} className="space-y-6">
+    <div ref={root} className="space-y-6 lg:space-y-8">
       <header data-card>
         <p className="text-sm text-muted-foreground">
           {new Date().toLocaleDateString('en-IN', {
@@ -194,133 +200,43 @@ const Overview = () => {
             </Card>
           )}
 
-          <section className="grid gap-4 lg:grid-cols-3">
-            <Card
-              data-card
-              className="bg-[linear-gradient(135deg,var(--accent-soft),var(--surface)_65%)] flex flex-col justify-center p-6 lg:col-span-2"
+          <section
+            className={
+              insights.length > 0 && !hidden
+                ? 'grid gap-6 lg:grid-cols-3'
+                : undefined
+            }
+          >
+            <div
+              className={insights.length > 0 && !hidden ? 'lg:col-span-2' : ''}
             >
-              <div className="flex flex-wrap items-start justify-between gap-4">
-                <div>
-                  <p className="text-sm font-medium text-muted-foreground">
-                    Total balance
-                  </p>
-                  <p className="mt-1 text-4xl font-semibold tracking-tight sm:text-5xl">
-                    <Money value={balance} />
-                  </p>
-                  <p className="mt-2 text-sm text-muted-foreground">
-                    {hidden
-                      ? 'Amounts are hidden. Tap the eye to show them.'
-                      : income > 0
-                        ? `You've kept ${savedPct}% of everything you've earned.`
-                        : 'Add your first income to see your balance grow.'}
-                  </p>
-                </div>
-              </div>
-
-              {safe && !hidden && (
-                <div className="mt-5 flex flex-wrap items-center gap-x-6 gap-y-1 rounded-xl border border-border bg-card/70 px-4 py-3">
-                  <div>
-                    <p className="text-xs font-medium text-muted-foreground">
-                      Safe to spend today
-                    </p>
-                    <p
-                      className={`text-xl font-semibold ${safe.over ? 'text-[var(--expense-color)]' : ''}`}
-                    >
-                      <Money value={safe.perDay} plain />
-                    </p>
-                  </div>
-                  <p className="text-xs text-muted-foreground">
-                    {safe.over
-                      ? 'Your budgets are used up for this month.'
-                      : `${safe.daysLeft} days left across ${safe.count} ${safe.count === 1 ? 'budget' : 'budgets'}.`}
-                  </p>
-                </div>
-              )}
-            </Card>
-
-            <div className="grid grid-cols-2 gap-4 lg:grid-cols-1">
-              <StatCard
-                icon={LuTrendingUp}
-                tone="income"
-                label="Total income"
-                value={<Money value={income} />}
-                spark={incomeTrend.map((d) => d.amount)}
-              />
-              <StatCard
-                icon={LuTrendingDown}
-                tone="expense"
-                label="Total expenses"
-                value={<Money value={expense} />}
-                spark={spendTrend.map((d) => d.amount)}
+              <HeroCard
+                balance={balance}
+                income30={income30}
+                expense30={expense30}
+                safe={safe}
+                hidden={hidden}
+                hint={
+                  hidden
+                    ? 'Amounts are hidden. Tap the eye to show them.'
+                    : income > 0
+                      ? `You've kept ${savedPct}% of everything you've earned.`
+                      : 'Add your first income to see your balance grow.'
+                }
               />
             </div>
+            {insights.length > 0 && !hidden && (
+              <InsightsRail items={insights} stacked />
+            )}
           </section>
 
-          {insights.length > 0 && !hidden && (
-            <ul data-card className="grid gap-2 sm:grid-cols-3">
-              {insights.map((i) => (
-                <li
-                  key={i.id}
-                  className={`flex items-start gap-3 rounded-2xl border px-4 py-3 text-sm ${
-                    i.tone === 'bad'
-                      ? 'border-transparent bg-[var(--expense-soft)]'
-                      : i.tone === 'warn'
-                        ? 'border-border bg-card'
-                        : i.tone === 'good'
-                          ? 'border-transparent bg-[var(--income-soft)]'
-                          : 'border-border bg-card'
-                  }`}
-                >
-                  <span aria-hidden="true" className="text-lg leading-5">
-                    {i.emoji}
-                  </span>
-                  <span className="text-foreground">{i.text}</span>
-                </li>
-              ))}
-            </ul>
-          )}
-
-          <section className="grid gap-4 lg:grid-cols-3">
-            <Card data-card className="lg:col-span-2">
-              <CardHeader>
-                <div>
-                  <CardTitle>Spending</CardTitle>
-                  <CardDescription>
-                    Daily expenses, last 30 days
-                  </CardDescription>
-                </div>
-                <div className="flex flex-wrap items-center justify-end gap-2">
-                  {weekDelta !== null && !hidden && (
-                    <Badge
-                      className="whitespace-nowrap"
-                      variant={weekDelta > 0 ? 'expense' : 'income'}
-                    >
-                      {weekDelta > 0 ? '↑' : '↓'} {Math.abs(weekDelta)}% vs
-                      prior 7 days
-                    </Badge>
-                  )}
-                  <Button asChild variant="ghost" size="sm">
-                    <Link to="/expense">
-                      View all <LuArrowRight aria-hidden="true" />
-                    </Link>
-                  </Button>
-                </div>
-              </CardHeader>
-              <CardContent>
-                <TrendBars
-                  data={spendTrend}
-                  color="var(--expense-color)"
-                  height={240}
-                />
-              </CardContent>
-            </Card>
-            <Breakdown
-              title="Top categories"
-              description="Where your money went"
-              items={topCategories}
-              barClass="bg-[var(--expense-color)]"
-            />
-          </section>
+          <SpendingCard
+            trend={spendTrend}
+            categories={topCategories}
+            total={expense30}
+            weekDelta={weekDelta}
+            hidden={hidden}
+          />
 
           <div id="budgets" className="scroll-mt-20">
             <BudgetsCard

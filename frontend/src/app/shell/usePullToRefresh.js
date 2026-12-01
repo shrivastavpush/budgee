@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { haptic } from '@/shared/utils/haptics'
-import { isStandalone } from './useTabNavigation'
+import { useDevice } from '../device/DeviceContext'
 
 const THRESHOLD = 72
 const MAX = 120
@@ -9,6 +9,7 @@ const MAX = 120
 // top of the page to reload what is on screen. Returns { pull, refreshing } so the
 // shell can draw the indicator.
 export const usePullToRefresh = (onRefresh) => {
+  const { isPwa } = useDevice()
   const [pull, setPull] = useState(0)
   const [refreshing, setRefreshing] = useState(false)
   const state = useRef({ y: 0, active: false, armed: false })
@@ -18,7 +19,7 @@ export const usePullToRefresh = (onRefresh) => {
   })
 
   useEffect(() => {
-    if (!isStandalone()) return
+    if (!isPwa) return
     const s = state.current
 
     const onStart = (e) => {
@@ -68,7 +69,7 @@ export const usePullToRefresh = (onRefresh) => {
       document.removeEventListener('touchend', onEnd)
       document.removeEventListener('touchcancel', onEnd)
     }
-  }, [])
+  }, [isPwa])
 
   return { pull, refreshing }
 }

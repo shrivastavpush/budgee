@@ -1,0 +1,58 @@
+import { Link, useLocation } from 'react-router-dom'
+import Logo from '@/shared/assets/Budgee.png'
+import PrivacyToggle from '@/shared/privacy/PrivacyToggle'
+import ThemeControls from '@/features/theme/components/ThemeControls'
+import { useDevice } from '../device/DeviceContext'
+import { useTabNavigation } from '../shell/useTabNavigation'
+import { ProfileMenu } from './ProfileMenu'
+import { TITLES } from './navItems'
+
+// Top bar. Sidebar layout (desktop): just the page name and the quick settings, since
+// the logo lives in the sidebar. Tabs layout (phones, installed app): logo + page name.
+const TopBar = () => {
+  const { layout, isPwa } = useDevice()
+  const { pathname } = useLocation()
+  const tabClick = useTabNavigation()
+  const title = TITLES[pathname]
+
+  return (
+    <header
+      style={{ viewTransitionName: 'topbar' }}
+      className="sticky top-0 z-30 border-b border-border bg-background/85 pt-[env(safe-area-inset-top)] backdrop-blur-md"
+    >
+      <div
+        className={
+          layout === 'sidebar'
+            ? 'flex h-16 items-center gap-3 px-8'
+            : 'flex h-14 items-center gap-3 px-4'
+        }
+      >
+        {layout === 'tabs' ? (
+          <Link
+            to="/dashboard"
+            onClick={tabClick('/dashboard')}
+            className="flex min-h-11 items-center gap-2 outline-none"
+          >
+            <img src={Logo} alt="" className="size-7 object-contain" />
+            {/* The installed app has no browser title, so it names the page here. */}
+            <span className="font-semibold tracking-tight">
+              {isPwa && title ? title : 'Budgee'}
+            </span>
+          </Link>
+        ) : (
+          <span className="text-sm font-medium text-muted-foreground">
+            {title}
+          </span>
+        )}
+
+        <div className="ml-auto flex items-center gap-2">
+          <PrivacyToggle />
+          <ThemeControls compact />
+          <ProfileMenu />
+        </div>
+      </div>
+    </header>
+  )
+}
+
+export default TopBar

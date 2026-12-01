@@ -1,0 +1,119 @@
+import { useState } from 'react'
+import { Link } from 'react-router-dom'
+import { LuArrowRight } from '@/shared/utils/icons'
+import { Badge } from '@/shared/ui/primitives/badge'
+import { Button } from '@/shared/ui/primitives/button'
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from '@/shared/ui/primitives/card'
+import SegmentedControl from '@/shared/ui/SegmentedControl'
+import Money from '@/shared/ui/Money'
+import TrendBars from '@/shared/charts/TrendBars'
+import Donut from '@/shared/charts/Donut'
+import { categoryColor } from '@/shared/charts/categoryColor'
+
+const VIEWS = [
+  { value: 'daily', label: 'Daily' },
+  { value: 'categories', label: 'Categories' },
+]
+
+// One card for "where did it go": daily bars or the category split, one tap apart.
+const SpendingCard = ({ trend, categories, total, weekDelta, hidden }) => {
+  const [view, setView] = useState('daily')
+  const [active, setActive] = useState(null)
+
+  // Top categories, with the rest folded into "Other" so the ring adds up to the total.
+  const shown = categories.map((c) => ({ ...c }))
+  const rest = total - shown.reduce((t, c) => t + c.amount, 0)
+  if (rest > total * 0.005)
+    shown.push({
+      name: 'Other',
+      amount: rest,
+      pct: (rest / total) * 100,
+      other: true,
+    })
+
+  return (
+    <Card data-card>
+      <CardHeader>
+        <div>
+          <CardTitle>Spending</CardTitle>
+          <CardDescription className="flex flex-wrap items-center gap-2">
+            Last 30 days
+            {weekDelta !== null && !hidden && (
+              <Badge variant={weekDelta > 0 ? 'expense' : 'income'}>
+                {weekDelta > 0 ? '↑' : '↓'} {Math.abs(weekDelta)}% this week
+              </Badge>
+            )}
+          </CardDescription>
+        </div>
+        <Button
+          asChild
+          variant="ghost"
+          size="sm"
+          className="hidden sm:inline-flex"
+        >
+          <Link to="/expense">
+            All expenses <LuArrowRight aria-hidden="true" />
+          </Link>
+        </Button>
+      </CardHeader>
+
+      <CardContent>
+        <SegmentedControl
+          label="Spending view"
+          options={VIEWS}
+          value={view}
+          onChange={setView}
+          className="mb-5 max-w-xs [&_button]:py-1.5"
+        />
+
+        {view === 'daily' ? (
+          <TrendBars data={trend} color="var(--expense-color)" height={220} />
+        ) : shown.length === 0 ? (
+          <p className="py-10 text-center text-sm text-muted-foreground">
+            No spending in the last 30 days.
+          </p>
+        ) : (
+          <div className="flex flex-col items-center gap-6 sm:flex-row sm:items-center sm:gap-8">
+            <Donut data={shown} activeIndex={active} onActive={setActive}>
+              <span className="text-xs text-muted-foreground">Spent</span>
+              <span className="text-lg font-semibold">
+                <Money value={total} plain />
+              </span>
+            </Donut>
+            <ul className="w-full min-w-0 max-w-lg flex-1 space-y-1">
+              {shown.map((c, i) => (
+                <li
+                  key={c.name}
+                  onPointerEnter={() => setActive(i)}
+                  onPointerLeave={() => setActive(null)}
+                  className="flex items-center gap-3 rounded-xl px-2 py-2 text-sm hover:bg-muted"
+                >
+                  <span
+                    aria-hidden="true"
+                    className="size-3 shrink-0 rounded-full"
+                    style={{ background: categoryColor(i, c.other) }}
+                  />
+                  <span className="min-w-0 flex-1 truncate">{c.name}</span>
+                  <span className="text-xs text-muted-foreground">
+                    {hidden ? '' : `${Math.round(c.pct)}%`}
+                  </span>
+                  <span className="w-24 text-right font-medium">
+                    <Money value={c.amount} plain />
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+      </CardContent>
+    </Card>
+  )
+}
+
+export default SpendingCard
