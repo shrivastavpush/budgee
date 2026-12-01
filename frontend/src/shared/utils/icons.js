@@ -29,6 +29,8 @@ export {
   LuWifiOff,
   LuSmartphone,
   LuVibrate,
+  LuChevronLeft,
+  LuChevronRight,
   LuLock,
   LuFingerprint,
   LuDelete,

@@ -20,6 +20,7 @@ import {
   LuPlus,
   LuSmartphone,
   LuVibrate,
+  LuLoader,
   LuLock,
   LuWalletMinimal,
   LuWifiOff,
@@ -64,6 +65,8 @@ import { useBudgetAlerts } from '@/features/budget/useBudgetAlerts'
 import { ShellContext } from './ShellContext'
 import DashboardDock from './DashboardDock'
 import { useStandaloneBackStack, useTabNavigation } from './useTabNavigation'
+import { usePullToRefresh } from './usePullToRefresh'
+import { invalidateDashboard } from '@/shared/utils/dashboardCache'
 import { StatCardSkeleton } from '@/shared/ui/skeletons'
 import { DashboardPageSkeleton } from '@/features/dashboard/components/DashboardSkeleton'
 
@@ -206,6 +209,10 @@ const AppShell = () => {
   const { addIncome } = useIncome()
   const { addExpense } = useExpense()
   const [refreshKey, setRefreshKey] = useState(0)
+  const { pull, refreshing } = usePullToRefresh(() => {
+    invalidateDashboard()
+    setRefreshKey((k) => k + 1)
+  })
   const { pathname } = useLocation()
   const title = TITLES[pathname]
   useStandaloneBackStack()
@@ -249,6 +256,25 @@ const AppShell = () => {
   return (
     <ShellContext.Provider value={ctx}>
       <div className="min-h-dvh bg-background text-foreground">
+        {(pull > 0 || refreshing) && (
+          <div
+            aria-hidden="true"
+            className="pointer-events-none fixed top-[calc(env(safe-area-inset-top)+3.5rem)] left-1/2 z-20 -translate-x-1/2"
+            style={{
+              transform: `translate(-50%, ${pull - 36}px)`,
+              opacity: Math.min(1, pull / 40),
+            }}
+          >
+            <span className="flex size-9 items-center justify-center rounded-full border border-border bg-card shadow-md">
+              <LuLoader
+                className={refreshing ? 'animate-spin' : ''}
+                style={{
+                  transform: refreshing ? undefined : `rotate(${pull * 4}deg)`,
+                }}
+              />
+            </span>
+          </div>
+        )}
         <header
           style={{ viewTransitionName: 'topbar' }}
           className="sticky top-0 z-30 border-b border-border bg-background/85 pt-[env(safe-area-inset-top)] backdrop-blur-md"

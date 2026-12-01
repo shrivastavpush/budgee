@@ -87,16 +87,29 @@ const listQuery = z.object({
 const exportQuery = z.object({ from: rangeBound, to: rangeBound })
 
 // Overview buckets days in the caller's zone; IST stays the default (INR-only app).
-const overviewQuery = z.object({
-  days: z.coerce
-    .number()
-    .int()
-    .default(30)
-    .transform((n) => Math.min(Math.max(n, 1), 365)),
-  tz: z
-    .string()
-    .optional()
-    .transform((v) => (v === undefined ? 'Asia/Kolkata' : safeTimeZone(v))),
-})
+const ymd = z
+  .string()
+  .regex(/^\d{4}-\d{2}-\d{2}$/, 'Invalid date range')
+  .refine((v) => !Number.isNaN(new Date(v).getTime()), 'Invalid date range')
+
+const overviewQuery = z
+  .object({
+    // An explicit from/to (YYYY-MM-DD, inclusive) replaces the rolling `days` window.
+    from: ymd.optional(),
+    to: ymd.optional(),
+    days: z.coerce
+      .number()
+      .int()
+      .default(30)
+      .transform((n) => Math.min(Math.max(n, 1), 365)),
+    tz: z
+      .string()
+      .optional()
+      .transform((v) => (v === undefined ? 'Asia/Kolkata' : safeTimeZone(v))),
+  })
+  .refine((q) => (q.from === undefined) === (q.to === undefined), {
+    message: 'Provide both from and to',
+  })
+  .refine((q) => !q.from || q.from <= q.to, { message: 'Invalid date range' })
 
 module.exports = { transactionBody, listQuery, exportQuery, overviewQuery }

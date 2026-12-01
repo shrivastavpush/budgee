@@ -147,3 +147,21 @@ test('clientId is optional, trimmed and kept only when sent', () => {
     'Client id is too long'
   )
 })
+
+test('overview accepts an explicit from/to month, both or neither', () => {
+  const out = overviewQuery.parse({ from: '2026-11-01', to: '2026-11-30' })
+  assert.equal(out.from, '2026-11-01')
+  assert.equal(out.to, '2026-11-30')
+  assert.equal(
+    first(overviewQuery, { from: '2026-11-01' }),
+    'Provide both from and to'
+  )
+  assert.equal(
+    first(overviewQuery, { from: '2026-12-01', to: '2026-11-01' }),
+    'Invalid date range'
+  )
+  assert.equal(
+    first(overviewQuery, { from: 'x', to: '2026-11-01' }),
+    'Invalid date range'
+  )
+})

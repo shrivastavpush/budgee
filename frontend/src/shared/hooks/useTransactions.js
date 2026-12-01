@@ -95,16 +95,22 @@ export const useTransactions = ({
         const response = await axiosInstance.get(paths.overview, {
           // Bucket days in the user's own timezone, like the dashboard does.
           params: {
-            days: overviewDays,
             tz: Intl.DateTimeFormat().resolvedOptions().timeZone,
+            // A chosen month/range drives the chart too; otherwise the rolling window.
+            ...(filtersRef.current.from && filtersRef.current.to
+              ? { from: filtersRef.current.from, to: filtersRef.current.to }
+              : { days: overviewDays }),
           },
         })
         if (reqId !== overviewReqRef.current) return
         setOverview(response.data || [])
-        setListCache(kind, {
-          ...getListCache(kind),
-          overview: response.data || [],
-        })
+        // Only the default rolling window is worth replaying on the next visit.
+        if (!(filtersRef.current.from && filtersRef.current.to)) {
+          setListCache(kind, {
+            ...getListCache(kind),
+            overview: response.data || [],
+          })
+        }
       } catch (error) {
         if (reqId !== overviewReqRef.current) return
         console.error(`Failed to fetch ${kind} overview`, error)
@@ -262,14 +268,19 @@ export const useTransactions = ({
     for (const key of Object.keys(next)) {
       if (next[key] === '' || next[key] == null) delete next[key]
     }
+    const rangeChanged =
+      next.from !== filtersRef.current.from || next.to !== filtersRef.current.to
     filtersRef.current = next
     setFilters(next)
+    if (rangeChanged) fetchOverview()
     return fetchDetails(1)
   }
 
   const clearFilters = () => {
+    const hadRange = Boolean(filtersRef.current.from || filtersRef.current.to)
     filtersRef.current = {}
     setFilters({})
+    if (hadRange) fetchOverview()
     return fetchDetails(1)
   }
 

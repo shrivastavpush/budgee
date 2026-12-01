@@ -113,6 +113,9 @@ const Overview = () => {
     [budgets, weekDelta, topCategories]
   )
 
+  // Nothing recorded yet: show the get-started steps instead of empty charts.
+  const isNew = Boolean(data) && income === 0 && expense === 0
+
   const firstName = user?.fullName?.split(' ')[0]
 
   return (
@@ -135,6 +138,62 @@ const Overview = () => {
         <DashboardBodySkeleton />
       ) : (
         <>
+          {isNew && (
+            <Card data-card className="p-6">
+              <h2 className="text-lg font-semibold tracking-tight">
+                Let's get you started
+              </h2>
+              <p className="mt-1 text-sm text-muted-foreground">
+                Three quick steps and this page fills up with insights.
+              </p>
+              <ol className="mt-4 grid gap-3 sm:grid-cols-3">
+                {[
+                  {
+                    n: 1,
+                    title: 'Add an expense',
+                    text: 'Try typing “coffee 120”.',
+                    action: () => openQuickAdd('expense'),
+                  },
+                  {
+                    n: 2,
+                    title: 'Add income',
+                    text: 'Salary, freelance, anything.',
+                    action: () => openQuickAdd('income'),
+                  },
+                  {
+                    n: 3,
+                    title: 'Set a budget',
+                    text: 'Get alerts before you overspend.',
+                    action: () =>
+                      document
+                        .getElementById('budgets')
+                        ?.scrollIntoView({ behavior: 'smooth' }),
+                  },
+                ].map((step) => (
+                  <li key={step.n}>
+                    <button
+                      type="button"
+                      onClick={step.action}
+                      className="flex h-full w-full cursor-pointer items-start gap-3 rounded-2xl border border-border bg-card p-4 text-left outline-none hover:border-accent-border hover:bg-accent-soft focus-visible:ring-[3px] focus-visible:ring-ring/40"
+                    >
+                      <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-primary text-sm font-semibold text-primary-foreground">
+                        {step.n}
+                      </span>
+                      <span>
+                        <span className="block text-sm font-semibold">
+                          {step.title}
+                        </span>
+                        <span className="mt-0.5 block text-xs text-muted-foreground">
+                          {step.text}
+                        </span>
+                      </span>
+                    </button>
+                  </li>
+                ))}
+              </ol>
+            </Card>
+          )}
+
           <section className="grid gap-4 lg:grid-cols-3">
             <Card
               data-card
@@ -263,13 +322,15 @@ const Overview = () => {
             />
           </section>
 
-          <BudgetsCard
-            budgets={budgets}
-            loading={budgetsLoading}
-            suggestions={(expenseWindow?.breakdown ?? []).map((b) => b.name)}
-            onSave={saveBudget}
-            onRemove={removeBudget}
-          />
+          <div id="budgets" className="scroll-mt-20">
+            <BudgetsCard
+              budgets={budgets}
+              loading={budgetsLoading}
+              suggestions={(expenseWindow?.breakdown ?? []).map((b) => b.name)}
+              onSave={saveBudget}
+              onRemove={removeBudget}
+            />
+          </div>
 
           <Card data-card className="overflow-hidden">
             <CardHeader className="pb-3">

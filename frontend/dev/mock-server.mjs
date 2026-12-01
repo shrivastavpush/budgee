@@ -104,11 +104,16 @@ const sum = (a) => a.reduce((t, x) => t + x.amount, 0)
 const byDate = (a, b) => (a.date < b.date ? 1 : -1)
 const dayKey = (d) => new Date(d).toISOString().slice(0, 10)
 
-const overview = (list, days) => {
+const overview = (list, days, from, to) => {
   const cutoff = Date.now() - days * DAY
   const totals = {}
   list
-    .filter((t) => new Date(t.date) >= cutoff)
+    .filter((t) =>
+      from
+        ? new Date(t.date) >= new Date(from) &&
+          new Date(t.date) <= new Date(`${to}T23:59:59.999Z`)
+        : new Date(t.date) >= cutoff
+    )
     .forEach((t) => {
       totals[dayKey(t.date)] = (totals[dayKey(t.date)] || 0) + t.amount
     })
@@ -189,7 +194,12 @@ const collection = (name, list, label) => ({
     }
   },
   [`GET /api/v1/${name}/overview`]: ({ query }) =>
-    overview(list, Number(query.get('days')) || 30),
+    overview(
+      list,
+      Number(query.get('days')) || 30,
+      query.get('from'),
+      query.get('to')
+    ),
   [`POST /api/v1/${name}/add`]: ({ body }) => {
     const item = {
       _id: `n${seq++}`,

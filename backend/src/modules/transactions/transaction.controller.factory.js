@@ -232,13 +232,18 @@ module.exports = ({ Model, field, label, entity }) => {
       const userId = asObjectId(sanitize(req.user?.id))
       if (!userId) return res.status(401).json({ message: 'Unauthorized' })
       await catchUp(userId)
-      const { days, tz } = req.valid.query
-      const since = new Date(Date.now() - days * 24 * 60 * 60 * 1000)
+      const { days, tz, from, to } = req.valid.query
+      const date = from
+        ? {
+            $gte: new Date(from),
+            $lte: new Date(`${to}T23:59:59.999Z`),
+          }
+        : { $gte: new Date(Date.now() - days * 24 * 60 * 60 * 1000) }
       const rows = await Model.aggregate([
         {
           $match: {
             userId: { $eq: userId },
-            date: { $gte: since },
+            date,
           },
         },
         {

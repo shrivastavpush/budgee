@@ -1,12 +1,14 @@
 import { useEffect, useMemo, useState } from 'react'
 import {
+  LuChevronLeft,
+  LuChevronRight,
   LuCalendarDays,
   LuDownload,
-  LuListOrdered,
   LuPlus,
   LuSearch,
   LuX,
 } from '@/shared/utils/icons'
+import { haptic } from '@/shared/utils/haptics'
 import { prepareOverviewData } from '@/shared/utils/helper'
 import Money from './Money'
 import { Button } from '@/shared/ui/primitives/button'
@@ -34,6 +36,75 @@ import TrendBars from '@/shared/charts/TrendBars'
 import PageHeader from './PageHeader'
 import StatCard from './StatCard'
 import TransactionList from './TransactionList'
+
+const pad = (n) => String(n).padStart(2, '0')
+const monthRange = (y, m) => {
+  const last = new Date(y, m + 1, 0).getDate()
+  return {
+    from: `${y}-${pad(m + 1)}-01`,
+    to: `${y}-${pad(m + 1)}-${pad(last)}`,
+  }
+}
+// Is the active from/to exactly one calendar month? -> { y, m } (m is 0-based)
+const monthOf = ({ from, to } = {}) => {
+  if (!from || !to) return null
+  const [y, m, d] = from.split('-').map(Number)
+  const r = monthRange(y, m - 1)
+  return d === 1 && r.from === from && r.to === to ? { y, m: m - 1 } : null
+}
+const monthLabel = ({ y, m }) =>
+  new Date(y, m, 1).toLocaleDateString('en-IN', {
+    month: 'long',
+    year: 'numeric',
+  })
+
+// "Last 30 days" <-> this month <-> earlier months, one tap at a time.
+const MonthStepper = ({ filters, onChange }) => {
+  const month = monthOf(filters)
+  const custom = !month && Boolean(filters.from || filters.to)
+  const now = new Date()
+  const step = (delta) => {
+    haptic('select')
+    if (!month) {
+      // Entering month view starts at the current month.
+      if (delta < 0) onChange(monthRange(now.getFullYear(), now.getMonth()))
+      return
+    }
+    const next = new Date(month.y, month.m + delta, 1)
+    if (next > now)
+      onChange({ from: '', to: '' }) // past this month: back to rolling
+    else onChange(monthRange(next.getFullYear(), next.getMonth()))
+  }
+  const btn =
+    'flex size-9 cursor-pointer items-center justify-center rounded-full text-muted-foreground outline-none hover:bg-muted hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/40 disabled:cursor-not-allowed disabled:opacity-40 pointer-coarse:size-11'
+  return (
+    <div className="flex items-center rounded-full border border-border bg-card">
+      <button
+        type="button"
+        aria-label={month ? 'Previous month' : 'Show by month'}
+        onClick={() => step(-1)}
+        className={btn}
+      >
+        <LuChevronLeft aria-hidden="true" />
+      </button>
+      <span
+        aria-live="polite"
+        className="min-w-28 px-1 text-center text-sm font-medium"
+      >
+        {month ? monthLabel(month) : custom ? 'Custom range' : 'Last 30 days'}
+      </span>
+      <button
+        type="button"
+        aria-label="Next month"
+        disabled={!month}
+        onClick={() => step(1)}
+        className={btn}
+      >
+        <LuChevronRight aria-hidden="true" />
+      </button>
+    </div>
+  )
+}
 
 // Custom date range: filters the list on screen and drives the Excel export.
 const RangePopover = ({ onDownload, onFilter, disabled }) => {
@@ -281,6 +352,13 @@ const TransactionsView = ({
         description={description}
         actions={
           <>
+            <MonthStepper
+              filters={filters}
+              onChange={(range) => {
+                setClearCount((n) => n + 1) // resets the custom-range popover
+                onFilters(range)
+              }}
+            />
             <RangePopover
               key={`range-${clearCount}`}
               onDownload={onDownload}
@@ -296,7 +374,11 @@ const TransactionsView = ({
         <Card data-card>
           <CardHeader>
             <div>
-              <CardDescription>{chartDescription}</CardDescription>
+              <CardDescription>
+                {monthOf(filters)
+                  ? `Daily totals, ${monthLabel(monthOf(filters))}`
+                  : chartDescription}
+              </CardDescription>
               <p className="mt-1 text-3xl font-semibold tracking-tight">
                 <Money value={total} />
               </p>
