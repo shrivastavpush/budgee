@@ -2,7 +2,11 @@ import { useCallback, useRef, useState } from 'react'
 import toast from 'react-hot-toast'
 import axiosInstance from '../utils/axiosInstance'
 import { downloadFile } from '../utils/downloadUtils'
-import { invalidateDashboard } from '../utils/dashboardCache'
+import {
+  getListCache,
+  invalidateDashboard,
+  setListCache,
+} from '../utils/dashboardCache'
 
 const PAGE_SIZE = 20
 
@@ -15,11 +19,15 @@ export const useTransactions = ({
   paths, // { list, add, update(id), remove(id), overview, download }
   overviewDays,
 }) => {
-  const [items, setItems] = useState([])
-  const [loading, setLoading] = useState(false)
-  const [pagination, setPagination] = useState(null)
-  const [overview, setOverview] = useState([])
-  const [summary, setSummary] = useState(null) // totals for the current filters
+  // Seed from the last visit so a revisited tab paints real data immediately.
+  const [cached] = useState(() => getListCache(kind))
+  const [items, setItems] = useState(cached?.items ?? [])
+  // Starts true when there is nothing to show yet, so the first paint is the
+  // skeleton (not an empty state that flashes before it).
+  const [loading, setLoading] = useState(!cached)
+  const [pagination, setPagination] = useState(cached?.pagination ?? null)
+  const [overview, setOverview] = useState(cached?.overview ?? [])
+  const [summary, setSummary] = useState(cached?.summary ?? null) // totals for the current filters
   const [filters, setFilters] = useState({}) // { from, to, q, min, max, sort }
   const pageRef = useRef(1)
   const filtersRef = useRef({}) // same as `filters`, readable inside callbacks
@@ -54,6 +62,15 @@ export const useTransactions = ({
         setPagination(response.data?.pagination ?? null)
         setSummary(response.data?.summary ?? null)
         pageRef.current = response.data?.pagination?.page || currentPage
+        // Only the unfiltered first page is worth replaying on the next visit.
+        if (pageRef.current === 1 && !Object.keys(filtersRef.current).length) {
+          setListCache(kind, {
+            ...getListCache(kind),
+            items: data,
+            pagination: response.data?.pagination ?? null,
+            summary: response.data?.summary ?? null,
+          })
+        }
       } catch (error) {
         if (reqId !== listReqRef.current) return
         console.error(`Failed to fetch ${kind}`, error)
@@ -79,7 +96,12 @@ export const useTransactions = ({
             tz: Intl.DateTimeFormat().resolvedOptions().timeZone,
           },
         })
-        if (reqId === overviewReqRef.current) setOverview(response.data || [])
+        if (reqId !== overviewReqRef.current) return
+        setOverview(response.data || [])
+        setListCache(kind, {
+          ...getListCache(kind),
+          overview: response.data || [],
+        })
       } catch (error) {
         if (reqId !== overviewReqRef.current) return
         console.error(`Failed to fetch ${kind} overview`, error)

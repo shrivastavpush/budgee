@@ -4,6 +4,11 @@ import Button from './Button'
 import { Input } from '@/shared/ui/primitives/input'
 import { Label } from '@/shared/ui/primitives/label'
 
+// Focusing on phones opens the keyboard mid sheet-animation, which makes it jump.
+const isTouch =
+  typeof window !== 'undefined' &&
+  window.matchMedia('(pointer: coarse)').matches
+
 const CONFIG = {
   income: {
     field: 'source',
@@ -103,7 +108,7 @@ const TransactionForm = ({ kind, initialData, onSubmit }) => {
             step="0.01"
             min="0.01"
             placeholder="0.00"
-            autoFocus
+            autoFocus={!isTouch}
             value={values.amount}
             onChange={(e) => set('amount', e.target.value)}
             className="h-16 pl-10 text-3xl font-semibold tabular-nums"

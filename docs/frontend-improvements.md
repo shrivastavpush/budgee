@@ -10,7 +10,7 @@ frontend/src/
   main.jsx
   app/                 App.jsx (routes, guards, dev auto-login) and shell/ (AppShell top bar, floating dock, QuickAddDialog, ShellContext)
   features/
-    auth/              AuthModal, LoginForm, SignUpForm, ProfilePhotoSelector, UserContext, useUserAuth
+    auth/              AuthModal, AuthForm, ProfilePhotoSelector, UserContext, useUserAuth
     dashboard/         Home page, Breakdown, utils (dailyTotals, topBreakdown), useDashboard
     income/  expense/  page, add/edit form wrapper, thin data hook over shared/hooks/useTransactions
     landing/           Landing page, mockups, FAQ

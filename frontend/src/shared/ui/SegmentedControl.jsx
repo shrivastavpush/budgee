@@ -1,4 +1,5 @@
 import { cn } from '@/shared/lib/utils'
+import { haptic } from '@/shared/utils/haptics'
 
 // Shared pill switch (auth mode, transaction type). The active "thumb" slides
 // with a CSS transform, so it needs no JS animation. options: [{ value, label, icon }]
@@ -28,7 +29,10 @@ const SegmentedControl = ({ options, value, onChange, label, className }) => {
           type="button"
           role="tab"
           aria-selected={value === v}
-          onClick={() => onChange(v)}
+          onClick={() => {
+            if (v !== value) haptic('select')
+            onChange(v)
+          }}
           className={cn(
             'relative z-10 flex cursor-pointer items-center justify-center gap-2 rounded-lg py-2 text-sm font-semibold outline-none focus-visible:ring-[3px] focus-visible:ring-ring/40',
             value === v

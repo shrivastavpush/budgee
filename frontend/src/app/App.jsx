@@ -41,6 +41,17 @@ const PRELOAD = {
 if (hasToken() || hasSessionHint()) PRELOAD[location.pathname]?.()
 else if (['/', '/login', '/signup'].includes(location.pathname)) pages.Landing()
 
+// Once the app is idle, warm every page chunk so tab switches never wait on a download.
+if (hasToken() || hasSessionHint()) {
+  const warm = () =>
+    [pages.Home, pages.Income, pages.Expense, pages.Recurring].forEach((load) =>
+      load()
+    )
+  if ('requestIdleCallback' in window)
+    requestIdleCallback(warm, { timeout: 3000 })
+  else setTimeout(warm, 1500)
+}
+
 const PrivateRoute = ({ children }) => {
   return hasToken() ? children : <Navigate to="/login" replace />
 }
@@ -59,9 +70,20 @@ const NotFound = () => (
   </div>
 )
 
+// Same markup as the splash in index.html, so there is no visual jump when React takes over.
 const PageFallback = () => (
-  <div className="flex min-h-dvh items-center justify-center text-sm text-muted-foreground">
-    Loading...
+  <div
+    className="splash splash-static"
+    role="status"
+    aria-label="Loading Budgee"
+  >
+    <img
+      src="/favicon/android-chrome-192x192.png"
+      alt=""
+      className="splash-logo"
+    />
+    <span className="splash-name">Budgee</span>
+    <span className="splash-bar" aria-hidden="true" />
   </div>
 )
 

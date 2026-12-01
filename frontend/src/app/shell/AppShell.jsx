@@ -3,7 +3,6 @@ import {
   useContext,
   useEffect,
   useMemo,
-  useRef,
   useState,
   Suspense,
 } from 'react'
@@ -14,8 +13,6 @@ import {
   useNavigate,
   useSearchParams,
 } from 'react-router-dom'
-import gsap from 'gsap'
-import { useGSAP } from '@gsap/react'
 import toast from 'react-hot-toast'
 import {
   LuChevronDown,
@@ -173,7 +170,6 @@ const AppShell = () => {
   const [refreshKey, setRefreshKey] = useState(0)
   const { pathname } = useLocation()
   const title = TITLES[pathname]
-  const mainRef = useRef(null)
   const online = useOnlineStatus()
   const [searchParams, setSearchParams] = useSearchParams()
 
@@ -189,24 +185,6 @@ const AppShell = () => {
 
   // Coming back online: refetch whatever the page is showing.
   const handleReconnect = useCallback(() => setRefreshKey((k) => k + 1), [])
-
-  // Soft fade/slide between pages (skipped for reduced-motion users).
-  useGSAP(
-    () => {
-      const mm = gsap.matchMedia()
-      mm.add('(prefers-reduced-motion: no-preference)', () => {
-        gsap.from(mainRef.current, {
-          opacity: 0,
-          y: 8,
-          duration: 0.35,
-          ease: 'power3.out',
-          clearProps: 'all',
-        })
-      })
-      return () => mm.revert()
-    },
-    { dependencies: [pathname] }
-  )
 
   // No type given -> pick the one that matches the current page.
   const openQuickAdd = useCallback(
@@ -263,10 +241,7 @@ const AppShell = () => {
         <OfflineBanner onReconnect={handleReconnect} />
 
         {(user || online) && (
-          <main
-            ref={mainRef}
-            className="mx-auto max-w-6xl px-4 pt-6 pb-[calc(8rem+env(safe-area-inset-bottom))] sm:px-6 sm:pt-8"
-          >
+          <main className="mx-auto max-w-6xl px-4 pt-6 pb-[calc(8rem+env(safe-area-inset-bottom))] sm:px-6 sm:pt-8">
             {user ? (
               <Suspense fallback={<PageSkeleton />}>
                 <Outlet />

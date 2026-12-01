@@ -66,7 +66,6 @@ const BudgetForm = ({ initial, suggestions = [], onSubmit }) => {
           inputMode="decimal"
           min="0.01"
           step="0.01"
-          autoFocus={editing}
           placeholder="e.g. 8000"
           value={limit}
           onChange={(e) => setLimit(e.target.value)}
