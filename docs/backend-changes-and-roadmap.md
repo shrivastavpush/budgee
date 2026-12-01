@@ -18,9 +18,9 @@ backend/
     modules/
       auth/                      auth + upload controllers, routes, user.model
       income/  expense/          controller, routes, model (thin wrappers over the factory)
-      transactions/              controller.factory (CRUD, export, overview), query helpers
+      transactions/              controller.factory (CRUD, export, overview), routes.factory, query helpers
       dashboard/                 controller, routes
-    utils/                       money (cents/INR), tokens (JWT + refresh cookie), userResponse
+    utils/                       money (cents/INR), amountSchema (zod money field), objectId (safe id parsing), tokens (JWT + refresh cookie), userResponse
     jobs/keepAlive.js            Render keep-alive ping
 ```
 
@@ -79,7 +79,8 @@ backend/
 
 ### Cleanup
 
-- Duplicated income and expense controllers replaced by `modules/transactions/transaction.controller.factory.js`.
+- Duplicated income and expense controllers and routes replaced by `transaction.controller.factory.js` and `transaction.routes.factory.js`.
+- One shared `toObjectId` (`utils/objectId.js`) and `amountSchema` (`utils/amountSchema.js`) instead of per-module copies.
 - Unused `utils/pagination.js` and `utils/transactionValidation.js` deleted (staged).
 - Restructured into `src/` feature modules (section 1).
 

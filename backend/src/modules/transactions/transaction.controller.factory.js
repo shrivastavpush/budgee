@@ -1,6 +1,6 @@
 const xlsx = require('xlsx')
 const { catchUp } = require('../recurring/recurring.catchup')
-const mongoose = require('mongoose')
+const { toObjectId } = require('../../utils/objectId')
 const sanitize = require('mongo-sanitize')
 const {
   parseTransactionDate,
@@ -19,13 +19,6 @@ const MAX_EXPORT_ROWS = 50000
 const safeCell = (v) =>
   typeof v === 'string' && /^[=+\-@\t\r]/.test(v) ? `'${v}` : v
 
-/** Sanitize + typeof-check + ObjectId so query values are never operator objects. */
-const asObjectId = (raw) => {
-  const id = sanitize(raw)
-  if (typeof id !== 'string' || !mongoose.isValidObjectId(id)) return null
-  return new mongoose.Types.ObjectId(id)
-}
-
 /**
  * Builds CRUD + export handlers for a transaction model.
  * field: label field ('source' | 'category'); label/entity: display names.
@@ -33,7 +26,7 @@ const asObjectId = (raw) => {
 module.exports = ({ Model, field, label, entity }) => {
   const add = async (req, res, next) => {
     try {
-      const userId = asObjectId(sanitize(req.user?.id))
+      const userId = toObjectId(req.user?.id)
       if (!userId) return res.status(401).json({ message: 'Unauthorized' })
       // req.valid.body is parsed by the route's schema (see transaction.schemas.js).
       const { clientId } = req.valid.body
@@ -61,7 +54,7 @@ module.exports = ({ Model, field, label, entity }) => {
 
   const getAll = async (req, res, next) => {
     try {
-      const userId = asObjectId(sanitize(req.user?.id))
+      const userId = toObjectId(req.user?.id)
       if (!userId) return res.status(401).json({ message: 'Unauthorized' })
       await catchUp(userId)
       const query = req.valid.query
@@ -116,8 +109,8 @@ module.exports = ({ Model, field, label, entity }) => {
   }
 
   const remove = async (req, res, next) => {
-    const userId = asObjectId(sanitize(req.user?.id))
-    const _id = asObjectId(sanitize(req.params?.id))
+    const userId = toObjectId(req.user?.id)
+    const _id = toObjectId(req.params?.id)
     if (!userId || !_id) {
       return res.status(404).json({ message: `${entity} not found` })
     }
@@ -135,8 +128,8 @@ module.exports = ({ Model, field, label, entity }) => {
   }
 
   const update = async (req, res, next) => {
-    const userId = asObjectId(sanitize(req.user?.id))
-    const _id = asObjectId(sanitize(req.params?.id))
+    const userId = toObjectId(req.user?.id)
+    const _id = toObjectId(req.params?.id)
     if (!userId || !_id) {
       return res.status(404).json({ message: `${entity} not found` })
     }
@@ -180,7 +173,7 @@ module.exports = ({ Model, field, label, entity }) => {
 
   const downloadExcel = async (req, res, next) => {
     try {
-      const userId = asObjectId(sanitize(req.user?.id))
+      const userId = toObjectId(req.user?.id)
       if (!userId) return res.status(401).json({ message: 'Unauthorized' })
       const range = parseRange(req.valid.query)
       if (!range) {
@@ -229,7 +222,7 @@ module.exports = ({ Model, field, label, entity }) => {
   // Days are bucketed in the caller's zone (default IST, the app is INR-first).
   const overview = async (req, res, next) => {
     try {
-      const userId = asObjectId(sanitize(req.user?.id))
+      const userId = toObjectId(req.user?.id)
       if (!userId) return res.status(401).json({ message: 'Unauthorized' })
       await catchUp(userId)
       const { days, tz, from, to } = req.valid.query

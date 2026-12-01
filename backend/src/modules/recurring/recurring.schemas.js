@@ -1,15 +1,10 @@
 const { z } = require('zod')
-const { toCents } = require('../../utils/money')
+const { amountSchema } = require('../../utils/amountSchema')
 const { FREQUENCIES, DAY, toUtcDay } = require('../../utils/recurrence')
 
 const NAME_MAX = 100
 
-const amount = z
-  .union([z.number(), z.string()], {
-    error: 'Amount must be a number greater than 0',
-  })
-  .transform((v) => toCents(v))
-  .refine((c) => c !== null, 'Amount must be a number greater than 0')
+const amount = amountSchema('Amount')
 
 const day = (message) =>
   z

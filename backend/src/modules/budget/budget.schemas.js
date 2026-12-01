@@ -1,5 +1,5 @@
 const { z } = require('zod')
-const { toCents } = require('../../utils/money')
+const { amountSchema } = require('../../utils/amountSchema')
 const { safeTimeZone } = require('../../utils/timezone')
 
 const upsertBody = z
@@ -9,12 +9,7 @@ const upsertBody = z
       .trim()
       .min(1, 'Category is required')
       .max(100, 'Category is too long'),
-    limit: z
-      .union([z.number(), z.string()], {
-        error: 'Limit must be a number greater than 0',
-      })
-      .transform((v) => toCents(v))
-      .refine((c) => c !== null, 'Limit must be a number greater than 0'),
+    limit: amountSchema('Limit'),
   })
   .transform(({ category, limit }) => ({
     category,

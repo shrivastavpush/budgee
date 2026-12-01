@@ -25,6 +25,7 @@ const createMaterializer = ({ Recurring, Income, Expense }) => {
     let created = 0
     for (const rule of rules) {
       let current = rule.nextRunAt
+      let lastRun = rule.lastRunAt ?? null
       for (let steps = 0; current <= now && steps < MAX_PER_RULE; steps++) {
         if (rule.endDate && current > rule.endDate) break
         const next = nextOccurrence(current, rule.frequency, rule.anchorDay)
@@ -48,11 +49,12 @@ const createMaterializer = ({ Recurring, Income, Expense }) => {
           // Give the occurrence back so it is retried next time.
           await Recurring.updateOne(
             { _id: rule._id, nextRunAt: next },
-            { $set: { nextRunAt: current } }
+            { $set: { nextRunAt: current, lastRunAt: lastRun } }
           )
           throw error
         }
         created++
+        lastRun = current
         current = next
       }
 

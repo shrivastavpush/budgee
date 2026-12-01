@@ -1,15 +1,10 @@
-const mongoose = require('mongoose')
 const Recurring = require('./recurring.model')
 const { materializeDue } = require('./recurring.catchup')
+const { toObjectId } = require('../../utils/objectId')
 const { fromCents } = require('../../utils/money')
 const { nextOccurrence, toUtcDay } = require('../../utils/recurrence')
 
 const MAX_RULES = 50
-
-const toObjectId = (id) =>
-  typeof id === 'string' && mongoose.isValidObjectId(id)
-    ? new mongoose.Types.ObjectId(id)
-    : null
 
 const publicRule = (r) => ({
   id: r._id,

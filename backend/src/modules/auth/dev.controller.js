@@ -4,12 +4,12 @@ const crypto = require('crypto')
 const User = require('./user.model')
 const Income = require('../income/income.model')
 const Expense = require('../expense/expense.model')
+const { DAY } = require('../../utils/recurrence')
 const { env } = require('../../config/env')
 const { toPublicUser } = require('../../utils/userResponse')
 const { signAccessToken, setRefreshCookie } = require('../../utils/tokens')
 
 const DEMO_EMAIL = 'demo@budgee.local'
-const DAY = 24 * 60 * 60 * 1000
 
 const daysAgo = (n) => new Date(Date.now() - n * DAY)
 
@@ -83,7 +83,7 @@ exports.devLogin = async (req, res) => {
       })
     }
     await seedIfEmpty(user._id)
-    setRefreshCookie(res, user._id)
+    setRefreshCookie(res, user._id, user.tokenVersion ?? 0)
     res.json({
       id: user._id,
       user: toPublicUser(user),

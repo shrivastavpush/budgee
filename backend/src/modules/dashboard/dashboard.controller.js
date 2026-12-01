@@ -1,14 +1,14 @@
 const Income = require('../income/income.model')
 const Expense = require('../expense/expense.model')
-const { Types } = require('mongoose')
+const { toObjectId } = require('../../utils/objectId')
 const { fromCents, CURRENCY } = require('../../utils/money')
+const { DAY } = require('../../utils/recurrence')
 const { catchUp } = require('../recurring/recurring.catchup')
 
 const WINDOW_TRANSACTION_LIMIT = 10
 const RECENT_TRANSACTION_LIMIT = 5
 const BREAKDOWN_LIMIT = 8
 const WINDOW_DAYS = 30
-const DAY = 24 * 60 * 60 * 1000
 
 const incomeFields = {
   _id: 1,
@@ -43,7 +43,7 @@ const summary = (userId, since, fields, type, nameField, timezone) => [
         { $match: { date: { $gte: since } } },
         { $sort: { date: -1 } },
         { $limit: WINDOW_TRANSACTION_LIMIT },
-        { $project: fields },
+        { $project: { ...fields, type: { $literal: type } } },
       ],
       // Whole-window daily totals, grouped by the user's calendar day.
       daily: [
@@ -96,7 +96,7 @@ const windowBlock = (part) => ({
 
 exports.getDashboardData = async (req, res) => {
   try {
-    const userObjectId = new Types.ObjectId(req.user.id)
+    const userObjectId = toObjectId(req.user.id)
     const since = new Date(Date.now() - WINDOW_DAYS * DAY)
     const timezone = req.valid.query.tz
     await catchUp(userObjectId) // create any recurring items that came due
@@ -117,8 +117,10 @@ exports.getDashboardData = async (req, res) => {
       ),
     ])
 
-    const totalIncome = fromCents(income.all?.[0]?.total)
-    const totalExpense = fromCents(expense.all?.[0]?.total)
+    const incomeCents = income.all?.[0]?.total ?? 0
+    const expenseCents = expense.all?.[0]?.total ?? 0
+    const totalIncome = fromCents(incomeCents)
+    const totalExpense = fromCents(expenseCents)
 
     const recentTransactions = [
       ...(income.recent || []),
@@ -129,7 +131,8 @@ exports.getDashboardData = async (req, res) => {
 
     res.json({
       currency: CURRENCY,
-      totalBalance: totalIncome - totalExpense,
+      // Subtract in integer cents: float subtraction drifts (0.3 - 0.1).
+      totalBalance: fromCents(incomeCents - expenseCents),
       totalIncome,
       totalExpense,
       last30DaysExpenses: windowBlock(expense),

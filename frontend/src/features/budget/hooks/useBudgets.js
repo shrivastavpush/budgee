@@ -34,7 +34,12 @@ export const useBudgets = () => {
       return false
     }
     try {
-      await axiosInstance.put(API_PATHS.BUDGET.UPSERT, { category, limit })
+      const tz = Intl.DateTimeFormat().resolvedOptions().timeZone
+      await axiosInstance.put(
+        API_PATHS.BUDGET.UPSERT,
+        { category, limit },
+        { params: { tz } }
+      )
       toast.success('Budget saved')
       await fetchBudgets()
       return true

@@ -1,5 +1,6 @@
 const { z } = require('zod')
 const { toCents } = require('../../utils/money')
+const { amountSchema } = require('../../utils/amountSchema')
 const { safeTimeZone } = require('../../utils/timezone')
 
 const MAX_LABEL_LENGTH = 100
@@ -8,12 +9,7 @@ const MAX_CLIENT_ID_LENGTH = 64
 const DEFAULT_LIMIT = 20
 const MAX_LIMIT = 100
 
-const amount = z
-  .union([z.number(), z.string()], {
-    error: 'Amount must be a number greater than 0',
-  })
-  .transform((v) => toCents(v))
-  .refine((cents) => cents !== null, 'Amount must be a number greater than 0')
+const amount = amountSchema('Amount')
 
 const date = z
   .union([z.string(), z.number()], { error: 'A valid date is required' })

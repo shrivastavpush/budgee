@@ -1,5 +1,5 @@
-const mongoose = require('mongoose')
 const User = require('./user.model')
+const { toObjectId } = require('../../utils/objectId')
 const bcrypt = require('bcryptjs')
 const { toPublicUser } = require('../../utils/userResponse')
 const {
@@ -22,12 +22,6 @@ const issueSession = (res, user, status) => {
     token: signAccessToken(user._id),
   })
 }
-
-// Accept only a plain 24-hex string (never an object like { $ne: null }) from JWT claims.
-const toObjectId = (value) =>
-  typeof value === 'string' && mongoose.isValidObjectId(value)
-    ? new mongoose.Types.ObjectId(value)
-    : null
 
 exports.registerUser = async (req, res) => {
   // Validated and normalised by auth.schemas (trimmed name, lowercased email).

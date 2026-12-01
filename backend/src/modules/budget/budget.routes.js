@@ -22,7 +22,7 @@ router.put(
   '/',
   apiLimiter,
   protect,
-  validate({ body: upsertBody }),
+  validate({ query: listQuery, body: upsertBody }),
   upsertBudget
 )
 router.delete('/:id', apiLimiter, protect, deleteBudget)

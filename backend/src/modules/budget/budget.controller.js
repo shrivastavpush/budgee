@@ -1,16 +1,11 @@
-const mongoose = require('mongoose')
 const Budget = require('./budget.model')
 const Expense = require('../expense/expense.model')
 const { fromCents } = require('../../utils/money')
+const { DAY } = require('../../utils/recurrence')
+const { toObjectId } = require('../../utils/objectId')
 const { monthKey } = require('../../utils/timezone')
 
-const DAY = 24 * 60 * 60 * 1000
 const MAX_BUDGETS = 50
-
-const toObjectId = (id) =>
-  typeof id === 'string' && mongoose.isValidObjectId(id)
-    ? new mongoose.Types.ObjectId(id)
-    : null
 
 const publicBudget = (b, spentCents = 0) => ({
   id: b._id,
@@ -84,7 +79,8 @@ exports.upsertBudget = async (req, res, next) => {
       { userId, category, categoryKey, limitCents },
       { upsert: true, returnDocument: 'after', setDefaultsOnInsert: true }
     ).lean()
-    res.status(200).json(publicBudget(doc))
+    const spent = await spentThisMonth(userId, req.valid.query.tz)
+    res.status(200).json(publicBudget(doc, spent.get(doc.categoryKey)))
   } catch (e) {
     next(e)
   }

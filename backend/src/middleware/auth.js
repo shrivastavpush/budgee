@@ -1,6 +1,6 @@
 const jwt = require('jsonwebtoken')
-const mongoose = require('mongoose')
 const { allowedOrigins } = require('../config/origins')
+const { toObjectId } = require('../utils/objectId')
 const { env } = require('../config/env')
 
 // Stateless JWT verification: no DB hit per request. Access tokens last 15m;
@@ -20,7 +20,7 @@ exports.protect = (req, res, next) => {
     // Reject operator objects in JWT claims (NoSQL injection via userId).
     if (
       typeof id !== 'string' ||
-      !mongoose.isValidObjectId(id) ||
+      !toObjectId(id) ||
       decoded.typ === 'refresh'
     ) {
       return res.status(401).json({ message: 'Not authorized, token failed' })
