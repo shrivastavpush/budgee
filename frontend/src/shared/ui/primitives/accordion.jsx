@@ -9,7 +9,7 @@ const Accordion = (props) => (
 const AccordionItem = ({ className, ...props }) => (
   <AccordionPrimitive.Item
     data-slot="accordion-item"
-    className={cn('rounded-2xl border border-border bg-card', className)}
+    className={cn('rounded-card border border-border bg-card', className)}
     {...props}
   />
 )
@@ -19,7 +19,7 @@ const AccordionTrigger = ({ className, children, ...props }) => (
     <AccordionPrimitive.Trigger
       data-slot="accordion-trigger"
       className={cn(
-        'group flex flex-1 cursor-pointer items-center justify-between gap-4 rounded-2xl px-5 py-4 text-left font-semibold outline-none focus-visible:ring-[3px] focus-visible:ring-ring/40',
+        'group flex flex-1 cursor-pointer items-center justify-between gap-4 rounded-card px-5 py-4 text-left font-semibold outline-none focus-visible:ring-[3px] focus-visible:ring-ring/40',
         className
       )}
       {...props}

@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { LuPlus, LuTarget, LuTrash2, TbEdit } from '@/shared/utils/icons'
+import { cn } from '@/shared/lib/utils'
 import Money from '@/shared/ui/Money'
 import Modal from '@/shared/ui/Modal'
 import Private from '@/shared/privacy/Private'
@@ -29,6 +30,7 @@ const monthLabel = () =>
   new Date().toLocaleDateString('en-IN', { month: 'long', year: 'numeric' })
 
 const BudgetsCard = ({
+  compact = false,
   budgets,
   loading,
   suggestions = [],
@@ -59,7 +61,12 @@ const BudgetsCard = ({
       </CardHeader>
 
       {loading ? (
-        <div className="grid gap-4 p-5 sm:grid-cols-2 lg:grid-cols-3">
+        <div
+          className={cn(
+            'grid gap-4 p-5 sm:grid-cols-2',
+            compact ? 'lg:grid-cols-1' : 'lg:grid-cols-3'
+          )}
+        >
           <Skeleton className="h-20" />
           <Skeleton className="h-20" />
           <Skeleton className="h-20" />
@@ -76,7 +83,12 @@ const BudgetsCard = ({
           }
         />
       ) : (
-        <ul className="grid gap-x-8 gap-y-5 p-5 sm:grid-cols-2 lg:grid-cols-3">
+        <ul
+          className={cn(
+            'grid gap-x-8 gap-y-5 p-5 sm:grid-cols-2',
+            compact ? 'lg:grid-cols-1' : 'lg:grid-cols-3'
+          )}
+        >
           {budgets.map((b) => {
             const ratio = b.limit ? b.spent / b.limit : 0
             const left = b.limit - b.spent
@@ -92,7 +104,7 @@ const BudgetsCard = ({
                       type="button"
                       aria-label={`Edit ${b.category} budget`}
                       onClick={() => setDialog({ budget: b })}
-                      className="rounded-lg p-1.5 text-muted-foreground hover:bg-muted hover:text-foreground pointer-coarse:p-2.5"
+                      className="rounded-control p-1.5 text-muted-foreground hover:bg-muted hover:text-foreground pointer-coarse:p-2.5"
                     >
                       <TbEdit size={16} />
                     </button>
@@ -100,7 +112,7 @@ const BudgetsCard = ({
                       type="button"
                       aria-label={`Remove ${b.category} budget`}
                       onClick={() => onRemove(b.id)}
-                      className="rounded-lg p-1.5 text-muted-foreground hover:bg-[var(--expense-soft)] hover:text-[var(--expense-color)] pointer-coarse:p-2.5"
+                      className="rounded-control p-1.5 text-muted-foreground hover:bg-[var(--expense-soft)] hover:text-[var(--expense-color)] pointer-coarse:p-2.5"
                     >
                       <LuTrash2 size={16} />
                     </button>

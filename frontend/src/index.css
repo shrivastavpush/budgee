@@ -58,6 +58,10 @@
    Only the latin + latin-ext subsets ship: DM Sans for text, Inter for the ₹ sign. */
 
 @theme {
+  /* Shape scale: controls < cards < sheets (pills and avatars use rounded-full). */
+  --radius-control: 0.75rem;
+  --radius-card: 1.25rem;
+  --radius-sheet: 1.75rem;
   --font-family: 'DM Sans Variable', 'DM Sans', sans-serif;
   --color-primary: var(--accent);
   --animate-accordion-down: accordion-down 0.3s ease-out;
@@ -81,6 +85,13 @@
   }
 }
 
+/* Elevation scale: card (resting), float (menus, toasts, sheets), accent (primary actions). */
+@theme inline {
+  --shadow-card: var(--elev-card);
+  --shadow-float: var(--elev-float);
+  --shadow-accent: var(--elev-accent);
+}
+
 /* shadcn/ui token bridge: maps shadcn's names onto Budgee's theme variables. */
 @theme inline {
   --color-background: var(--page-bg);
@@ -102,6 +113,10 @@
 
 :root {
   color-scheme: light;
+  --elev-card: 0 1px 2px rgb(16 24 20 / 5%), 0 4px 16px rgb(16 24 20 / 4%);
+  --elev-float: var(--shadow-pop);
+  --elev-accent: 0 10px 24px -8px
+    color-mix(in srgb, var(--accent) 50%, transparent);
   --on-accent: #fff;
   --page-bg: #f5f7f5;
   --surface: #ffffff;
@@ -186,14 +201,17 @@
 /* Dark: neutrals are tinted from the active accent so every accent looks coherent. */
 :root[data-theme='dark'] {
   color-scheme: dark;
+  --elev-card: 0 0 0 1px rgb(255 255 255 / 3%), 0 8px 24px rgb(0 0 0 / 45%);
+  --elev-accent: 0 10px 28px -8px
+    color-mix(in srgb, var(--accent) 40%, transparent);
   --on-accent: #0b1410;
-  --page-bg: color-mix(in srgb, var(--accent) 5%, #0d0f0e);
-  --surface: color-mix(in srgb, var(--accent) 6%, #161917);
-  --surface-muted: color-mix(in srgb, var(--accent) 8%, #1d211f);
+  --page-bg: #000;
+  --surface: color-mix(in srgb, var(--accent) 4%, #0a0b0a);
+  --surface-muted: color-mix(in srgb, var(--accent) 6%, #131514);
   --text-primary: #eef2ef;
   --text-secondary: #b4bdb7;
   --text-subtle: #9aa59f;
-  --border: color-mix(in srgb, var(--accent) 12%, #2a2f2c);
+  --border: color-mix(in srgb, var(--accent) 10%, #1f2321);
   --accent: #62c893;
   --accent-strong: #79d6a5;
   --accent-soft: color-mix(in srgb, var(--accent) 16%, var(--surface));
@@ -209,13 +227,6 @@
   --overlay: rgb(0 0 0 / 62%);
   --shadow-pop:
     0 24px 60px -12px rgb(0 0 0 / 65%), 0 0 0 1px rgb(255 255 255 / 6%);
-}
-
-:root[data-theme='dark'][data-dark-style='midnight'] {
-  --page-bg: #000;
-  --surface: color-mix(in srgb, var(--accent) 4%, #0a0b0a);
-  --surface-muted: color-mix(in srgb, var(--accent) 6%, #131514);
-  --border: color-mix(in srgb, var(--accent) 10%, #1f2321);
 }
 
 :root[data-theme='dark'][data-accent='cyan'] {

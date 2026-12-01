@@ -122,6 +122,7 @@ const Overview = () => {
   // Nothing recorded yet: show the get-started steps instead of empty charts.
   const isNew = Boolean(data) && income === 0 && expense === 0
 
+  const showInsights = insights.length > 0 && !hidden
   const firstName = user?.fullName?.split(' ')[0]
 
   return (
@@ -180,7 +181,7 @@ const Overview = () => {
                     <button
                       type="button"
                       onClick={step.action}
-                      className="flex h-full w-full cursor-pointer items-start gap-3 rounded-2xl border border-border bg-card p-4 text-left outline-none hover:border-accent-border hover:bg-accent-soft focus-visible:ring-[3px] focus-visible:ring-ring/40"
+                      className="flex h-full w-full cursor-pointer items-start gap-3 rounded-card border border-border bg-card p-4 text-left outline-none hover:border-accent-border hover:bg-accent-soft focus-visible:ring-[3px] focus-visible:ring-ring/40"
                     >
                       <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-primary text-sm font-semibold text-primary-foreground">
                         {step.n}
@@ -200,15 +201,14 @@ const Overview = () => {
             </Card>
           )}
 
-          <section
-            className={
-              insights.length > 0 && !hidden
-                ? 'grid gap-6 lg:grid-cols-3'
-                : undefined
-            }
-          >
+          {/* One grid for every screen: stacked on phones, 8 + 4 columns on large screens. */}
+          <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:gap-8">
             <div
-              className={insights.length > 0 && !hidden ? 'lg:col-span-2' : ''}
+              className={
+                showInsights
+                  ? 'min-w-0 lg:col-span-8'
+                  : 'min-w-0 lg:col-span-12'
+              }
             >
               <HeroCard
                 balance={balance}
@@ -225,52 +225,59 @@ const Overview = () => {
                 }
               />
             </div>
-            {insights.length > 0 && !hidden && (
-              <InsightsRail items={insights} stacked />
-            )}
-          </section>
-
-          <SpendingCard
-            trend={spendTrend}
-            categories={topCategories}
-            total={expense30}
-            weekDelta={weekDelta}
-            hidden={hidden}
-          />
-
-          <div id="budgets" className="scroll-mt-20">
-            <BudgetsCard
-              budgets={budgets}
-              loading={budgetsLoading}
-              suggestions={(expenseWindow?.breakdown ?? []).map((b) => b.name)}
-              onSave={saveBudget}
-              onRemove={removeBudget}
-            />
-          </div>
-
-          <Card data-card className="overflow-hidden">
-            <CardHeader className="pb-3">
-              <div>
-                <CardTitle>Recent activity</CardTitle>
-                <CardDescription>Your latest transactions</CardDescription>
+            {showInsights && (
+              <div className="lg:col-span-4">
+                <InsightsRail items={insights} stacked />
               </div>
-              <Button asChild variant="ghost" size="sm">
-                <Link to="/expense">
-                  View all <LuArrowRight aria-hidden="true" />
-                </Link>
-              </Button>
-            </CardHeader>
-            <TransactionList
-              items={recent}
-              emptyTitle="No transactions yet"
-              emptyText="Record your first income or expense to get started."
-              emptyAction={
-                <Button size="sm" onClick={() => openQuickAdd('expense')}>
-                  <LuPlus aria-hidden="true" /> Add transaction
+            )}
+
+            <div className="min-w-0 lg:col-span-8">
+              <SpendingCard
+                trend={spendTrend}
+                categories={topCategories}
+                total={expense30}
+                weekDelta={weekDelta}
+                hidden={hidden}
+              />
+            </div>
+
+            <div id="budgets" className="scroll-mt-20 lg:col-span-4">
+              <BudgetsCard
+                compact
+                budgets={budgets}
+                loading={budgetsLoading}
+                suggestions={(expenseWindow?.breakdown ?? []).map(
+                  (b) => b.name
+                )}
+                onSave={saveBudget}
+                onRemove={removeBudget}
+              />
+            </div>
+
+            <Card data-card className="overflow-hidden lg:col-span-12">
+              <CardHeader className="pb-3">
+                <div>
+                  <CardTitle>Recent activity</CardTitle>
+                  <CardDescription>Your latest transactions</CardDescription>
+                </div>
+                <Button asChild variant="ghost" size="sm">
+                  <Link to="/expense">
+                    View all <LuArrowRight aria-hidden="true" />
+                  </Link>
                 </Button>
-              }
-            />
-          </Card>
+              </CardHeader>
+              <TransactionList
+                items={recent}
+                emptyTitle="No transactions yet"
+                emptyText="Record your first income or expense to get started."
+                emptyAction={
+                  <Button size="sm" onClick={() => openQuickAdd('expense')}>
+                    <LuPlus aria-hidden="true" /> Add transaction
+                  </Button>
+                }
+              />
+            </Card>
+          </div>
         </>
       )}
     </div>

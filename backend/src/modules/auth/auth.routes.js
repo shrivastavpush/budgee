@@ -4,6 +4,7 @@ const upload = require('../../middleware/upload')
 
 const {
   authLimiter,
+  registerLimiter,
   loginAccountLimiter,
   apiLimiter,
   uploadLimiter,
@@ -27,6 +28,7 @@ const router = express.Router()
 router.post(
   '/register',
   authLimiter,
+  registerLimiter,
   validate({ body: schemas.register }),
   registerUser
 )

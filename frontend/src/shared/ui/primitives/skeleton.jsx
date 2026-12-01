@@ -4,7 +4,7 @@ const Skeleton = ({ className, ...props }) => (
   <div
     data-slot="skeleton"
     aria-hidden="true"
-    className={cn('animate-pulse rounded-lg bg-muted', className)}
+    className={cn('animate-pulse rounded-control bg-muted', className)}
     {...props}
   />
 )

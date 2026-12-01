@@ -17,7 +17,7 @@ const Tab = ({ item, onNavigate }) => {
       onClick={onNavigate(path)}
       className={({ isActive }) =>
         cn(
-          'relative flex min-h-14 flex-col items-center justify-center gap-0.5 rounded-xl text-[0.6875rem] font-medium outline-none focus-visible:ring-[3px] focus-visible:ring-ring/40',
+          'relative flex min-h-14 flex-col items-center justify-center gap-0.5 rounded-control text-[0.6875rem] font-medium outline-none focus-visible:ring-[3px] focus-visible:ring-ring/40',
           isActive ? 'text-primary' : 'text-muted-foreground'
         )
       }
@@ -117,7 +117,7 @@ const TabBar = () => {
                   type="button"
                   role="menuitem"
                   onClick={() => choose(type)}
-                  className="flex min-h-12 min-w-32 cursor-pointer items-center gap-2.5 rounded-full border border-border bg-card px-5 text-sm font-semibold shadow-lg outline-none"
+                  className="flex min-h-12 min-w-32 cursor-pointer items-center gap-2.5 rounded-full border border-border bg-card px-5 text-sm font-semibold shadow-float outline-none"
                 >
                   <Icon aria-hidden="true" className="text-primary" /> {label}
                 </button>
@@ -145,7 +145,7 @@ const TabBar = () => {
               haptic('light')
               openQuickAdd()
             }}
-            className="-mt-5 mb-2 flex size-14 translate-y-0 cursor-pointer items-center justify-center rounded-full bg-primary text-2xl text-primary-foreground shadow-[0_10px_24px_color-mix(in_srgb,var(--accent)_40%,transparent)] outline-none select-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
+            className="-mt-5 mb-2 flex size-14 translate-y-0 cursor-pointer items-center justify-center rounded-full bg-primary text-2xl text-primary-foreground shadow-accent outline-none select-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
           >
             <LuPlus
               aria-hidden="true"

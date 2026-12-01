@@ -205,7 +205,7 @@ const TransactionsView = ({
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 lg:space-y-8">
       <PageHeader
         title={title}
         description={description}
@@ -222,111 +222,123 @@ const TransactionsView = ({
         }
       />
 
-      {initialLoad ? (
-        <ChartCardSkeleton title={chartTitle} description={chartDescription} />
-      ) : (
-        <Card data-card>
-          <CardHeader>
-            <div>
-              <CardDescription>
-                {monthOf(filters)
-                  ? `Daily totals, ${monthLabel(monthOf(filters))}`
-                  : chartDescription}
-              </CardDescription>
-              <p className="mt-1 text-3xl font-semibold tracking-tight">
-                <Money value={total} />
-              </p>
-            </div>
-          </CardHeader>
-          <CardContent>
-            <TrendBars
-              data={chartData}
-              color={
-                kind === 'income'
-                  ? 'var(--income-color)'
-                  : 'var(--expense-color)'
-              }
-              height={200}
+      {/* Phones: chart above the list. Large screens: summary on the left, list on the right. */}
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-start lg:gap-8">
+        <div className="lg:sticky lg:top-24 lg:col-span-5">
+          {initialLoad ? (
+            <ChartCardSkeleton
+              title={chartTitle}
+              description={chartDescription}
             />
-          </CardContent>
-        </Card>
-      )}
-
-      {initialLoad ? (
-        <ListCardSkeleton title={`All ${kind}`} description="Newest first" />
-      ) : (
-        <Card data-card className="overflow-hidden">
-          <CardHeader className="pb-3">
-            <div>
-              <CardTitle>All {kind}</CardTitle>
-              <CardDescription>
-                {activeCount > 0 && summary ? (
-                  <>
-                    {pagination?.total ?? items.length} matching ·{' '}
-                    <Money value={summary.totalAmount} plain />
-                  </>
-                ) : (
-                  (SORTS.find((s) => s.value === (filters.sort || 'newest'))
-                    ?.label ?? 'Newest first')
-                )}
-              </CardDescription>
-            </div>
-          </CardHeader>
-          <FilterBar
-            key={`filters-${clearCount}`}
-            filters={filters}
-            onFilters={onFilters}
-            onClear={clearAll}
-            kind={kind}
-            activeCount={activeCount}
-          />
-          <TransactionList
-            items={items}
-            onEdit={onEdit}
-            onDelete={onDelete}
-            emptyTitle={activeCount > 0 ? 'No matches' : emptyTitle}
-            emptyText={
-              activeCount > 0
-                ? 'Nothing fits those filters. Try loosening them.'
-                : emptyText
-            }
-            emptyAction={
-              activeCount > 0 ? (
-                <Button size="sm" variant="outline" onClick={clearAll}>
-                  Clear filters
-                </Button>
-              ) : (
-                <Button size="sm" onClick={onAdd}>
-                  <LuPlus aria-hidden="true" /> Add {kind}
-                </Button>
-              )
-            }
-          />
-          {pagination?.pages > 1 && (
-            <div className="flex items-center justify-between border-t border-border px-5 py-3">
-              <Button
-                variant="outline"
-                size="sm"
-                disabled={pagination.page <= 1}
-                onClick={() => onPageChange(pagination.page - 1)}
-              >
-                Previous
-              </Button>
-              <span className="text-xs text-muted-foreground">
-                Page {pagination.page} of {pagination.pages}
-              </span>
-              <Button
-                variant="outline"
-                size="sm"
-                disabled={pagination.page >= pagination.pages}
-                onClick={() => onPageChange(pagination.page + 1)}
-              >
-                Next
-              </Button>
-            </div>
+          ) : (
+            <Card data-card>
+              <CardHeader>
+                <div>
+                  <CardDescription>
+                    {monthOf(filters)
+                      ? `Daily totals, ${monthLabel(monthOf(filters))}`
+                      : chartDescription}
+                  </CardDescription>
+                  <p className="mt-1 text-3xl font-semibold tracking-tight">
+                    <Money value={total} />
+                  </p>
+                </div>
+              </CardHeader>
+              <CardContent>
+                <TrendBars
+                  data={chartData}
+                  color={
+                    kind === 'income'
+                      ? 'var(--income-color)'
+                      : 'var(--expense-color)'
+                  }
+                  height={240}
+                />
+              </CardContent>
+            </Card>
           )}
-        </Card>
-      )}
+        </div>
+        <div className="min-w-0 lg:col-span-7">
+          {initialLoad ? (
+            <ListCardSkeleton
+              title={`All ${kind}`}
+              description="Newest first"
+            />
+          ) : (
+            <Card data-card className="overflow-hidden">
+              <CardHeader className="pb-3">
+                <div>
+                  <CardTitle>All {kind}</CardTitle>
+                  <CardDescription>
+                    {activeCount > 0 && summary ? (
+                      <>
+                        {pagination?.total ?? items.length} matching ·{' '}
+                        <Money value={summary.totalAmount} plain />
+                      </>
+                    ) : (
+                      (SORTS.find((s) => s.value === (filters.sort || 'newest'))
+                        ?.label ?? 'Newest first')
+                    )}
+                  </CardDescription>
+                </div>
+              </CardHeader>
+              <FilterBar
+                key={`filters-${clearCount}`}
+                filters={filters}
+                onFilters={onFilters}
+                onClear={clearAll}
+                kind={kind}
+                activeCount={activeCount}
+              />
+              <TransactionList
+                items={items}
+                onEdit={onEdit}
+                onDelete={onDelete}
+                emptyTitle={activeCount > 0 ? 'No matches' : emptyTitle}
+                emptyText={
+                  activeCount > 0
+                    ? 'Nothing fits those filters. Try loosening them.'
+                    : emptyText
+                }
+                emptyAction={
+                  activeCount > 0 ? (
+                    <Button size="sm" variant="outline" onClick={clearAll}>
+                      Clear filters
+                    </Button>
+                  ) : (
+                    <Button size="sm" onClick={onAdd}>
+                      <LuPlus aria-hidden="true" /> Add {kind}
+                    </Button>
+                  )
+                }
+              />
+              {pagination?.pages > 1 && (
+                <div className="flex items-center justify-between border-t border-border px-5 py-3">
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    disabled={pagination.page <= 1}
+                    onClick={() => onPageChange(pagination.page - 1)}
+                  >
+                    Previous
+                  </Button>
+                  <span className="text-xs text-muted-foreground">
+                    Page {pagination.page} of {pagination.pages}
+                  </span>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    disabled={pagination.page >= pagination.pages}
+                    onClick={() => onPageChange(pagination.page + 1)}
+                  >
+                    Next
+                  </Button>
+                </div>
+              )}
+            </Card>
+          )}
+        </div>
+      </div>
     </div>
   )
 }

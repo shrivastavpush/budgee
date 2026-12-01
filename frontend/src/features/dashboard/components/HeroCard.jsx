@@ -3,7 +3,7 @@ import { Card } from '@/shared/ui/primitives/card'
 import Money from '@/shared/ui/Money'
 
 const Pill = ({ icon: Icon, label, children }) => (
-  <div className="rounded-2xl bg-[color-mix(in_srgb,var(--on-accent)_14%,transparent)] px-4 py-3">
+  <div className="rounded-card bg-[color-mix(in_srgb,var(--on-accent)_14%,transparent)] px-4 py-3">
     <p className="flex items-center gap-1.5 text-xs font-medium opacity-80">
       <Icon aria-hidden="true" /> {label}
     </p>
@@ -16,7 +16,7 @@ const Pill = ({ icon: Icon, label, children }) => (
 const HeroCard = ({ balance, income30, expense30, safe, hidden, hint }) => (
   <Card
     data-card
-    className="relative overflow-hidden border-0 bg-[linear-gradient(135deg,var(--accent),var(--accent-strong))] p-6 text-primary-foreground shadow-[0_20px_40px_-16px_color-mix(in_srgb,var(--accent)_60%,transparent)] sm:p-8"
+    className="relative overflow-hidden border-0 bg-[linear-gradient(135deg,var(--accent),var(--accent-strong))] p-6 text-primary-foreground shadow-accent sm:p-8"
   >
     <div
       aria-hidden="true"

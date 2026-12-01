@@ -18,12 +18,15 @@ const SegmentedControl = ({
     <div
       role="tablist"
       aria-label={label}
-      className={cn('relative grid gap-1 rounded-xl bg-muted p-1', className)}
+      className={cn(
+        'relative grid gap-1 rounded-control bg-muted p-1',
+        className
+      )}
       style={{ gridTemplateColumns: `repeat(${options.length}, 1fr)` }}
     >
       <span
         aria-hidden="true"
-        className="absolute inset-y-1 left-1 rounded-lg bg-card shadow-sm transition-transform duration-500 ease-[var(--spring-soft)] motion-reduce:transition-none"
+        className="absolute inset-y-1 left-1 rounded-[calc(var(--radius-control)-0.25rem)] bg-card shadow-card transition-transform duration-500 ease-[var(--spring-soft)] motion-reduce:transition-none"
         style={{
           width: `calc((100% - 0.5rem - ${(options.length - 1) * 0.25}rem) / ${options.length})`,
           transform: `translateX(calc(${index * 100}% + ${index * 0.25}rem))`,
@@ -38,7 +41,7 @@ const SegmentedControl = ({
           aria-selected={value === v}
           onClick={(e) => onChange(v, e)}
           className={cn(
-            'relative z-10 flex cursor-pointer items-center justify-center gap-2 rounded-lg py-2 text-sm font-semibold outline-none focus-visible:ring-[3px] focus-visible:ring-ring/40',
+            'relative z-10 flex min-h-10 cursor-pointer items-center justify-center gap-2 rounded-[calc(var(--radius-control)-0.25rem)] py-2 text-sm font-semibold outline-none focus-visible:ring-[3px] focus-visible:ring-ring/40',
             'disabled:cursor-not-allowed',
             value === v
               ? 'text-foreground'

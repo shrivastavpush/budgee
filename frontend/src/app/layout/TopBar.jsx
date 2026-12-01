@@ -31,7 +31,7 @@ const TopBar = () => {
       <div
         className={
           layout === 'sidebar'
-            ? 'flex h-16 items-center gap-3 px-8'
+            ? 'mx-auto flex h-16 max-w-[84rem] items-center gap-3 px-8 xl:px-10'
             : 'flex h-14 items-center gap-3 px-4'
         }
       >

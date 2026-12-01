@@ -30,13 +30,13 @@ const StatCard = ({
     <Card
       data-card
       className={cn(
-        'flex flex-col items-start gap-3 p-4 transition-shadow hover:shadow-md sm:flex-row sm:items-center sm:gap-4 sm:p-5',
+        'flex flex-col items-start gap-3 p-4 transition-shadow hover:shadow-float sm:flex-row sm:items-center sm:gap-4 sm:p-5',
         className
       )}
     >
       <span
         className={cn(
-          'flex size-11 shrink-0 items-center justify-center rounded-xl text-xl',
+          'flex size-11 shrink-0 items-center justify-center rounded-control text-xl',
           tones[tone].chip
         )}
       >

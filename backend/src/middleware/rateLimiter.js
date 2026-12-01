@@ -15,6 +15,15 @@ const authLimiter = make('auth', {
   message: { message: 'Too many attempts, please try again after 15 minutes' },
 })
 
+// Sign-ups: only failures count (a taken email is the signal an attacker is probing),
+// and the cap is far lower than for logins.
+const registerLimiter = make('register', {
+  windowMs: 60 * 60 * 1000,
+  limit: 8,
+  skipSuccessfulRequests: true,
+  message: { message: 'Too many attempts, please try again later' },
+})
+
 // Per-account brute-force protection: the per-IP limit above does not stop an attacker
 // who rotates IPs against one email, so failed logins also count against the account.
 const loginAccountLimiter = make('login-account', {
@@ -40,6 +49,7 @@ const uploadLimiter = make('upload', {
 
 module.exports = {
   authLimiter,
+  registerLimiter,
   loginAccountLimiter,
   apiLimiter,
   uploadLimiter,

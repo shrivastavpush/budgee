@@ -39,6 +39,8 @@ exports.registerUser = async (req, res) => {
       email: { $eq: email },
     })
     if (existingUser) {
+      // Same work as a real sign-up, so response time does not reveal the email exists.
+      await bcrypt.hash(password, User.BCRYPT_ROUNDS)
       return res.status(400).json({ message: 'Email already in use' })
     }
 

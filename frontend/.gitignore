@@ -25,4 +25,7 @@ dist-ssr
 
 # Favicon
 favicon/*
+# Local env files stay out of git (only the example is tracked).
+.env
+.env.*
 !.env.example

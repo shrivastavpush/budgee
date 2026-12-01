@@ -164,7 +164,7 @@ The frontend always calls `/api/...` on its own origin; Vercel rewrites it to th
 Deploy checklist when switching an existing deployment:
 
 1. **Vercel**: delete the `VITE_BACKEND_URL` environment variable (or set it empty) so the build uses same-origin calls, then redeploy.
-2. **Render**: set `TRUST_PROXY_HOPS=2` (Vercel plus Render are two proxies). Without it every user appears to come from Vercel's IP and shares one rate-limit bucket. After deploying, confirm two different networks are not rate-limited together.
+2. **Render**: set `TRUST_PROXY_HOPS=2` (Vercel plus Render are two proxies). Without it every user appears to come from Vercel's IP and shares one rate-limit bucket. After deploying, confirm two different networks are not rate-limited together. Also set `SAME_ORIGIN_PROXY=true` (only once Vercel's `VITE_BACKEND_URL` is empty and every call goes through `/api`): the refresh cookie then becomes `SameSite=Strict`.
 3. If your backend URL is not `https://budgee-backend.onrender.com`, update it in the `/api` rewrite and the CSP `connect-src` in `frontend/vercel.json`.
 
 ### Installable app (PWA)

@@ -7,7 +7,7 @@ const PageSkeleton = () => {
   const { pathname } = useLocation()
   if (pathname === '/dashboard') return <DashboardPageSkeleton />
   return (
-    <div className="space-y-6" aria-hidden="true">
+    <div className="space-y-6 lg:space-y-8" aria-hidden="true">
       <div className="space-y-2">
         <Skeleton className="h-8 w-40 sm:h-9" />
         <Skeleton className="h-5 w-72 max-w-full" />

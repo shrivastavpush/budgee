@@ -6,8 +6,8 @@ const hueOf = (text = '') =>
   [...text].reduce((h, c) => (h * 31 + c.charCodeAt(0)) % 360, 7)
 
 const SIZES = {
-  sm: 'size-6 rounded-lg text-sm',
-  md: 'size-10 rounded-xl text-xl',
+  sm: 'size-6 rounded-control text-sm',
+  md: 'size-10 rounded-control text-xl',
 }
 
 // Icon chip for a transaction, budget or recurring rule. Nobody picks it:

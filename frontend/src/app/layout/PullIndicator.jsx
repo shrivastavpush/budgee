@@ -12,7 +12,7 @@ const PullIndicator = ({ pull, refreshing }) => {
         opacity: Math.min(1, pull / 40),
       }}
     >
-      <span className="flex size-9 items-center justify-center rounded-full border border-border bg-card shadow-md">
+      <span className="flex size-9 items-center justify-center rounded-full border border-border bg-card shadow-float">
         <LuLoader
           className={refreshing ? 'animate-spin' : ''}
           style={{

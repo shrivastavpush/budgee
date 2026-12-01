@@ -16,12 +16,12 @@ const Sidebar = () => {
   return (
     <aside
       aria-label="Sidebar"
-      className="fixed inset-y-0 left-0 z-30 flex w-64 flex-col border-r border-border bg-card px-4 py-5"
+      className="fixed inset-y-0 left-0 z-30 flex w-60 flex-col border-r border-border bg-card px-4 py-5"
     >
       <Link
         to="/dashboard"
         onClick={tabClick('/dashboard')}
-        className="flex items-center gap-2.5 rounded-xl px-2 py-1.5 outline-none focus-visible:ring-[3px] focus-visible:ring-ring/40"
+        className="flex items-center gap-2.5 rounded-control px-2 py-1.5 outline-none focus-visible:ring-[3px] focus-visible:ring-ring/40"
       >
         <img src={Logo} alt="" className="size-8 object-contain" />
         <span className="text-lg font-semibold tracking-tight">Budgee</span>
@@ -40,7 +40,7 @@ const Sidebar = () => {
             onClick={tabClick(path)}
             className={({ isActive }) =>
               cn(
-                'flex min-h-11 items-center gap-3 rounded-xl px-3 text-sm font-medium outline-none focus-visible:ring-[3px] focus-visible:ring-ring/40',
+                'flex min-h-11 items-center gap-3 rounded-control px-3 text-sm font-medium outline-none focus-visible:ring-[3px] focus-visible:ring-ring/40',
                 isActive
                   ? 'bg-accent-soft font-semibold text-primary'
                   : 'text-muted-foreground hover:bg-muted hover:text-foreground'

@@ -16,6 +16,9 @@ const env = Object.freeze({
   // Reverse-proxy hops in front of the app (client IP for rate limiting).
   // 1 = Render only; 2 = Vercel rewrite + Render (see README, "Same-origin API").
   trustProxyHops: Number(process.env.TRUST_PROXY_HOPS) || 1,
+  // true when the browser only talks to the API through the frontend's own /api proxy
+  // (Vercel rewrite): cookies are then first-party, so SameSite=Strict is safe.
+  sameOriginProxy: process.env.SAME_ORIGIN_PROXY === 'true',
   clientUrl: process.env.CLIENT_URL,
   mongoUri: process.env.MONGO_URI,
   mongoMaxPool: Number(process.env.MONGO_MAX_POOL) || 50,

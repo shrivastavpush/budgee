@@ -14,15 +14,13 @@ const ACCENTS = [
   'amber',
   'slate',
 ]
-const DARK_STYLES = ['soft', 'midnight']
 
 const KEYS = {
   mode: 'budgee-theme-mode',
   accent: 'budgee-theme-accent',
-  darkStyle: 'budgee-theme-dark-style',
 }
 
-const THEME_COLORS = { light: '#f5f7f5', dark: '#111513', midnight: '#000000' }
+const THEME_COLORS = { light: '#f5f7f5', dark: '#000000' }
 
 const read = (key, valid, fallback) => {
   const value = localStorage.getItem(key)
@@ -34,29 +32,20 @@ const systemQuery = () => window.matchMedia('(prefers-color-scheme: dark)')
 const resolve = (mode) =>
   mode === 'system' ? (systemQuery().matches ? 'dark' : 'light') : mode
 
-const applyToDom = (mode, accent, darkStyle) => {
+const applyToDom = (mode, accent) => {
   const root = document.documentElement
   const theme = resolve(mode)
   root.dataset.theme = theme
   root.dataset.accent = accent
-  root.dataset.darkStyle = darkStyle
   document
     .querySelector('meta[name="theme-color"]')
-    ?.setAttribute(
-      'content',
-      theme === 'dark'
-        ? THEME_COLORS[darkStyle === 'midnight' ? 'midnight' : 'dark']
-        : THEME_COLORS.light
-    )
+    ?.setAttribute('content', THEME_COLORS[theme])
 }
 
 export const ThemeProvider = ({ children }) => {
   const [mode, setModeState] = useState(() => read(KEYS.mode, MODES, 'system'))
   const [accent, setAccent] = useState(() =>
     read(KEYS.accent, ACCENTS, 'emerald')
-  )
-  const [darkStyle, setDarkStyle] = useState(() =>
-    read(KEYS.darkStyle, DARK_STYLES, 'soft')
   )
   const [systemDark, setSystemDark] = useState(() => systemQuery().matches)
 
@@ -73,12 +62,11 @@ export const ThemeProvider = ({ children }) => {
 
   // Apply + persist
   useEffect(() => {
-    applyToDom(mode, accent, darkStyle)
+    applyToDom(mode, accent)
     localStorage.setItem(KEYS.mode, mode)
     localStorage.setItem(KEYS.accent, accent)
-    localStorage.setItem(KEYS.darkStyle, darkStyle)
     syncAppIconLazy() // favicon, touch icon and manifest follow the theme (idle, lazy)
-  }, [mode, accent, darkStyle, systemDark])
+  }, [mode, accent, systemDark])
 
   // Sync across tabs
   useEffect(() => {
@@ -86,8 +74,6 @@ export const ThemeProvider = ({ children }) => {
       if (e.key === KEYS.mode) setModeState(read(KEYS.mode, MODES, 'system'))
       if (e.key === KEYS.accent)
         setAccent(read(KEYS.accent, ACCENTS, 'emerald'))
-      if (e.key === KEYS.darkStyle)
-        setDarkStyle(read(KEYS.darkStyle, DARK_STYLES, 'soft'))
     }
     window.addEventListener('storage', onStorage)
     return () => window.removeEventListener('storage', onStorage)
@@ -104,10 +90,8 @@ export const ThemeProvider = ({ children }) => {
       resolvedMode,
       accent,
       setAccent,
-      darkStyle,
-      setDarkStyle,
     }),
-    [mode, setMode, resolvedMode, accent, darkStyle]
+    [mode, setMode, resolvedMode, accent]
   )
 
   return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>

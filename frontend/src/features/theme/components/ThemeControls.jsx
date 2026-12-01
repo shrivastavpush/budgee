@@ -24,11 +24,6 @@ const MODES = [
   { value: 'system', label: 'Auto', icon: LuMonitor },
 ]
 
-const DARK_STYLES = [
-  { value: 'soft', label: 'Soft' },
-  { value: 'midnight', label: 'Midnight' },
-]
-
 const ACCENTS = [
   { value: 'emerald', label: 'Emerald', color: '#127b55' },
   { value: 'cyan', label: 'Cyan', color: '#0c768e' },
@@ -51,15 +46,7 @@ const Label = ({ id, children }) => (
 )
 
 const Appearance = () => {
-  const {
-    mode,
-    setMode,
-    resolvedMode,
-    accent,
-    setAccent,
-    darkStyle,
-    setDarkStyle,
-  } = useTheme()
+  const { mode, setMode, accent, setAccent } = useTheme()
   const [iconSync, setIconSync] = useState(isIconSyncEnabled)
 
   return (
@@ -72,19 +59,6 @@ const Appearance = () => {
         onChange={setMode}
         className="[&_button]:min-h-11"
       />
-
-      {resolvedMode === 'dark' && (
-        <>
-          <Label>Dark style</Label>
-          <SegmentedControl
-            label="Dark style"
-            options={DARK_STYLES}
-            value={darkStyle}
-            onChange={setDarkStyle}
-            className="[&_button]:min-h-11"
-          />
-        </>
-      )}
 
       <Label id="theme-accent-label">Accent colour</Label>
       <div
@@ -102,7 +76,7 @@ const Appearance = () => {
               aria-checked={selected}
               onClick={() => setAccent(value)}
               className={cn(
-                'flex min-h-12 cursor-pointer items-center gap-2.5 rounded-xl border px-3 text-sm font-medium outline-none focus-visible:ring-[3px] focus-visible:ring-ring/40',
+                'flex min-h-12 cursor-pointer items-center gap-2.5 rounded-control border px-3 text-sm font-medium outline-none focus-visible:ring-[3px] focus-visible:ring-ring/40',
                 selected
                   ? 'border-primary bg-accent-soft text-foreground'
                   : 'border-border text-muted-foreground'
@@ -131,7 +105,7 @@ const Appearance = () => {
           setIconSync(next)
           syncAppIconLazy()
         }}
-        className="mt-5 flex min-h-14 w-full cursor-pointer items-center justify-between gap-4 rounded-xl border border-border px-4 text-left outline-none focus-visible:ring-[3px] focus-visible:ring-ring/40"
+        className="mt-5 flex min-h-14 w-full cursor-pointer items-center justify-between gap-4 rounded-control border border-border px-4 text-left outline-none focus-visible:ring-[3px] focus-visible:ring-ring/40"
       >
         <span>
           <span className="block text-sm font-medium">Match the app icon</span>
@@ -148,7 +122,7 @@ const Appearance = () => {
           )}
         >
           <span
-            className="absolute top-0.5 left-0.5 size-5 rounded-full bg-white shadow transition-transform duration-200"
+            className="absolute top-0.5 left-0.5 size-5 rounded-full bg-white shadow-card transition-transform duration-200"
             style={{ transform: iconSync ? 'translateX(20px)' : undefined }}
           />
         </span>

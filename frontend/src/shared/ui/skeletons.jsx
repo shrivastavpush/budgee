@@ -12,7 +12,7 @@ import {
 // values are skeletons.
 export const StatCardSkeleton = () => (
   <Card className="flex flex-col items-start gap-3 p-4 sm:flex-row sm:items-center sm:gap-4 sm:p-5">
-    <Skeleton className="size-11 shrink-0 rounded-xl" />
+    <Skeleton className="size-11 shrink-0 rounded-control" />
     <div className="w-full min-w-0 flex-1 space-y-1">
       <Skeleton className="h-4 w-20" />
       <Skeleton className="h-7 w-28" />
@@ -34,7 +34,7 @@ export const RowsSkeleton = ({ rows = 5 }) => (
   <ul className="divide-y divide-border">
     {Array.from({ length: rows }, (_, i) => (
       <li key={i} className="flex items-center gap-3 px-5 py-3">
-        <Skeleton className="size-10 shrink-0 rounded-xl" />
+        <Skeleton className="size-10 shrink-0 rounded-control" />
         <div className="min-w-0 flex-1 space-y-1">
           <Skeleton className="h-4 w-32" />
           <Skeleton className="h-3 w-20" />

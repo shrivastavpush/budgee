@@ -249,3 +249,15 @@ test('failed logins are throttled per account, even from many IPs', async () => 
   })
   assert.equal(other.status, 200)
 })
+
+test('sign-ups for a taken email are rejected and rate limited', async () => {
+  const taken = {
+    fullName: 'Dup',
+    email: 'test@example.com',
+    password: 'password123',
+  }
+  let last
+  for (let i = 0; i < 9; i++)
+    last = await api('POST', '/api/v1/auth/register', taken)
+  assert.equal(last.status, 429)
+})

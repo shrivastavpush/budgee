@@ -57,7 +57,7 @@ const Row = ({ item, onEdit, onDelete, entering }) => {
                   type="button"
                   aria-label={`Edit ${item.title}`}
                   onClick={() => onEdit(item.raw)}
-                  className="rounded-lg p-2 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+                  className="rounded-control p-2 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
                 >
                   <TbEdit size={17} />
                 </button>
@@ -67,7 +67,7 @@ const Row = ({ item, onEdit, onDelete, entering }) => {
                   type="button"
                   aria-label={`Delete ${item.title}`}
                   onClick={() => collapseThen(() => onDelete(item.id))}
-                  className="rounded-lg p-2 text-muted-foreground transition-colors hover:bg-[var(--expense-soft)] hover:text-[var(--expense-color)]"
+                  className="rounded-control p-2 text-muted-foreground transition-colors hover:bg-[var(--expense-soft)] hover:text-[var(--expense-color)]"
                 >
                   <LuTrash2 size={17} />
                 </button>

@@ -207,7 +207,7 @@ const Landing = () => {
                 onClick={(e) => scrollTo(e, l.href)}
                 aria-current={activeId === l.href ? 'true' : undefined}
                 className={cn(
-                  'rounded-lg px-3 py-1.5 text-sm font-medium transition-colors hover:text-[var(--text-primary)]',
+                  'rounded-control px-3 py-1.5 text-sm font-medium transition-colors hover:text-[var(--text-primary)]',
                   activeId === l.href
                     ? 'bg-[var(--surface-muted)] text-[var(--text-primary)]'
                     : 'text-[var(--text-secondary)]'
@@ -230,7 +230,7 @@ const Landing = () => {
             </Link>
             <button
               type="button"
-              className="rounded-lg p-2 text-xl md:hidden"
+              className="rounded-control p-2 text-xl md:hidden"
               aria-label="Toggle menu"
               aria-expanded={menuOpen}
               onClick={() => setMenuOpen((o) => !o)}
@@ -246,7 +246,7 @@ const Landing = () => {
                 key={l.href}
                 href={l.href}
                 onClick={(e) => scrollTo(e, l.href)}
-                className="rounded-lg px-3 py-2.5 text-sm font-medium"
+                className="rounded-control px-3 py-2.5 text-sm font-medium"
               >
                 {l.label}
               </a>
@@ -254,7 +254,7 @@ const Landing = () => {
             <Link
               to="/login"
               onClick={() => setMenuOpen(false)}
-              className="rounded-lg px-3 py-2.5 text-sm font-medium"
+              className="rounded-control px-3 py-2.5 text-sm font-medium"
             >
               Sign in
             </Link>
@@ -347,7 +347,7 @@ const Landing = () => {
                 <li
                   key={s.title}
                   data-item
-                  className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6"
+                  className="rounded-card border border-[var(--border)] bg-[var(--surface)] p-6"
                 >
                   <span className="text-sm font-semibold text-[var(--accent)] tabular-nums">
                     0{i + 1}
@@ -381,7 +381,7 @@ const Landing = () => {
         <section data-reveal className="mx-auto max-w-6xl px-4 pb-20 sm:px-6">
           <div
             data-item
-            className="flex flex-col items-start justify-between gap-6 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-8 sm:flex-row sm:items-center sm:p-10"
+            className="flex flex-col items-start justify-between gap-6 rounded-card border border-[var(--border)] bg-[var(--surface)] p-8 sm:flex-row sm:items-center sm:p-10"
           >
             <div>
               <h2 className="text-2xl font-semibold tracking-tight sm:text-3xl">

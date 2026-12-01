@@ -24,6 +24,7 @@ import { Button } from '@/shared/ui/primitives/button'
 import { ListCardSkeleton, StatCardSkeleton } from '@/shared/ui/skeletons'
 import {
   Card,
+  CardContent,
   CardDescription,
   CardHeader,
   CardTitle,
@@ -52,7 +53,7 @@ const Row = ({ item, onToggle, onEdit, onDelete }) => {
   const { isTouch } = useDevice()
   const isIncome = item.type === 'income'
   const act =
-    'rounded-lg p-2 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground'
+    'rounded-control p-2 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground'
   return (
     <SwipeRow
       swipeRight={{
@@ -71,7 +72,7 @@ const Row = ({ item, onToggle, onEdit, onDelete }) => {
       <div
         onClick={isTouch ? () => onEdit(item) : undefined}
         className={cn(
-          'group flex items-center gap-3 px-4 py-3.5 transition-colors sm:px-5 hover:bg-muted/50',
+          'group flex items-center gap-3 px-5 py-3.5 transition-colors hover:bg-muted/50',
           isTouch && 'cursor-pointer active:bg-muted/60'
         )}
       >
@@ -209,7 +210,7 @@ const Recurring = () => {
   )
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 lg:space-y-8">
       <PageHeader
         title="Recurring"
         description="Salary, rent and subscriptions, added for you on schedule."
@@ -239,33 +240,71 @@ const Recurring = () => {
         </Card>
       ) : (
         <>
-          <Card data-card className="overflow-hidden">
-            <CardHeader className="pb-3">
-              <div>
-                <CardTitle>Scheduled</CardTitle>
-                <CardDescription>
-                  <Money value={monthly.income} plain /> in ·{' '}
-                  <Money value={monthly.expense} plain /> out per month
-                  {paused.length > 0 && ` · ${paused.length} paused`}
-                </CardDescription>
-              </div>
-            </CardHeader>
-            {active.length ? (
-              list(active)
-            ) : (
-              <p className="px-5 pb-5 text-sm text-muted-foreground">
-                Everything is paused.
-              </p>
-            )}
-            {paused.length > 0 && (
-              <>
-                <p className="border-t border-border px-5 py-3 text-xs font-semibold tracking-wide text-muted-foreground uppercase">
-                  Paused
+          <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-start lg:gap-8">
+            <Card data-card className="overflow-hidden lg:col-span-8">
+              <CardHeader className="pb-3">
+                <div>
+                  <CardTitle>Scheduled</CardTitle>
+                  <CardDescription className="lg:hidden">
+                    <Money value={monthly.income} plain /> in ·{' '}
+                    <Money value={monthly.expense} plain /> out per month
+                    {paused.length > 0 && ` · ${paused.length} paused`}
+                  </CardDescription>
+                </div>
+              </CardHeader>
+              {active.length ? (
+                list(active)
+              ) : (
+                <p className="px-5 pb-5 text-sm text-muted-foreground">
+                  Everything is paused.
                 </p>
-                {list(paused)}
-              </>
-            )}
-          </Card>
+              )}
+              {paused.length > 0 && (
+                <>
+                  <p className="border-t border-border px-5 py-3 text-xs font-semibold tracking-wide text-muted-foreground uppercase">
+                    Paused
+                  </p>
+                  {list(paused)}
+                </>
+              )}
+            </Card>
+
+            <Card
+              data-card
+              className="hidden lg:sticky lg:top-24 lg:col-span-4 lg:block"
+            >
+              <CardHeader>
+                <div>
+                  <CardTitle>Per month</CardTitle>
+                  <CardDescription>
+                    What your active rules add up to
+                  </CardDescription>
+                </div>
+              </CardHeader>
+              <CardContent className="space-y-3">
+                {[
+                  ['Income', monthly.income, 'text-[var(--income-color)]'],
+                  ['Expenses', monthly.expense, 'text-[var(--expense-color)]'],
+                ].map(([label, value, tone]) => (
+                  <div
+                    key={label}
+                    className="flex items-baseline justify-between text-sm"
+                  >
+                    <span className="text-muted-foreground">{label}</span>
+                    <span className={cn('font-semibold', tone)}>
+                      <Money value={value} plain />
+                    </span>
+                  </div>
+                ))}
+                <div className="flex items-baseline justify-between border-t border-border pt-3 text-sm">
+                  <span className="text-muted-foreground">Net</span>
+                  <span className="text-lg font-semibold">
+                    <Money value={monthly.income - monthly.expense} plain />
+                  </span>
+                </div>
+              </CardContent>
+            </Card>
+          </div>
         </>
       )}
 

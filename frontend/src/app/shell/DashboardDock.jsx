@@ -128,7 +128,7 @@ const DashboardDock = () => {
         aria-label="Main navigation"
         style={{ viewTransitionName: 'dock' }}
         {...swipe}
-        className="fixed bottom-[max(1.25rem,env(safe-area-inset-bottom))] left-1/2 z-40 flex touch-none -translate-x-1/2 items-center gap-1 rounded-full border border-border bg-card/90 p-1.5 shadow-xl backdrop-blur-md"
+        className="fixed bottom-[max(1.25rem,env(safe-area-inset-bottom))] left-1/2 z-40 flex touch-none -translate-x-1/2 items-center gap-1 rounded-full border border-border bg-card/90 p-1.5 shadow-float backdrop-blur-md"
       >
         <span
           ref={pill}

@@ -180,7 +180,7 @@ const TrendBars = ({ data = [], color = 'var(--accent)', height = 260 }) => {
 
         {active && (
           <div
-            className="pointer-events-none absolute z-10 -translate-x-1/2 rounded-lg border border-border bg-card px-3 py-2 text-xs shadow-md"
+            className="pointer-events-none absolute z-10 -translate-x-1/2 rounded-control border border-border bg-card px-3 py-2 text-xs shadow-float"
             style={{
               left: Math.min(Math.max(tipX, 50), Math.max(width - 50, 50)),
               top: Math.max(y(active.amount) - 56, 0),

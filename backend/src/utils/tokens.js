@@ -25,14 +25,16 @@ const verifyRefreshToken = (token) => {
   return decoded?.typ === 'refresh' && decoded.id ? decoded : null
 }
 
-// Frontend (Vercel) and API (Render) are different sites in production,
-// so the cookie must be SameSite=None; Secure there.
+// Frontend (Vercel) and API (Render) are different sites in production, so by default
+// the cookie must be SameSite=None; Secure. When every call goes through the frontend's
+// same-origin /api proxy (SAME_ORIGIN_PROXY=true) the cookie is first-party and Strict
+// closes the cross-site request door completely.
 const cookieOptions = () => {
   const prod = env.isProd
   return {
     httpOnly: true,
     secure: prod,
-    sameSite: prod ? 'none' : 'lax',
+    sameSite: env.sameOriginProxy ? 'strict' : prod ? 'none' : 'lax',
     path: COOKIE_PATH,
   }
 }
@@ -65,6 +67,7 @@ const readRefreshCookie = (req) => {
 }
 
 module.exports = {
+  cookieOptions,
   signAccessToken,
   verifyRefreshToken,
   setRefreshCookie,

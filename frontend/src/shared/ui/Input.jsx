@@ -38,7 +38,7 @@ const Input = ({
             aria-label={showPassword ? 'Hide password' : 'Show password'}
             aria-pressed={showPassword}
             onClick={() => setShowPassword((v) => !v)}
-            className={`absolute top-1/2 right-3 -translate-y-1/2 cursor-pointer rounded p-1 text-lg outline-none focus-visible:ring-[3px] focus-visible:ring-ring/40 ${
+            className={`absolute top-1/2 right-3 -translate-y-1/2 cursor-pointer rounded-control p-1 text-lg outline-none focus-visible:ring-[3px] focus-visible:ring-ring/40 ${
               showPassword ? 'text-primary' : 'text-subtle'
             }`}
           >

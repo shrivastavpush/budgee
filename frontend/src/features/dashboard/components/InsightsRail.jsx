@@ -16,14 +16,15 @@ const InsightsRail = ({ items, stacked = false }) => (
     aria-label="Insights"
     className={cn(
       '-mx-4 flex snap-x snap-mandatory scroll-px-4 gap-3 overflow-x-auto px-4 pb-1 [scrollbar-width:none] sm:mx-0 sm:grid sm:grid-cols-3 sm:overflow-visible sm:px-0 [&::-webkit-scrollbar]:hidden',
-      stacked && 'lg:grid-cols-1 lg:content-start'
+      stacked && 'lg:flex lg:h-full lg:flex-col lg:overflow-visible'
     )}
   >
     {items.map((i) => (
       <li
         key={i.id}
         className={cn(
-          'flex min-w-[17rem] snap-start items-start gap-3 rounded-2xl border px-4 py-3.5 text-sm sm:min-w-0',
+          'flex min-w-[17rem] snap-start items-start gap-3 rounded-card border px-5 py-4 text-sm sm:min-w-0',
+          stacked && 'lg:flex-1 lg:items-center',
           TONE[i.tone] ?? TONE.info
         )}
       >
