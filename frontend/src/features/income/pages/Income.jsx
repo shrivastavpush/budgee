@@ -38,6 +38,7 @@ const IncomeView = () => {
         title: t.source,
         icon: t.icon,
         date: t.date,
+        note: t.note,
         amount: t.amount,
         type: 'income',
         pending: t.pending,

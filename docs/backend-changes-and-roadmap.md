@@ -161,3 +161,12 @@ All shaping lives in `backend/src/utils/http.js`; controllers never hand-build a
 - **Status codes:** 200 ok, 201 created, 400 bad input, 401 not signed in, 403 not allowed, 404 not found, 409 conflict (taken email, duplicate category), 429 rate limited.
 - **Client side:** `frontend/src/shared/utils/errorMessage.js` turns any of these (or a network failure) into one message; `notify` shows it; `useLoader` + `ErrorState` handle failed loads.
 
+## Latest pass (accounts, categories, security)
+
+- **Profile and password:** `PATCH /auth/profile` (name, email; 409 when the email is taken) and `POST /auth/change-password` (current password required, bumps `tokenVersion` so refresh cookies on other devices stop working). The password route uses the strict auth limiter.
+- **Categories module** (`/api/v1/category`): list, create, rename/recolour, merge (moves the transactions, budgets and recurring rules of the source) and delete. Income and expense writes store the name as the category list spells it (`canonicalName`), and filters match it exactly (`exactName`).
+- **Offline-safe adds:** income and expense accept an optional `clientId`; a retried write returns the existing row instead of duplicating it (unique index per user, race-safe).
+- **Messages:** all user-facing error text lives in `MESSAGES` in `utils/http.js` and is written in plain language (for example "We couldn't find that expense"). Integration tests assert the `{ message, code }` shape.
+- **Hardening:** API responses carry `Cache-Control: no-store`; CORS rejections are logged; upload and rate-limit failures use the same error shape; spreadsheet cells starting with `= + - @` are escaped in exports; exports cap at 50,000 rows.
+- **Overview:** `GET /income|expense/overview` also accepts an explicit `from`/`to` (inclusive) instead of `days`, and buckets days in `?tz=`.
+- **CI:** `npm run test:integration` runs against a real MongoDB in the backend job.

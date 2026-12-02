@@ -1,8 +1,10 @@
-import { useContext, useEffect, useMemo, useRef } from 'react'
+import { useContext, useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useShell } from '@/app/shell/ShellContext'
 import { UserContext } from '@/features/auth/context/UserContextValue'
 import { Button } from '@/shared/ui/primitives/button'
+import IconButton from '@/shared/ui/IconButton'
+import EditProfileDialog from '@/features/auth/components/EditProfileDialog'
 import {
   Card,
   CardContent,
@@ -21,6 +23,8 @@ import {
   IconArrowRight,
   IconPlus,
   IconTrendingDown,
+  IconUser,
+  IconX,
   IconTrendingUp,
 } from '@/shared/utils/icons'
 import { usePrivacy } from '@/shared/privacy/usePrivacy'
@@ -52,6 +56,12 @@ const Overview = () => {
     fetchDashboardData,
   } = useDashboard()
   const root = useRef(null)
+  const [photoOpen, setPhotoOpen] = useState(false)
+  // Dismissed per account on this device; the Settings page always has the option.
+  const dismissKey = `budgee-photo-prompt-${user?._id}`
+  const [photoDismissed, setPhotoDismissed] = useState(() =>
+    Boolean(localStorage.getItem(dismissKey))
+  )
   const {
     budgets,
     loading: budgetsLoading,
@@ -128,6 +138,37 @@ const Overview = () => {
 
   const firstName = user?.fullName?.split(' ')[0]
 
+  const steps = [
+    {
+      title: 'Add an expense',
+      text: 'Try typing “coffee 120”.',
+      action: () => openQuickAdd('expense'),
+    },
+    {
+      title: 'Add income',
+      text: 'Salary, freelance, anything.',
+      action: () => openQuickAdd('income'),
+    },
+    {
+      title: 'Set a budget',
+      text: 'Get alerts before you overspend.',
+      action: () =>
+        document
+          .getElementById('budgets')
+          ?.scrollIntoView({ behavior: 'smooth' }),
+    },
+    // Signing up no longer asks for a photo; offer it here instead.
+    ...(user && !user.profileImageUrl
+      ? [
+          {
+            title: 'Add a photo',
+            text: 'Make Budgee yours.',
+            action: () => setPhotoOpen(true),
+          },
+        ]
+      : []),
+  ].map((step, i) => ({ ...step, n: i + 1 }))
+
   return (
     <div ref={root} className="space-y-6 lg:space-y-8">
       <PageHeader
@@ -157,32 +198,13 @@ const Overview = () => {
                 Let's get you started
               </h2>
               <p className="mt-1 text-sm text-muted-foreground">
-                Three quick steps and this page fills up with insights.
+                {steps.length === 3 ? 'Three' : 'Four'} quick steps and this
+                page fills up with insights.
               </p>
-              <ol className="mt-4 grid gap-3 sm:grid-cols-3">
-                {[
-                  {
-                    n: 1,
-                    title: 'Add an expense',
-                    text: 'Try typing “coffee 120”.',
-                    action: () => openQuickAdd('expense'),
-                  },
-                  {
-                    n: 2,
-                    title: 'Add income',
-                    text: 'Salary, freelance, anything.',
-                    action: () => openQuickAdd('income'),
-                  },
-                  {
-                    n: 3,
-                    title: 'Set a budget',
-                    text: 'Get alerts before you overspend.',
-                    action: () =>
-                      document
-                        .getElementById('budgets')
-                        ?.scrollIntoView({ behavior: 'smooth' }),
-                  },
-                ].map((step) => (
+              <ol
+                className={`mt-4 grid gap-3 ${steps.length === 3 ? 'sm:grid-cols-3' : 'sm:grid-cols-2 lg:grid-cols-4'}`}
+              >
+                {steps.map((step) => (
                   <li key={step.n}>
                     <button
                       type="button"
@@ -204,6 +226,35 @@ const Overview = () => {
                   </li>
                 ))}
               </ol>
+            </Card>
+          )}
+
+          {!isNew && user && !user.profileImageUrl && !photoDismissed && (
+            <Card data-card className="flex items-center gap-3 p-4">
+              <span
+                aria-hidden="true"
+                className="flex size-10 shrink-0 items-center justify-center rounded-full bg-accent-soft text-xl text-primary"
+              >
+                <IconUser />
+              </span>
+              <p className="min-w-0 flex-1 text-sm">
+                <span className="font-semibold">Add a profile photo</span>
+                <span className="block text-xs text-muted-foreground">
+                  Make Budgee yours.
+                </span>
+              </p>
+              <Button size="sm" onClick={() => setPhotoOpen(true)}>
+                Add photo
+              </Button>
+              <IconButton
+                icon={IconX}
+                size="sm"
+                label="Dismiss"
+                onClick={() => {
+                  localStorage.setItem(dismissKey, '1')
+                  setPhotoDismissed(true)
+                }}
+              />
             </Card>
           )}
 
@@ -283,6 +334,7 @@ const Overview = () => {
           </div>
         </>
       )}
+      {photoOpen && <EditProfileDialog onClose={() => setPhotoOpen(false)} />}
     </div>
   )
 }

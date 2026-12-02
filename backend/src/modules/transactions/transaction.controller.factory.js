@@ -76,9 +76,8 @@ module.exports = ({ Model, field, label, entity, type }) => {
       // q is escaped, so it can only ever match literally (no regex injection).
       const nameFilters = []
       if (query.q) {
-        nameFilters.push({
-          [field]: { $regex: escapeRegex(query.q), $options: 'i' },
-        })
+        const text = { $regex: escapeRegex(query.q), $options: 'i' }
+        nameFilters.push({ $or: [{ [field]: text }, { note: text }] })
       }
       if (query.category)
         nameFilters.push({ [field]: exactName(query.category) })
@@ -226,12 +225,13 @@ module.exports = ({ Model, field, label, entity, type }) => {
       const items = await Model.find(filter)
         .sort({ date: -1 })
         .limit(MAX_EXPORT_ROWS)
-        .select(`${field} amountCents date -_id`)
+        .select(`${field} amountCents date note -_id`)
         .lean()
       const rows = items.map((i) => ({
         [label]: safeCell(i[field]),
         'Amount (INR)': fromCents(i.amountCents),
         Date: i.date,
+        Note: safeCell(i.note ?? ''),
       }))
       const ws = xlsx.utils.json_to_sheet(rows)
       // Apply INR number format to the amount column (header row excluded).
@@ -239,7 +239,7 @@ module.exports = ({ Model, field, label, entity, type }) => {
         const cell = ws[xlsx.utils.encode_cell({ r, c: 1 })]
         if (cell) cell.z = INR_EXCEL_FORMAT
       }
-      ws['!cols'] = [{ wch: 24 }, { wch: 18 }, { wch: 22 }]
+      ws['!cols'] = [{ wch: 24 }, { wch: 18 }, { wch: 22 }, { wch: 40 }]
       const wb = xlsx.utils.book_new()
       xlsx.utils.book_append_sheet(wb, ws, entity)
       const buffer = xlsx.write(wb, { bookType: 'xlsx', type: 'buffer' })

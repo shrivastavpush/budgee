@@ -9,7 +9,7 @@ import { useLoader } from '../../../shared/hooks/useLoader'
 // Manage the user's categories. The list also feeds the shared store, so pickers,
 // filters and icons elsewhere update at once.
 export const useCategories = () => {
-  const { data, loading, error, reload } = useLoader({
+  const { data, setData, loading, error, reload } = useLoader({
     initialData: [],
     cacheKey: 'categories',
     failure: "Couldn't load categories",
@@ -22,8 +22,17 @@ export const useCategories = () => {
   })
 
   // Renames and merges rewrite past transactions, so cached screens are stale.
-  const run = async (call, success, failure, { staleData = false } = {}) => {
+  // `optimistic` edits the list at once; a failure puts the old list back.
+  const run = async (
+    call,
+    success,
+    failure,
+    { staleData = false, optimistic } = {}
+  ) => {
+    const before = data
+    if (optimistic) setData(optimistic)
     const { ok } = await act(call, { success, failure })
+    if (!ok && optimistic) setData(before)
     if (ok) {
       if (staleData) clearDashboardCache()
       await reload()
@@ -43,7 +52,11 @@ export const useCategories = () => {
       () => api.patch(API_PATHS.CATEGORY.UPDATE(id), values),
       'Category updated',
       "Couldn't update the category",
-      { staleData: renamed }
+      {
+        staleData: renamed,
+        optimistic: (list) =>
+          list.map((c) => (c.id === id ? { ...c, ...values } : c)),
+      }
     )
 
   const merge = (id, into) =>
@@ -58,7 +71,8 @@ export const useCategories = () => {
     run(
       () => api.delete(API_PATHS.CATEGORY.DELETE(id)),
       'Category deleted',
-      "Couldn't delete the category"
+      "Couldn't delete the category",
+      { optimistic: (list) => list.filter((c) => c.id !== id) }
     )
 
   return {

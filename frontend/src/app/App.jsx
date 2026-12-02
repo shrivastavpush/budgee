@@ -52,9 +52,14 @@ else if (['/', '/login', '/signup'].includes(location.pathname)) pages.Landing()
 // Once the app is idle, warm every page chunk so tab switches never wait on a download.
 if (hasToken() || hasSessionHint()) {
   const warm = () =>
-    [pages.Home, pages.Income, pages.Expense, pages.Recurring].forEach((load) =>
-      load()
-    )
+    [
+      pages.Home,
+      pages.Income,
+      pages.Expense,
+      pages.Recurring,
+      pages.Categories,
+      pages.Settings,
+    ].forEach((load) => load())
   if ('requestIdleCallback' in window)
     requestIdleCallback(warm, { timeout: 3000 })
   else setTimeout(warm, 1500)

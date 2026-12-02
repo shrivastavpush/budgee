@@ -1,6 +1,7 @@
 const { test } = require('node:test')
 const assert = require('node:assert/strict')
-const { register, login } = require('./auth.schemas')
+const schemas = require('./auth.schemas')
+const { register, login } = schemas
 
 const msg = (schema, input) => {
   const r = schema.safeParse(input)
@@ -65,5 +66,29 @@ test('login has no length rules (does not leak the password policy)', () => {
   assert.equal(
     msg(login, { email: { $gt: '' }, password: 'x' }),
     'All fields are required'
+  )
+})
+
+test('profile update takes a name or photo removal, never the email', () => {
+  assert.deepEqual(schemas.updateProfile.parse({ fullName: '  Asha ' }), {
+    fullName: 'Asha',
+  })
+  assert.deepEqual(schemas.updateProfile.parse({ profileImageUrl: null }), {
+    profileImageUrl: null,
+  })
+  assert.ok(!schemas.updateProfile.safeParse({}).success)
+  assert.ok(!schemas.updateProfile.safeParse({ email: 'a@b.co' }).success)
+  assert.ok(!schemas.updateProfile.safeParse({ fullName: ' ' }).success)
+})
+
+test('change password needs a different, valid new password', () => {
+  const ok = { currentPassword: 'password123', newPassword: 'password456' }
+  assert.ok(schemas.changePassword.safeParse(ok).success)
+  assert.ok(
+    !schemas.changePassword.safeParse({ ...ok, newPassword: 'password123' })
+      .success
+  )
+  assert.ok(
+    !schemas.changePassword.safeParse({ ...ok, newPassword: 'short' }).success
   )
 })

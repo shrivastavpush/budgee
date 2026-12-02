@@ -145,6 +145,7 @@ export const useTransactions = ({
     [nameField]: values[nameField],
     amount: values.amount,
     date: values.date,
+    ...(values.note !== undefined && { note: values.note }),
   })
 
   // Optimistic: the row appears at once (and the dialog can close), the request
@@ -163,6 +164,7 @@ export const useTransactions = ({
         [nameField]: String(values[nameField]).trim(),
         amount: Number(values.amount),
         date: values.date,
+        ...(values.note && { note: values.note }),
         pending: true,
       },
     })
@@ -232,6 +234,7 @@ export const useTransactions = ({
               [nameField]: String(values[nameField]).trim(),
               amount: Number(values.amount),
               date: values.date,
+              ...(values.note !== undefined && { note: values.note }),
             }
           : t
       )

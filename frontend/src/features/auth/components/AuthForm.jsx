@@ -3,18 +3,15 @@ import { useNavigate } from 'react-router-dom'
 import { notify } from '@/shared/utils/notify'
 import Input from '@/shared/ui/Input'
 import Button from '@/shared/ui/Button'
-import ProfilePhotoSelector from './ProfilePhotoSelector'
 import { validateEmail } from '@/shared/utils/helper'
 import { setToken } from '@/shared/utils/tokenStore'
 import api from '@/shared/utils/apiClient'
 import { API_PATHS } from '@/shared/utils/apiPaths'
-import uploadImage from '@/shared/utils/uploadImage'
 import { UserContext } from '../context/UserContextValue'
 
-// One form for both modes: sign-up just adds name + photo on top of login.
+// One form for both modes: sign-up just adds a name on top of login.
 const AuthForm = ({ mode }) => {
   const signup = mode === 'signup'
-  const [profilePic, setProfilePic] = useState(null)
   const [fullName, setFullName] = useState('')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -47,17 +44,7 @@ const AuthForm = ({ mode }) => {
       )
       if (!data.token) return
       setToken(data.token)
-      let user = data.user
-      // Upload needs auth, so it happens right after registration.
-      if (signup && profilePic) {
-        try {
-          const { imageUrl } = await uploadImage(profilePic)
-          user = { ...user, profileImageUrl: imageUrl }
-        } catch {
-          notify.error("Couldn't upload profile photo. You can retry later")
-        }
-      }
-      updateUser(user)
+      updateUser(data.user)
       navigate('/dashboard', { replace: true }) // Back must not return to the login screen
       notify.success(signup ? 'Signup successful' : 'Login successful')
     } catch (error) {
@@ -70,17 +57,14 @@ const AuthForm = ({ mode }) => {
   return (
     <form onSubmit={handleSubmit} noValidate>
       {signup && (
-        <>
-          <ProfilePhotoSelector image={profilePic} setImage={setProfilePic} />
-          <Input
-            value={fullName}
-            onChange={({ target }) => setFullName(target.value)}
-            label="Full Name"
-            placeholder="Enter your name"
-            type="text"
-            autoComplete="name"
-          />
-        </>
+        <Input
+          value={fullName}
+          onChange={({ target }) => setFullName(target.value)}
+          label="Full Name"
+          placeholder="Enter your name"
+          type="text"
+          autoComplete="name"
+        />
       )}
       <Input
         value={email}

@@ -49,7 +49,8 @@ Budgee is a comprehensive personal finance management application designed to he
   - Secure password handling (bcrypt)
 - 👤 **Profile Management**
   - Custom profile image upload
-  - User information management
+  - Edit name and email, change password (signs your other devices out)
+- ⚙️ **Settings page**: appearance, privacy and security (hide amounts, app lock, haptics), categories, and Excel export of all income or expenses
 - 💰 **Income Management**
   - Add, edit, and delete income entries
   - Categorize income sources
@@ -63,15 +64,18 @@ Budgee is a comprehensive personal finance management application designed to he
   - 30-day spending chart with week-over-week change
   - Top spending categories and income sources
   - Recent activity feed
-- 🔎 **Search and filters** on Income and Expense: text search, amount range, date range, sort, with a running total for whatever matches
+- 🔎 **Search and filters** on Income and Expense: text search, category, date range (with presets) and sort on one row, with a running total for whatever matches
+- 🏷️ **Categories**: a dedicated page to create, rename, recolour, merge or delete categories; names stay consistent across transactions, budgets and recurring rules
 - 🎯 **Monthly budgets**: set a limit per category and see this month's progress on the dashboard (green, amber at 80%, red when over); limits reset on the 1st in your own timezone
 - 🔁 **Recurring transactions**: schedule salary, rent or subscriptions (daily / weekly / monthly / yearly, optional end date); due items are added automatically, you can pause, edit or stop any rule
 - 🔒 **App lock**: PIN (plus Face ID / fingerprint where the device supports it) when you come back to the app; the screen is covered in the app switcher
 - 📴 **Works offline for adding**: transactions added with no connection are kept on the device and sync automatically (duplicate-safe)
 - ✨ **Type to add**: "coffee 120 yesterday" or "salary 85k" fills in amount, date and type; swipe rows to edit or delete, with Undo
-- 😀 **Automatic icons**: each transaction gets an emoji derived from its name, with no picker and no extra library
+- 😀 **Automatic icons**: each transaction gets an emoji derived from its name, with no picker and no extra library; categories use a colour chip
 - ➕ **Quick add**: one dialog for income and expenses (type switch, amount first, quick-pick categories and dates)
-- 🎨 **Theming**: light / dark / auto, "Midnight" dark style, nine accent colours
+- 🎨 **Material 3 design**: tonal surfaces, pill buttons, floating-label fields, filter chips, switches and Material icons; adaptive navigation (bottom tabs on phones, navigation rail on tablets, sidebar on desktop)
+- 🎨 **Theming**: light / dark / auto, "Midnight" dark style, nine accent colours; optional "match the app icon" for mobile web
+- 📲 **Installable**: install banner on supported browsers, plus an in-app install button
 - 📥 **Data Export**
   - Excel export for income
   - Excel export for expenses
@@ -82,14 +86,14 @@ Budgee is a comprehensive personal finance management application designed to he
 ### Frontend
 
 - **Framework**: React 19 with Vite 8
-- **Styling**: Tailwind CSS 4, CSS variables for theming, self-hosted variable fonts
-- **UI**: shadcn/ui primitives (Radix) in `shared/ui/primitives`, React Icons
+- **Styling**: Tailwind CSS 4, Material 3 tokens as CSS variables, self-hosted variable fonts
+- **UI**: shadcn/ui primitives (Radix) restyled to Material 3 in `shared/ui/primitives`; icons are an in-repo Material-style SVG set (`shared/utils/icons.jsx`), no icon library
 - **Animation**: GSAP (ScrollTrigger, SplitText) with `prefers-reduced-motion` respected
 - **State Management**: React Context API
 - **Data Visualization**: custom SVG charts (no chart library)
-- **HTTP Client**: Axios (automatic token refresh)
+- **HTTP Client**: small `fetch`-based client (`shared/utils/apiClient.js`) with automatic token refresh and in-memory list caching
 - **Routing**: React Router v7
-- **Tests**: `node:test` for pure utilities
+- **Tests**: `node:test` for pure utilities and the API client core
 - **Formatting**: `Intl` (en-IN) for INR amounts and dates
 - **Authentication**: JWT access token + httpOnly refresh cookie
 
@@ -194,14 +198,16 @@ All routes are under `/api/v1` and, except register, login, refresh and logout, 
 
 ### Authentication Endpoints
 
-| Method | Endpoint                    | Description                                          |
-| ------ | --------------------------- | ---------------------------------------------------- |
-| POST   | `/api/v1/auth/register`     | Register a new user (sets the refresh cookie)        |
-| POST   | `/api/v1/auth/login`        | Authenticate user (sets the refresh cookie)          |
-| POST   | `/api/v1/auth/refresh`      | Exchange the refresh cookie for a new access token   |
-| POST   | `/api/v1/auth/logout`       | Clear the refresh cookie                             |
-| GET    | `/api/v1/auth/getUser`      | Get user information                                 |
-| POST   | `/api/v1/auth/upload-image` | Upload profile image (authenticated, JPEG/PNG, 2 MB) |
+| Method | Endpoint                       | Description                                          |
+| ------ | ------------------------------ | ---------------------------------------------------- |
+| POST   | `/api/v1/auth/register`        | Register a new user (sets the refresh cookie)        |
+| POST   | `/api/v1/auth/login`           | Authenticate user (sets the refresh cookie)          |
+| POST   | `/api/v1/auth/refresh`         | Exchange the refresh cookie for a new access token   |
+| POST   | `/api/v1/auth/logout`          | Clear the refresh cookie                             |
+| GET    | `/api/v1/auth/getUser`         | Get user information                                 |
+| PATCH  | `/api/v1/auth/profile`         | Update name and email                                |
+| POST   | `/api/v1/auth/change-password` | Change password (revokes other sessions)             |
+| POST   | `/api/v1/auth/upload-image`    | Upload profile image (authenticated, JPEG/PNG, 2 MB) |
 
 ### Income Endpoints
 
@@ -242,6 +248,16 @@ All routes are under `/api/v1` and, except register, login, refresh and logout, 
 | PATCH  | `/api/v1/recurring/:id` | Edit name, amount, frequency, end date, or pause/resume with `{ active }`                            |
 | DELETE | `/api/v1/recurring/:id` | Delete a rule (transactions it already created are kept)                                             |
 
+### Category Endpoints
+
+| Method | Endpoint                     | Description                                          |
+| ------ | ---------------------------- | ---------------------------------------------------- |
+| GET    | `/api/v1/category`           | List categories (income or expense)                  |
+| POST   | `/api/v1/category`           | Create a category                                    |
+| PATCH  | `/api/v1/category/:id`       | Rename or recolour                                   |
+| POST   | `/api/v1/category/:id/merge` | Merge into another category, moving its transactions |
+| DELETE | `/api/v1/category/:id`       | Delete a category                                    |
+
 ### Other Endpoints
 
 | Method | Endpoint            | Description                                                        |
@@ -249,16 +265,18 @@ All routes are under `/api/v1` and, except register, login, refresh and logout, 
 | GET    | `/api/v1/dashboard` | Totals, 30-day income and expenses and recent transactions         |
 | GET    | `/health`           | Liveness and database check (503 when the database is unreachable) |
 
+Errors are always `{ message, code }` with a plain-language `message`. API responses are sent with `Cache-Control: no-store`.
+
 Amounts are decimal rupees in the API (`amount`, e.g. `1234.56`) and stored as integer paise. Responses include `currency: "INR"`.
 
 ## 🗂️ Project Structure
 
 ```
-backend/   server.js and src/ (app, config, middleware, modules/{auth,income,expense,transactions,dashboard}, utils, jobs)
+backend/   server.js and src/ (app, config, middleware, modules/{auth,income,expense,transactions,dashboard,budget,category,recurring}, utils, jobs)
 frontend/  src/
-             app/        routes, guards and the app shell (top bar, floating dock, quick-add dialog)
-             features/   auth, dashboard, income, expense, landing, theme (pages, components, hooks per feature)
-             shared/     ui (+ primitives = shadcn), charts, hooks, lib, utils
+             app/        routes, guards, device detection and layout (tab bar, rail, sidebar, top bar), shell and quick-add dialog
+             features/   auth, dashboard, income, expense, recurring, budget, category, settings, lock, landing, theme
+             shared/     ui (+ primitives = shadcn/Material 3), charts, hooks, pwa, utils
            dev/          mock API and runner for `npm run dev:mock`
 docs/      engineering notes: backend and frontend changes, known gaps and roadmaps
 ```

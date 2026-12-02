@@ -145,3 +145,37 @@ exports.logoutUser = async (req, res) => {
   clearRefreshCookie(res)
   sendMessage(res, 'Logged out')
 }
+
+// Name and photo removal (a new photo goes through upload-image). Never the email.
+exports.updateProfile = async (req, res, next) => {
+  try {
+    const user = await User.findByIdAndUpdate(
+      toObjectId(req.user.id),
+      { $set: req.valid.body },
+      { returnDocument: 'after' }
+    ).lean()
+    if (!user) return sendError(res, 404, "We couldn't find your account")
+    res.status(200).json(toPublicUser(user))
+  } catch (error) {
+    next(error)
+  }
+}
+
+// Needs the current password. Revokes every other session (bumps tokenVersion) and
+// signs this device back in, so only the other devices have to log in again.
+exports.changePassword = async (req, res, next) => {
+  try {
+    const { currentPassword, newPassword } = req.valid.body
+    const user = await User.findById(toObjectId(req.user.id))
+    if (!user) return sendError(res, 404, "We couldn't find your account")
+    if (!(await user.comparePassword(currentPassword))) {
+      return sendError(res, 400, 'Your current password is incorrect')
+    }
+    user.password = newPassword // hashed by the model's pre-save hook
+    user.tokenVersion = (user.tokenVersion ?? 0) + 1
+    await user.save()
+    issueSession(res, user, 200)
+  } catch (error) {
+    next(error)
+  }
+}

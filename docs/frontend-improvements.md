@@ -1,6 +1,6 @@
 # Budgee Frontend: Changes & Roadmap
 
-Last updated: 2026-11-29 (structure and sections 1 refreshed; later sections are historical notes). Scope: `frontend/` (React 19, Vite 8, Tailwind 4, React Router 7, Recharts 3, axios).
+Last updated: 2026-12-02 (see "Latest pass" at the end; sections 2-8 are historical notes and mention axios, Recharts and react-icons, which are gone). Scope: `frontend/` (React 19, Vite 8, Tailwind 4, React Router 7).
 Status: lint, format check, unit tests and production build pass in CI.
 
 ## 1. Structure
@@ -152,3 +152,16 @@ See also: [backend-changes-and-roadmap.md](backend-changes-and-roadmap.md).
 - **Bug fixed along the way:** the trend chart stayed blank when its data arrived after the first render (Expense page); the resize observer now attaches whenever the chart element appears.
 - **Recurring page** (`features/recurring/`): a fourth dock tab at `/recurring`. Create / edit / pause / delete rules, monthly-equivalent income and expense totals, and a toast when the API added scheduled transactions on load. The mock server lists and edits rules but doesn't create transactions when they come due.
 - **Automatic icons:** nobody picks an emoji any more. `shared/utils/emoji.js` maps what a transaction is called to an emoji with whole-word rules (Groceries -> 🛒, Rent -> 🏠, Salary -> 💼, Netflix -> 📺, plus Hinglish like Kirana and Bijli), and `shared/ui/ItemIcon.jsx` renders it for transactions, recurring rules, budgets and the dashboard breakdowns. Order of precedence: an old picked icon (image URL) if the row has one, then the derived emoji, then the name's first letter on a coloured tile. `emoji-picker-react` (about 330 kB) and its service-worker special-casing are removed, and the add/edit forms no longer have an icon field. The API now leaves `icon` untouched when a client doesn't send it, so editing never wipes an icon saved earlier.
+
+## Latest pass (Material 3, layout, PWA)
+
+- **Design system:** Material 3 tokens in `index.css` (tonal surfaces `--surface-low/--surface/--surface-muted/--surface-raised`, accent-tinted neutrals, `--radius-card`, emphasized easing, state-layer utility, type-scale classes). Primitives restyled: pill buttons, floating-label text fields, filter chips with a check, switch with a check thumb, segmented control, tonal cards, dialogs and menus.
+- **Icons:** `react-icons` is removed. `shared/utils/icons.jsx` holds Material-style SVG paths as `IconX` components, used for every icon including landing and charts.
+- **Adaptive layout:** `DeviceProvider` picks `tabs` (under 768px), `rail` (768 to 1023px) or `sidebar` (1024px and up) and exposes `isPwa`, `isMobileWeb`, `isDesktop`, `isTouch`. `app/layout/` has `TabBar`, `Rail`, `Sidebar`, `TopBar`. The logo link is disabled on mobile and in the installed app, and a tab change scrolls to the top.
+- **Pages:** Settings (appearance, hide amounts, change password, app lock, haptics, categories, Excel export), Categories (create, rename, recolour, merge, delete; no emoji picker, colour chips instead), Recurring with search and sort on one row. Income and Expense put search, category and sort on one row; focusing search expands it to full width and shows a clear button. Profile can be edited (`EditProfileDialog`) and the password changed (`ChangePasswordDialog`).
+- **Charts:** `shared/charts/{chartConfig,ChartEmpty,TrendBars,Donut}`; one height (`CHART_HEIGHT`), one empty state, trend charts fixed to the last 30 days.
+- **Loading:** skeletons in `shared/ui/skeletons.jsx` reuse the real cards, paddings and row heights so nothing shifts when data arrives (checked at phone, tablet and desktop widths). List data is cached in memory by `useLoader`.
+- **API client:** `shared/utils/apiClient.js` (+ `apiClientCore.js`, tested) replaces axios: `fetch`, one shared token refresh on 401, plain-language errors through `errorMessage.js`.
+- **PWA:** `beforeinstallprompt` is captured at import time (`usePwaInstall.js`); `InstallPrompt` shows a banner after 8 seconds with a 14-day cooldown; `InstallButton` is in the footer and menus. The "match the app icon" switch appears only in mobile web when signed in; an installed app's icon cannot be changed after install (a note says so).
+- **App lock:** `features/lock/` (PIN pad, lock screen, settings) restyled to Material 3.
+- **Landing:** Material 3 landing page with feature rows, a highlights grid (budgets, recurring, install and offline, app lock), steps, FAQ, tonal CTA and a flush footer; the sticky mobile button hides at the footer. Mockups in `features/landing/components/Mocks.jsx` mirror the live app.

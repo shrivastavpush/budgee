@@ -41,12 +41,13 @@ const Row = ({ item, onEdit, onDelete, entering }) => {
 
           <div className="min-w-0 flex-1">
             <p className="truncate text-sm font-medium">{item.title}</p>
-            <p className="text-xs text-muted-foreground">
+            <p className="truncate text-xs text-muted-foreground">
               {item.pending
                 ? item.queued
                   ? 'Waiting for connection…'
                   : 'Saving…'
                 : formatTransactionDate(item.date, 'recent')}
+              {!item.pending && item.note && ` · ${item.note}`}
             </p>
           </div>
 

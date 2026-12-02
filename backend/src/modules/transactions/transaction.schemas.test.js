@@ -171,3 +171,11 @@ test('overview accepts an explicit from/to month, both or neither', () => {
     'Choose a valid date range'
   )
 })
+
+test('note is trimmed, optional, capped, and only stored when sent', () => {
+  const base = { source: 'Salary', amount: 10, date: '2026-11-20' }
+  assert.equal(income.parse({ ...base, note: '  bonus ' }).note, 'bonus')
+  assert.equal(income.parse({ ...base, note: '' }).note, '') // clears a saved note
+  assert.ok(!('note' in income.parse(base))) // absent: an edit leaves it alone
+  assert.match(first(income, { ...base, note: 'x'.repeat(201) }), /200/)
+})
