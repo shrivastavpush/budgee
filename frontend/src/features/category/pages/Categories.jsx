@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
+import { useShell } from '@/app/shell/ShellContext'
 import {
   IconMerge,
   IconPlus,
@@ -35,6 +36,7 @@ const TYPES = [
 ]
 
 const Categories = () => {
+  const { refreshKey } = useShell()
   const {
     items,
     loading,
@@ -50,7 +52,7 @@ const Categories = () => {
 
   useEffect(() => {
     fetchCategories()
-  }, [fetchCategories])
+  }, [fetchCategories, refreshKey])
 
   const ofType = useMemo(
     () => items.filter((c) => c.type === type),

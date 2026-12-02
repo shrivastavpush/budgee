@@ -1,4 +1,6 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import { outbox } from '@/shared/utils/outbox'
+import { onTx } from '@/shared/utils/txEvents'
 import { IconWifiOff } from '@/shared/utils/icons'
 import { useOnlineStatus } from './useOnlineStatus'
 
@@ -7,6 +9,14 @@ import { useOnlineStatus } from './useOnlineStatus'
 const OfflineBanner = ({ onReconnect }) => {
   const online = useOnlineStatus()
   const wasOffline = useRef(!online)
+  const [waiting, setWaiting] = useState(() => outbox.size())
+
+  // Count what is saved on this device and not sent yet.
+  useEffect(() => {
+    const count = () => setWaiting(outbox.size())
+    const offs = [onTx('queued', count), onTx('settled', count)]
+    return () => offs.forEach((off) => off())
+  }, [])
 
   useEffect(() => {
     if (online && wasOffline.current) onReconnect?.()
@@ -20,7 +30,9 @@ const OfflineBanner = ({ onReconnect }) => {
       className="flex items-center justify-center gap-2 bg-[var(--expense-soft)] px-4 py-2 text-xs font-medium text-[var(--expense-color)]"
     >
       <IconWifiOff aria-hidden="true" />
-      You're offline. Your data can't load or save until you reconnect.
+      {waiting > 0
+        ? `You're offline. ${waiting} unsent ${waiting === 1 ? 'entry' : 'entries'} will sync when you reconnect.`
+        : "You're offline. Showing saved data; new entries are kept on this device."}
     </div>
   )
 }

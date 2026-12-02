@@ -123,8 +123,8 @@
   --surface: color-mix(in srgb, var(--accent) 1.5%, #ffffff);
   --surface-muted: color-mix(in srgb, var(--accent) 7%, #f3f6f4);
   --text-primary: #17231d;
-  --text-secondary: #617067;
-  --text-subtle: #647068;
+  --text-secondary: #5a6a60;
+  --text-subtle: #5a6a60;
   --border: color-mix(in srgb, var(--accent) 9%, #e3e8e5);
   --accent: #127b55;
   --accent-strong: #106b4a;

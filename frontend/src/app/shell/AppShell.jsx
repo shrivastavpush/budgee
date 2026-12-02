@@ -105,6 +105,12 @@ const AppShell = () => {
   return (
     <ShellContext.Provider value={ctx}>
       <div className="min-h-dvh bg-background text-foreground">
+        <a
+          href="#main"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[100] focus:rounded-full focus:bg-primary focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-primary-foreground"
+        >
+          Skip to content
+        </a>
         {isPwa && <PullIndicator pull={pull} refreshing={refreshing} />}
         {sidebar && <Sidebar />}
         {rail && <Rail />}
@@ -116,6 +122,9 @@ const AppShell = () => {
 
           {(user || online) && (
             <main
+              id="main"
+              tabIndex={-1}
+              style={{ outline: 'none' }}
               className={
                 sidebar
                   ? 'mx-auto max-w-[84rem] px-8 pt-8 pb-16 xl:px-10'

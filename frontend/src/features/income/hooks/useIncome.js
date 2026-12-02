@@ -26,6 +26,8 @@ export const useIncome = () => {
     pagination: t.pagination,
     overview: t.overview,
     fetchIncomeOverview: t.fetchOverview,
+    days: t.days,
+    changeDays: t.changeDays,
     fetchIncomeDetails: t.fetchDetails,
     addIncome: t.add,
     editIncome: t.edit,

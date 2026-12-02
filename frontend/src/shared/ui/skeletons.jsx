@@ -109,12 +109,14 @@ export const ChartCardSkeleton = ({
   description,
   height = CHART_HEIGHT,
   figure = false,
+  toggle = false,
 }) => (
   <Card className="lg:col-span-2">
     <CardHeaderSkeleton title={title} description={description}>
       {figure && <Skeleton className="mt-1 h-9 w-32" />}
     </CardHeaderSkeleton>
     <CardContent>
+      {toggle && <Skeleton className="mb-5 h-12 pointer-coarse:h-[3.25rem]" />}
       <Skeleton style={{ height }} />
     </CardContent>
   </Card>

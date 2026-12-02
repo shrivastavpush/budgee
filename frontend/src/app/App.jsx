@@ -26,6 +26,7 @@ const pages = {
   Expense: () => import('../features/expense/pages/Expense'),
   Recurring: () => import('../features/recurring/pages/Recurring'),
   Categories: () => import('../features/category/pages/Categories'),
+  Settings: () => import('../features/settings/pages/Settings'),
 }
 const Landing = lazy(pages.Landing)
 const Home = lazy(pages.Home)
@@ -33,6 +34,7 @@ const Income = lazy(pages.Income)
 const Expense = lazy(pages.Expense)
 const Recurring = lazy(pages.Recurring)
 const Categories = lazy(pages.Categories)
+const Settings = lazy(pages.Settings)
 
 // Start downloading the current page's chunk now, in parallel with the session
 // refresh, instead of after it (avoids a request waterfall on cold loads).
@@ -42,6 +44,7 @@ const PRELOAD = {
   '/expense': pages.Expense,
   '/recurring': pages.Recurring,
   '/categories': pages.Categories,
+  '/settings': pages.Settings,
 }
 if (hasToken() || hasSessionHint()) PRELOAD[location.pathname]?.()
 else if (['/', '/login', '/signup'].includes(location.pathname)) pages.Landing()
@@ -178,6 +181,7 @@ const App = () => {
                               path="/categories"
                               element={<Categories />}
                             />
+                            <Route path="/settings" element={<Settings />} />
                           </Route>
                           <Route path="*" element={<NotFound />} />
                         </Routes>

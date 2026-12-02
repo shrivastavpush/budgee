@@ -40,6 +40,8 @@ export const useTransactions = ({
   const filtersRef = useRef({}) // same as `filters`, readable inside callbacks
   const listReqRef = useRef(0) // ignore out-of-order list responses
   const overviewReqRef = useRef(0)
+  const [days, setDays] = useState(overviewDays) // rolling chart window
+  const daysRef = useRef(overviewDays)
 
   const fetchDetails = useCallback(
     async (requestedPage) => {
@@ -107,13 +109,16 @@ export const useTransactions = ({
             // A chosen month/range drives the chart too; otherwise the rolling window.
             ...(filtersRef.current.from && filtersRef.current.to
               ? { from: filtersRef.current.from, to: filtersRef.current.to }
-              : { days: overviewDays }),
+              : { days: daysRef.current }),
           },
         })
         if (reqId !== overviewReqRef.current) return
         setOverview(response.data || [])
         // Only the default rolling window is worth replaying on the next visit.
-        if (!(filtersRef.current.from && filtersRef.current.to)) {
+        if (
+          !(filtersRef.current.from && filtersRef.current.to) &&
+          daysRef.current === overviewDays
+        ) {
           setListCache(kind, {
             ...getListCache(kind),
             overview: response.data || [],
@@ -299,6 +304,12 @@ export const useTransactions = ({
     return fetchDetails(1)
   }
 
+  const changeDays = (next) => {
+    daysRef.current = next
+    setDays(next)
+    return fetchOverview()
+  }
+
   const clearFilters = () => {
     const hadRange = Boolean(filtersRef.current.from || filtersRef.current.to)
     filtersRef.current = {}
@@ -324,6 +335,8 @@ export const useTransactions = ({
     overview,
     fetchDetails,
     fetchOverview,
+    days,
+    changeDays,
     add,
     edit,
     remove,
