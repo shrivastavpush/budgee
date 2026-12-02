@@ -335,7 +335,7 @@ test('every error leaves as { message, code } and deletes answer { message }', a
   )
   assert.equal(missing.status, 404)
   assert.deepEqual(missing.data, {
-    message: 'Expense not found',
+    message: "We couldn't find that expense",
     code: 'NOT_FOUND',
   })
 

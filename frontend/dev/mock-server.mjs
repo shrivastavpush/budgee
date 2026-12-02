@@ -429,12 +429,20 @@ const mutate = (method, url, body) => {
   const cm = url.match(/^\/api\/v1\/category\/([^/]+)(\/merge)?$/)
   if (cm) {
     const c = categories.find((x) => x.id === cm[1])
-    if (!c) return { status: 404, data: { message: "We couldn't find that category" } }
+    if (!c)
+      return {
+        status: 404,
+        data: { message: "We couldn't find that category" },
+      }
     if (cm[2]) {
       const into = categories.find(
         (x) => x.id === body.into && x.type === c.type
       )
-      if (!into) return { status: 404, data: { message: "We couldn't find that category" } }
+      if (!into)
+        return {
+          status: 404,
+          data: { message: "We couldn't find that category" },
+        }
       relabel(c, into.name)
       categories.splice(categories.indexOf(c), 1)
       return { status: 200, data: { message: 'Categories merged' } }
@@ -536,9 +544,11 @@ export const startMockServer = (port = 8787) =>
         }
         if (path === 'POST /api/v1/auth/refresh' && !signedIn) {
           res.setHeader('Content-Type', 'application/json')
-          return res
-            .writeHead(401)
-            .end(JSON.stringify({ message: 'Your session has expired. Please sign in again' }))
+          return res.writeHead(401).end(
+            JSON.stringify({
+              message: 'Your session has expired. Please sign in again',
+            })
+          )
         }
         const handler = routes[path]
         let result
@@ -560,9 +570,13 @@ export const startMockServer = (port = 8787) =>
             .end(result.data.__csv)
         }
         res.setHeader('Content-Type', 'application/json')
-        res
-          .writeHead(result?.status || 404)
-          .end(JSON.stringify(result?.data ?? { message: "We couldn't find what you were looking for" }))
+        res.writeHead(result?.status || 404).end(
+          JSON.stringify(
+            result?.data ?? {
+              message: "We couldn't find what you were looking for",
+            }
+          )
+        )
       })
     })
     // If the port is taken (e.g. a previous run), try the next one.
