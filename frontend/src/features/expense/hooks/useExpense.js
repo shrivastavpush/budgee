@@ -26,8 +26,6 @@ export const useExpense = () => {
     pagination: t.pagination,
     overview: t.overview,
     fetchExpenseOverview: t.fetchOverview,
-    days: t.days,
-    changeDays: t.changeDays,
     fetchExpenseDetails: t.fetchDetails,
     addExpense: t.add,
     editExpense: t.edit,
