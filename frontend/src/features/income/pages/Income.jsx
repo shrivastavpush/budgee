@@ -21,8 +21,6 @@ const IncomeView = () => {
     pagination,
     overview,
     fetchIncomeOverview,
-    days,
-    changeDays,
   } = useIncome()
 
   const [editing, setEditing] = useState(null)
@@ -81,8 +79,7 @@ const IncomeView = () => {
         onFilters={applyFilters}
         onClearFilters={clearFilters}
         chartTitle="Income trend"
-        days={days}
-        onDays={changeDays}
+        chartDescription="Daily totals, last 30 days"
         emptyTitle="No income yet"
         emptyText="Use Add income to record your first one."
       />

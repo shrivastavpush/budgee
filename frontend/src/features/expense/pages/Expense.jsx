@@ -21,8 +21,6 @@ const ExpenseView = () => {
     pagination,
     overview,
     fetchExpenseOverview,
-    days,
-    changeDays,
   } = useExpense()
 
   const [editing, setEditing] = useState(null)
@@ -81,8 +79,7 @@ const ExpenseView = () => {
         onFilters={applyFilters}
         onClearFilters={clearFilters}
         chartTitle="Spending trend"
-        days={days}
-        onDays={changeDays}
+        chartDescription="Daily totals, last 30 days"
         emptyTitle="No expenses yet"
         emptyText="Use Add expense to record your first one."
       />
