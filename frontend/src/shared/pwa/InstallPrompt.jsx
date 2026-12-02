@@ -29,7 +29,7 @@ const InstallPrompt = () => {
   useEffect(() => {
     if (!canInstall || recentlyHandled()) return
     const t = setTimeout(() => {
-      notify.neutral('Install Budgee for quick access, even offline.', {
+      notify.neutral('Install Budgee for quick access, even offline', {
         id: 'pwa-install',
         duration: 15000,
         onDismiss: markHandled,

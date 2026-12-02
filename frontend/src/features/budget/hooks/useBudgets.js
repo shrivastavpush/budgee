@@ -36,7 +36,7 @@ export const useBudgets = () => {
           { category, limit },
           { params: { tz: timeZone() } }
         ),
-      { success: 'Budget saved', failure: "Couldn't save the budget" }
+      { success: 'Budget saved', failure: "Couldn't save budget" }
     )
     if (ok) await reload()
     return ok
@@ -47,7 +47,7 @@ export const useBudgets = () => {
     setData((prev) => prev.filter((b) => b.id !== id)) // optimistic
     const { ok } = await act(
       () => axiosInstance.delete(API_PATHS.BUDGET.DELETE(id)),
-      { success: 'Budget removed', failure: "Couldn't remove the budget" }
+      { success: 'Budget removed', failure: "Couldn't remove budget" }
     )
     if (!ok) setData(snapshot)
     return ok

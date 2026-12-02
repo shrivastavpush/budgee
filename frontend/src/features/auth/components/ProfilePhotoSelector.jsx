@@ -30,7 +30,7 @@ const ProfilePhotoSelector = ({ image, setImage }) => {
     // Only allow image files
     const allowedTypes = ['image/jpeg', 'image/png', 'image/jpg']
     if (!allowedTypes.includes(file.type)) {
-      notify.error('Only JPEG, JPG and PNG images are allowed.')
+      notify.error('Only JPEG, JPG and PNG images are allowed')
       return
     }
 

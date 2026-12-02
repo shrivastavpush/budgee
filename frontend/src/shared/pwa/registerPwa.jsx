@@ -6,7 +6,7 @@ import { registerSW } from 'virtual:pwa-register'
 export const registerPwa = () => {
   const updateSW = registerSW({
     onNeedRefresh() {
-      notify.neutral('A new version of Budgee is ready.', {
+      notify.neutral('A new version of Budgee is ready', {
         id: 'pwa-update',
         duration: Infinity,
         action: { label: 'Reload', onClick: () => updateSW(true) },
