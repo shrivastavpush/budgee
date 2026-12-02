@@ -88,11 +88,11 @@ const Categories = () => {
               options={TYPES}
               value={type}
               onChange={setType}
-              className="w-full sm:w-56"
+              className="min-w-0 flex-1 sm:w-56 sm:flex-none"
             />
             <Button
               size="sm"
-              className="w-full sm:w-auto"
+              className="shrink-0"
               onClick={() => setDialog({ kind: 'edit' })}
             >
               <IconPlus aria-hidden="true" /> New category

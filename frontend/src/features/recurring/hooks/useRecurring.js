@@ -20,6 +20,7 @@ const announce = (created) => {
 export const useRecurring = () => {
   const { data, loading, error, reload } = useLoader({
     initialData: [],
+    cacheKey: 'recurring',
     failure: "Couldn't load recurring items",
     load: async () => {
       const res = await api.get(API_PATHS.RECURRING.LIST)

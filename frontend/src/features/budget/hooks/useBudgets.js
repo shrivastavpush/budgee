@@ -11,6 +11,7 @@ const timeZone = () => Intl.DateTimeFormat().resolvedOptions().timeZone
 export const useBudgets = () => {
   const { data, setData, loading, error, reload } = useLoader({
     initialData: [],
+    cacheKey: 'budgets',
     failure: "Couldn't load budgets",
     load: async () => {
       const res = await api.get(API_PATHS.BUDGET.LIST, {

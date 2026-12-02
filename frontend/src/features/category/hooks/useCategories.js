@@ -11,6 +11,7 @@ import { useLoader } from '../../../shared/hooks/useLoader'
 export const useCategories = () => {
   const { data, loading, error, reload } = useLoader({
     initialData: [],
+    cacheKey: 'categories',
     failure: "Couldn't load categories",
     load: async () => {
       const res = await api.get(API_PATHS.CATEGORY.LIST)
