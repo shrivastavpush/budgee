@@ -156,7 +156,7 @@ const Overview = () => {
       ) : (
         <>
           {isNew && (
-            <Card data-card className="p-6">
+            <Card data-card className="p-5">
               <h2 className="text-lg font-semibold tracking-tight">
                 Let's get you started
               </h2>
@@ -191,7 +191,7 @@ const Overview = () => {
                     <button
                       type="button"
                       onClick={step.action}
-                      className="flex h-full w-full cursor-pointer items-start gap-3 rounded-card border border-border bg-card p-4 text-left outline-none hover:border-accent-border hover:bg-accent-soft focus-visible:ring-[3px] focus-visible:ring-ring/40"
+                      className="flex h-full w-full cursor-pointer items-start gap-3 rounded-2xl border border-border bg-card p-4 text-left outline-none hover:border-accent-border hover:bg-accent-soft focus-visible:ring-[3px] focus-visible:ring-ring/40"
                     >
                       <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-primary text-sm font-semibold text-primary-foreground">
                         {step.n}

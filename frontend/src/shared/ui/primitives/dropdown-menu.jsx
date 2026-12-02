@@ -9,7 +9,7 @@ const DropdownMenuContent = ({ className, sideOffset = 8, ...props }) => (
     <Primitive.Content
       sideOffset={sideOffset}
       className={cn(
-        'z-50 min-w-48 rounded-control border border-border bg-card p-1.5 text-card-foreground shadow-float outline-none',
+        'z-50 min-w-48 rounded-2xl border border-border bg-card p-1.5 text-card-foreground shadow-float outline-none',
         'data-[state=open]:animate-in data-[state=open]:fade-in-0',
         className
       )}

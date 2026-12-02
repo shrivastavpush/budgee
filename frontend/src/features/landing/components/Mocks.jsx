@@ -8,7 +8,7 @@ const bars = [38, 62, 48, 78, 54, 88, 66, 100]
 
 const Surface = ({ children, className = '' }) => (
   <div
-    className={`rounded-card border border-[var(--border)] bg-[var(--surface)] p-5 ${className}`}
+    className={`rounded-card border border-border/60 bg-[var(--surface)] p-5 ${className}`}
   >
     {children}
   </div>
@@ -128,7 +128,7 @@ export const ExportMock = () => (
       ].map(([k, v]) => (
         <div
           key={k}
-          className="rounded-control border border-[var(--border)] px-3 py-2"
+          className="rounded-control border border-border/60 px-3 py-2"
         >
           <p className="text-xs text-[var(--text-subtle)]">{k}</p>
           <p className="font-medium tabular-nums">{v}</p>

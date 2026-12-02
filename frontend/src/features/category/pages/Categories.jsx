@@ -54,7 +54,8 @@ const Categories = () => {
     () => items.filter((c) => c.type === type),
     [items, type]
   )
-  const close = () => setDialog(null)
+  // Keep the dialog's content mounted while the sheet animates out (no mid-exit collapse).
+  const close = () => setDialog((d) => d && { ...d, closing: true })
 
   const save = async (values) => {
     const item = dialog?.item
@@ -72,7 +73,11 @@ const Categories = () => {
         title="Categories"
         description="Name, colour and emoji for what you earn and spend."
         actions={
-          <Button size="sm" onClick={() => setDialog({ kind: 'edit' })}>
+          <Button
+            size="sm"
+            className="w-full sm:w-auto"
+            onClick={() => setDialog({ kind: 'edit' })}
+          >
             <LuPlus aria-hidden="true" /> New category
           </Button>
         }
@@ -83,7 +88,6 @@ const Categories = () => {
         options={TYPES}
         value={type}
         onChange={setType}
-        className="max-w-xs"
       />
 
       {loading ? (
@@ -124,7 +128,7 @@ const Categories = () => {
               {ofType.map((c) => (
                 <li
                   key={c.id}
-                  className="flex items-center gap-3 px-5 py-3 hover:bg-muted/50"
+                  className="flex items-center gap-3 px-5 py-3 transition-colors hover:bg-muted/50"
                 >
                   <ItemIcon name={c.name} />
                   <div className="min-w-0 flex-1">
@@ -168,7 +172,7 @@ const Categories = () => {
       )}
 
       <Modal
-        isOpen={dialog?.kind === 'edit'}
+        isOpen={dialog?.kind === 'edit' && !dialog.closing}
         onClose={close}
         icon={LuTags}
         title={dialog?.item ? 'Edit category' : 'New category'}
@@ -188,7 +192,7 @@ const Categories = () => {
       </Modal>
 
       <Modal
-        isOpen={dialog?.kind === 'merge'}
+        isOpen={dialog?.kind === 'merge' && !dialog.closing}
         onClose={close}
         icon={LuGitMerge}
         title="Merge category"
@@ -205,7 +209,7 @@ const Categories = () => {
       </Modal>
 
       <Modal
-        isOpen={dialog?.kind === 'delete'}
+        isOpen={dialog?.kind === 'delete' && !dialog.closing}
         onClose={close}
         icon={LuTrash2}
         title="Delete category"

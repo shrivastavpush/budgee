@@ -9,7 +9,7 @@ const Accordion = (props) => (
 const AccordionItem = ({ className, ...props }) => (
   <AccordionPrimitive.Item
     data-slot="accordion-item"
-    className={cn('rounded-card border border-border bg-card', className)}
+    className={cn('rounded-card border border-border/60 bg-card', className)}
     {...props}
   />
 )

@@ -20,31 +20,3 @@ export const categoryTint = (token) => {
     ? 'var(--text-subtle)'
     : `hsl(${entry.hue} var(--cat-s) var(--cat-l))`
 }
-
-// A handful of emoji to pick from; "Auto" (null) derives one from the name.
-export const CATEGORY_EMOJI = [
-  '🍔',
-  '🛒',
-  '🏠',
-  '🚗',
-  '💡',
-  '🛍️',
-  '🩺',
-  '🎬',
-  '✈️',
-  '📚',
-  '🎓',
-  '🐶',
-  '💅',
-  '🏋️',
-  '📱',
-  '🎮',
-  '💼',
-  '💻',
-  '📈',
-  '🎁',
-  '☕',
-  '🍕',
-  '⛽',
-  '🧾',
-]

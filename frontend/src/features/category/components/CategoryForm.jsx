@@ -3,12 +3,10 @@ import { cn } from '@/shared/lib/utils'
 import Button from '@/shared/ui/Button'
 import { Input } from '@/shared/ui/primitives/input'
 import { Label } from '@/shared/ui/primitives/label'
+import { LuCheck } from '@/shared/utils/icons'
+import { useDevice } from '@/app/device/DeviceContext'
 import ItemIcon from '@/shared/ui/ItemIcon'
-import {
-  CATEGORY_COLORS,
-  CATEGORY_EMOJI,
-  categoryTint,
-} from '@/shared/utils/categoryStyle'
+import { CATEGORY_COLORS, categoryTint } from '@/shared/utils/categoryStyle'
 
 const optionClass = (active) =>
   cn(
@@ -16,12 +14,13 @@ const optionClass = (active) =>
     active ? 'border-primary bg-accent-soft' : 'border-border hover:bg-muted'
   )
 
-// Create or edit one category: name, colour and emoji. Colour and emoji are optional;
-// "Auto" lets the app derive them from the name.
+// Create or edit one category: name and colour. Colour is optional; "Auto"
+// lets the app derive it (and the emoji) from the name.
 const CategoryForm = ({ initial, onSubmit }) => {
+  const { isTouch } = useDevice()
   const [name, setName] = useState(initial?.name ?? '')
   const [color, setColor] = useState(initial?.color ?? null)
-  const [icon, setIcon] = useState(initial?.icon ?? null)
+  const icon = initial?.icon ?? null // emoji is derived from the name unless one was already set
   const [saving, setSaving] = useState(false)
 
   const submit = async (e) => {
@@ -45,7 +44,7 @@ const CategoryForm = ({ initial, onSubmit }) => {
           <ItemIcon name={name || '?'} className="size-12 text-2xl" />
           <Input
             id="category-name"
-            autoFocus
+            autoFocus={!isTouch}
             maxLength={100}
             placeholder="Groceries, Rent, Salary…"
             value={name}
@@ -81,41 +80,11 @@ const CategoryForm = ({ initial, onSubmit }) => {
               className={optionClass(color === token)}
             >
               <span
-                className="size-5 rounded-full"
+                className="flex size-6 items-center justify-center rounded-full text-xs text-white"
                 style={{ background: categoryTint(token) }}
-              />
-            </button>
-          ))}
-        </div>
-      </div>
-
-      <div>
-        <p className="mb-2 text-sm font-medium">Emoji</p>
-        <div
-          role="radiogroup"
-          aria-label="Emoji"
-          className="flex flex-wrap gap-2"
-        >
-          <button
-            type="button"
-            role="radio"
-            aria-checked={icon === null}
-            onClick={() => setIcon(null)}
-            className={cn(optionClass(icon === null), 'w-auto px-3 text-sm')}
-          >
-            Auto
-          </button>
-          {CATEGORY_EMOJI.map((emoji) => (
-            <button
-              key={emoji}
-              type="button"
-              role="radio"
-              aria-checked={icon === emoji}
-              aria-label={emoji}
-              onClick={() => setIcon(emoji)}
-              className={optionClass(icon === emoji)}
-            >
-              {emoji}
+              >
+                {color === token && <LuCheck aria-hidden="true" />}
+              </span>
             </button>
           ))}
         </div>

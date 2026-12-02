@@ -36,7 +36,7 @@ const StatCard = ({
     >
       <span
         className={cn(
-          'flex size-11 shrink-0 items-center justify-center rounded-control text-xl',
+          'flex size-11 shrink-0 items-center justify-center rounded-2xl text-xl',
           tones[tone].chip
         )}
       >

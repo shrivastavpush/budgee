@@ -347,7 +347,7 @@ const Landing = () => {
                 <li
                   key={s.title}
                   data-item
-                  className="rounded-card border border-[var(--border)] bg-[var(--surface)] p-6"
+                  className="rounded-card border border-border/60 bg-[var(--surface)] p-6"
                 >
                   <span className="text-sm font-semibold text-[var(--accent)] tabular-nums">
                     0{i + 1}
@@ -381,7 +381,7 @@ const Landing = () => {
         <section data-reveal className="mx-auto max-w-6xl px-4 pb-20 sm:px-6">
           <div
             data-item
-            className="flex flex-col items-start justify-between gap-6 rounded-card border border-[var(--border)] bg-[var(--surface)] p-8 sm:flex-row sm:items-center sm:p-10"
+            className="flex flex-col items-start justify-between gap-6 rounded-card border border-border/60 bg-[var(--surface)] p-8 sm:flex-row sm:items-center sm:p-10"
           >
             <div>
               <h2 className="text-2xl font-semibold tracking-tight sm:text-3xl">

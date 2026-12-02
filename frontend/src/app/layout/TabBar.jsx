@@ -17,21 +17,25 @@ const Tab = ({ item, onNavigate }) => {
       onClick={onNavigate(path)}
       className={({ isActive }) =>
         cn(
-          'relative flex min-h-14 flex-col items-center justify-center gap-0.5 rounded-control text-[0.6875rem] font-medium outline-none focus-visible:ring-[3px] focus-visible:ring-ring/40',
-          isActive ? 'text-primary' : 'text-muted-foreground'
+          'relative flex min-h-14 flex-col items-center justify-center gap-0.5 rounded-control text-xs font-medium outline-none focus-visible:ring-[3px] focus-visible:ring-ring/40',
+          isActive ? 'font-semibold text-foreground' : 'text-muted-foreground'
         )
       }
     >
       {({ isActive }) => (
         <>
+          {/* M3 active indicator: a tonal pill behind the icon. */}
           <span
-            aria-hidden="true"
             className={cn(
-              'absolute top-0 h-0.5 w-8 rounded-full bg-primary transition-opacity duration-200',
-              isActive ? 'opacity-100' : 'opacity-0'
+              'flex h-8 w-14 max-w-full items-center justify-center rounded-full transition-colors duration-200',
+              isActive ? 'bg-accent-soft' : 'bg-transparent'
             )}
-          />
-          <Icon aria-hidden="true" className="text-[1.375rem]" />
+          >
+            <Icon
+              aria-hidden="true"
+              className={cn('text-[1.375rem]', isActive && 'text-primary')}
+            />
+          </span>
           {label}
         </>
       )}
@@ -145,7 +149,7 @@ const TabBar = () => {
               haptic('light')
               openQuickAdd()
             }}
-            className="-mt-5 mb-2 flex size-14 translate-y-0 cursor-pointer items-center justify-center rounded-full bg-primary text-2xl text-primary-foreground shadow-accent outline-none select-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
+            className="-mt-5 mb-2 flex size-14 translate-y-0 cursor-pointer items-center justify-center rounded-2xl bg-primary text-2xl text-primary-foreground shadow-accent outline-none select-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
           >
             <LuPlus
               aria-hidden="true"

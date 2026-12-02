@@ -5,15 +5,15 @@ import {
   LuCalendarDays,
   LuDownload,
   LuPlus,
-  LuSearch,
-  LuX,
 } from '@/shared/utils/icons'
+import { cn } from '@/shared/lib/utils'
 import { useCategoryNames } from '@/shared/utils/categoryStore'
 import { errorMessage } from '@/shared/utils/errorMessage'
 import { haptic } from '@/shared/utils/haptics'
 import { monthOf, monthRange } from '@/shared/utils/dateRange'
-import { AmountModal, RangeModal } from './FilterModals'
+import { RangeModal } from './FilterModals'
 import IconButton from './IconButton'
+import SearchField from './SearchField'
 import { prepareOverviewData } from '@/shared/utils/helper'
 import Money from './Money'
 import { Button } from '@/shared/ui/primitives/button'
@@ -29,7 +29,6 @@ import {
   CardHeader,
   CardTitle,
 } from '@/shared/ui/primitives/card'
-import { Input } from '@/shared/ui/primitives/input'
 import { Select } from '@/shared/ui/primitives/select'
 import TrendBars from '@/shared/charts/TrendBars'
 import ErrorState from './ErrorState'
@@ -39,7 +38,7 @@ import TransactionList from './TransactionList'
 
 const monthLabel = ({ y, m }) =>
   new Date(y, m, 1).toLocaleDateString('en-IN', {
-    month: 'long',
+    month: 'short',
     year: 'numeric',
   })
 
@@ -61,7 +60,7 @@ const MonthStepper = ({ filters, onChange }) => {
     else onChange(monthRange(next.getFullYear(), next.getMonth()))
   }
   return (
-    <div className="flex items-center rounded-full border border-border bg-card">
+    <div className="flex shrink-0 items-center rounded-full border border-border bg-card sm:flex-none">
       <IconButton
         size="round"
         icon={LuChevronLeft}
@@ -70,7 +69,7 @@ const MonthStepper = ({ filters, onChange }) => {
       />
       <span
         aria-live="polite"
-        className="min-w-24 px-1 text-center text-sm font-medium"
+        className="w-24 px-1 text-center text-sm font-medium whitespace-nowrap"
       >
         {month ? monthLabel(month) : custom ? 'Custom range' : 'Last 30 days'}
       </span>
@@ -94,8 +93,9 @@ const SORTS = [
 
 // Search, amount range and sort for the list. Typing is debounced so each
 // keystroke doesn't hit the API.
-const FilterBar = ({ filters, onFilters, onClear, kind, activeCount }) => {
+const FilterBar = ({ filters, onFilters, kind }) => {
   const [text, setText] = useState(filters.q || '')
+  const [focused, setFocused] = useState(false)
   const categories = useCategoryNames(kind)
 
   useEffect(() => {
@@ -106,28 +106,24 @@ const FilterBar = ({ filters, onFilters, onClear, kind, activeCount }) => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [text])
 
-  const amountActive = Boolean(filters.min || filters.max)
-
   return (
     <div className="flex flex-wrap items-center gap-2 px-5 pb-3">
-      <div className="relative min-w-48 flex-1">
-        <LuSearch
-          aria-hidden="true"
-          className="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-muted-foreground"
-        />
-        <Input
-          type="search"
-          aria-label={`Search ${kind}`}
-          placeholder={`Search ${kind}…`}
-          size="sm"
-          className="pl-10"
-          value={text}
-          onChange={(e) => setText(e.target.value)}
-        />
-      </div>
+      <SearchField
+        className="relative min-w-40 flex-1"
+        label={`Search ${kind}`}
+        placeholder={`Search ${kind}…`}
+        value={text}
+        onChange={setText}
+        onFocusChange={setFocused}
+      />
 
       {categories.length > 0 && (
-        <div className="w-40">
+        <div
+          className={cn(
+            'order-last w-full sm:order-none sm:w-40',
+            focused && 'hidden'
+          )}
+        >
           <Select
             aria-label="Category"
             size="sm"
@@ -144,7 +140,7 @@ const FilterBar = ({ filters, onFilters, onClear, kind, activeCount }) => {
         </div>
       )}
 
-      <div className="w-36">
+      <div className={cn('w-36 shrink-0', focused && 'hidden')}>
         <Select
           aria-label="Sort"
           size="sm"
@@ -158,18 +154,6 @@ const FilterBar = ({ filters, onFilters, onClear, kind, activeCount }) => {
           ))}
         </Select>
       </div>
-
-      <AmountModal
-        filters={filters}
-        onApply={onFilters}
-        active={amountActive}
-      />
-
-      {activeCount > 0 && (
-        <Button variant="ghost" size="sm" onClick={onClear}>
-          <LuX aria-hidden="true" /> Clear filters
-        </Button>
-      )}
     </div>
   )
 }
@@ -215,7 +199,7 @@ const TransactionsView = ({
   const [clearCount, setClearCount] = useState(0) // remounts inputs on "Clear"
   // A from/to that is not one calendar month is a custom range (the stepper shows months).
   const customRange = Boolean(filters.from || filters.to) && !monthOf(filters)
-  const activeCount = ['q', 'min', 'max', 'from', 'to', 'category'].filter(
+  const activeCount = ['q', 'from', 'to', 'category'].filter(
     (k) => filters[k]
   ).length
   const clearAll = () => {
@@ -236,6 +220,7 @@ const TransactionsView = ({
               onApply={onFilters}
               onDownload={onDownload}
               active={customRange}
+              className="min-w-32 flex-1 self-stretch px-5 sm:flex-none sm:self-auto"
             />
           </>
         }
@@ -315,9 +300,7 @@ const TransactionsView = ({
                   key={`filters-${clearCount}`}
                   filters={filters}
                   onFilters={onFilters}
-                  onClear={clearAll}
                   kind={kind}
-                  activeCount={activeCount}
                 />
                 <TransactionList
                   items={items}

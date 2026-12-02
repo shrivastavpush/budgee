@@ -1,13 +1,13 @@
 @import 'tailwindcss';
 
 /* Self-hosted fonts: no third-party requests, cached by the service worker.
-   Only latin + latin-ext ship: DM Sans for text, Inter for the ₹ sign. */
+   Only latin + latin-ext ship: Roboto Flex for text, Inter for the ₹ sign. */
 @font-face {
-  font-family: 'DM Sans Variable';
+  font-family: 'Roboto Flex Variable';
   font-style: normal;
   font-display: swap;
   font-weight: 100 1000;
-  src: url('../node_modules/@fontsource-variable/dm-sans/files/dm-sans-latin-ext-wght-normal.woff2')
+  src: url('../node_modules/@fontsource-variable/roboto-flex/files/roboto-flex-latin-ext-wght-normal.woff2')
     format('woff2-variations');
   unicode-range:
     U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304,
@@ -16,11 +16,11 @@
 }
 
 @font-face {
-  font-family: 'DM Sans Variable';
+  font-family: 'Roboto Flex Variable';
   font-style: normal;
   font-display: swap;
   font-weight: 100 1000;
-  src: url('../node_modules/@fontsource-variable/dm-sans/files/dm-sans-latin-wght-normal.woff2')
+  src: url('../node_modules/@fontsource-variable/roboto-flex/files/roboto-flex-latin-wght-normal.woff2')
     format('woff2-variations');
   unicode-range:
     U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC,
@@ -55,14 +55,14 @@
 }
 
 /* Self-hosted fonts (no third-party requests; cached by the service worker).
-   Only the latin + latin-ext subsets ship: DM Sans for text, Inter for the ₹ sign. */
+   Only the latin + latin-ext subsets ship: Roboto Flex for text, Inter for the ₹ sign. */
 
 @theme {
   /* Shape scale: controls < cards < sheets (pills and avatars use rounded-full). */
   --radius-control: 0.75rem;
-  --radius-card: 1.25rem;
+  --radius-card: 1.5rem;
   --radius-sheet: 1.75rem;
-  --font-family: 'DM Sans Variable', 'DM Sans', sans-serif;
+  --font-family: 'Roboto Flex Variable', 'Roboto', sans-serif;
   --color-primary: var(--accent);
   --animate-accordion-down: accordion-down 0.3s ease-out;
   --animate-accordion-up: accordion-up 0.3s ease-out;
@@ -118,13 +118,13 @@
   --elev-accent: 0 10px 24px -8px
     color-mix(in srgb, var(--accent) 50%, transparent);
   --on-accent: #fff;
-  --page-bg: #f5f7f5;
-  --surface: #ffffff;
-  --surface-muted: #f1f5f2;
+  --page-bg: color-mix(in srgb, var(--accent) 4%, #f8faf8);
+  --surface: color-mix(in srgb, var(--accent) 1.5%, #ffffff);
+  --surface-muted: color-mix(in srgb, var(--accent) 7%, #f3f6f4);
   --text-primary: #17231d;
   --text-secondary: #617067;
   --text-subtle: #647068;
-  --border: #e4ebe6;
+  --border: color-mix(in srgb, var(--accent) 9%, #e3e8e5);
   --accent: #127b55;
   --accent-strong: #106b4a;
   --accent-soft: #e8f4ed;
@@ -313,7 +313,7 @@
     }
   }
 
-  /* DM Sans has no ₹ glyph; Inter's matches the weight and sits on the baseline. */
+  /* Roboto has no ₹ glyph; Inter's matches the weight and sits on the baseline. */
   .rupee {
     font-family: 'Inter Variable', 'Inter', var(--font-family);
   }
@@ -372,7 +372,7 @@
 
 /* ---- Motion system: one easing + three durations used everywhere ---------- */
 :root {
-  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-out: cubic-bezier(0.2, 0, 0, 1); /* Material 3 emphasized */
   --dur-fast: 120ms;
   --dur-base: 220ms;
   --dur-slow: 320ms;
@@ -426,6 +426,26 @@
   [role='radio']:active {
     transform: scale(0.97);
     transition-duration: var(--dur-fast);
+  }
+}
+
+/* Selecting a chip/option (colour, accent, ...) gives a small spring "pop". */
+@keyframes select-pop {
+  from {
+    transform: scale(0.9);
+  }
+  to {
+    transform: scale(1);
+  }
+}
+
+[role='radio'][aria-checked='true'] {
+  animation: select-pop 420ms var(--spring-soft) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [role='radio'][aria-checked='true'] {
+    animation: none;
   }
 }
 

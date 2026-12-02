@@ -15,7 +15,7 @@ const PopoverContent = ({
       align={align}
       sideOffset={sideOffset}
       className={cn(
-        'z-50 w-72 rounded-control border border-border bg-card p-4 text-card-foreground shadow-float outline-none',
+        'z-50 w-72 rounded-2xl border border-border bg-card p-4 text-card-foreground shadow-float outline-none',
         className
       )}
       {...props}

@@ -3,7 +3,7 @@ import { Card } from '@/shared/ui/primitives/card'
 import Money from '@/shared/ui/Money'
 
 const Pill = ({ icon: Icon, label, children }) => (
-  <div className="rounded-card bg-[color-mix(in_srgb,var(--on-accent)_14%,transparent)] px-4 py-3">
+  <div className="rounded-2xl bg-[color-mix(in_srgb,var(--on-accent)_14%,transparent)] px-4 py-3">
     <p className="flex items-center gap-1.5 text-xs font-medium opacity-80">
       <Icon aria-hidden="true" /> {label}
     </p>

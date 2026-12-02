@@ -19,7 +19,7 @@ const preloadFonts = () => ({
     order: 'post',
     handler: (_html, ctx) =>
       Object.keys(ctx.bundle ?? {})
-        .filter((f) => /dm-sans-latin-wght-normal.*\.woff2$/.test(f))
+        .filter((f) => /roboto-flex-latin-wght-normal.*\.woff2$/.test(f))
         .map((f) => ({
           tag: 'link',
           attrs: {

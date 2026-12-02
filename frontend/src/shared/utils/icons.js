@@ -1,3 +1,50 @@
+// Material icons (outlined), exported under the names the app already uses.
+import {
+  MdOutlineDashboard as LuLayoutDashboard,
+  MdOutlinePayments as LuHandCoins,
+  MdOutlineAccountBalanceWallet as LuWalletMinimal,
+  MdOutlineLogout as LuLogOut,
+  MdOutlineAutorenew as LuLoader,
+  MdOutlineClose as LuX,
+  MdOutlineAdd as LuPlus,
+  MdOutlineDownload as LuDownload,
+  MdOutlinePerson as LuUser,
+  MdOutlineUpload as LuUpload,
+  MdOutlineDelete as LuTrash,
+  MdOutlineArrowForward as LuArrowRight,
+  MdOutlineTrendingUp as LuTrendingUp,
+  MdOutlineTrendingDown as LuTrendingDown,
+  MdOutlineDelete as LuTrash2,
+  MdOutlineLightMode as LuSun,
+  MdOutlineDarkMode as LuMoon,
+  MdOutlineComputer as LuMonitor,
+  MdOutlinePalette as LuPalette,
+  MdOutlineExpandMore as LuChevronDown,
+  MdOutlineVisibility as LuEye,
+  MdOutlineRepeat as LuRepeat,
+  MdOutlinePause as LuPause,
+  MdOutlinePlayArrow as LuPlay,
+  MdOutlineGpsFixed as LuTarget,
+  MdOutlineSearch as LuSearch,
+  MdOutlineWarning as LuTriangleAlert,
+  MdOutlineRefresh as LuRefreshCw,
+  MdOutlineWifiOff as LuWifiOff,
+  MdOutlineSmartphone as LuSmartphone,
+  MdOutlineVibration as LuVibrate,
+  MdOutlineChevronLeft as LuChevronLeft,
+  MdOutlineChevronRight as LuChevronRight,
+  MdOutlineLock as LuLock,
+  MdOutlineFingerprint as LuFingerprint,
+  MdOutlineBackspace as LuDelete,
+  MdOutlineAutoAwesome as LuSparkles,
+  MdOutlineVisibilityOff as LuEyeOff,
+  MdOutlineCheck as LuCheck,
+  MdOutlineCalendarMonth as LuCalendarDays,
+  MdOutlineFormatListNumbered as LuListOrdered,
+  MdOutlineSell as LuTags,
+  MdOutlineCallMerge as LuGitMerge,
+} from 'react-icons/md'
+
 export {
   LuLayoutDashboard,
   LuHandCoins,
@@ -42,7 +89,7 @@ export {
   LuListOrdered,
   LuTags,
   LuGitMerge,
-} from 'react-icons/lu'
+}
 
 export { HiOutlineMenu, HiOutlineX } from 'react-icons/hi'
 

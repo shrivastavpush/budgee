@@ -73,13 +73,20 @@ const RangeForm = ({ value, onApply, onDownload, onClose }) => {
   )
 }
 
-export const RangeModal = ({ filters, onApply, onDownload, active }) => {
+export const RangeModal = ({
+  filters,
+  onApply,
+  onDownload,
+  active,
+  className,
+}) => {
   const [open, setOpen] = useState(false)
   return (
     <>
       <TriggerButton
         variant={active ? 'default' : 'outline'}
         size="sm"
+        className={className}
         onClick={() => setOpen(true)}
       >
         <LuCalendarDays aria-hidden="true" /> Date range
@@ -95,77 +102,6 @@ export const RangeModal = ({ filters, onApply, onDownload, active }) => {
           value={filters}
           onApply={onApply}
           onDownload={onDownload}
-          onClose={() => setOpen(false)}
-        />
-      </Modal>
-    </>
-  )
-}
-
-const AmountForm = ({ value, onApply, onClose }) => {
-  const [amount, setAmount] = useState({
-    min: value.min || '',
-    max: value.max || '',
-  })
-  const active = Boolean(value.min || value.max)
-  const apply = (next) => {
-    onApply(next)
-    onClose()
-  }
-  return (
-    <div>
-      <div className="grid grid-cols-2 gap-x-3">
-        <Input
-          label="Min (₹)"
-          type="number"
-          inputMode="decimal"
-          min="0"
-          value={amount.min}
-          onChange={(e) => setAmount({ ...amount, min: e.target.value })}
-        />
-        <Input
-          label="Max (₹)"
-          type="number"
-          inputMode="decimal"
-          min="0"
-          value={amount.max}
-          onChange={(e) => setAmount({ ...amount, max: e.target.value })}
-        />
-      </div>
-      <Button onClick={() => apply(amount)}>Apply</Button>
-      <Button
-        className="mt-3"
-        variant="outline"
-        disabled={!active && !amount.min && !amount.max}
-        onClick={() => apply({ min: '', max: '' })}
-      >
-        Reset
-      </Button>
-    </div>
-  )
-}
-
-export const AmountModal = ({ filters, onApply, active }) => {
-  const [open, setOpen] = useState(false)
-  return (
-    <>
-      <TriggerButton
-        variant={active ? 'default' : 'outline'}
-        size="sm"
-        onClick={() => setOpen(true)}
-      >
-        Amount
-      </TriggerButton>
-      <Modal
-        isOpen={open}
-        onClose={() => setOpen(false)}
-        icon={LuWalletMinimal}
-        title="Amount range"
-        description="Only show transactions between these amounts."
-      >
-        <AmountForm
-          value={filters}
-          onApply={onApply}
           onClose={() => setOpen(false)}
         />
       </Modal>

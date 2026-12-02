@@ -4,9 +4,7 @@ import {
   LuPlay,
   LuPlus,
   LuRepeat,
-  LuSearch,
   LuTrash2,
-  LuX,
   TbEdit,
 } from '@/shared/utils/icons'
 import { formatTransactionDate } from '@/shared/utils/helper'
@@ -25,7 +23,7 @@ import PageHeader from '@/shared/ui/PageHeader'
 import { Badge } from '@/shared/ui/primitives/badge'
 import { Button } from '@/shared/ui/primitives/button'
 import { ChartCardSkeleton, ListCardSkeleton } from '@/shared/ui/skeletons'
-import { Input } from '@/shared/ui/primitives/input'
+import SearchField from '@/shared/ui/SearchField'
 import { Select } from '@/shared/ui/primitives/select'
 import {
   Card,
@@ -160,6 +158,7 @@ const Recurring = () => {
   }, [items])
 
   const [query, setQuery] = useState('')
+  const [searching, setSearching] = useState(false)
   const [view, setView] = useState('all') // all | income | expense | paused
 
   const visible = useMemo(() => {
@@ -211,7 +210,11 @@ const Recurring = () => {
         title="Recurring"
         description="Salary, rent and subscriptions, added for you on schedule."
         actions={
-          <Button size="sm" onClick={() => setDialog({})}>
+          <Button
+            size="sm"
+            className="w-full sm:w-auto"
+            onClick={() => setDialog({})}
+          >
             <LuPlus aria-hidden="true" /> New recurring
           </Button>
         }
@@ -302,22 +305,15 @@ const Recurring = () => {
                 </div>
               </CardHeader>
               <div className="flex flex-wrap items-center gap-2 px-5 pb-3">
-                <div className="relative min-w-48 flex-1">
-                  <LuSearch
-                    aria-hidden="true"
-                    className="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-muted-foreground"
-                  />
-                  <Input
-                    type="search"
-                    aria-label="Search recurring"
-                    placeholder="Search recurring…"
-                    size="sm"
-                    className="pl-10"
-                    value={query}
-                    onChange={(e) => setQuery(e.target.value)}
-                  />
-                </div>
-                <div className="w-36">
+                <SearchField
+                  className="relative min-w-40 flex-1"
+                  label="Search recurring"
+                  placeholder="Search recurring…"
+                  value={query}
+                  onChange={setQuery}
+                  onFocusChange={setSearching}
+                />
+                <div className={cn('w-36 shrink-0', searching && 'hidden')}>
                   <Select
                     aria-label="Filter"
                     size="sm"
@@ -330,18 +326,6 @@ const Recurring = () => {
                     <option value="paused">Paused</option>
                   </Select>
                 </div>
-                {filtering && (
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    onClick={() => {
-                      setQuery('')
-                      setView('all')
-                    }}
-                  >
-                    <LuX aria-hidden="true" /> Clear filters
-                  </Button>
-                )}
               </div>
 
               {visible.length === 0 ? (

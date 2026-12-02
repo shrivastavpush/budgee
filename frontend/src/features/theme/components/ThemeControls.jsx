@@ -58,7 +58,6 @@ const Appearance = () => {
         options={MODES}
         value={mode}
         onChange={setMode}
-        className="[&_button]:min-h-11"
       />
 
       <Label id="theme-accent-label">Accent colour</Label>

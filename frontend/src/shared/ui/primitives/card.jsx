@@ -4,7 +4,7 @@ const Card = ({ className, ...props }) => (
   <div
     data-slot="card"
     className={cn(
-      'min-w-0 rounded-card border border-border bg-card text-card-foreground shadow-card',
+      'min-w-0 rounded-card border border-border/60 bg-card text-card-foreground shadow-card',
       className
     )}
     {...props}

@@ -25,7 +25,7 @@ const IconButton = ({
       aria-label={label}
       className={cn(
         'inline-flex shrink-0 cursor-pointer items-center justify-center text-muted-foreground outline-none hover:bg-muted hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/40 disabled:cursor-not-allowed disabled:opacity-40',
-        size !== 'round' && 'rounded-control',
+        'rounded-full',
         tone === 'danger' &&
           'hover:bg-[var(--expense-soft)] hover:text-[var(--expense-color)]',
         s.box,

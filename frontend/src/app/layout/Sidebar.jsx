@@ -40,7 +40,7 @@ const Sidebar = () => {
             onClick={tabClick(path)}
             className={({ isActive }) =>
               cn(
-                'flex min-h-11 items-center gap-3 rounded-control px-3 text-sm font-medium outline-none focus-visible:ring-[3px] focus-visible:ring-ring/40',
+                'flex min-h-11 items-center gap-3 rounded-full px-3 text-sm font-medium outline-none focus-visible:ring-[3px] focus-visible:ring-ring/40',
                 isActive
                   ? 'bg-accent-soft font-semibold text-primary'
                   : 'text-muted-foreground hover:bg-muted hover:text-foreground'

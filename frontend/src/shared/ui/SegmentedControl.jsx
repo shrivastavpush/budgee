@@ -41,7 +41,7 @@ const SegmentedControl = ({
           aria-selected={value === v}
           onClick={(e) => onChange(v, e)}
           className={cn(
-            'relative z-10 flex min-h-10 cursor-pointer items-center justify-center gap-2 rounded-[calc(var(--radius-control)-0.25rem)] py-2 text-sm font-semibold outline-none focus-visible:ring-[3px] focus-visible:ring-ring/40',
+            'relative z-10 flex min-h-10 pointer-coarse:min-h-11 cursor-pointer items-center justify-center gap-2 rounded-[calc(var(--radius-control)-0.25rem)] py-2 text-sm font-semibold outline-none focus-visible:ring-[3px] focus-visible:ring-ring/40',
             'disabled:cursor-not-allowed',
             value === v
               ? 'text-foreground'

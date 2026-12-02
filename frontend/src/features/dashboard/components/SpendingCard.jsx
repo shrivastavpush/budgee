@@ -76,7 +76,7 @@ const SpendingCard = ({ trend, categories, total, weekDelta, hidden }) => {
           options={VIEWS}
           value={view}
           onChange={setView}
-          className="mb-5 max-w-xs [&_button]:py-1.5"
+          className="mb-5"
         />
 
         {view === 'daily' ? (

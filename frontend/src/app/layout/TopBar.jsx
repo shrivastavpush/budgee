@@ -1,10 +1,9 @@
-import { Link, useLocation } from 'react-router-dom'
+import { useLocation } from 'react-router-dom'
 import { haptic } from '@/shared/utils/haptics'
 import Logo from '@/shared/assets/Budgee.png'
 import PrivacyToggle from '@/shared/privacy/PrivacyToggle'
 import ThemeControls from '@/features/theme/components/ThemeControls'
 import { useDevice } from '../device/DeviceContext'
-import { useTabNavigation } from '../shell/useTabNavigation'
 import { ProfileMenu } from './ProfileMenu'
 import { TITLES } from './navItems'
 
@@ -13,7 +12,6 @@ import { TITLES } from './navItems'
 const TopBar = () => {
   const { layout, isPwa } = useDevice()
   const { pathname } = useLocation()
-  const tabClick = useTabNavigation()
   const title = TITLES[pathname]
 
   return (
@@ -36,17 +34,14 @@ const TopBar = () => {
         }
       >
         {layout === 'tabs' ? (
-          <Link
-            to="/dashboard"
-            onClick={tabClick('/dashboard')}
-            className="flex min-h-11 items-center gap-2 outline-none"
-          >
+          // Not a link: the Home tab already goes to the dashboard.
+          <div className="flex min-h-11 items-center gap-2">
             <img src={Logo} alt="" className="size-7 object-contain" />
             {/* The installed app has no browser title, so it names the page here. */}
             <span className="font-semibold tracking-tight">
               {isPwa && title ? title : 'Budgee'}
             </span>
-          </Link>
+          </div>
         ) : (
           <span className="text-sm font-medium text-muted-foreground">
             {title}
