@@ -205,6 +205,90 @@ test('responses never include password or tokenVersion', async () => {
     assert.ok(!(field in login.data.user), `${field} leaked from login`)
 })
 
+test('notes are saved, searchable, kept by edits without one, and exported', async () => {
+  const add = await api('POST', '/api/v1/expense/add', {
+    category: 'NoteTest',
+    amount: 12,
+    date: day(0),
+    note: '  dinner with Asha ',
+  })
+  assert.equal(add.status, 201)
+  assert.equal(add.data.note, 'dinner with Asha')
+  const byNote = await api('GET', '/api/v1/expense/get?q=asha')
+  assert.equal(byNote.data.data.length, 1)
+  // An edit that sends no note keeps it; an empty one clears it.
+  const keep = await api('PATCH', `/api/v1/expense/${add.data._id}`, {
+    category: 'NoteTest',
+    amount: 13,
+    date: day(0),
+  })
+  assert.equal(keep.data.note, 'dinner with Asha')
+  const clear = await api('PATCH', `/api/v1/expense/${add.data._id}`, {
+    category: 'NoteTest',
+    amount: 13,
+    date: day(0),
+    note: '',
+  })
+  assert.equal(clear.data.note, '')
+  assert.equal(
+    (await api('GET', '/api/v1/expense/get?q=asha')).data.data.length,
+    0
+  )
+  await api('DELETE', `/api/v1/expense/${add.data._id}`)
+})
+
+test('profile: name can change, the email cannot, and a password change needs the old one', async () => {
+  const bad = await api('PATCH', '/api/v1/auth/profile', {
+    email: 'new@example.com',
+  })
+  assert.equal(bad.status, 400) // unknown field: the email is not editable
+  const renamed = await api('PATCH', '/api/v1/auth/profile', {
+    fullName: '  Renamed User ',
+  })
+  assert.equal(renamed.status, 200)
+  assert.equal(renamed.data.fullName, 'Renamed User')
+  assert.equal(renamed.data.email, 'test@example.com')
+  assert.equal(
+    (await api('PATCH', '/api/v1/auth/profile', { fullName: ' ' })).status,
+    400
+  )
+  const removed = await api('PATCH', '/api/v1/auth/profile', {
+    profileImageUrl: null,
+  })
+  assert.equal(removed.data.profileImageUrl, null)
+  assert.equal(
+    (
+      await api('PATCH', '/api/v1/auth/profile', {
+        profileImageUrl: 'https://evil.example/x.png',
+      })
+    ).status,
+    400
+  )
+
+  const wrong = await api('POST', '/api/v1/auth/change-password', {
+    currentPassword: 'not-it',
+    newPassword: 'password456',
+  })
+  assert.equal(wrong.status, 400)
+  assert.equal(wrong.data.message, 'Your current password is incorrect')
+  const changed = await api('POST', '/api/v1/auth/change-password', {
+    currentPassword: 'password123',
+    newPassword: 'password456',
+  })
+  assert.equal(changed.status, 200)
+  assert.ok(changed.data.token)
+  const login = await api('POST', '/api/v1/auth/login', {
+    email: 'test@example.com',
+    password: 'password456',
+  })
+  assert.equal(login.status, 200)
+  // Put it back so later tests can still sign in.
+  await api('POST', '/api/v1/auth/change-password', {
+    currentPassword: 'password456',
+    newPassword: 'password123',
+  })
+})
+
 test("another user cannot read, edit or delete someone else's data", async () => {
   const owned = (await api('GET', '/api/v1/expense/get?limit=1')).data.data[0]
   const mine = token

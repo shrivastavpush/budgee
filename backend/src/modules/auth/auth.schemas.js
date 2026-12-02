@@ -36,6 +36,43 @@ const register = z.object({
     ),
 })
 
+const password = z
+  .string({ error: REQUIRED })
+  .min(1, REQUIRED)
+  .min(
+    MIN_PASSWORD_LENGTH,
+    `Password must be at least ${MIN_PASSWORD_LENGTH} characters`
+  )
+  .max(
+    MAX_PASSWORD_LENGTH,
+    `Password must be at most ${MAX_PASSWORD_LENGTH} characters`
+  )
+
+// Name and photo only: the email is the account's identity and never changes here.
+// A photo is set by uploading one; the only value accepted here is null (remove it).
+const updateProfile = z
+  .object({
+    fullName: z
+      .string()
+      .trim()
+      .min(1, 'Enter your name')
+      .max(MAX_NAME_LENGTH, 'Enter a valid name')
+      .optional(),
+    profileImageUrl: z.null().optional(),
+  })
+  .strict()
+  .refine((v) => Object.keys(v).length > 0, 'Nothing to update')
+
+const changePassword = z
+  .object({
+    currentPassword: z.string({ error: REQUIRED }).min(1, REQUIRED),
+    newPassword: password,
+  })
+  .refine((v) => v.currentPassword !== v.newPassword, {
+    message: 'Choose a password different from the current one',
+    path: ['newPassword'],
+  })
+
 // Login deliberately has no length rules: they would leak the password policy.
 const login = z.object({
   email: z
@@ -46,4 +83,4 @@ const login = z.object({
   password: z.string({ error: REQUIRED }).min(1, REQUIRED),
 })
 
-module.exports = { register, login }
+module.exports = { register, login, updateProfile, changePassword }

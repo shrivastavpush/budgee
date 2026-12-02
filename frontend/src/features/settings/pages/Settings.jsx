@@ -2,6 +2,8 @@ import { lazy, Suspense, useContext, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { UserContext } from '@/features/auth/context/UserContextValue'
 import { useLogout } from '@/features/auth/hooks/useLogout'
+import EditProfileDialog from '@/features/auth/components/EditProfileDialog'
+import ChangePasswordDialog from '@/features/auth/components/ChangePasswordDialog'
 import { Appearance } from '@/features/theme/components/ThemeControls'
 import { useLock } from '@/features/lock/LockContext'
 import { useDevice } from '@/app/device/DeviceContext'
@@ -16,6 +18,7 @@ import { downloadFile } from '@/shared/utils/downloadUtils'
 import {
   IconArrowRight,
   IconDownload,
+  IconEdit,
   IconLock,
   IconLogout,
   IconSell,
@@ -86,6 +89,7 @@ const Settings = () => {
   const logout = useLogout()
   const [haptics, setHaptics] = useState(isHapticsEnabled)
   const [lockOpen, setLockOpen] = useState(false)
+  const [dialog, setDialog] = useState(null) // 'profile' | 'password'
   const [exporting, setExporting] = useState(null)
 
   const exportData = async (kind, path) => {
@@ -119,7 +123,7 @@ const Settings = () => {
                   style="text-lg"
                 />
               )}
-              <div className="min-w-0">
+              <div className="min-w-0 flex-1">
                 <p className="truncate text-base font-semibold">
                   {user?.fullName}
                 </p>
@@ -127,6 +131,13 @@ const Settings = () => {
                   {user?.email}
                 </p>
               </div>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => setDialog('profile')}
+              >
+                <IconEdit aria-hidden="true" /> Edit
+              </Button>
             </CardContent>
           </Card>
 
@@ -142,6 +153,12 @@ const Settings = () => {
               description="Blur every amount until you reveal them."
               checked={hidden}
               onCheckedChange={toggle}
+            />
+            <ActionRow
+              icon={IconLock}
+              title="Change password"
+              description="Signs your other devices out."
+              onClick={() => setDialog('password')}
             />
             <ActionRow
               icon={IconLock}
@@ -198,6 +215,12 @@ const Settings = () => {
         </div>
       </div>
 
+      {dialog === 'profile' && (
+        <EditProfileDialog onClose={() => setDialog(null)} />
+      )}
+      {dialog === 'password' && (
+        <ChangePasswordDialog onClose={() => setDialog(null)} />
+      )}
       {lockOpen && (
         <Suspense fallback={null}>
           <LockSettings open onClose={() => setLockOpen(false)} />

@@ -38,6 +38,7 @@ const ExpenseView = () => {
         title: t.category,
         icon: t.icon,
         date: t.date,
+        note: t.note,
         amount: t.amount,
         type: 'expense',
         pending: t.pending,

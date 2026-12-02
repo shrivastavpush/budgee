@@ -5,6 +5,7 @@ const { safeTimeZone } = require('../../utils/timezone')
 
 const MAX_LABEL_LENGTH = 100
 const MAX_ICON_LENGTH = 200
+const MAX_NOTE_LENGTH = 200
 const MAX_CLIENT_ID_LENGTH = 64
 const DEFAULT_LIMIT = 20
 const MAX_LIMIT = 100
@@ -28,6 +29,15 @@ const transactionBody = ({ field, label }) =>
       amount,
       date,
       icon: z.string().max(MAX_ICON_LENGTH, 'Icon is too long').optional(),
+      // An empty note clears it; an absent one leaves a saved note alone.
+      note: z
+        .string()
+        .trim()
+        .max(
+          MAX_NOTE_LENGTH,
+          `Note must be ${MAX_NOTE_LENGTH} characters or fewer`
+        )
+        .optional(),
       clientId: z
         .string()
         .trim()
@@ -35,11 +45,12 @@ const transactionBody = ({ field, label }) =>
         .max(MAX_CLIENT_ID_LENGTH, 'Client id is too long')
         .optional(),
     })
-    // `icon` is only included when sent: editing a row from a client that no
-    // longer has an icon picker must not wipe an icon saved earlier.
+    // `icon` and `note` are only included when sent: editing a row from a client
+    // that doesn't send them must not wipe what was saved earlier.
     .transform(
-      ({ icon, clientId, amount: amountCents, date: when, ...rest }) => ({
+      ({ icon, note, clientId, amount: amountCents, date: when, ...rest }) => ({
         ...(icon !== undefined && { icon }),
+        ...(note !== undefined && { note }),
         ...(clientId !== undefined && { clientId }),
         ...rest,
         amountCents,
@@ -78,7 +89,7 @@ const listQuery = z.object({
   to: rangeBound,
   // Exactly this name (source/category), case-insensitive.
   category: z.string().trim().max(100, 'Category is too long').optional(),
-  // Search the name (source/category), literal and case-insensitive.
+  // Search the name (source/category) and the note, literal and case-insensitive.
   q: z.string().trim().max(100, 'Search is too long').optional(),
   min: money('Minimum amount'),
   max: money('Maximum amount'),

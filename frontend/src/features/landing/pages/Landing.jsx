@@ -42,17 +42,17 @@ const navLinks = [
 const features = [
   {
     title: 'Every transaction, one clear list',
-    text: 'Log income and expenses in seconds with categories and emoji. Edit or remove entries anytime, and page through your full history.',
+    text: 'Log income and expenses in seconds, or just type "coffee 120 yesterday". Search, filter by category or date, and swipe to edit or delete with Undo.',
     Mock: TransactionsMock,
   },
   {
     title: 'See where your money actually goes',
-    text: 'A live balance overview plus 30-day income and expense trends turn raw entries into patterns you can act on.',
+    text: 'A live balance overview, 30-day trends and top categories turn raw entries into patterns you can act on. Rename, recolour or merge categories anytime.',
     Mock: CategoriesMock,
   },
   {
     title: 'Your data stays portable',
-    text: 'Export income and expense records for any date range whenever you need them. No lock-in.',
+    text: 'Export income and expenses to Excel for any date range, or everything at once from Settings. No lock-in.',
     Mock: ExportMock,
   },
 ]
@@ -71,12 +71,12 @@ const highlights = [
   {
     Icon: IconSmartphone,
     title: 'Install and go offline',
-    text: 'Add Budgee to your home screen. Entries made offline sync when you are back online.',
+    text: 'Add Budgee to your home screen on any device. Entries made offline sync when you are back online.',
   },
   {
     Icon: IconLock,
     title: 'App lock and privacy',
-    text: 'Protect the app with a PIN or fingerprint, and hide amounts with one tap.',
+    text: 'Lock the app with a PIN or biometrics, hide amounts with one tap, and pick your own theme and accent colour.',
   },
 ]
 
@@ -96,15 +96,19 @@ const faqs = [
   },
   {
     q: 'What can I track?',
-    a: 'Income and expenses with categories, a live balance overview, 30-day trends, monthly budgets and recurring items.',
+    a: 'Income and expenses with your own categories, a live balance overview, 30-day trends, monthly budgets and recurring items.',
   },
   {
     q: 'How is my data protected?',
-    a: 'Sessions use short-lived access tokens with an httpOnly refresh cookie, and the API is rate-limited and input-sanitised.',
+    a: 'Sessions use short-lived access tokens with an httpOnly refresh cookie, the API is rate-limited and input-sanitised, and you can add an app lock and change your password anytime.',
   },
   {
     q: 'Can I export my data?',
-    a: 'Yes. Download your income and expense records for any date range whenever you like.',
+    a: 'Yes. Download your income and expense records as Excel for any date range, or everything from Settings.',
+  },
+  {
+    q: 'Can I use it offline or install it?',
+    a: 'Yes. Install Budgee from your browser on Android, iOS or desktop. Transactions added offline are saved on your device and sync when you reconnect.',
   },
   {
     q: 'Which currency does it use?',

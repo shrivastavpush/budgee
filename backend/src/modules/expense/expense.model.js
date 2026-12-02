@@ -9,6 +9,7 @@ const ExpenseSchema = new mongoose.Schema(
       required: true,
     },
     icon: { type: String },
+    note: { type: String }, // optional short remark ("dinner with Asha")
     category: { type: String, required: true }, //Category
     amountCents: amountField, // integer cents; API exposes decimal `amount`
     date: { type: Date, default: Date.now },

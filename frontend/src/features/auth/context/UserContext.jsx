@@ -12,6 +12,9 @@ const UserProvider = ({ children }) => {
     setUser(userData)
   }, [])
 
+  // Same account, new details (name, photo): keep the cached screens.
+  const setProfile = useCallback((userData) => setUser(userData), [])
+
   const clearUser = useCallback(() => {
     clearDashboardCache()
     clearCategories()
@@ -19,8 +22,8 @@ const UserProvider = ({ children }) => {
   }, [])
 
   const value = useMemo(
-    () => ({ user, updateUser, clearUser }),
-    [user, updateUser, clearUser]
+    () => ({ user, updateUser, setProfile, clearUser }),
+    [user, updateUser, setProfile, clearUser]
   )
 
   return <UserContext.Provider value={value}>{children}</UserContext.Provider>

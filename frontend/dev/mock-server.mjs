@@ -221,7 +221,11 @@ const collection = (name, list, label) => ({
       : null
     const matches = list.filter(
       (t) =>
-        (!q || String(t[label]).toLowerCase().includes(q)) &&
+        (!q ||
+          String(t[label]).toLowerCase().includes(q) ||
+          String(t.note || '')
+            .toLowerCase()
+            .includes(q)) &&
         (!query.get('category') ||
           String(t[label]).toLowerCase() ===
             query.get('category').toLowerCase()) &&
@@ -259,6 +263,7 @@ const collection = (name, list, label) => ({
       _id: `n${seq++}`,
       type: name,
       icon: body.icon || null,
+      note: body.note || undefined,
       [label]: body[label],
       amount: Number(body.amount),
       date: new Date(body.date).toISOString(),
@@ -293,10 +298,21 @@ const routes = {
   'POST /api/v1/auth/refresh': () => ({ token: 'mock-token' }),
   'POST /api/v1/auth/logout': () => ({ message: 'ok' }),
   'GET /api/v1/auth/getUser': () => user,
+  'PATCH /api/v1/auth/profile': ({ body }) => {
+    if (body.fullName) user.fullName = String(body.fullName).trim()
+    if (body.profileImageUrl === null) user.profileImageUrl = null
+    return user
+  },
+  'POST /api/v1/auth/change-password': ({ body }) => {
+    if (body.currentPassword !== 'password123')
+      return { __status: 400, message: 'Your current password is incorrect' }
+    return { id: user._id, user, token: 'mock-token' }
+  },
   // The real API stores the photo on ImageKit; locally just hand back a placeholder.
-  'POST /api/v1/auth/upload-image': () => ({
-    imageUrl: 'https://placehold.co/160x160/png',
-  }),
+  'POST /api/v1/auth/upload-image': () => {
+    user.profileImageUrl = 'https://placehold.co/160x160/png'
+    return { imageUrl: user.profileImageUrl }
+  },
   'GET /api/v1/dashboard': ({ query }) => {
     const tz = query.get('tz') || 'UTC'
     return {

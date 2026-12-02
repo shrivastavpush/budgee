@@ -15,6 +15,8 @@ const {
   getUserInfo,
   refreshToken,
   logoutUser,
+  updateProfile,
+  changePassword,
 } = require('./auth.controller')
 
 const { uploadImage } = require('./upload.controller')
@@ -50,6 +52,21 @@ router.post('/refresh', apiLimiter, requireTrustedOrigin, refreshToken)
 router.post('/logout', apiLimiter, requireTrustedOrigin, logoutUser)
 
 router.get('/getUser', apiLimiter, protect, getUserInfo)
+router.patch(
+  '/profile',
+  apiLimiter,
+  protect,
+  validate({ body: schemas.updateProfile }),
+  updateProfile
+)
+// Strict limiter: it checks a password, like login does.
+router.post(
+  '/change-password',
+  authLimiter,
+  protect,
+  validate({ body: schemas.changePassword }),
+  changePassword
+)
 
 // Upload route with upload-specific rate limiting
 router.post(

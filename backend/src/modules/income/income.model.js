@@ -9,6 +9,7 @@ const IncomeSchema = new mongoose.Schema(
       required: true,
     },
     icon: { type: String },
+    note: { type: String }, // optional short remark ("dinner with Asha")
     source: { type: String, required: true }, //source of income
     amountCents: amountField, // integer cents; API exposes decimal `amount`
     date: { type: Date, default: Date.now },

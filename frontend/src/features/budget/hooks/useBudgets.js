@@ -30,6 +30,16 @@ export const useBudgets = () => {
       notify.error('Enter a limit greater than 0')
       return false
     }
+    // An existing category's limit changes at once; a new one waits for its id.
+    const before = data
+    const key = String(category).trim().toLowerCase()
+    if (data.some((b) => b.category.toLowerCase() === key)) {
+      setData((prev) =>
+        prev.map((b) =>
+          b.category.toLowerCase() === key ? { ...b, limit: Number(limit) } : b
+        )
+      )
+    }
     const { ok } = await act(
       () =>
         api.put(
@@ -40,6 +50,7 @@ export const useBudgets = () => {
       { success: 'Budget saved', failure: "Couldn't save budget" }
     )
     if (ok) await reload()
+    else setData(before)
     return ok
   }
 

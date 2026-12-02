@@ -57,6 +57,7 @@ const TransactionForm = ({ kind, initialData, onSubmit }) => {
     date: initialData?.date
       ? new Date(initialData.date).toISOString().split('T')[0]
       : dayString(),
+    note: initialData?.note ?? '',
   }))
   const [submitting, setSubmitting] = useState(false)
   const set = (key, value) => setValues((v) => ({ ...v, [key]: value }))
@@ -70,6 +71,10 @@ const TransactionForm = ({ kind, initialData, onSubmit }) => {
         [cfg.field]: values.name,
         amount: values.amount,
         date: values.date,
+        // Editing always sends it, so emptying the field clears a saved note.
+        ...((initialData || values.note.trim()) && {
+          note: values.note.trim(),
+        }),
       })
     } finally {
       setSubmitting(false)
@@ -148,6 +153,16 @@ const TransactionForm = ({ kind, initialData, onSubmit }) => {
           </Chip>
         </div>
       </div>
+
+      <TextField
+        label="Note (optional)"
+        id="tx-note"
+        type="text"
+        maxLength={200}
+        placeholder="Dinner with Asha"
+        value={values.note}
+        onChange={(e) => set('note', e.target.value)}
+      />
 
       <Button type="submit" isLoading={submitting}>
         {initialData ? 'Save changes' : `Add ${kind}`}
