@@ -5,14 +5,9 @@ import { useLogout } from '@/features/auth/hooks/useLogout'
 import EditProfileDialog from '@/features/auth/components/EditProfileDialog'
 import ChangePasswordDialog from '@/features/auth/components/ChangePasswordDialog'
 import { Appearance } from '@/features/theme/components/ThemeControls'
+import FeelSettings from '../components/FeelSettings'
 import { useLock } from '@/features/lock/LockContext'
-import { useDevice } from '@/app/device/DeviceContext'
 import { usePrivacy } from '@/shared/privacy/usePrivacy'
-import {
-  haptic,
-  isHapticsEnabled,
-  setHapticsEnabled,
-} from '@/shared/utils/haptics'
 import { API_PATHS } from '@/shared/utils/apiPaths'
 import { downloadFile } from '@/shared/utils/downloadUtils'
 import {
@@ -84,10 +79,8 @@ const Section = ({ title, description, children }) => (
 const Settings = () => {
   const { user } = useContext(UserContext)
   const { hidden, toggle } = usePrivacy()
-  const { isTouch } = useDevice()
   const lock = useLock()
   const logout = useLogout()
-  const [haptics, setHaptics] = useState(isHapticsEnabled)
   const [lockOpen, setLockOpen] = useState(false)
   const [dialog, setDialog] = useState(null) // 'profile' | 'password'
   const [exporting, setExporting] = useState(null)
@@ -144,6 +137,13 @@ const Settings = () => {
           <Section title="Appearance" description="Theme and accent colour">
             <Appearance />
           </Section>
+
+          <Section
+            title="Motion and haptics"
+            description="How the app moves and feels"
+          >
+            <FeelSettings />
+          </Section>
         </div>
 
         <div className="space-y-6 lg:space-y-8">
@@ -166,18 +166,6 @@ const Settings = () => {
               description="PIN or biometrics when you open the app."
               onClick={() => setLockOpen(true)}
             />
-            {isTouch && (
-              <SwitchRow
-                title="Haptics"
-                description="A small vibration on taps and swipes."
-                checked={haptics}
-                onCheckedChange={(next) => {
-                  setHapticsEnabled(next)
-                  setHaptics(next)
-                  if (next) haptic('success')
-                }}
-              />
-            )}
           </Section>
 
           <Section title="Data">

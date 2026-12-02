@@ -26,7 +26,7 @@ const SegmentedControl = ({
     >
       <span
         aria-hidden="true"
-        className="absolute inset-y-1 left-1 rounded-[calc(var(--radius-control)-0.25rem)] bg-card shadow-card transition-transform duration-500 ease-[var(--spring-soft)] motion-reduce:transition-none"
+        className="absolute inset-y-1 left-1 rounded-[calc(var(--radius-control)-0.25rem)] bg-card shadow-card transition-transform duration-500 ease-[var(--spring-soft)]"
         style={{
           width: `calc((100% - 0.5rem - ${(options.length - 1) * 0.25}rem) / ${options.length})`,
           transform: `translateX(calc(${index * 100}% + ${index * 0.25}rem))`,

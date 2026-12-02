@@ -2,7 +2,6 @@ import { NavLink } from 'react-router-dom'
 import { IconPlus } from '@/shared/utils/icons'
 import Logo from '@/shared/assets/Budgee.webp'
 import { cn } from '@/shared/lib/utils'
-import { haptic } from '@/shared/utils/haptics'
 import { useShell } from '../shell/ShellContext'
 import { useTabNavigation } from '../shell/useTabNavigation'
 import { SIDEBAR_ITEMS } from './navItems'
@@ -24,10 +23,7 @@ const Rail = () => {
       <button
         type="button"
         aria-label="Add transaction"
-        onClick={() => {
-          haptic('light')
-          openQuickAdd()
-        }}
+        onClick={() => openQuickAdd()}
         className="flex size-14 cursor-pointer items-center justify-center rounded-2xl bg-primary text-2xl text-primary-foreground shadow-accent outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
       >
         <IconPlus aria-hidden="true" />

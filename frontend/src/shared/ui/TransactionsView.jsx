@@ -9,7 +9,6 @@ import {
 import { cn } from '@/shared/lib/utils'
 import { useCategoryNames } from '@/shared/utils/categoryStore'
 import { errorMessage } from '@/shared/utils/errorMessage'
-import { haptic } from '@/shared/utils/haptics'
 import { monthOf, monthRange } from '@/shared/utils/dateRange'
 import { RangeModal } from './FilterModals'
 import IconButton from './IconButton'
@@ -49,7 +48,6 @@ const MonthStepper = ({ filters, onChange }) => {
   const custom = !month && Boolean(filters.from || filters.to)
   const now = new Date()
   const step = (delta) => {
-    haptic('select')
     if (!month) {
       // Entering month view starts at the current month.
       if (delta < 0) onChange(monthRange(now.getFullYear(), now.getMonth()))

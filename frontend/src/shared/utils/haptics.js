@@ -1,32 +1,48 @@
 import { toast } from 'sonner'
+import {
+  IOS_GAP_MS,
+  IOS_TAPS,
+  LEVELS,
+  PATTERNS,
+  normalizeLevel,
+  scalePattern,
+} from './hapticPatterns.js'
 
-// Haptic feedback. Android/Chrome: Vibration API. iOS 18+ (Safari and installed
-// PWAs): toggling a hidden `switch` checkbox fires the system tap. Does nothing on
-// other devices, on non-touch screens, or for people who prefer reduced motion.
-//
-//   tick     the lightest bump (drag start, hover-like contact)
-//   select   changing a selection: tabs, segments, menu items, switches
-//   light    pressing a primary button
-//   medium   a destructive or weightier action
-//   success  something was saved
-//   warning  heads-up (validation)
-//   error    something failed
-const PATTERNS = {
-  tick: 4,
-  select: 8,
-  light: 12,
-  medium: 22,
-  success: [10, 50, 16],
-  warning: [18, 40, 18],
-  error: [30, 50, 30, 50, 40],
-}
-
+// Haptic feedback. Android/Chrome: Vibration API, scaled by the user's strength.
+// iOS 18+ (Safari and installed PWAs): toggling a hidden `switch` checkbox fires the
+// system tap; richer events are short runs of taps. Does nothing on other devices.
+// Independent of Reduce Motion: that is about movement, this is about touch.
 const KEY = 'budgee-haptics'
 const MIN_GAP_MS = 40 // collapses double triggers (e.g. button + its handler)
 
-export const isHapticsEnabled = () => localStorage.getItem(KEY) !== 'off'
-export const setHapticsEnabled = (on) =>
-  localStorage.setItem(KEY, on ? 'on' : 'off')
+export const getHapticLevel = () => {
+  try {
+    return normalizeLevel(localStorage.getItem(KEY))
+  } catch {
+    return 'medium'
+  }
+}
+export const setHapticLevel = (level) => {
+  try {
+    localStorage.setItem(KEY, level)
+  } catch {
+    /* private mode */
+  }
+}
+
+// 'vibrate' (Android), 'ios' (one tap strength) or 'none'.
+let support
+export const hapticSupport = () => {
+  if (support) return support
+  if (typeof window === 'undefined') return 'none'
+  const coarse = window.matchMedia('(pointer: coarse)').matches
+  if (!coarse) return (support = 'none')
+  if (typeof navigator.vibrate === 'function') return (support = 'vibrate')
+  const apple =
+    /iP(hone|ad|od)/.test(navigator.userAgent) ||
+    (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)
+  return (support = apple ? 'ios' : 'none')
+}
 
 let iosLabel = null
 const iosTap = () => {
@@ -45,26 +61,49 @@ const iosTap = () => {
 }
 
 // Results always play, even right after the tap that caused them.
-const OUTCOMES = new Set(['success', 'warning', 'error', 'medium'])
+const OUTCOMES = new Set(['success', 'warning', 'error', 'medium', 'heavy'])
 
 let last = 0
 export const haptic = (type = 'select') => {
-  if (typeof window === 'undefined' || !isHapticsEnabled()) return
-  if (!window.matchMedia('(pointer: coarse)').matches) return
-  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+  const level = getHapticLevel()
+  if (level === 'off') return
+  const kind = hapticSupport()
+  if (kind === 'none') return
   const now = performance.now()
   if (now - last < MIN_GAP_MS && !OUTCOMES.has(type)) return
   last = now
-  if (typeof navigator.vibrate === 'function') {
-    navigator.vibrate(PATTERNS[type] ?? PATTERNS.select)
-  } else if (type !== 'tick') {
-    iosTap() // iOS has a single tap strength
+  if (kind === 'vibrate') {
+    navigator.vibrate(
+      scalePattern(PATTERNS[type] ?? PATTERNS.select, LEVELS[level])
+    )
+    return
+  }
+  const taps = IOS_TAPS[type] ?? 1
+  for (let i = 0; i < taps; i++) {
+    if (i === 0) iosTap()
+    else setTimeout(iosTap, i * IOS_GAP_MS)
   }
 }
 
-// Selection-style controls get a tick wherever they are, without per-component wiring.
+// Controls get their feedback without per-component wiring:
+//   data-haptic="<type>" on an element (or ancestor) picks the feel, "none" mutes it,
+//   data-no-haptic mutes it (the element plays its own),
+//   choices (tabs, radios, switches, menu items, checkboxes) -> select,
+//   any other button -> light.
 const SELECTABLE =
-  '[role="tab"],[role="radio"],[role="switch"],[role="menuitem"],[role="menuitemradio"],input[type="checkbox"],input[type="radio"]'
+  '[role="tab"],[role="radio"],[role="switch"],[role="menuitem"],[role="menuitemradio"],[role="checkbox"],[role="option"],input[type="checkbox"],input[type="radio"]'
+
+const hapticFor = (target) => {
+  const explicit = target.closest('[data-haptic]')
+  if (explicit) {
+    const type = explicit.dataset.haptic
+    return type === 'none' ? null : type
+  }
+  if (target.closest('[data-no-haptic]')) return null
+  if (target.closest(SELECTABLE)) return 'select'
+  if (target.closest('button,[role="button"]')) return 'light'
+  return null
+}
 
 let installed = false
 export const installHaptics = () => {
@@ -73,8 +112,9 @@ export const installHaptics = () => {
   document.addEventListener(
     'click',
     (e) => {
-      const el = e.target instanceof Element && e.target.closest(SELECTABLE)
-      if (el && !el.closest('[data-no-haptic]')) haptic('select')
+      if (!(e.target instanceof Element)) return
+      const type = hapticFor(e.target)
+      if (type) haptic(type)
     },
     true
   )
@@ -88,4 +128,5 @@ export const installHaptics = () => {
   }
   wrap('success', 'success')
   wrap('error', 'error')
+  wrap('warning', 'warning')
 }

@@ -79,7 +79,6 @@ const TabBar = () => {
   }, [menu])
 
   const choose = (type) => {
-    haptic('light')
     setMenu(false)
     openQuickAdd(type)
   }
@@ -120,6 +119,7 @@ const TabBar = () => {
                   key={type}
                   type="button"
                   role="menuitem"
+                  data-haptic="light"
                   onClick={() => choose(type)}
                   className="flex min-h-12 min-w-32 cursor-pointer items-center gap-2.5 rounded-full border border-border bg-card px-5 text-sm font-semibold shadow-float outline-none"
                 >
@@ -131,6 +131,7 @@ const TabBar = () => {
           <button
             ref={fab}
             data-fab
+            data-no-haptic
             type="button"
             aria-label="Add transaction"
             aria-haspopup="menu"

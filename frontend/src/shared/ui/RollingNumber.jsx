@@ -49,7 +49,7 @@ const RollingNumber = ({ value, id }) => {
             {/* Invisible copy of the final digit sizes the box to its natural width. */}
             <span className="invisible">{ch}</span>
             <span
-              className="absolute top-0 left-0 flex flex-col transition-transform duration-700 ease-out motion-reduce:transition-none"
+              className="absolute top-0 left-0 flex flex-col transition-transform duration-700 ease-out"
               style={{
                 transform: `translateY(-${Number(ch)}em)`,
               }}

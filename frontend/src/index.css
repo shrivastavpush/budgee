@@ -342,12 +342,20 @@
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
+/* Motion setting (Settings > Motion and haptics; JS sets <html data-motion>).
+   Minimal: nothing travels. Only colour and opacity change, quickly, so every
+   tap still has visible feedback. */
+:root[data-motion='reduced'] {
+  --dur-fast: 80ms;
+  --dur-base: 120ms;
+  --dur-slow: 160ms;
   *,
   *::before,
   *::after {
     scroll-behavior: auto !important;
-    transition-duration: 0.01ms !important;
+    transition-property:
+      color, background-color, border-color, box-shadow, opacity, fill, stroke !important;
+    transition-duration: 120ms !important;
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
   }
@@ -381,7 +389,7 @@
 [data-card]:nth-child(n + 5) {
   animation-delay: 160ms;
 }
-@media (prefers-reduced-motion: reduce) {
+:root[data-motion='reduced'] {
   [data-card] {
     animation: none;
   }
@@ -532,7 +540,7 @@
   animation: select-pop 420ms var(--spring-soft) both;
 }
 
-@media (prefers-reduced-motion: reduce) {
+:root[data-motion='reduced'] {
   [role='radio'][aria-checked='true'] {
     animation: none;
   }
@@ -670,7 +678,7 @@ html {
   scrollbar-gutter: stable;
 }
 
-@media (prefers-reduced-motion: reduce) {
+:root[data-motion='reduced'] {
   [data-row],
   [role='menu'] {
     animation: none !important;
@@ -761,7 +769,7 @@ input[type='date']::-webkit-calendar-picker-indicator {
   );
   animation: shimmer 1.4s ease-in-out infinite;
 }
-@media (prefers-reduced-motion: reduce) {
+:root[data-motion='reduced'] {
   [data-slot='skeleton']::after {
     animation: none;
   }
@@ -932,7 +940,7 @@ input[type='date']::-webkit-calendar-picker-indicator {
 [data-armed='1'] .tx-strip svg {
   transform: scale(1.25);
 }
-@media (prefers-reduced-motion: reduce) {
+:root[data-motion='reduced'] {
   .tx-row,
   .tx-row[data-entering] {
     transition: none;
@@ -1001,5 +1009,25 @@ html {
     outline: none !important;
     --tw-ring-shadow: 0 0 #0000 !important;
     --tw-ring-offset-shadow: 0 0 #0000 !important;
+  }
+}
+
+/* 30 fps mode: no overshoot (springs become a plain ease-out), shorter durations,
+   no blur or entrance choreography. JS-driven physics is capped at 30 fps too. */
+:root[data-motion='lite'] {
+  --spring-settle: cubic-bezier(0.2, 0, 0, 1);
+  --spring-soft: cubic-bezier(0.2, 0, 0, 1);
+  --dur-fast: 90ms;
+  --dur-base: 160ms;
+  --dur-slow: 240ms;
+  [data-slot='dialog-overlay'] {
+    backdrop-filter: none !important;
+  }
+  [data-slot='dialog-content'][data-state='open'] {
+    animation-duration: 300ms;
+  }
+  [data-card],
+  [role='radio'][aria-checked='true'] {
+    animation: none;
   }
 }

@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react'
 import { haptic } from '@/shared/utils/haptics'
-import { animateSpring } from '@/shared/utils/spring'
+import { SPRINGS, animateSpring, resist } from '@/shared/utils/spring'
 
 const COMMIT_DISTANCE = 88
 const COMMIT_VELOCITY = 0.55 // px per ms
@@ -43,8 +43,7 @@ const SwipeRow = ({ swipeRight, swipeLeft, disabled, entering, children }) => {
       from,
       to,
       velocity,
-      stiffness: 420,
-      damping: 34,
+      ...SPRINGS.swipe,
       onUpdate: (x) => {
         paint(x)
         if (drag.current) drag.current.shown = x
@@ -90,19 +89,18 @@ const SwipeRow = ({ swipeRight, swipeLeft, disabled, entering, children }) => {
             } else return
           }
           const allowed = dx < 0 ? Boolean(swipeLeft) : Boolean(swipeRight)
-          const next = allowed ? dx : dx * 0.15 // no action that way: stiff resistance
+          // No action that way: a short, stiff give that pushes back like a wall.
+          const next = allowed ? dx : resist(dx, 0, 18)
           const now = performance.now()
           d.v = (next - d.dx) / Math.max(now - d.t, 1)
           d.dx = next
           d.t = now
           // Past the commit point it resists, like stretching rubber.
-          const over = Math.abs(next) - COMMIT_DISTANCE
-          const shown =
-            over > 0 ? Math.sign(next) * (COMMIT_DISTANCE + over * 0.35) : next
+          const shown = allowed ? resist(next, COMMIT_DISTANCE, 56) : next
           d.shown = shown
           paint(shown)
           const armed = allowed && Math.abs(next) >= COMMIT_DISTANCE
-          if (armed && !d.armed) haptic('select')
+          if (armed !== d.armed) haptic(armed ? 'select' : 'tick') // detent in, detent out
           d.armed = armed
         },
         onPointerUp: () => {
@@ -120,7 +118,7 @@ const SwipeRow = ({ swipeRight, swipeLeft, disabled, entering, children }) => {
           const velocity = d.v * 1000
           const width = inner.current?.offsetWidth ?? 400
           if (commit && action.collapse) {
-            haptic('medium')
+            haptic('heavy')
             springTo(Math.sign(d.dx) * width, velocity, () => {
               drag.current = null
               collapseThen(action.onCommit)
