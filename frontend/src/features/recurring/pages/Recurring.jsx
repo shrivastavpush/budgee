@@ -22,7 +22,7 @@ import { useDevice } from '@/app/device/DeviceContext'
 import PageHeader from '@/shared/ui/PageHeader'
 import { Badge } from '@/shared/ui/primitives/badge'
 import { Button } from '@/shared/ui/primitives/button'
-import { ChartCardSkeleton, ListCardSkeleton } from '@/shared/ui/skeletons'
+import { ListCardSkeleton, SummaryCardSkeleton } from '@/shared/ui/skeletons'
 import SearchField from '@/shared/ui/SearchField'
 import { collapseWhenSearching } from '@/shared/ui/searchCollapse'
 import { Select } from '@/shared/ui/primitives/select'
@@ -224,10 +224,11 @@ const Recurring = () => {
       {loading ? (
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-start lg:gap-8">
           <div className="lg:col-span-5">
-            <ChartCardSkeleton title="Per month" description="Active rules" />
+            <SummaryCardSkeleton description="Net per month, from active rules" />
           </div>
           <div className="lg:col-span-7">
             <ListCardSkeleton
+              filters
               title="All recurring"
               description="Soonest first"
             />

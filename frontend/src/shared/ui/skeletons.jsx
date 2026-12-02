@@ -22,11 +22,19 @@ export const StatCardSkeleton = () => (
   </Card>
 )
 
-export const CardHeaderSkeleton = ({ title, description }) => (
+export const CardHeaderSkeleton = ({
+  title,
+  description,
+  descriptionClassName,
+  children,
+}) => (
   <CardHeader>
     <div>
       <CardTitle>{title}</CardTitle>
-      <CardDescription>{description}</CardDescription>
+      <CardDescription className={descriptionClassName}>
+        {description}
+      </CardDescription>
+      {children}
     </div>
   </CardHeader>
 )
@@ -46,7 +54,25 @@ export const RowsSkeleton = ({ rows = 5 }) => (
   </ul>
 )
 
-export const ListCardSkeleton = ({ title, description, rows = 6 }) => (
+// Same wrapping as the real search + sort (+ category) row, so the list starts at
+// the same height before and after loading. `category` mirrors the real condition.
+export const FilterBarSkeleton = ({ category = false }) => (
+  <div className="flex flex-wrap items-center gap-2 px-5 pb-3">
+    <Skeleton className="h-10 min-w-40 flex-1" />
+    <Skeleton className="h-10 w-36 shrink-0" />
+    {category && (
+      <Skeleton className="order-last h-10 w-full sm:order-none sm:w-40" />
+    )}
+  </div>
+)
+
+export const ListCardSkeleton = ({
+  title,
+  description,
+  rows = 6,
+  filters = false,
+  category = false,
+}) => (
   <Card className="overflow-hidden">
     <CardHeader className="pb-3">
       <div>
@@ -54,7 +80,27 @@ export const ListCardSkeleton = ({ title, description, rows = 6 }) => (
         <CardDescription>{description}</CardDescription>
       </div>
     </CardHeader>
+    {filters && <FilterBarSkeleton category={category} />}
     <RowsSkeleton rows={rows} />
+  </Card>
+)
+
+// The Recurring summary card: a figure and three label/value rows.
+export const SummaryCardSkeleton = ({ description }) => (
+  <Card>
+    <CardHeader>
+      <div>
+        <CardDescription>{description}</CardDescription>
+        <Skeleton className="mt-1 h-9 w-32" />
+      </div>
+    </CardHeader>
+    <CardContent className="space-y-3">
+      <Skeleton className="h-5 w-full" />
+      <Skeleton className="h-5 w-full" />
+      <div className="border-t border-border pt-3">
+        <Skeleton className="h-5 w-full" />
+      </div>
+    </CardContent>
   </Card>
 )
 
@@ -65,8 +111,9 @@ export const ChartCardSkeleton = ({
   figure = false,
 }) => (
   <Card className="lg:col-span-2">
-    <CardHeaderSkeleton title={title} description={description} />
-    {figure && <Skeleton className="mx-5 mt-1 h-9 w-32" />}
+    <CardHeaderSkeleton title={title} description={description}>
+      {figure && <Skeleton className="mt-1 h-9 w-32" />}
+    </CardHeaderSkeleton>
     <CardContent>
       <Skeleton style={{ height }} />
     </CardContent>

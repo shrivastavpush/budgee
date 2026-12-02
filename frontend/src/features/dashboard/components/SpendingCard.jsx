@@ -51,7 +51,7 @@ const SpendingCard = ({ trend, categories, total, weekDelta, hidden }) => {
       <CardHeader>
         <div>
           <CardTitle>Spending</CardTitle>
-          <CardDescription className="flex flex-wrap items-center gap-2">
+          <CardDescription className="flex min-h-5 flex-wrap items-center gap-2">
             Last 30 days
             {weekDelta !== null && !hidden && (
               <Badge variant={weekDelta > 0 ? 'expense' : 'income'}>

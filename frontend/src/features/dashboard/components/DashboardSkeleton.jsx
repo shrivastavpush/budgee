@@ -11,20 +11,25 @@ import { CardHeaderSkeleton, RowsSkeleton } from '@/shared/ui/skeletons'
 
 export const DashboardBodySkeleton = () => (
   <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:gap-8">
-    <Skeleton className="h-64 rounded-card sm:h-72 lg:col-span-12 lg:h-56" />
+    {/* Heights measured from the real hero card (phone / tablet / desktop). */}
+    <Skeleton className="h-[297px] rounded-card sm:h-[321px] lg:col-span-12 lg:h-[197px]" />
     <Card className="lg:col-span-8">
-      <CardHeaderSkeleton title="Spending" description="Last 30 days" />
+      <CardHeaderSkeleton
+        title="Spending"
+        description="Last 30 days"
+        descriptionClassName="flex min-h-5 items-center"
+      />
       <CardContent>
-        <Skeleton className="mb-5 h-10" />
+        <Skeleton className="mb-5 h-12 pointer-coarse:h-[3.25rem]" />
         <Skeleton style={{ height: CHART_HEIGHT }} />
       </CardContent>
     </Card>
     <Card className="lg:col-span-4 lg:row-span-2">
       <CardHeaderSkeleton title="Budgets" description="Monthly limits" />
-      <div className="grid gap-4 p-5">
-        <Skeleton className="h-16" />
-        <Skeleton className="h-16" />
-        <Skeleton className="h-16" />
+      <div className="grid gap-x-8 gap-y-5 p-5 sm:grid-cols-2 lg:grid-cols-1">
+        <Skeleton className="h-[5.25rem]" />
+        <Skeleton className="h-[5.25rem]" />
+        <Skeleton className="h-[5.25rem]" />
       </div>
     </Card>
     <Card className="overflow-hidden lg:col-span-8">
