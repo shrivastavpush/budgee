@@ -51,6 +51,23 @@ const HeroCard = ({ balance, income30, expense30, safe, hidden, hint }) => (
                 {safe.over ? 'budgets used up' : `${safe.daysLeft} days left`}
               </span>
             </p>
+            <div
+              role="progressbar"
+              aria-label="Budget used this month"
+              aria-valuemin={0}
+              aria-valuemax={100}
+              aria-valuenow={Math.round(safe.used * 100)}
+              className="h-1.5 w-full basis-full overflow-hidden rounded-full bg-[color-mix(in_srgb,var(--on-accent)_22%,transparent)]"
+            >
+              <div
+                className="h-full rounded-full bg-[var(--on-accent)] transition-[width] duration-500"
+                style={{ width: `${Math.round(safe.used * 100)}%` }}
+              />
+            </div>
+            <p className="basis-full text-xs opacity-75">
+              <Money value={Math.abs(safe.left)} plain />{' '}
+              {safe.over ? 'over' : 'left'} of this month's budgets
+            </p>
           </div>
         )}
       </div>

@@ -1,0 +1,210 @@
+import { lazy, Suspense, useContext, useState } from 'react'
+import { Link } from 'react-router-dom'
+import { UserContext } from '@/features/auth/context/UserContextValue'
+import { useLogout } from '@/features/auth/hooks/useLogout'
+import { Appearance } from '@/features/theme/components/ThemeControls'
+import { useLock } from '@/features/lock/LockContext'
+import { useDevice } from '@/app/device/DeviceContext'
+import { usePrivacy } from '@/shared/privacy/usePrivacy'
+import {
+  haptic,
+  isHapticsEnabled,
+  setHapticsEnabled,
+} from '@/shared/utils/haptics'
+import { API_PATHS } from '@/shared/utils/apiPaths'
+import { downloadFile } from '@/shared/utils/downloadUtils'
+import {
+  IconArrowRight,
+  IconDownload,
+  IconLock,
+  IconLogout,
+  IconSell,
+} from '@/shared/utils/icons'
+import PageHeader from '@/shared/ui/PageHeader'
+import SwitchRow from '@/shared/ui/SwitchRow'
+import CharAvatar from '@/shared/ui/cards/CharAvatar'
+import { Button } from '@/shared/ui/primitives/button'
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from '@/shared/ui/primitives/card'
+
+// Loaded only when opened (it carries the PIN pad and the biometric code).
+const LockSettings = lazy(() => import('@/features/lock/LockSettings'))
+
+// A tappable settings row that leads somewhere (same look as SwitchRow).
+const ActionRow = ({ icon: Icon, title, description, onClick, to }) => {
+  const body = (
+    <>
+      <span className="flex items-center gap-3">
+        <Icon aria-hidden="true" className="text-xl text-primary" />
+        <span>
+          <span className="block text-sm font-medium">{title}</span>
+          {description && (
+            <span className="block text-xs text-muted-foreground">
+              {description}
+            </span>
+          )}
+        </span>
+      </span>
+      <IconArrowRight aria-hidden="true" className="text-muted-foreground" />
+    </>
+  )
+  const cls =
+    'state-layer flex min-h-14 w-full cursor-pointer items-center justify-between gap-4 rounded-control border border-border px-4 py-2 text-left outline-none focus-visible:ring-[3px] focus-visible:ring-ring/40'
+  return to ? (
+    <Link to={to} className={cls}>
+      {body}
+    </Link>
+  ) : (
+    <button type="button" onClick={onClick} className={cls}>
+      {body}
+    </button>
+  )
+}
+
+const Section = ({ title, description, children }) => (
+  <Card data-card>
+    <CardHeader>
+      <div>
+        <CardTitle>{title}</CardTitle>
+        {description && <CardDescription>{description}</CardDescription>}
+      </div>
+    </CardHeader>
+    <CardContent className="space-y-3">{children}</CardContent>
+  </Card>
+)
+
+const Settings = () => {
+  const { user } = useContext(UserContext)
+  const { hidden, toggle } = usePrivacy()
+  const { isTouch } = useDevice()
+  const lock = useLock()
+  const logout = useLogout()
+  const [haptics, setHaptics] = useState(isHapticsEnabled)
+  const [lockOpen, setLockOpen] = useState(false)
+  const [exporting, setExporting] = useState(null)
+
+  const exportData = async (kind, path) => {
+    setExporting(kind)
+    await downloadFile(path, `${kind}-details.xlsx`)
+    setExporting(null)
+  }
+
+  return (
+    <div className="space-y-6 lg:space-y-8">
+      <PageHeader
+        title="Settings"
+        description="Your account, look and feel, and data."
+      />
+
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2 lg:items-start lg:gap-8">
+        <div className="space-y-6 lg:space-y-8">
+          <Card data-card>
+            <CardContent className="flex items-center gap-4 pt-6">
+              {user?.profileImageUrl ? (
+                <img
+                  src={user.profileImageUrl}
+                  alt=""
+                  className="size-14 shrink-0 rounded-full object-cover"
+                />
+              ) : (
+                <CharAvatar
+                  fullName={user?.fullName || ''}
+                  width="size-14"
+                  height="size-14"
+                  style="text-lg"
+                />
+              )}
+              <div className="min-w-0">
+                <p className="truncate text-base font-semibold">
+                  {user?.fullName}
+                </p>
+                <p className="truncate text-sm text-muted-foreground">
+                  {user?.email}
+                </p>
+              </div>
+            </CardContent>
+          </Card>
+
+          <Section title="Appearance" description="Theme and accent colour">
+            <Appearance />
+          </Section>
+        </div>
+
+        <div className="space-y-6 lg:space-y-8">
+          <Section title="Privacy and security">
+            <SwitchRow
+              title="Hide amounts"
+              description="Blur every amount until you reveal them."
+              checked={hidden}
+              onCheckedChange={toggle}
+            />
+            <ActionRow
+              icon={IconLock}
+              title={`App lock: ${lock.enabled ? 'On' : 'Off'}`}
+              description="PIN or biometrics when you open the app."
+              onClick={() => setLockOpen(true)}
+            />
+            {isTouch && (
+              <SwitchRow
+                title="Haptics"
+                description="A small vibration on taps and swipes."
+                checked={haptics}
+                onCheckedChange={(next) => {
+                  setHapticsEnabled(next)
+                  setHaptics(next)
+                  if (next) haptic('success')
+                }}
+              />
+            )}
+          </Section>
+
+          <Section title="Data">
+            <ActionRow
+              icon={IconSell}
+              title="Categories"
+              description="Rename, recolour or merge."
+              to="/categories"
+            />
+            {[
+              [
+                'income',
+                'Export income',
+                API_PATHS.INCOME.DOWNLOAD_INCOME_EXCEL,
+              ],
+              [
+                'expense',
+                'Export expenses',
+                API_PATHS.EXPENSE.DOWNLOAD_EXPENSE_EXCEL,
+              ],
+            ].map(([kind, label, path]) => (
+              <ActionRow
+                key={kind}
+                icon={IconDownload}
+                title={exporting === kind ? 'Preparing…' : label}
+                description="Everything, as an Excel file."
+                onClick={() => !exporting && exportData(kind, path)}
+              />
+            ))}
+          </Section>
+
+          <Button variant="outline" className="w-full" onClick={logout}>
+            <IconLogout aria-hidden="true" /> Log out
+          </Button>
+        </div>
+      </div>
+
+      {lockOpen && (
+        <Suspense fallback={null}>
+          <LockSettings open onClose={() => setLockOpen(false)} />
+        </Suspense>
+      )}
+    </div>
+  )
+}
+
+export default Settings

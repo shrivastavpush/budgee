@@ -18,7 +18,7 @@ const announce = (created) => {
 // Recurring rules. The API also creates any transactions that came due while the
 // user was away; `created` reports how many so we can tell them.
 export const useRecurring = () => {
-  const { data, loading, error, reload } = useLoader({
+  const { data, setData, loading, error, reload } = useLoader({
     initialData: [],
     cacheKey: 'recurring',
     failure: "Couldn't load recurring items",
@@ -29,8 +29,12 @@ export const useRecurring = () => {
     },
   })
 
-  const request = async (call, success, failure) => {
+  // `optimistic` edits the list at once; a failure puts the old list back.
+  const request = async (call, success, failure, optimistic) => {
+    const before = data
+    if (optimistic) setData(optimistic)
     const { ok, data: res } = await act(call, { success, failure })
+    if (!ok && optimistic) setData(before)
     if (ok) {
       announce(res.data?.created ?? 0)
       await reload()
@@ -49,14 +53,16 @@ export const useRecurring = () => {
     request(
       () => api.patch(API_PATHS.RECURRING.UPDATE(id), values),
       success,
-      "Couldn't update the recurring item"
+      "Couldn't update the recurring item",
+      (list) => list.map((r) => (r.id === id ? { ...r, ...values } : r))
     )
 
   const remove = (id) =>
     request(
       () => api.delete(API_PATHS.RECURRING.DELETE(id)),
       'Recurring item deleted',
-      "Couldn't delete the recurring item"
+      "Couldn't delete the recurring item",
+      (list) => list.filter((r) => r.id !== id)
     )
 
   return {

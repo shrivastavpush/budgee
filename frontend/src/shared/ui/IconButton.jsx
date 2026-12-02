@@ -2,8 +2,8 @@ import { cn } from '@/shared/lib/utils'
 
 const SIZES = {
   // Row actions (edit / delete beside a list item)
-  md: { box: 'p-2 pointer-coarse:p-3', icon: 17 },
-  sm: { box: 'p-1.5 pointer-coarse:p-2.5', icon: 16 },
+  md: { box: 'p-2 pointer-coarse:p-3.5', icon: 17 },
+  sm: { box: 'p-1.5 pointer-coarse:p-3', icon: 16 },
   // Round, fixed-size (steppers, close-style controls)
   round: { box: 'size-9 rounded-full pointer-coarse:size-11', icon: 18 },
 }

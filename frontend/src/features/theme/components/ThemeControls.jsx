@@ -48,7 +48,7 @@ const Label = ({ id, children }) => (
   </p>
 )
 
-const Appearance = () => {
+export const Appearance = () => {
   const { mode, setMode, accent, setAccent } = useTheme()
   const [iconSync, setIconSync] = useState(isIconSyncEnabled)
   const { user } = useContext(UserContext) ?? {}

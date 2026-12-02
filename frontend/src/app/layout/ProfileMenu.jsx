@@ -6,6 +6,7 @@ import {
   IconLogout,
   IconSmartphone,
   IconSell,
+  IconSettings,
   IconVibration,
 } from '@/shared/utils/icons'
 import {
@@ -13,11 +14,8 @@ import {
   isHapticsEnabled,
   setHapticsEnabled,
 } from '@/shared/utils/haptics'
-import api from '@/shared/utils/apiClient'
-import { outbox } from '@/shared/utils/outbox'
-import { clearToken } from '@/shared/utils/tokenStore'
-import { API_PATHS } from '@/shared/utils/apiPaths'
 import { UserContext } from '@/features/auth/context/UserContextValue'
+import { useLogout } from '@/features/auth/hooks/useLogout'
 import CharAvatar from '@/shared/ui/cards/CharAvatar'
 import { usePwaInstall } from '@/shared/pwa/usePwaInstall'
 import { useLock } from '@/features/lock/LockContext'
@@ -37,7 +35,7 @@ const LockSettings = lazy(() => import('@/features/lock/LockSettings'))
 // Profile menu. Items depend on the device: "Install app" only outside the installed
 // app, "Haptics" only on touch screens.
 export const ProfileMenu = () => {
-  const { user, clearUser } = useContext(UserContext)
+  const { user } = useContext(UserContext)
   const navigate = useNavigate()
   const { canInstall, showIosHint, install } = usePwaInstall()
   const [haptics, setHaptics] = useState(isHapticsEnabled)
@@ -55,16 +53,7 @@ export const ProfileMenu = () => {
     }
   }
 
-  const handleLogout = () => {
-    // Clear the httpOnly refresh cookie server-side; fire-and-forget.
-    api.post(API_PATHS.AUTH.LOGOUT).catch(() => {})
-    lock.disable() // the lock belongs to this account on this device
-    outbox.clear() // never carry one account's unsent rows to the next
-    clearToken()
-    clearUser()
-    navigate('/login', { replace: true })
-    notify.success('Logged out')
-  }
+  const handleLogout = useLogout()
 
   // Reserve the avatar's space so the header doesn't shift when the user loads.
   if (!user) return <div className="size-9 shrink-0" aria-hidden="true" />
@@ -110,6 +99,9 @@ export const ProfileMenu = () => {
           )}
           <DropdownMenuItem onSelect={() => navigate('/categories')}>
             <IconSell aria-hidden="true" /> Categories
+          </DropdownMenuItem>
+          <DropdownMenuItem onSelect={() => navigate('/settings')}>
+            <IconSettings aria-hidden="true" /> Settings
           </DropdownMenuItem>
           <DropdownMenuItem onSelect={() => setLockOpen(true)}>
             <IconLock aria-hidden="true" /> App lock:{' '}

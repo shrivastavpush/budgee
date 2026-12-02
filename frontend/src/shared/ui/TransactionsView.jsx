@@ -31,6 +31,7 @@ import {
   CardTitle,
 } from '@/shared/ui/primitives/card'
 import { Select } from '@/shared/ui/primitives/select'
+import SegmentedControl from '@/shared/ui/SegmentedControl'
 import TrendBars from '@/shared/charts/TrendBars'
 import ErrorState from './ErrorState'
 import PageHeader from './PageHeader'
@@ -166,6 +167,13 @@ const FilterBar = ({ filters, onFilters, kind }) => {
 }
 
 // Shared screen for the Income and Expense pages.
+const RANGES = [
+  { value: 7, label: '7D' },
+  { value: 30, label: '30D' },
+  { value: 90, label: '90D' },
+]
+const rangeText = (days) => `Daily totals, last ${days} days`
+
 const TransactionsView = ({
   title,
   description,
@@ -186,7 +194,8 @@ const TransactionsView = ({
   onFilters,
   onClearFilters,
   chartTitle,
-  chartDescription,
+  days,
+  onDays,
   emptyTitle,
   emptyText,
 }) => {
@@ -249,8 +258,9 @@ const TransactionsView = ({
             {initialLoad ? (
               <ChartCardSkeleton
                 title={chartTitle}
-                description={chartDescription}
+                description={rangeText(days)}
                 figure
+                toggle
               />
             ) : (
               <Card data-card>
@@ -260,7 +270,7 @@ const TransactionsView = ({
                     <CardDescription>
                       {monthOf(filters)
                         ? `Daily totals, ${monthLabel(monthOf(filters))}`
-                        : chartDescription}
+                        : rangeText(days)}
                     </CardDescription>
                     <p className="mt-1 text-3xl font-semibold tracking-tight">
                       <Money value={total} rollId={`${kind}-total`} />
@@ -268,6 +278,15 @@ const TransactionsView = ({
                   </div>
                 </CardHeader>
                 <CardContent>
+                  {!filters.from && !filters.to && (
+                    <SegmentedControl
+                      label="Chart range"
+                      options={RANGES}
+                      value={days}
+                      onChange={onDays}
+                      className="mb-5"
+                    />
+                  )}
                   <TrendBars
                     data={chartData}
                     color={

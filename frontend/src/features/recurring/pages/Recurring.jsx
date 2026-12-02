@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
+import { useShell } from '@/app/shell/ShellContext'
 import {
   IconPause,
   IconPlay,
@@ -130,6 +131,7 @@ const Row = ({ item, onToggle, onEdit, onDelete }) => {
 }
 
 const Recurring = () => {
+  const { refreshKey } = useShell()
   const { items, loading, error, fetchItems, create, update, remove } =
     useRecurring()
   const [dialog, setDialog] = useState(null) // null | { item? }
@@ -137,7 +139,7 @@ const Recurring = () => {
 
   useEffect(() => {
     fetchItems()
-  }, [fetchItems])
+  }, [fetchItems, refreshKey])
 
   // What the active rules add up to in a typical month.
   const monthly = useMemo(() => {

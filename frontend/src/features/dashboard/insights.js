@@ -14,6 +14,7 @@ export const safeToSpend = (budgets, now = new Date()) => {
   return {
     perDay: Math.max(0, left / daysLeft),
     left,
+    used: limit > 0 ? Math.min(1, spent / limit) : 1,
     daysLeft,
     over: left < 0,
     count: budgets.length,
