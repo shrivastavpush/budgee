@@ -203,6 +203,7 @@ const TransactionsView = ({
     [overview]
   )
   const initialLoad = loading && items.length === 0
+  const categoryNames = useCategoryNames(kind) // lets the skeleton match the filter row
   const [clearCount, setClearCount] = useState(0) // remounts inputs on "Clear"
   // A from/to that is not one calendar month is a custom range (the stepper shows months).
   const customRange = Boolean(filters.from || filters.to) && !monthOf(filters)
@@ -282,6 +283,8 @@ const TransactionsView = ({
           <div className="min-w-0 lg:col-span-7">
             {initialLoad ? (
               <ListCardSkeleton
+                filters
+                category={categoryNames.length > 0}
                 title={`All ${kind}`}
                 description="Newest first"
               />

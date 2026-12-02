@@ -79,13 +79,13 @@ const BudgetsCard = ({
       {loading ? (
         <div
           className={cn(
-            'grid gap-4 p-5 sm:grid-cols-2',
+            'grid gap-x-8 gap-y-5 p-5 sm:grid-cols-2',
             compact ? 'lg:grid-cols-1' : 'lg:grid-cols-3'
           )}
         >
-          <Skeleton className="h-20" />
-          <Skeleton className="h-20" />
-          <Skeleton className="h-20" />
+          <Skeleton className="h-[5.25rem]" />
+          <Skeleton className="h-[5.25rem]" />
+          <Skeleton className="h-[5.25rem]" />
         </div>
       ) : error && budgets.length === 0 ? (
         <ErrorState
