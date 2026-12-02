@@ -1,6 +1,6 @@
 import { Link, NavLink } from 'react-router-dom'
 import { IconPlus } from '@/shared/utils/icons'
-import Logo from '@/shared/assets/Budgee.png'
+import Logo from '@/shared/assets/Budgee.webp'
 import { Button } from '@/shared/ui/primitives/button'
 import { cn } from '@/shared/lib/utils'
 import { useShell } from '../shell/ShellContext'

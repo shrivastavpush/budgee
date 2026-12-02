@@ -8,7 +8,7 @@ import {
 } from 'react-router-dom'
 import UserProvider from '../features/auth/context/UserContext'
 import { UserContext } from '../features/auth/context/UserContextValue'
-import axiosInstance, { bootstrapSession } from '../shared/utils/axiosInstance'
+import api, { bootstrapSession } from '../shared/utils/apiClient'
 import { hasSessionHint, hasToken, setToken } from '../shared/utils/tokenStore'
 import { API_PATHS } from '../shared/utils/apiPaths'
 import { Toaster } from '@/shared/ui/primitives/sonner'
@@ -122,7 +122,7 @@ const DevAutoLogin = ({ children }) => {
 
   useEffect(() => {
     if (ready) return
-    axiosInstance
+    api
       .post(API_PATHS.AUTH.DEV_LOGIN)
       .then(({ data }) => {
         setToken(data.token)

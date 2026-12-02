@@ -13,7 +13,7 @@ import {
   isHapticsEnabled,
   setHapticsEnabled,
 } from '@/shared/utils/haptics'
-import axiosInstance from '@/shared/utils/axiosInstance'
+import api from '@/shared/utils/apiClient'
 import { outbox } from '@/shared/utils/outbox'
 import { clearToken } from '@/shared/utils/tokenStore'
 import { API_PATHS } from '@/shared/utils/apiPaths'
@@ -57,7 +57,7 @@ export const ProfileMenu = () => {
 
   const handleLogout = () => {
     // Clear the httpOnly refresh cookie server-side; fire-and-forget.
-    axiosInstance.post(API_PATHS.AUTH.LOGOUT).catch(() => {})
+    api.post(API_PATHS.AUTH.LOGOUT).catch(() => {})
     lock.disable() // the lock belongs to this account on this device
     outbox.clear() // never carry one account's unsent rows to the next
     clearToken()

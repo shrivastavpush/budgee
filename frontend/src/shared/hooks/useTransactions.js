@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { notify } from '../utils/notify'
 import { refreshCategories } from '../utils/categoryStore'
-import axiosInstance from '../utils/axiosInstance'
+import api from '../utils/apiClient'
 import { downloadFile } from '../utils/downloadUtils'
 import { emitTx, onTx } from '../utils/txEvents'
 import { newClientId, outbox } from '../utils/outbox'
@@ -51,7 +51,7 @@ export const useTransactions = ({
       setLoading(true)
       try {
         const get = (page) =>
-          axiosInstance.get(paths.list, {
+          api.get(paths.list, {
             params: { page, limit: PAGE_SIZE, ...filtersRef.current },
           })
         let response = await get(nextPage)
@@ -100,7 +100,7 @@ export const useTransactions = ({
     async () => {
       const reqId = ++overviewReqRef.current
       try {
-        const response = await axiosInstance.get(paths.overview, {
+        const response = await api.get(paths.overview, {
           // Bucket days in the user's own timezone, like the dashboard does.
           params: {
             tz: Intl.DateTimeFormat().resolvedOptions().timeZone,
@@ -168,7 +168,7 @@ export const useTransactions = ({
     })
     const clientId = newClientId()
     const payload = { ...payloadOf(values), clientId }
-    axiosInstance
+    api
       .post(paths.add, payload)
       .then(() => {
         invalidateDashboard()
@@ -236,7 +236,7 @@ export const useTransactions = ({
           : t
       )
     )
-    axiosInstance
+    api
       .patch(paths.update(id), payloadOf(values))
       .then(() => {
         invalidateDashboard()
@@ -261,7 +261,7 @@ export const useTransactions = ({
     const timer = setTimeout(async () => {
       if (undone) return
       try {
-        await axiosInstance.delete(paths.remove(id))
+        await api.delete(paths.remove(id))
         invalidateDashboard()
         fetchDetails()
         fetchOverview()

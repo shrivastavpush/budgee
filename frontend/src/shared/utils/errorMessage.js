@@ -38,6 +38,3 @@ export const errorMessage = (
   if (status >= 500) return 'Something went wrong on our side. Please try again'
   return serverMessage(error) ?? fallback
 }
-
-// True when the request never got an answer (offline, timeout, unreachable).
-export const isNetworkError = (error) => !error?.response

@@ -20,7 +20,7 @@ export const notify = {
 
 /**
  * Runs an async action with the standard feedback.
- *   const result = await act(() => axios.post(...), {
+ *   const result = await act(() => api.post(...), {
  *     success: 'Budget saved',          // optional toast
  *     failure: "Couldn't save budget",  // fallback text for the error toast
  *   })

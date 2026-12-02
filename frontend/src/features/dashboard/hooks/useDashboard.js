@@ -1,5 +1,5 @@
 import { useState, useCallback } from 'react'
-import axiosInstance from '../../../shared/utils/axiosInstance'
+import api from '../../../shared/utils/apiClient'
 import { API_PATHS } from '../../../shared/utils/apiPaths'
 import { notify } from '../../../shared/utils/notify'
 import {
@@ -18,7 +18,7 @@ export const useDashboard = () => {
     try {
       // The server groups daily totals by the user's own calendar day.
       const tz = Intl.DateTimeFormat().resolvedOptions().timeZone
-      const response = await axiosInstance.get(API_PATHS.DASHBOARD.GET_DATA, {
+      const response = await api.get(API_PATHS.DASHBOARD.GET_DATA, {
         params: { tz },
       })
       if (response.data) {

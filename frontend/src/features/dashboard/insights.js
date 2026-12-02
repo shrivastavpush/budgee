@@ -1,6 +1,6 @@
 // Budget readouts built from numbers the dashboard already has.
 
-export const daysInMonth = (now) =>
+const daysInMonth = (now) =>
   new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate()
 
 // What you can spend today without breaking this month's budgets: what is left

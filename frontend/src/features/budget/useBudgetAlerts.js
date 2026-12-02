@@ -1,6 +1,6 @@
 import { useEffect } from 'react'
 import { notify } from '@/shared/utils/notify'
-import axiosInstance from '@/shared/utils/axiosInstance'
+import api from '@/shared/utils/apiClient'
 import { API_PATHS } from '@/shared/utils/apiPaths'
 import { formatINRWhole } from '@/shared/utils/helper'
 import { haptic } from '@/shared/utils/haptics'
@@ -22,7 +22,7 @@ const check = async () => {
     const now = new Date()
     const monthKey = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`
     const tz = Intl.DateTimeFormat().resolvedOptions().timeZone
-    const res = await axiosInstance.get(API_PATHS.BUDGET.LIST, {
+    const res = await api.get(API_PATHS.BUDGET.LIST, {
       params: { tz },
     })
     const { alerts, next } = evaluateAlerts(

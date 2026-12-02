@@ -1,6 +1,6 @@
 import { useEffect } from 'react'
 import { notify } from '@/shared/utils/notify'
-import axiosInstance from '../utils/axiosInstance'
+import api from '../utils/apiClient'
 import { outbox } from '../utils/outbox'
 import { invalidateDashboard } from '../utils/dashboardCache'
 import { emitTx } from '../utils/txEvents'
@@ -13,7 +13,7 @@ const flush = async () => {
   try {
     const kinds = new Set()
     const { sent, dropped } = await outbox.flush(async (entry) => {
-      await axiosInstance.post(entry.url, entry.payload)
+      await api.post(entry.url, entry.payload)
       kinds.add(entry.kind)
     })
     if (sent) {

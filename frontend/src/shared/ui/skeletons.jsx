@@ -56,7 +56,7 @@ export const RowsSkeleton = ({ rows = 5 }) => (
 
 // Same wrapping as the real search + sort (+ category) row, so the list starts at
 // the same height before and after loading. `category` mirrors the real condition.
-export const FilterBarSkeleton = ({ category = false }) => (
+const FilterBarSkeleton = ({ category = false }) => (
   <div className="flex flex-wrap items-center gap-2 px-5 pb-3">
     <Skeleton className="h-10 min-w-40 flex-1" />
     <Skeleton className="h-10 w-36 shrink-0" />

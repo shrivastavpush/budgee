@@ -2,7 +2,7 @@ import { useContext, useEffect } from 'react'
 import { UserContext } from '../context/UserContextValue'
 import { useNavigate } from 'react-router-dom'
 import { clearToken } from '../../../shared/utils/tokenStore'
-import axiosInstance from '../../../shared/utils/axiosInstance'
+import api from '../../../shared/utils/apiClient'
 import { API_PATHS } from '../../../shared/utils/apiPaths'
 import { notify } from '@/shared/utils/notify'
 
@@ -17,7 +17,7 @@ export const useUserAuth = () => {
 
     const fetchUserInfo = async () => {
       try {
-        const response = await axiosInstance.get(API_PATHS.AUTH.GET_USER_INFO)
+        const response = await api.get(API_PATHS.AUTH.GET_USER_INFO)
 
         if (isMounted && response.data) {
           updateUser(response.data)
