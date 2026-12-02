@@ -1,6 +1,6 @@
 const Budget = require('./budget.model')
 const { canonicalName } = require('../category/category.service')
-const { sendError, sendMessage } = require('../../utils/http')
+const { sendError, sendMessage, MESSAGES } = require('../../utils/http')
 const Expense = require('../expense/expense.model')
 const { fromCents } = require('../../utils/money')
 const { DAY } = require('../../utils/recurrence')
@@ -41,7 +41,7 @@ const spentThisMonth = async (userId, tz) => {
 exports.listBudgets = async (req, res, next) => {
   try {
     const userId = toObjectId(req.user?.id)
-    if (!userId) return sendError(res, 401, 'Unauthorized')
+    if (!userId) return sendError(res, 401, MESSAGES.signIn)
     const { tz } = req.valid.query
     const [budgets, spent] = await Promise.all([
       Budget.find({ userId: { $eq: userId } })
@@ -62,7 +62,7 @@ exports.listBudgets = async (req, res, next) => {
 exports.upsertBudget = async (req, res, next) => {
   try {
     const userId = toObjectId(req.user?.id)
-    if (!userId) return sendError(res, 401, 'Unauthorized')
+    if (!userId) return sendError(res, 401, MESSAGES.signIn)
     const { categoryKey, limitCents } = req.valid.body
     // Spelled like the expense category list; a new name joins it.
     const category = await canonicalName(
@@ -77,7 +77,7 @@ exports.upsertBudget = async (req, res, next) => {
         categoryKey: { $eq: categoryKey },
       })
       if (!has) {
-        return sendError(res, 400, `You can have up to ${MAX_BUDGETS} budgets`)
+        return sendError(res, 400, `You can add up to ${MAX_BUDGETS} budgets`)
       }
     }
     const doc = await Budget.findOneAndUpdate(
@@ -97,13 +97,13 @@ exports.deleteBudget = async (req, res, next) => {
     const userId = toObjectId(req.user?.id)
     const _id = toObjectId(req.params?.id)
     if (!userId || !_id) {
-      return sendError(res, 404, 'Budget not found')
+      return sendError(res, 404, "We couldn't find that budget")
     }
     const deleted = await Budget.findOneAndDelete({
       _id: { $eq: _id },
       userId: { $eq: userId },
     }).lean()
-    if (!deleted) return sendError(res, 404, 'Budget not found')
+    if (!deleted) return sendError(res, 404, "We couldn't find that budget")
     sendMessage(res, 'Budget deleted successfully')
   } catch (e) {
     next(e)

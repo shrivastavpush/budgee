@@ -1,5 +1,5 @@
 const Category = require('./category.model')
-const { sendError, sendMessage } = require('../../utils/http')
+const { sendError, sendMessage, MESSAGES } = require('../../utils/http')
 const { toObjectId } = require('../../utils/objectId')
 const {
   TYPES,
@@ -25,7 +25,7 @@ const conflict = (res, name) =>
 exports.listCategories = async (req, res, next) => {
   try {
     const userId = toObjectId(req.user?.id)
-    if (!userId) return sendError(res, 401, 'Unauthorized')
+    if (!userId) return sendError(res, 401, MESSAGES.signIn)
     const types = req.valid.query.type
       ? [req.valid.query.type]
       : Object.keys(TYPES)
@@ -47,7 +47,7 @@ exports.listCategories = async (req, res, next) => {
 exports.createCategory = async (req, res, next) => {
   try {
     const userId = toObjectId(req.user?.id)
-    if (!userId) return sendError(res, 401, 'Unauthorized')
+    if (!userId) return sendError(res, 401, MESSAGES.signIn)
     const { type, name, color, icon } = req.valid.body
     try {
       const doc = await Category.create({
@@ -73,10 +73,10 @@ exports.updateCategory = async (req, res, next) => {
     const userId = toObjectId(req.user?.id)
     const _id = toObjectId(req.params?.id)
     if (!userId || !_id) {
-      return sendError(res, 404, 'Category not found')
+      return sendError(res, 404, "We couldn't find that category")
     }
     const existing = await Category.findOne({ _id, userId }).lean()
-    if (!existing) return sendError(res, 404, 'Category not found')
+    if (!existing) return sendError(res, 404, "We couldn't find that category")
 
     const { name, color, icon } = req.valid.body
     const patch = {}
@@ -121,7 +121,7 @@ exports.mergeCategory = async (req, res, next) => {
     const _id = toObjectId(req.params?.id)
     const intoId = toObjectId(req.valid.body.into)
     if (!userId || !_id || !intoId) {
-      return sendError(res, 404, 'Category not found')
+      return sendError(res, 404, "We couldn't find that category")
     }
     if (String(_id) === String(intoId)) {
       return sendError(res, 400, "Can't merge a category into itself")
@@ -130,7 +130,8 @@ exports.mergeCategory = async (req, res, next) => {
       Category.findOne({ _id, userId }).lean(),
       Category.findOne({ _id: intoId, userId }).lean(),
     ])
-    if (!from || !to) return sendError(res, 404, 'Category not found')
+    if (!from || !to)
+      return sendError(res, 404, "We couldn't find that category")
     if (from.type !== to.type) {
       return sendError(
         res,
@@ -151,10 +152,10 @@ exports.deleteCategory = async (req, res, next) => {
     const userId = toObjectId(req.user?.id)
     const _id = toObjectId(req.params?.id)
     if (!userId || !_id) {
-      return sendError(res, 404, 'Category not found')
+      return sendError(res, 404, "We couldn't find that category")
     }
     const category = await Category.findOne({ _id, userId }).lean()
-    if (!category) return sendError(res, 404, 'Category not found')
+    if (!category) return sendError(res, 404, "We couldn't find that category")
     const used =
       (await usageCounts(userId, category.type)).get(category.nameKey) ?? 0
     if (used > 0) {

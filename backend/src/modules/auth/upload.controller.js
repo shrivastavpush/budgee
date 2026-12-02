@@ -20,16 +20,16 @@ const hasValidSignature = (buf, ext) => {
 
 exports.uploadImage = async (req, res, next) => {
   if (!req.file) {
-    return sendError(res, 400, 'No file uploaded')
+    return sendError(res, 400, 'Choose an image to upload')
   }
 
   const ext = MIME_TO_EXT[req.file.mimetype]
   if (!ext) {
-    return sendError(res, 400, 'Only .jpeg, .jpg and .png formats are allowed')
+    return sendError(res, 400, 'Only JPEG and PNG images are allowed')
   }
 
   if (!hasValidSignature(req.file.buffer, ext)) {
-    return sendError(res, 400, 'Invalid image file')
+    return sendError(res, 400, "That file isn't a valid image")
   }
 
   try {

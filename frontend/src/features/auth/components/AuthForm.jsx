@@ -28,7 +28,7 @@ const AuthForm = ({ mode }) => {
       return 'Please enter a valid email address'
     if (signup && password.length < 8)
       return 'Password must be at least 8 characters'
-    if (!password) return 'Please enter the password'
+    if (!password) return 'Please enter your password'
     return null
   }
 
@@ -61,7 +61,7 @@ const AuthForm = ({ mode }) => {
       navigate('/dashboard', { replace: true }) // Back must not return to the login screen
       notify.success(signup ? 'Signup successful' : 'Login successful')
     } catch (error) {
-      notify.error(error, 'Something went wrong. Please try again.')
+      notify.error(error, 'Something went wrong. Please try again')
     } finally {
       setIsLoading(false)
     }

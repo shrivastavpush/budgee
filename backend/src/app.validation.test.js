@@ -42,7 +42,7 @@ test('register: bad input is a 400 with a clear message', async () => {
     body: { fullName: 'A', email: 'nope', password: 'longenough1' },
   })
   assert.equal(r.status, 400)
-  assert.equal(r.json.message, 'Invalid email format')
+  assert.equal(r.json.message, 'Enter a valid email address')
   assert.equal(r.json.errors[0].path, 'email')
 })
 

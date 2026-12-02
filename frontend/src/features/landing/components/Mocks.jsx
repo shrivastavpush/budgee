@@ -8,7 +8,7 @@ const bars = [38, 62, 48, 78, 54, 88, 66, 100]
 
 const Surface = ({ children, className = '' }) => (
   <div
-    className={`rounded-card border border-border/60 bg-[var(--surface)] p-5 ${className}`}
+    className={`rounded-card border border-border/60 bg-[var(--surface)] p-5 shadow-card ${className}`}
   >
     {children}
   </div>
@@ -20,21 +20,21 @@ export const HeroMock = () => (
       <span className="font-medium text-[var(--text-secondary)]">
         Total balance
       </span>
-      <span className="rounded-md bg-[var(--surface-muted)] px-2 py-0.5 text-xs font-medium text-[var(--text-secondary)]">
-        This month
+      <span className="rounded-full bg-[var(--surface-muted)] px-2.5 py-0.5 text-xs font-medium text-[var(--text-secondary)]">
+        Last 30 days
       </span>
     </div>
     <p className="mt-2 text-4xl font-semibold tracking-tight tabular-nums">
       ₹<span data-count>84,250</span>
     </p>
     <div className="mt-5 grid grid-cols-2 gap-3 text-sm">
-      <div className="rounded-control bg-[var(--surface-muted)] p-3">
+      <div className="rounded-2xl bg-[var(--surface-muted)] p-3">
         <p className="flex items-center gap-1.5 text-[var(--text-secondary)]">
           <LuTrendingUp className="text-[var(--income-color)]" /> Income
         </p>
         <p className="mt-1 font-semibold tabular-nums">₹1,20,000</p>
       </div>
-      <div className="rounded-control bg-[var(--surface-muted)] p-3">
+      <div className="rounded-2xl bg-[var(--surface-muted)] p-3">
         <p className="flex items-center gap-1.5 text-[var(--text-secondary)]">
           <LuTrendingDown className="text-[var(--expense-color)]" /> Expenses
         </p>
@@ -126,16 +126,13 @@ export const ExportMock = () => (
         ['From', '01 Oct 2026'],
         ['To', '31 Oct 2026'],
       ].map(([k, v]) => (
-        <div
-          key={k}
-          className="rounded-control border border-border/60 px-3 py-2"
-        >
+        <div key={k} className="rounded-2xl border border-border/60 px-3 py-2">
           <p className="text-xs text-[var(--text-subtle)]">{k}</p>
           <p className="font-medium tabular-nums">{v}</p>
         </div>
       ))}
     </div>
-    <div className="mt-3 flex items-center justify-between rounded-control bg-[var(--surface-muted)] px-3 py-2.5 text-sm">
+    <div className="mt-3 flex items-center justify-between rounded-2xl bg-[var(--surface-muted)] px-3 py-2.5 text-sm">
       <span className="text-[var(--text-secondary)]">Income + expenses</span>
       <span className="inline-flex items-center gap-1.5 font-medium text-[var(--accent)]">
         <LuDownload /> Excel

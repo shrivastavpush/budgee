@@ -13,7 +13,7 @@ const authLimiter = make('auth', {
   limit: 20,
   skipSuccessfulRequests: true,
   message: {
-    message: 'Too many attempts, please try again after 15 minutes',
+    message: 'Too many attempts. Please try again in 15 minutes',
     code: 'RATE_LIMITED',
   },
 })
@@ -25,7 +25,7 @@ const registerLimiter = make('register', {
   limit: 8,
   skipSuccessfulRequests: true,
   message: {
-    message: 'Too many attempts, please try again later',
+    message: 'Too many attempts. Please try again later',
     code: 'RATE_LIMITED',
   },
 })
@@ -38,7 +38,7 @@ const loginAccountLimiter = make('login-account', {
   skipSuccessfulRequests: true,
   keyGenerator: (req) => `acct:${req.valid?.body?.email ?? 'unknown'}`,
   message: {
-    message: 'Too many attempts, please try again after 15 minutes',
+    message: 'Too many attempts. Please try again in 15 minutes',
     code: 'RATE_LIMITED',
   },
 })
@@ -48,7 +48,7 @@ const apiLimiter = make('api', {
   windowMs: 15 * 60 * 1000,
   limit: 600,
   message: {
-    message: 'Too many requests, please try again later',
+    message: 'Too many requests. Please try again in a moment',
     code: 'RATE_LIMITED',
   },
 })
@@ -57,7 +57,7 @@ const uploadLimiter = make('upload', {
   windowMs: 60 * 60 * 1000,
   limit: 10,
   message: {
-    message: 'Too many upload attempts, please try again later',
+    message: 'Too many uploads. Please try again later',
     code: 'RATE_LIMITED',
   },
 })

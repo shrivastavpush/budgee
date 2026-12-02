@@ -132,12 +132,12 @@ export const useTransactions = ({
   // Returns a message when invalid, otherwise null.
   const validate = (values) => {
     if (!String(values[nameField] ?? '').trim())
-      return `${nameLabel} is required`
+      return `Please enter a ${nameLabel.toLowerCase()}`
     const amount = Number(values.amount)
     if (!amount || Number.isNaN(amount) || amount <= 0) {
-      return 'Amount should be a valid number greater than 0'
+      return 'Enter an amount greater than 0'
     }
-    if (!values.date) return 'Date is required'
+    if (!values.date) return 'Please choose a date'
     return null
   }
 

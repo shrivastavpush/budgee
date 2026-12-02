@@ -24,6 +24,7 @@ import { Badge } from '@/shared/ui/primitives/badge'
 import { Button } from '@/shared/ui/primitives/button'
 import { ChartCardSkeleton, ListCardSkeleton } from '@/shared/ui/skeletons'
 import SearchField from '@/shared/ui/SearchField'
+import { collapseWhenSearching } from '@/shared/ui/searchCollapse'
 import { Select } from '@/shared/ui/primitives/select'
 import {
   Card,
@@ -313,7 +314,13 @@ const Recurring = () => {
                   onChange={setQuery}
                   onFocusChange={setSearching}
                 />
-                <div className={cn('w-36 shrink-0', searching && 'hidden')}>
+                <div
+                  inert={searching}
+                  className={cn(
+                    'w-36 shrink-0',
+                    collapseWhenSearching(searching)
+                  )}
+                >
                   <Select
                     aria-label="Filter"
                     size="sm"

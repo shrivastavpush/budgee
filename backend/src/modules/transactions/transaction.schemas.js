@@ -50,7 +50,10 @@ const transactionBody = ({ field, label }) =>
 // Optional inclusive range, YYYY-MM-DD or any parseable date.
 const rangeBound = z
   .string()
-  .refine((v) => !Number.isNaN(new Date(v).getTime()), 'Invalid date range')
+  .refine(
+    (v) => !Number.isNaN(new Date(v).getTime()),
+    'Choose a valid date range'
+  )
   .optional()
 
 const money = (label) =>
@@ -79,7 +82,9 @@ const listQuery = z.object({
   q: z.string().trim().max(100, 'Search is too long').optional(),
   min: money('Minimum amount'),
   max: money('Maximum amount'),
-  sort: z.enum(SORT_KEYS, { error: 'Invalid sort' }).default('newest'),
+  sort: z
+    .enum(SORT_KEYS, { error: 'Choose a valid sort order' })
+    .default('newest'),
 })
 
 const exportQuery = z.object({
@@ -91,8 +96,11 @@ const exportQuery = z.object({
 // Overview buckets days in the caller's zone; IST stays the default (INR-only app).
 const ymd = z
   .string()
-  .regex(/^\d{4}-\d{2}-\d{2}$/, 'Invalid date range')
-  .refine((v) => !Number.isNaN(new Date(v).getTime()), 'Invalid date range')
+  .regex(/^\d{4}-\d{2}-\d{2}$/, 'Choose a valid date range')
+  .refine(
+    (v) => !Number.isNaN(new Date(v).getTime()),
+    'Choose a valid date range'
+  )
 
 const overviewQuery = z
   .object({
@@ -110,8 +118,10 @@ const overviewQuery = z
       .transform((v) => (v === undefined ? 'Asia/Kolkata' : safeTimeZone(v))),
   })
   .refine((q) => (q.from === undefined) === (q.to === undefined), {
-    message: 'Provide both from and to',
+    message: 'Choose both a start and an end date',
   })
-  .refine((q) => !q.from || q.from <= q.to, { message: 'Invalid date range' })
+  .refine((q) => !q.from || q.from <= q.to, {
+    message: 'Choose a valid date range',
+  })
 
 module.exports = { transactionBody, listQuery, exportQuery, overviewQuery }
