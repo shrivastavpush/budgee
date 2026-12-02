@@ -27,7 +27,7 @@ const HeroCard = ({ balance, income30, expense30, safe, hidden, hint }) => (
       <div>
         <p className="text-sm font-medium opacity-80">Total balance</p>
         <p className="mt-1 text-4xl font-semibold tracking-tight sm:text-5xl lg:text-6xl">
-          <Money value={balance} />
+          <Money value={balance} rollId="dashboard-balance" />
         </p>
         <p className="mt-2 text-sm opacity-80">{hint}</p>
       </div>
