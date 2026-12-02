@@ -10,6 +10,12 @@ const categoryRoutes = require('../modules/category/category.routes')
 // Mounted at /api/v1 by app.js
 const router = express.Router()
 
+// Responses hold personal financial data: never let a browser, proxy or CDN store them.
+router.use((_req, res, next) => {
+  res.set('Cache-Control', 'no-store')
+  next()
+})
+
 router.use('/auth', authRoutes)
 router.use('/income', incomeRoutes)
 router.use('/expense', expenseRoutes)

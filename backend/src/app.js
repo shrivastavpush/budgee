@@ -50,7 +50,10 @@ const createApp = () => {
         if (!origin || allowedOrigins.includes(origin)) {
           callback(null, true)
         } else {
-          console.error(`Blocked by CORS from origin: ${origin}`)
+          // JSON.stringify keeps a crafted Origin header from forging log lines.
+          console.error(
+            `Blocked by CORS from origin: ${JSON.stringify(origin)}`
+          )
           callback(new Error('Not allowed by CORS'))
         }
       },
