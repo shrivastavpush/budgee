@@ -7,9 +7,15 @@ import { useGSAP } from '@gsap/react'
 import {
   IconArrowRight,
   IconGithub,
+  IconGoal,
+  IconLock,
   IconMenu,
+  IconRepeat,
+  IconSmartphone,
   IconX,
 } from '../../../shared/utils/icons'
+import { Badge } from '@/shared/ui/primitives/badge'
+import { Card } from '@/shared/ui/primitives/card'
 import { cn } from '../components/cn'
 import { btn } from '../components/buttons'
 import { FaqList } from '../components/Ui'
@@ -50,6 +56,29 @@ const features = [
   },
 ]
 
+const highlights = [
+  {
+    Icon: IconGoal,
+    title: 'Monthly budgets',
+    text: 'Set a limit per category and watch it fill up, with a nudge before you overspend.',
+  },
+  {
+    Icon: IconRepeat,
+    title: 'Recurring items',
+    text: 'Salary, rent and subscriptions are added for you on schedule.',
+  },
+  {
+    Icon: IconSmartphone,
+    title: 'Install and go offline',
+    text: 'Add Budgee to your home screen. Entries made offline sync when you are back online.',
+  },
+  {
+    Icon: IconLock,
+    title: 'App lock and privacy',
+    text: 'Protect the app with a PIN or fingerprint, and hide amounts with one tap.',
+  },
+]
+
 const steps = [
   { title: 'Create your account', text: 'Sign up free in under a minute.' },
   { title: 'Add income & expenses', text: 'Log transactions as they happen.' },
@@ -66,7 +95,7 @@ const faqs = [
   },
   {
     q: 'What can I track?',
-    a: 'Income and expenses with categories and emoji, a live balance overview, 30-day income and expense trends, and a daily breakdown.',
+    a: 'Income and expenses with categories, a live balance overview, 30-day trends, monthly budgets and recurring items.',
   },
   {
     q: 'How is my data protected?',
@@ -87,6 +116,7 @@ const Landing = () => {
   const [menuOpen, setMenuOpen] = useState(false)
   const [activeId, setActiveId] = useState('')
   const [showStickyCta, setShowStickyCta] = useState(false)
+  const [footerInView, setFooterInView] = useState(false)
   const { pathname } = useLocation()
   const navigate = useNavigate()
 
@@ -122,6 +152,13 @@ const Landing = () => {
         start: 'bottom 20%',
         end: 'max',
         onToggle: (self) => setShowStickyCta(self.isActive),
+      })
+      // The footer has no spare room, so the floating button steps aside for it.
+      ScrollTrigger.create({
+        trigger: 'footer',
+        start: 'top bottom',
+        end: 'max',
+        onToggle: (self) => setFooterInView(self.isActive),
       })
 
       const mm = gsap.matchMedia()
@@ -193,7 +230,7 @@ const Landing = () => {
       ref={root}
       className="min-h-dvh overflow-x-hidden bg-[var(--page-bg)] text-[var(--text-primary)]"
     >
-      <header className="sticky top-0 z-40 border-b border-[var(--border)] bg-[color-mix(in_srgb,var(--page-bg)_88%,transparent)] backdrop-blur">
+      <header className="sticky top-0 z-40 border-b border-border/60 bg-[color-mix(in_srgb,var(--page-bg)_88%,transparent)] backdrop-blur">
         <div className="mx-auto flex h-14 max-w-6xl items-center gap-6 px-4 sm:px-6">
           <Link to="/" className="flex items-center gap-2">
             <img src={Logo} alt="" className="h-7 w-7 object-contain" />
@@ -266,6 +303,9 @@ const Landing = () => {
         <section data-hero>
           <div className="mx-auto grid max-w-6xl items-center gap-12 px-4 py-16 sm:px-6 lg:grid-cols-[1.1fr_0.9fr] lg:py-24">
             <div>
+              <Badge variant="accent" className="mb-5 px-3 py-1 text-sm">
+                Free · Installable · Works offline
+              </Badge>
               <h1 className="text-4xl font-semibold leading-[1.1] tracking-tight sm:text-5xl lg:text-6xl">
                 <span className="block">Know where</span>
                 <span className="block">your money goes.</span>
@@ -294,11 +334,7 @@ const Landing = () => {
           </div>
         </section>
 
-        <section
-          id="features"
-          data-reveal
-          className="scroll-mt-20 border-t border-[var(--border)]"
-        >
+        <section id="features" data-reveal className="scroll-mt-20">
           <div className="mx-auto max-w-6xl space-y-20 px-4 py-20 sm:px-6">
             <div data-item className="max-w-xl">
               <p className="text-sm font-medium text-[var(--accent)]">
@@ -327,13 +363,26 @@ const Landing = () => {
                 </div>
               </div>
             ))}
+            <div data-item className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+              {highlights.map(({ Icon, title, text }) => (
+                <Card key={title} className="p-5">
+                  <span className="flex size-11 items-center justify-center rounded-2xl bg-accent-soft text-xl text-primary">
+                    <Icon aria-hidden="true" />
+                  </span>
+                  <h3 className="mt-4 font-semibold tracking-tight">{title}</h3>
+                  <p className="mt-1.5 text-sm text-[var(--text-secondary)]">
+                    {text}
+                  </p>
+                </Card>
+              ))}
+            </div>
           </div>
         </section>
 
         <section
           id="how"
           data-reveal
-          className="scroll-mt-20 border-t border-[var(--border)] bg-[var(--surface-muted)]"
+          className="scroll-mt-20 bg-[var(--surface-muted)]"
         >
           <div className="mx-auto max-w-6xl px-4 py-20 sm:px-6">
             <h2
@@ -347,10 +396,10 @@ const Landing = () => {
                 <li
                   key={s.title}
                   data-item
-                  className="rounded-card border border-border/60 bg-[var(--surface)] p-6"
+                  className="rounded-card border border-border/60 bg-[var(--surface)] p-5 shadow-card"
                 >
-                  <span className="text-sm font-semibold text-[var(--accent)] tabular-nums">
-                    0{i + 1}
+                  <span className="flex size-9 items-center justify-center rounded-full bg-accent-soft text-sm font-semibold text-primary tabular-nums">
+                    {i + 1}
                   </span>
                   <h3 className="mt-3 font-semibold tracking-tight">
                     {s.title}
@@ -381,7 +430,7 @@ const Landing = () => {
         <section data-reveal className="mx-auto max-w-6xl px-4 pb-20 sm:px-6">
           <div
             data-item
-            className="flex flex-col items-start justify-between gap-6 rounded-card border border-border/60 bg-[var(--surface)] p-8 sm:flex-row sm:items-center sm:p-10"
+            className="flex flex-col items-start justify-between gap-6 rounded-sheet border border-[var(--accent-border)] bg-accent-soft p-8 sm:flex-row sm:items-center sm:p-10"
           >
             <div>
               <h2 className="text-2xl font-semibold tracking-tight sm:text-3xl">
@@ -399,8 +448,8 @@ const Landing = () => {
         </section>
       </main>
 
-      <footer className="border-t border-[var(--border)] pb-24 pt-8 md:pb-8">
-        <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-4 px-4 text-sm text-[var(--text-subtle)] sm:flex-row sm:px-6">
+      <footer className="m-0 bg-[var(--surface-muted)] p-0">
+        <div className="mx-auto flex min-h-14 max-w-6xl flex-wrap items-center justify-between gap-x-6 gap-y-2 px-4 text-sm text-[var(--text-subtle)] sm:px-6">
           <div className="flex items-center gap-2">
             <img src={Logo} alt="" className="h-5 w-5 object-contain" />
             <span className="font-medium text-[var(--text-secondary)]">
@@ -423,8 +472,10 @@ const Landing = () => {
 
       <div
         className={cn(
-          'fixed inset-x-0 bottom-0 z-30 border-t border-[var(--border)] bg-[var(--surface)] p-3 transition-transform duration-300 md:hidden',
-          showStickyCta && !authMode ? 'translate-y-0' : 'translate-y-full'
+          'fixed inset-x-0 bottom-0 z-30 rounded-t-sheet border-t border-border/60 bg-[var(--surface)] p-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] shadow-float transition-transform duration-300 md:hidden',
+          showStickyCta && !footerInView && !authMode
+            ? 'translate-y-0'
+            : 'translate-y-full'
         )}
       >
         <Link to="/signup" className={cn(btn('default', 'lg'), 'w-full')}>

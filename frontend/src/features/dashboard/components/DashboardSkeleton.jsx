@@ -6,6 +6,7 @@ import {
   CardHeader,
   CardTitle,
 } from '@/shared/ui/primitives/card'
+import { CHART_HEIGHT } from '@/shared/charts/chartConfig'
 import { CardHeaderSkeleton, RowsSkeleton } from '@/shared/ui/skeletons'
 
 export const DashboardBodySkeleton = () => (
@@ -14,8 +15,8 @@ export const DashboardBodySkeleton = () => (
     <Card className="lg:col-span-8">
       <CardHeaderSkeleton title="Spending" description="Last 30 days" />
       <CardContent>
-        <Skeleton className="mb-5 h-10 max-w-xs" />
-        <Skeleton className="h-[220px]" />
+        <Skeleton className="mb-5 h-10" />
+        <Skeleton style={{ height: CHART_HEIGHT }} />
       </CardContent>
     </Card>
     <Card className="lg:col-span-4 lg:row-span-2">
