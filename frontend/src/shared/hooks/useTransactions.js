@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { notify } from '../utils/notify'
+import { haptic } from '../utils/haptics'
 import { refreshCategories } from '../utils/categoryStore'
 import api from '../utils/apiClient'
 import { downloadFile } from '../utils/downloadUtils'
@@ -280,6 +281,7 @@ export const useTransactions = ({
       action: {
         label: 'Undo',
         onClick: () => {
+          haptic('success')
           undone = true
           clearTimeout(timer)
           fetchDetails()

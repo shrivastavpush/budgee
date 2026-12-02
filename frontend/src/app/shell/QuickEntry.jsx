@@ -76,10 +76,10 @@ const QuickEntry = ({ onAdd }) => {
               <button
                 type="button"
                 title="Tap to switch"
-                onClick={() => {
-                  haptic('select')
+                data-haptic="select"
+                onClick={() =>
                   setForcedType(type === 'income' ? 'expense' : 'income')
-                }}
+                }
                 className={cn(
                   chip,
                   'cursor-pointer',

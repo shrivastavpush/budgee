@@ -13,7 +13,6 @@ const PinPad = ({ length = 4, onComplete, disabled, extra }) => {
 
   const press = async (digit) => {
     if (disabled || value.length >= length) return
-    haptic('tick')
     const next = value + digit
     setValue(next)
     if (next.length < length) return
@@ -68,6 +67,7 @@ const PinPad = ({ length = 4, onComplete, disabled, extra }) => {
             key={d}
             type="button"
             disabled={disabled}
+            data-haptic="tick"
             onClick={() => press(d)}
             className={key}
           >

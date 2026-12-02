@@ -151,7 +151,6 @@ const TrendBars = ({
                     transform: `scaleY(${ready ? 1 : 0})`,
                     transition: `transform 720ms var(--spring-settle) ${i * 14}ms`,
                   }}
-                  className="motion-reduce:transition-none"
                 />
               )
             })}

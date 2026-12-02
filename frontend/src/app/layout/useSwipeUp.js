@@ -1,9 +1,10 @@
 import { useRef } from 'react'
 import { haptic } from '@/shared/utils/haptics'
-import { animateSpring } from '@/shared/utils/spring'
+import { SPRINGS, animateSpring, rubberBand } from '@/shared/utils/spring'
 
 const TRIGGER_DISTANCE = 56
 const TRIGGER_VELOCITY = 0.5 // px per ms
+const lifted = (dy) => -rubberBand(dy, 90, 0.8) // how far the button follows the finger
 
 // Swipe up from the dock or the bottom edge to add a transaction, mirroring the
 // swipe-down that closes the sheet. `lift` is moved with the finger as feedback.
@@ -18,8 +19,7 @@ export const useSwipeUp = (onTrigger, getLift) => {
     animateSpring({
       from,
       to: 0,
-      stiffness: 380,
-      damping: 22,
+      ...SPRINGS.bounce,
       onUpdate: (y) => el.style.setProperty('--tw-translate-y', `${y}px`),
       onDone: () => el.style.removeProperty('--tw-translate-y'),
     })
@@ -59,13 +59,10 @@ export const useSwipeUp = (onTrigger, getLift) => {
         el.style.transition = 'none'
         // Rubber-band: follows the finger, with growing resistance.
         // Tailwind composes `translate` from this variable, keeping the dock centred.
-        el.style.setProperty(
-          '--tw-translate-y',
-          `${-Math.min(dy, 120) * 0.55}px`
-        )
+        el.style.setProperty('--tw-translate-y', `${lifted(dy)}px`)
       }
       const armed = dy > TRIGGER_DISTANCE
-      if (armed && !d.armed) haptic('select') // crossing the threshold
+      if (armed !== d.armed) haptic(armed ? 'select' : 'tick') // crossing the threshold
       d.armed = armed
     },
     onPointerUp: () => {
@@ -74,12 +71,12 @@ export const useSwipeUp = (onTrigger, getLift) => {
       if (!d?.on) return
       const flick = performance.now() - d.t < 80 && d.v > TRIGGER_VELOCITY
       if (d.dy > TRIGGER_DISTANCE || (flick && d.dy > 24)) onTrigger()
-      reset(-Math.min(d.dy, 120) * 0.55)
+      reset(lifted(d.dy))
     },
     onPointerCancel: () => {
       const d = g.current
       g.current = null
-      if (d?.on) reset(-Math.min(d.dy, 120) * 0.55)
+      if (d?.on) reset(lifted(d.dy))
     },
   }
 }

@@ -34,3 +34,28 @@ test('release velocity carries the motion further', () => {
   )
   assert.ok(flick.x < slow.x)
 })
+
+import { resist, rubberBand, settledDamping } from './spring.js'
+
+test('rubber band: 1:1 feel at the start, never passes the limit', () => {
+  assert.equal(rubberBand(0, 100), 0)
+  assert.equal(rubberBand(-5, 100), 0)
+  assert.ok(rubberBand(10, 100, 1) > 9)
+  assert.ok(rubberBand(10_000, 100) < 100)
+  assert.ok(rubberBand(200, 100) > rubberBand(100, 100)) // monotonic
+})
+
+test('resist: free zone is linear, beyond it pushes back, both directions', () => {
+  assert.equal(resist(50, 88, 56), 50)
+  assert.equal(resist(-50, 88, 56), -50)
+  assert.ok(resist(200, 88, 56) < 200 && resist(200, 88, 56) > 88)
+  assert.ok(resist(10_000, 88, 56) < 88 + 56)
+  assert.equal(resist(-200, 88, 56), -resist(200, 88, 56))
+})
+
+test('settledDamping removes overshoot', () => {
+  const lite = { stiffness: 380, damping: 22, mass: 1 }
+  assert.ok(run(lite).peak > 100.5)
+  assert.ok(run({ ...lite, damping: settledDamping(lite) }).peak <= 100.5)
+  assert.equal(settledDamping({ stiffness: 100, damping: 99 }), 99) // never lowers it
+})

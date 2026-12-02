@@ -1,7 +1,6 @@
 import { useState } from 'react'
 import { IconDelete, IconEdit, IconWallet } from '@/shared/utils/icons'
 import { formatTransactionDate } from '@/shared/utils/helper'
-import Money from './Money'
 import EmptyState from './EmptyState'
 import ItemIcon from './ItemIcon'
 import SwipeRow from './SwipeRow'
@@ -65,6 +64,7 @@ const Row = ({ item, onEdit, onDelete, entering }) => {
                   icon={IconDelete}
                   tone="danger"
                   label={`Delete ${item.title}`}
+                  data-haptic="medium"
                   onClick={() => collapseThen(() => onDelete(item.id))}
                 />
               )}

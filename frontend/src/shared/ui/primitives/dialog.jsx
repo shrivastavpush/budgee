@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react'
 import { Dialog as DialogPrimitive } from 'radix-ui'
 import { haptic } from '@/shared/utils/haptics'
-import { animateSpring } from '@/shared/utils/spring'
+import { SPRINGS, animateSpring, rubberBand } from '@/shared/utils/spring'
 import { IconX } from '@/shared/utils/icons'
 import { cn } from '@/shared/lib/utils'
 
@@ -95,19 +95,30 @@ const useSheetDrag = (sheetRef, closeRef) => {
     e.currentTarget.setPointerCapture(e.pointerId)
     el.style.animation = 'none'
     el.style.transition = 'none'
-    drag.current = { y: e.clientY, t: performance.now(), dy: 0, v: 0 }
+    drag.current = {
+      y: e.clientY,
+      t: performance.now(),
+      dy: 0,
+      v: 0,
+      armed: false,
+    }
     haptic('tick')
   }
 
   const onPointerMove = (e) => {
     const d = drag.current
     if (!d) return
-    const dy = Math.max(0, e.clientY - d.y)
+    // Down follows the finger; up (past the resting place) pushes back like rubber.
+    const raw = e.clientY - d.y
+    const dy = raw >= 0 ? raw : -rubberBand(-raw, 28, 0.7)
     const now = performance.now()
     d.v = (dy - d.dy) / Math.max(now - d.t, 1)
     d.dy = dy
     d.t = now
     sheetRef.current.style.transform = `translateY(${dy}px)`
+    const armed = dy > DISMISS_DISTANCE
+    if (armed !== d.armed) haptic(armed ? 'select' : 'tick') // release now to close
+    d.armed = armed
   }
 
   const onPointerUp = () => {
@@ -119,16 +130,14 @@ const useSheetDrag = (sheetRef, closeRef) => {
     const flick = performance.now() - d.t < 80 && d.v > DISMISS_VELOCITY
     const dismiss = d.dy > DISMISS_DISTANCE || (flick && d.dy > 24)
     const height = el.offsetHeight
-    if (dismiss) haptic('select')
     // Spring carries the release velocity: a flick keeps going, a short drag settles back.
     animateSpring({
       from: d.dy,
       to: dismiss ? height : 0,
       velocity: d.v * 1000,
-      stiffness: dismiss ? 260 : 380,
-      damping: dismiss ? 30 : 32,
+      ...(dismiss ? SPRINGS.sheetClose : SPRINGS.sheetBack),
       onUpdate: (y) => {
-        el.style.transform = `translateY(${Math.max(y, 0)}px)`
+        el.style.transform = `translateY(${y}px)`
       },
       onDone: () => {
         if (dismiss) {

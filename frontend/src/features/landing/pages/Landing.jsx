@@ -19,7 +19,7 @@ import { Card } from '@/shared/ui/primitives/card'
 import { cn } from '../components/cn'
 import { btn } from '../components/buttons'
 import { FaqList } from '../components/Ui'
-import { prefersReducedMotion } from '@/shared/utils/motion'
+import { motionLevel, prefersReducedMotion } from '@/shared/utils/motion'
 import Logo from '../../../shared/assets/Budgee.webp'
 import InstallButton from '@/shared/pwa/InstallButton'
 import ThemeControls from '../../theme/components/ThemeControls'
@@ -168,7 +168,9 @@ const Landing = () => {
       })
 
       const mm = gsap.matchMedia()
-      mm.add('(prefers-reduced-motion: no-preference)', () => {
+      mm.add('all', () => {
+        if (prefersReducedMotion()) return // Minimal motion: content just appears
+        if (motionLevel() === 'lite') gsap.ticker.fps(30)
         // The h1 is the LCP element: keep it visible from first paint
         // (animating it in delayed LCP by >1s on mobile).
         gsap

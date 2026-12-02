@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState } from 'react'
 import { haptic } from '@/shared/utils/haptics'
+import { rubberBand } from '@/shared/utils/spring'
 import { useDevice } from '../device/DeviceContext'
 
 const THRESHOLD = 72
-const MAX = 120
+const MAX = 130 // the indicator never travels further than this
 
 // Installed app only (a browser tab has its own pull-to-refresh): pull down from the
 // top of the page to reload what is on screen. Returns { pull, refreshing } so the
@@ -38,18 +39,18 @@ export const usePullToRefresh = (onRefresh) => {
         setPull(0)
         return
       }
-      // Rubber-band: resistance grows with distance.
-      const shown = Math.min(MAX, dy * 0.5)
+      // Rubber-band: follows the finger at first, then pushes back harder and harder.
+      const shown = rubberBand(dy, MAX, 0.9)
       setPull(shown)
-      const armed = shown >= THRESHOLD * 0.5 * 1.4
-      if (armed && !s.armed) haptic('select')
+      const armed = shown >= THRESHOLD * 0.7
+      if (armed !== s.armed) haptic(armed ? 'select' : 'tick')
       s.armed = armed
     }
     const onEnd = async () => {
       if (!s.active) return
       s.active = false
       if (s.armed) {
-        haptic('light')
+        haptic('medium')
         setRefreshing(true)
         setPull(THRESHOLD * 0.6)
         refreshRef.current()
