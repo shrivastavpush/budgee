@@ -71,7 +71,7 @@ const LOOPBACK = new Set(['127.0.0.1', '::1', '::ffff:127.0.0.1'])
 exports.devLogin = async (req, res, next) => {
   // Defence in depth: only the machine itself may use this, even in a dev setup.
   if (!env.devAuthBypass || !LOOPBACK.has(req.socket.remoteAddress)) {
-    return sendError(res, 404, 'Route not found')
+    return sendError(res, 404, "We couldn't find what you were looking for")
   }
   try {
     let user = await User.findOne({ email: DEMO_EMAIL })

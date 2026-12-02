@@ -3,6 +3,7 @@ import {
   useCallback,
   useContext,
   useEffect,
+  useLayoutEffect,
   useMemo,
   useState,
 } from 'react'
@@ -49,6 +50,11 @@ const AppShell = () => {
     setRefreshKey((k) => k + 1)
   })
   const { pathname } = useLocation()
+
+  // Every page opens at the top (tabs keep one scroll position otherwise).
+  useLayoutEffect(() => {
+    window.scrollTo(0, 0)
+  }, [pathname])
   useStandaloneBackStack()
   useBudgetAlerts()
   useOutboxSync()

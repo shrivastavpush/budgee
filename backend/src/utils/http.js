@@ -33,4 +33,11 @@ const sendError = (res, status, message, extra) =>
 const sendMessage = (res, message, status = 200) =>
   res.status(status).json({ message })
 
-module.exports = { codeFor, errorBody, sendError, sendMessage }
+// Wording for messages that several places send, so they never drift apart.
+const MESSAGES = {
+  signIn: 'Please sign in to continue',
+  sessionExpired: 'Your session has expired. Please sign in again',
+  serverError: 'Something went wrong on our side. Please try again',
+}
+
+module.exports = { codeFor, errorBody, sendError, sendMessage, MESSAGES }

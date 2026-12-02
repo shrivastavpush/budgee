@@ -1,6 +1,6 @@
 const Recurring = require('./recurring.model')
 const { canonicalName } = require('../category/category.service')
-const { sendError, sendMessage } = require('../../utils/http')
+const { sendError, sendMessage, MESSAGES } = require('../../utils/http')
 const { materializeDue } = require('./recurring.catchup')
 const { toObjectId } = require('../../utils/objectId')
 const { fromCents } = require('../../utils/money')
@@ -28,7 +28,7 @@ const listRules = (userId) =>
 exports.listRecurring = async (req, res, next) => {
   try {
     const userId = toObjectId(req.user?.id)
-    if (!userId) return sendError(res, 401, 'Unauthorized')
+    if (!userId) return sendError(res, 401, MESSAGES.signIn)
     // Opening the page also creates anything that came due while away.
     const created = await materializeDue(userId)
     const rules = await listRules(userId)
@@ -41,7 +41,7 @@ exports.listRecurring = async (req, res, next) => {
 exports.createRecurring = async (req, res, next) => {
   try {
     const userId = toObjectId(req.user?.id)
-    if (!userId) return sendError(res, 401, 'Unauthorized')
+    if (!userId) return sendError(res, 401, MESSAGES.signIn)
     if (
       (await Recurring.countDocuments({ userId: { $eq: userId } })) >= MAX_RULES
     ) {
@@ -72,14 +72,14 @@ exports.updateRecurring = async (req, res, next) => {
     const userId = toObjectId(req.user?.id)
     const _id = toObjectId(req.params?.id)
     if (!userId || !_id) {
-      return sendError(res, 404, 'Recurring item not found')
+      return sendError(res, 404, "We couldn't find that recurring item")
     }
     const existing = await Recurring.findOne({
       _id: { $eq: _id },
       userId: { $eq: userId },
     }).lean()
     if (!existing) {
-      return sendError(res, 404, 'Recurring item not found')
+      return sendError(res, 404, "We couldn't find that recurring item")
     }
 
     const patch = { ...req.valid.body }
@@ -117,14 +117,14 @@ exports.deleteRecurring = async (req, res, next) => {
     const userId = toObjectId(req.user?.id)
     const _id = toObjectId(req.params?.id)
     if (!userId || !_id) {
-      return sendError(res, 404, 'Recurring item not found')
+      return sendError(res, 404, "We couldn't find that recurring item")
     }
     const deleted = await Recurring.findOneAndDelete({
       _id: { $eq: _id },
       userId: { $eq: userId },
     }).lean()
     if (!deleted) {
-      return sendError(res, 404, 'Recurring item not found')
+      return sendError(res, 404, "We couldn't find that recurring item")
     }
     // Rows it already created stay: they are real history.
     sendMessage(res, 'Recurring item deleted successfully')

@@ -14,6 +14,7 @@ import { monthOf, monthRange } from '@/shared/utils/dateRange'
 import { RangeModal } from './FilterModals'
 import IconButton from './IconButton'
 import SearchField from './SearchField'
+import { collapseWhenSearching } from './searchCollapse'
 import { prepareOverviewData } from '@/shared/utils/helper'
 import Money from './Money'
 import { Button } from '@/shared/ui/primitives/button'
@@ -119,9 +120,12 @@ const FilterBar = ({ filters, onFilters, kind }) => {
 
       {categories.length > 0 && (
         <div
+          inert={focused}
           className={cn(
             'order-last w-full sm:order-none sm:w-40',
-            focused && 'hidden'
+            collapseWhenSearching(focused),
+            // phones: this one sits on its own line, so it folds away vertically
+            focused && 'max-sm:m-0 max-sm:h-0'
           )}
         >
           <Select
@@ -140,7 +144,10 @@ const FilterBar = ({ filters, onFilters, kind }) => {
         </div>
       )}
 
-      <div className={cn('w-36 shrink-0', focused && 'hidden')}>
+      <div
+        inert={focused}
+        className={cn('w-36 shrink-0', collapseWhenSearching(focused))}
+      >
         <Select
           aria-label="Sort"
           size="sm"

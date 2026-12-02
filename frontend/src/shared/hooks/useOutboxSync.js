@@ -26,7 +26,11 @@ const flush = async () => {
       )
     }
     if (dropped)
-      notify.error(`${dropped} saved transaction(s) were rejected and removed`)
+      notify.error(
+        dropped === 1
+          ? "1 offline transaction couldn't be saved and was removed"
+          : `${dropped} offline transactions couldn't be saved and were removed`
+      )
   } finally {
     flushing = false
   }

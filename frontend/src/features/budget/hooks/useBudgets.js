@@ -22,11 +22,11 @@ export const useBudgets = () => {
 
   const saveBudget = async ({ category, limit }) => {
     if (!String(category ?? '').trim()) {
-      notify.error('Category is required')
+      notify.error('Please choose a category')
       return false
     }
     if (!Number(limit) || Number(limit) <= 0) {
-      notify.error('Limit must be a number greater than 0')
+      notify.error('Enter a limit greater than 0')
       return false
     }
     const { ok } = await act(

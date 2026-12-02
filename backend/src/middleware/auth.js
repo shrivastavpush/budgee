@@ -1,6 +1,6 @@
 const jwt = require('jsonwebtoken')
 const { allowedOrigins } = require('../config/origins')
-const { sendError } = require('../utils/http')
+const { sendError, MESSAGES } = require('../utils/http')
 const { toObjectId } = require('../utils/objectId')
 const { env } = require('../config/env')
 
@@ -10,7 +10,7 @@ exports.protect = (req, res, next) => {
   const header = req.headers.authorization
   const token = header?.startsWith('Bearer ') ? header.slice(7) : null
   if (!token) {
-    return sendError(res, 401, 'Not authorized, no token')
+    return sendError(res, 401, MESSAGES.signIn)
   }
 
   try {
@@ -24,12 +24,12 @@ exports.protect = (req, res, next) => {
       !toObjectId(id) ||
       decoded.typ === 'refresh'
     ) {
-      return sendError(res, 401, 'Not authorized, token failed')
+      return sendError(res, 401, MESSAGES.sessionExpired)
     }
     req.user = { id, _id: id }
     next()
   } catch {
-    return sendError(res, 401, 'Not authorized, token failed')
+    return sendError(res, 401, MESSAGES.sessionExpired)
   }
 }
 
@@ -38,7 +38,7 @@ exports.protect = (req, res, next) => {
 exports.requireTrustedOrigin = (req, res, next) => {
   const origin = req.headers.origin
   if (origin && !allowedOrigins.includes(origin)) {
-    return sendError(res, 403, 'Untrusted origin')
+    return sendError(res, 403, 'This request was blocked for security reasons')
   }
   next()
 }

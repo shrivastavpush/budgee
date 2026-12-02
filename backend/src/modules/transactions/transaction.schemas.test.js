@@ -85,7 +85,10 @@ test('list query applies defaults, clamps limit, rejects junk', () => {
   assert.ok(first(listQuery, { page: '0' }))
   assert.ok(first(listQuery, { page: 'abc' }))
   assert.ok(first(listQuery, { page: { $gt: 1 } }))
-  assert.equal(first(listQuery, { from: 'garbage' }), 'Invalid date range')
+  assert.equal(
+    first(listQuery, { from: 'garbage' }),
+    'Choose a valid date range'
+  )
 })
 
 test('export query accepts YYYY-MM-DD bounds', () => {
@@ -96,7 +99,7 @@ test('export query accepts YYYY-MM-DD bounds', () => {
       to: '2026-02-01',
     }
   )
-  assert.equal(first(exportQuery, { to: 'x' }), 'Invalid date range')
+  assert.equal(first(exportQuery, { to: 'x' }), 'Choose a valid date range')
 })
 
 test('overview query clamps days and defaults/guards the timezone', () => {
@@ -131,7 +134,10 @@ test('list query rejects bad search/amount/sort values', () => {
     'Minimum amount must be 0 or more'
   )
   assert.ok(first(listQuery, { max: 'abc' }))
-  assert.equal(first(listQuery, { sort: 'random' }), 'Invalid sort')
+  assert.equal(
+    first(listQuery, { sort: 'random' }),
+    'Choose a valid sort order'
+  )
   assert.ok(first(listQuery, { q: { $ne: '' } }))
 })
 
@@ -154,14 +160,14 @@ test('overview accepts an explicit from/to month, both or neither', () => {
   assert.equal(out.to, '2026-11-30')
   assert.equal(
     first(overviewQuery, { from: '2026-11-01' }),
-    'Provide both from and to'
+    'Choose both a start and an end date'
   )
   assert.equal(
     first(overviewQuery, { from: '2026-12-01', to: '2026-11-01' }),
-    'Invalid date range'
+    'Choose a valid date range'
   )
   assert.equal(
     first(overviewQuery, { from: 'x', to: '2026-11-01' }),
-    'Invalid date range'
+    'Choose a valid date range'
   )
 })

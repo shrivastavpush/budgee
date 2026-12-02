@@ -43,7 +43,7 @@ const SearchField = ({
           // keep focus in the field so the tap isn't swallowed by the blur
           onMouseDown={(e) => e.preventDefault()}
           onClick={() => (value ? onChange('') : ref.current?.blur())}
-          className="absolute top-1/2 right-2 flex size-7 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full text-muted-foreground outline-none hover:bg-muted hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/40"
+          className="absolute top-1/2 right-2 flex animate-[pop-in_220ms_var(--ease-out)_both] size-7 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full text-muted-foreground outline-none hover:bg-muted hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/40"
         >
           <LuX aria-hidden="true" />
         </button>

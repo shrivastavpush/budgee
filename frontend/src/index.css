@@ -439,6 +439,13 @@
   }
 }
 
+@keyframes pop-in {
+  from {
+    opacity: 0;
+    transform: translateY(-50%) scale(0.6);
+  }
+}
+
 [role='radio'][aria-checked='true'] {
   animation: select-pop 420ms var(--spring-soft) both;
 }

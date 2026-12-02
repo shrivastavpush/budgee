@@ -12,8 +12,8 @@ const email = z
   .string({ error: REQUIRED })
   .trim()
   .min(1, REQUIRED)
-  .max(MAX_EMAIL_LENGTH, 'Invalid email format')
-  .regex(EMAIL_REGEX, 'Invalid email format')
+  .max(MAX_EMAIL_LENGTH, 'Enter a valid email address')
+  .regex(EMAIL_REGEX, 'Enter a valid email address')
   .transform((v) => v.toLowerCase())
 
 const register = z.object({
@@ -21,7 +21,7 @@ const register = z.object({
     .string({ error: REQUIRED })
     .trim()
     .min(1, REQUIRED)
-    .max(MAX_NAME_LENGTH, 'Invalid name'),
+    .max(MAX_NAME_LENGTH, 'Enter a valid name'),
   email,
   password: z
     .string({ error: REQUIRED })

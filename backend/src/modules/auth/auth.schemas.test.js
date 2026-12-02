@@ -29,12 +29,15 @@ test('register reports the same messages the API always used', () => {
   )
   assert.equal(
     msg(register, { ...ok, fullName: 'x'.repeat(101) }),
-    'Invalid name'
+    'Enter a valid name'
   )
-  assert.equal(msg(register, { ...ok, email: 'nope' }), 'Invalid email format')
+  assert.equal(
+    msg(register, { ...ok, email: 'nope' }),
+    'Enter a valid email address'
+  )
   assert.equal(
     msg(register, { ...ok, email: `${'a'.repeat(250)}@b.co` }),
-    'Invalid email format'
+    'Enter a valid email address'
   )
   assert.equal(
     msg(register, { ...ok, password: 'short' }),

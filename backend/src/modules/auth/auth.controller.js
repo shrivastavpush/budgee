@@ -1,5 +1,5 @@
 const User = require('./user.model')
-const { sendError, sendMessage } = require('../../utils/http')
+const { sendError, sendMessage, MESSAGES } = require('../../utils/http')
 const { toObjectId } = require('../../utils/objectId')
 const bcrypt = require('bcryptjs')
 const { toPublicUser } = require('../../utils/userResponse')
@@ -36,7 +36,7 @@ exports.registerUser = async (req, res, next) => {
     if (existingUser) {
       // Same work as a real sign-up, so response time does not reveal the email exists.
       await bcrypt.hash(password, User.BCRYPT_ROUNDS)
-      return sendError(res, 409, 'Email already in use')
+      return sendError(res, 409, 'An account with this email already exists')
     }
 
     const user = await User.create({
@@ -48,7 +48,7 @@ exports.registerUser = async (req, res, next) => {
     issueSession(res, user, 201)
   } catch (error) {
     if (error?.code === 11000) {
-      return sendError(res, 409, 'Email already in use')
+      return sendError(res, 409, 'An account with this email already exists')
     }
     next(error)
   }
@@ -71,7 +71,7 @@ exports.loginUser = async (req, res, next) => {
 
     const valid = await bcrypt.compare(password, user?.password ?? DUMMY_HASH)
     if (!user || !valid) {
-      return sendError(res, 400, 'Invalid credentials')
+      return sendError(res, 400, 'Incorrect email or password')
     }
 
     issueSession(res, user, 200)
@@ -85,7 +85,7 @@ exports.getUserInfo = async (req, res, next) => {
     const user = await User.findById(toObjectId(req.user.id)).lean()
 
     if (!user) {
-      return sendError(res, 404, 'User not found')
+      return sendError(res, 404, "We couldn't find your account")
     }
 
     res.status(200).json(toPublicUser(user))
@@ -98,35 +98,35 @@ exports.getUserInfo = async (req, res, next) => {
 exports.refreshToken = async (req, res) => {
   const token = readRefreshCookie(req)
   if (!token) {
-    return sendError(res, 401, 'No refresh token')
+    return sendError(res, 401, MESSAGES.sessionExpired)
   }
 
   try {
     const decoded = verifyRefreshToken(token)
     if (!decoded) {
       clearRefreshCookie(res)
-      return sendError(res, 401, 'Invalid refresh token')
+      return sendError(res, 401, MESSAGES.sessionExpired)
     }
 
     // One DB read per refresh (every ~15 min) also catches deleted accounts.
     const userId = toObjectId(decoded.id)
     if (!userId) {
       clearRefreshCookie(res)
-      return sendError(res, 401, 'Invalid refresh token')
+      return sendError(res, 401, MESSAGES.sessionExpired)
     }
 
     const user = await User.findById(userId).select('_id tokenVersion').lean()
     // Missing user, or token issued before the last logout/revocation.
     if (!user || (decoded.v ?? 0) !== (user.tokenVersion ?? 0)) {
       clearRefreshCookie(res)
-      return sendError(res, 401, 'User not found')
+      return sendError(res, 401, MESSAGES.sessionExpired)
     }
 
     setRefreshCookie(res, user._id, user.tokenVersion ?? 0)
     res.json({ token: signAccessToken(user._id) })
   } catch {
     clearRefreshCookie(res)
-    sendError(res, 401, 'Invalid refresh token')
+    sendError(res, 401, MESSAGES.sessionExpired)
   }
 }
 
