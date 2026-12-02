@@ -1,8 +1,7 @@
 import { useState } from 'react'
 import Button from '@/shared/ui/Button'
 import SuggestionChips from '@/shared/ui/SuggestionChips'
-import { Input } from '@/shared/ui/primitives/input'
-import { Label } from '@/shared/ui/primitives/label'
+import { TextField } from '@/shared/ui/primitives/text-field'
 
 // Create or edit one budget. `suggestions` are categories you already spend in.
 const BudgetForm = ({ initial, suggestions = [], onSubmit }) => {
@@ -25,10 +24,8 @@ const BudgetForm = ({ initial, suggestions = [], onSubmit }) => {
   return (
     <form onSubmit={submit} className="space-y-5">
       <div>
-        <Label htmlFor="budget-category" className="mb-2">
-          Category
-        </Label>
-        <Input
+        <TextField
+          label="Category"
           id="budget-category"
           value={category}
           disabled={editing}
@@ -45,10 +42,8 @@ const BudgetForm = ({ initial, suggestions = [], onSubmit }) => {
       </div>
 
       <div>
-        <Label htmlFor="budget-limit" className="mb-2">
-          Monthly limit (₹)
-        </Label>
-        <Input
+        <TextField
+          label="Monthly limit (₹)"
           id="budget-limit"
           type="number"
           inputMode="decimal"

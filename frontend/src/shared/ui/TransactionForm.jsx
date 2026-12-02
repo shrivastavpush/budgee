@@ -5,6 +5,7 @@ import Chip from './Chip'
 import SuggestionChips from './SuggestionChips'
 import { AMOUNT_TONE } from './tone'
 import { Input } from '@/shared/ui/primitives/input'
+import { TextField } from '@/shared/ui/primitives/text-field'
 import { Label } from '@/shared/ui/primitives/label'
 import { useCategoryNames } from '@/shared/utils/categoryStore'
 
@@ -108,10 +109,8 @@ const TransactionForm = ({ kind, initialData, onSubmit }) => {
       </div>
 
       <div>
-        <Label htmlFor="tx-name" className="mb-2">
-          {cfg.label}
-        </Label>
-        <Input
+        <TextField
+          label={cfg.label}
           id="tx-name"
           type="text"
           placeholder={cfg.placeholder}
@@ -126,11 +125,9 @@ const TransactionForm = ({ kind, initialData, onSubmit }) => {
       </div>
 
       <div>
-        <Label htmlFor="tx-date" className="mb-2">
-          Date
-        </Label>
         <div className="flex items-center gap-2">
-          <Input
+          <TextField
+            label="Date"
             id="tx-date"
             type="date"
             value={values.date}

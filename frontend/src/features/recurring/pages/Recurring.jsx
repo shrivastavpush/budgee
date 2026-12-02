@@ -75,7 +75,7 @@ const Row = ({ item, onToggle, onEdit, onDelete }) => {
         onClick={isTouch ? () => onEdit(item) : undefined}
         className={cn(
           'group flex items-center gap-3 px-5 py-3.5 transition-colors hover:bg-muted/50',
-          isTouch && 'cursor-pointer active:bg-muted/60'
+          isTouch && 'cursor-pointer active:bg-muted/50'
         )}
       >
         <ItemIcon name={item.name} icon={item.icon} muted={!item.active} />

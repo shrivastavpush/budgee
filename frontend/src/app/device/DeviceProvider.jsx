@@ -2,11 +2,13 @@ import { useEffect, useMemo, useState } from 'react'
 import { DeviceContext } from './DeviceContext'
 
 const SIDEBAR_MIN = 1024
+const RAIL_MIN = 768
 
 const queries = {
   standalone: '(display-mode: standalone)',
   coarse: '(pointer: coarse)',
   wide: `(min-width: ${SIDEBAR_MIN}px)`,
+  rail: `(min-width: ${RAIL_MIN}px)`,
 }
 
 const read = () => ({
@@ -15,6 +17,7 @@ const read = () => ({
     window.navigator.standalone === true,
   coarse: window.matchMedia(queries.coarse).matches,
   wide: window.matchMedia(queries.wide).matches,
+  rail: window.matchMedia(queries.rail).matches,
 })
 
 // One place that decides "what kind of device is this", so layout and behaviour
@@ -31,7 +34,7 @@ export const DeviceProvider = ({ children }) => {
   }, [])
 
   const value = useMemo(() => {
-    const layout = m.wide ? 'sidebar' : 'tabs'
+    const layout = m.wide ? 'sidebar' : m.rail ? 'rail' : 'tabs'
     const platform = m.standalone
       ? 'pwa'
       : m.coarse || !m.wide

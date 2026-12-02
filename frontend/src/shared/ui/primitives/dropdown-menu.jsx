@@ -21,7 +21,7 @@ const DropdownMenuContent = ({ className, sideOffset = 8, ...props }) => (
 const DropdownMenuItem = ({ className, ...props }) => (
   <Primitive.Item
     className={cn(
-      'flex cursor-pointer items-center gap-2.5 rounded-control px-2.5 py-2 text-sm outline-none select-none data-[highlighted]:bg-muted [&_svg]:size-4 [&_svg]:text-muted-foreground',
+      'flex cursor-pointer items-center gap-2.5 rounded-xl px-2.5 py-2 text-sm outline-none select-none data-[highlighted]:bg-muted [&_svg]:size-4 [&_svg]:text-muted-foreground',
       className
     )}
     {...props}

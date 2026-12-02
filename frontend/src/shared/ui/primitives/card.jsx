@@ -22,7 +22,7 @@ const CardHeader = ({ className, ...props }) => (
 const CardTitle = ({ className, ...props }) => (
   <h2
     data-slot="card-title"
-    className={cn('text-sm font-semibold tracking-tight', className)}
+    className={cn('type-title', className)}
     {...props}
   />
 )

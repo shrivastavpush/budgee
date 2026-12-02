@@ -16,7 +16,7 @@ const Sidebar = () => {
   return (
     <aside
       aria-label="Sidebar"
-      className="fixed inset-y-0 left-0 z-30 flex w-60 flex-col border-r border-border bg-card px-4 py-5"
+      className="fixed inset-y-0 left-0 z-30 flex w-60 flex-col border-r border-border bg-surface-low px-4 py-5"
     >
       <Link
         to="/dashboard"
@@ -27,7 +27,10 @@ const Sidebar = () => {
         <span className="text-lg font-semibold tracking-tight">Budgee</span>
       </Link>
 
-      <Button className="mt-6 h-11" onClick={() => openQuickAdd()}>
+      <Button
+        className="mt-6 h-14 rounded-2xl text-base shadow-accent"
+        onClick={() => openQuickAdd()}
+      >
         <IconPlus aria-hidden="true" /> Add transaction
       </Button>
 

@@ -1,6 +1,5 @@
 import { useState } from 'react'
 import Button from '@/shared/ui/Button'
-import { Label } from '@/shared/ui/primitives/label'
 import { Select } from '@/shared/ui/primitives/select'
 
 // Pick the category that absorbs this one. Same type only (the API enforces it too).
@@ -26,10 +25,8 @@ const MergeForm = ({ source, options, onSubmit }) => {
         category you pick, and “{source.name}” is removed. This can't be undone.
       </p>
       <div>
-        <Label htmlFor="merge-into" className="mb-2">
-          Merge into
-        </Label>
         <Select
+          label="Merge into"
           id="merge-into"
           value={into}
           onChange={(e) => setInto(e.target.value)}

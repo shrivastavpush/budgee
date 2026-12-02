@@ -1,4 +1,6 @@
+import { useEffect, useState } from 'react'
 import { useLocation } from 'react-router-dom'
+import { cn } from '@/shared/lib/utils'
 import { haptic } from '@/shared/utils/haptics'
 import Logo from '@/shared/assets/Budgee.png'
 import PrivacyToggle from '@/shared/privacy/PrivacyToggle'
@@ -13,6 +15,14 @@ const TopBar = () => {
   const { layout, isPwa } = useDevice()
   const { pathname } = useLocation()
   const title = TITLES[pathname]
+  // Material top app bar: flat at the top of the page, tonal + raised once content scrolls under it.
+  const [scrolled, setScrolled] = useState(false)
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 4)
+    onScroll()
+    window.addEventListener('scroll', onScroll, { passive: true })
+    return () => window.removeEventListener('scroll', onScroll)
+  }, [])
 
   return (
     <header
@@ -24,13 +34,20 @@ const TopBar = () => {
         haptic('tick')
         window.scrollTo({ top: 0, behavior: 'smooth' })
       }}
-      className="sticky top-0 z-30 border-b border-border bg-background/95 pt-[env(safe-area-inset-top)] lg:bg-background/85 lg:backdrop-blur-md"
+      className={cn(
+        'sticky top-0 z-30 border-b pt-[env(safe-area-inset-top)] transition-[background-color,box-shadow,border-color] duration-200 lg:backdrop-blur-md',
+        scrolled
+          ? 'border-transparent bg-[color-mix(in_srgb,var(--accent)_7%,var(--page-bg))]/95 shadow-card'
+          : 'border-border bg-background/95 lg:bg-background/85'
+      )}
     >
       <div
         className={
           layout === 'sidebar'
             ? 'mx-auto flex h-16 max-w-[84rem] items-center gap-3 px-8 xl:px-10'
-            : 'flex h-14 items-center gap-3 px-4'
+            : layout === 'rail'
+              ? 'flex h-14 items-center gap-3 px-6'
+              : 'flex h-14 items-center gap-3 px-4'
         }
       >
         {layout === 'tabs' ? (

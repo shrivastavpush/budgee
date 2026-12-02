@@ -98,6 +98,7 @@
   --color-foreground: var(--text-primary);
   --color-card: var(--surface);
   --color-card-foreground: var(--text-primary);
+  --color-surface-low: var(--surface-low);
   --color-muted: var(--surface-muted);
   --color-muted-foreground: var(--text-secondary);
   --color-subtle: var(--text-subtle);
@@ -136,6 +137,7 @@
   --expense-soft: #fff0f1;
   --cat-s: 62%;
   --cat-l: 46%;
+  --surface-low: color-mix(in srgb, var(--accent) 3%, #fbfcfb);
   --surface-raised: #ffffff;
   --overlay: rgb(16 24 20 / 45%);
   --shadow-pop:
@@ -223,6 +225,7 @@
   --expense-soft: color-mix(in srgb, #ff909a 14%, var(--surface));
   --cat-s: 68%;
   --cat-l: 64%;
+  --surface-low: color-mix(in srgb, var(--accent) 5%, #0d0f0e);
   --surface-raised: color-mix(in srgb, var(--accent) 7%, #1b1f1d);
   --overlay: rgb(0 0 0 / 62%);
   --shadow-pop:
@@ -429,6 +432,37 @@
   }
 }
 
+/* Type scale (Material 3 roles): use these instead of ad-hoc text sizes on headings.
+   headline: page titles · title-lg: dialogs · title: card headers · label: captions */
+@utility type-headline {
+  font-size: 1.5rem;
+  line-height: 2rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  @media (min-width: 40rem) {
+    font-size: 1.875rem;
+    line-height: 2.25rem;
+  }
+}
+@utility type-title-lg {
+  font-size: 1.25rem;
+  line-height: 1.75rem;
+  font-weight: 600;
+  letter-spacing: -0.005em;
+}
+@utility type-title {
+  font-size: 1rem;
+  line-height: 1.5rem;
+  font-weight: 600;
+  letter-spacing: -0.005em;
+}
+@utility type-label {
+  font-size: 0.75rem;
+  line-height: 1rem;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+}
+
 /* Selecting a chip/option (colour, accent, ...) gives a small spring "pop". */
 @keyframes select-pop {
   from {
@@ -568,6 +602,18 @@
 }
 [data-row]:nth-child(n + 6) {
   animation-delay: 150ms;
+}
+
+/* Native bits follow the theme: thin tonal scrollbars, accent for built-in controls,
+   and a tonal text selection. */
+html {
+  accent-color: var(--accent);
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--text-subtle) 45%, transparent)
+    transparent;
+}
+::selection {
+  background: color-mix(in srgb, var(--accent) 28%, transparent);
 }
 
 /* Smooth anchor scrolling, and no layout jump when a scrollbar appears. */

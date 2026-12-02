@@ -25,6 +25,7 @@ import { useOutboxSync } from '@/shared/hooks/useOutboxSync'
 import { useBudgetAlerts } from '@/features/budget/useBudgetAlerts'
 import { useDevice } from '../device/DeviceContext'
 import Sidebar from '../layout/Sidebar'
+import Rail from '../layout/Rail'
 import TabBar from '../layout/TabBar'
 import TopBar from '../layout/TopBar'
 import PageSkeleton from '../layout/PageSkeleton'
@@ -99,14 +100,16 @@ const AppShell = () => {
   )
 
   const sidebar = layout === 'sidebar'
+  const rail = layout === 'rail'
 
   return (
     <ShellContext.Provider value={ctx}>
       <div className="min-h-dvh bg-background text-foreground">
         {isPwa && <PullIndicator pull={pull} refreshing={refreshing} />}
         {sidebar && <Sidebar />}
+        {rail && <Rail />}
 
-        <div className={sidebar ? 'pl-60' : undefined}>
+        <div className={sidebar ? 'pl-60' : rail ? 'pl-20' : undefined}>
           <TopBar />
           <OfflineBanner onReconnect={handleReconnect} />
           {!isPwa && <InstallPrompt />}
@@ -116,7 +119,9 @@ const AppShell = () => {
               className={
                 sidebar
                   ? 'mx-auto max-w-[84rem] px-8 pt-8 pb-16 xl:px-10'
-                  : 'mx-auto max-w-3xl px-4 pt-5 pb-[calc(6.5rem+env(safe-area-inset-bottom))]'
+                  : rail
+                    ? 'mx-auto max-w-3xl px-6 pt-6 pb-16'
+                    : 'mx-auto max-w-3xl px-4 pt-5 pb-[calc(6.5rem+env(safe-area-inset-bottom))]'
               }
             >
               {user ? (
@@ -142,7 +147,7 @@ const AppShell = () => {
           )}
         </div>
 
-        {!sidebar && <TabBar />}
+        {!sidebar && !rail && <TabBar />}
 
         <QuickAddDialog
           type={quickAdd}

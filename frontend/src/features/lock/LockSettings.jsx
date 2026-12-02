@@ -8,7 +8,6 @@ import {
 } from '@/shared/ui/primitives/dialog'
 import { Button } from '@/shared/ui/primitives/button'
 import { Select } from '@/shared/ui/primitives/select'
-import { Label } from '@/shared/ui/primitives/label'
 import SwitchRow from '@/shared/ui/SwitchRow'
 import PinPad from './PinPad'
 import { useLock } from './LockContext'
@@ -105,10 +104,8 @@ const LockSettings = ({ open, onClose }) => {
           {step === 'main' && enabled && (
             <div className="space-y-5">
               <div>
-                <Label htmlFor="lock-timeout" className="mb-2">
-                  Lock
-                </Label>
                 <Select
+                  label="Lock the app"
                   id="lock-timeout"
                   value={config?.timeoutMs ?? 60_000}
                   onChange={(e) => {

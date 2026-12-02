@@ -59,7 +59,7 @@ const DialogTrigger = (props) => <DialogPrimitive.Trigger {...props} />
 const DialogClose = (props) => <DialogPrimitive.Close {...props} />
 const DialogTitle = ({ className, ...props }) => (
   <DialogPrimitive.Title
-    className={cn('text-2xl font-bold tracking-tight', className)}
+    className={cn('type-title-lg', className)}
     {...props}
   />
 )
@@ -216,7 +216,7 @@ const DialogHeader = ({ icon: Icon, title, description, hideDescription }) => (
       </span>
     )}
     <div className="min-w-0">
-      <DialogTitle className="text-xl">{title}</DialogTitle>
+      <DialogTitle>{title}</DialogTitle>
       <DialogDescription className={hideDescription ? 'sr-only' : 'mt-0.5'}>
         {description}
       </DialogDescription>
