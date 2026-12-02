@@ -1,8 +1,7 @@
 import { useState } from 'react'
 import { cn } from '@/shared/lib/utils'
 import Button from '@/shared/ui/Button'
-import { Input } from '@/shared/ui/primitives/input'
-import { Label } from '@/shared/ui/primitives/label'
+import { TextField } from '@/shared/ui/primitives/text-field'
 import { IconCheck } from '@/shared/utils/icons'
 import { useDevice } from '@/app/device/DeviceContext'
 import ItemIcon from '@/shared/ui/ItemIcon'
@@ -37,12 +36,11 @@ const CategoryForm = ({ initial, onSubmit }) => {
   return (
     <form onSubmit={submit} className="space-y-5">
       <div>
-        <Label htmlFor="category-name" className="mb-2">
-          Name
-        </Label>
         <div className="flex items-center gap-3">
           <ItemIcon name={name || '?'} className="size-12 text-2xl" />
-          <Input
+          <TextField
+            label="Name"
+            className="flex-1"
             id="category-name"
             autoFocus={!isTouch}
             maxLength={100}

@@ -1,6 +1,8 @@
 import { cn } from '@/shared/lib/utils'
+import { IconCheck } from '@/shared/utils/icons'
 
-// On/off switch. Same look everywhere; the thumb slides on the soft spring.
+// Material 3 switch: outlined track with a small thumb when off; filled track with a
+// larger thumb and a check when on. The thumb grows while pressed.
 const Switch = ({ checked, onCheckedChange, onClick, className, ...props }) => (
   <button
     type="button"
@@ -11,17 +13,23 @@ const Switch = ({ checked, onCheckedChange, onClick, className, ...props }) => (
       onCheckedChange(!checked)
     }}
     className={cn(
-      'relative h-6 w-11 shrink-0 cursor-pointer rounded-full outline-none focus-visible:ring-[3px] focus-visible:ring-ring/40',
-      checked ? 'bg-primary' : 'bg-border',
+      'group relative box-border h-8 w-[3.25rem] shrink-0 cursor-pointer rounded-full border-2 outline-none transition-colors duration-200 focus-visible:ring-[3px] focus-visible:ring-ring/40',
+      checked ? 'border-primary bg-primary' : 'border-subtle bg-muted',
       className
     )}
     {...props}
   >
     <span
       aria-hidden="true"
-      className="absolute top-0.5 left-0.5 size-5 rounded-full bg-white shadow-card transition-transform duration-300 ease-[var(--spring-soft)]"
-      style={{ transform: checked ? 'translateX(20px)' : undefined }}
-    />
+      className={cn(
+        'absolute top-[0.1875rem] left-[0.1875rem] flex size-6 items-center justify-center rounded-full text-sm shadow-card transition-[translate,scale,background-color] duration-300 ease-[var(--spring-soft)]',
+        checked
+          ? 'translate-x-5 scale-100 bg-primary-foreground text-primary group-active:scale-[1.15]'
+          : 'translate-x-0 scale-[0.667] bg-subtle text-transparent group-active:scale-[0.85]'
+      )}
+    >
+      <IconCheck />
+    </span>
   </button>
 )
 

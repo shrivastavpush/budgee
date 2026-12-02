@@ -2,7 +2,7 @@ import { useState } from 'react'
 import SegmentedControl from '@/shared/ui/SegmentedControl'
 import Button from '@/shared/ui/Button'
 import SuggestionChips from '@/shared/ui/SuggestionChips'
-import { Input } from '@/shared/ui/primitives/input'
+import { TextField } from '@/shared/ui/primitives/text-field'
 import { Label } from '@/shared/ui/primitives/label'
 
 const FREQUENCIES = [
@@ -75,10 +75,8 @@ const RecurringForm = ({ initial, onSubmit }) => {
       />
 
       <div>
-        <Label htmlFor="rec-name" className="mb-2">
-          Name
-        </Label>
-        <Input
+        <TextField
+          label="Name"
           id="rec-name"
           value={v.name}
           placeholder={v.type === 'income' ? 'Salary' : 'Rent'}
@@ -94,10 +92,8 @@ const RecurringForm = ({ initial, onSubmit }) => {
       </div>
 
       <div>
-        <Label htmlFor="rec-amount" className="mb-2">
-          Amount (₹)
-        </Label>
-        <Input
+        <TextField
+          label="Amount (₹)"
           id="rec-amount"
           type="number"
           inputMode="decimal"
@@ -119,10 +115,8 @@ const RecurringForm = ({ initial, onSubmit }) => {
       <div className="grid grid-cols-2 gap-3">
         {!editing && (
           <div>
-            <Label htmlFor="rec-start" className="mb-2">
-              Starts
-            </Label>
-            <Input
+            <TextField
+              label="Starts"
               id="rec-start"
               type="date"
               min={today()}
@@ -132,10 +126,8 @@ const RecurringForm = ({ initial, onSubmit }) => {
           </div>
         )}
         <div className={editing ? 'col-span-2' : undefined}>
-          <Label htmlFor="rec-end" className="mb-2">
-            Ends (optional)
-          </Label>
-          <Input
+          <TextField
+            label="Ends (optional)"
             id="rec-end"
             type="date"
             min={v.startDate}
