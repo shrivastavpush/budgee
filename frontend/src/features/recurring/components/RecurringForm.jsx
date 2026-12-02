@@ -4,6 +4,7 @@ import Button from '@/shared/ui/Button'
 import SuggestionChips from '@/shared/ui/SuggestionChips'
 import { TextField } from '@/shared/ui/primitives/text-field'
 import { Label } from '@/shared/ui/primitives/label'
+import { localDate } from '@/shared/utils/dateRange'
 
 const FREQUENCIES = [
   { value: 'daily', label: 'Daily' },
@@ -16,8 +17,6 @@ const SUGGESTIONS = {
   expense: ['Bus', 'Cab', 'Rent', 'Bills', 'Subscriptions', 'EMI'],
   income: ['Salary', 'Rent received', 'Dividends'],
 }
-
-const today = () => new Date().toLocaleDateString('en-CA')
 
 // Label above the shared sliding switch.
 const Segmented = ({ label, ...props }) => (
@@ -35,7 +34,7 @@ const RecurringForm = ({ initial, onSubmit }) => {
     name: initial?.name ?? '',
     amount: initial?.amount ?? '',
     frequency: initial?.frequency ?? 'monthly',
-    startDate: today(),
+    startDate: localDate(),
     endDate: initial?.endDate ? initial.endDate.slice(0, 10) : '',
   })
   const [saving, setSaving] = useState(false)
@@ -119,7 +118,7 @@ const RecurringForm = ({ initial, onSubmit }) => {
               label="Starts"
               id="rec-start"
               type="date"
-              min={today()}
+              min={localDate()}
               value={v.startDate}
               onChange={(e) => set('startDate', e.target.value)}
             />

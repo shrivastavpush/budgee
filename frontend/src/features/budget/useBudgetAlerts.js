@@ -6,6 +6,7 @@ import { formatINRWhole } from '@/shared/utils/helper'
 import { haptic } from '@/shared/utils/haptics'
 import { onTx } from '@/shared/utils/txEvents'
 import { evaluateAlerts } from './alerts'
+import { userTimeZone } from '@/shared/utils/dateRange'
 
 const KEY = 'budgee-budget-alerts'
 
@@ -21,7 +22,7 @@ const check = async () => {
   try {
     const now = new Date()
     const monthKey = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`
-    const tz = Intl.DateTimeFormat().resolvedOptions().timeZone
+    const tz = userTimeZone()
     const res = await api.get(API_PATHS.BUDGET.LIST, {
       params: { tz },
     })

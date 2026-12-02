@@ -1,5 +1,6 @@
 import { IconTrendingDown, IconTrendingUp } from '@/shared/utils/icons'
 import { Card } from '@/shared/ui/primitives/card'
+import Reveal from '@/shared/privacy/Reveal'
 import Money from '@/shared/ui/Money'
 
 const Pill = ({ icon: Icon, label, children }) => (
@@ -42,33 +43,35 @@ const HeroCard = ({ balance, income30, expense30, safe, hidden, hint }) => (
           </Pill>
         </div>
 
-        {safe && !hidden && (
-          <div className="mt-4 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 border-t border-[color-mix(in_srgb,var(--on-accent)_22%,transparent)] pt-4">
-            <p className="text-sm opacity-80">Safe to spend today</p>
-            <p className="text-xl font-semibold">
-              <Money value={safe.perDay} plain />
-              <span className="ml-2 text-xs font-normal opacity-75">
-                {safe.over ? 'budgets used up' : `${safe.daysLeft} days left`}
-              </span>
-            </p>
-            <div
-              role="progressbar"
-              aria-label="Budget used this month"
-              aria-valuemin={0}
-              aria-valuemax={100}
-              aria-valuenow={Math.round(safe.used * 100)}
-              className="h-1.5 w-full basis-full overflow-hidden rounded-full bg-[color-mix(in_srgb,var(--on-accent)_22%,transparent)]"
-            >
+        {safe && (
+          <Reveal show={!hidden}>
+            <div className="mt-4 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 border-t border-[color-mix(in_srgb,var(--on-accent)_22%,transparent)] pt-4">
+              <p className="text-sm opacity-80">Safe to spend today</p>
+              <p className="text-xl font-semibold">
+                <Money value={safe.perDay} plain />
+                <span className="ml-2 text-xs font-normal opacity-75">
+                  {safe.over ? 'budgets used up' : `${safe.daysLeft} days left`}
+                </span>
+              </p>
               <div
-                className="h-full rounded-full bg-[var(--on-accent)] transition-[width] duration-500"
-                style={{ width: `${Math.round(safe.used * 100)}%` }}
-              />
+                role="progressbar"
+                aria-label="Budget used this month"
+                aria-valuemin={0}
+                aria-valuemax={100}
+                aria-valuenow={Math.round(safe.used * 100)}
+                className="h-1.5 w-full basis-full overflow-hidden rounded-full bg-[color-mix(in_srgb,var(--on-accent)_22%,transparent)]"
+              >
+                <div
+                  className="h-full rounded-full bg-[var(--on-accent)] transition-[width] duration-500"
+                  style={{ width: `${Math.round(safe.used * 100)}%` }}
+                />
+              </div>
+              <p className="basis-full text-xs opacity-75">
+                <Money value={Math.abs(safe.left)} plain />{' '}
+                {safe.over ? 'over' : 'left'} of this month's budgets
+              </p>
             </div>
-            <p className="basis-full text-xs opacity-75">
-              <Money value={Math.abs(safe.left)} plain />{' '}
-              {safe.over ? 'over' : 'left'} of this month's budgets
-            </p>
-          </div>
+          </Reveal>
         )}
       </div>
     </div>

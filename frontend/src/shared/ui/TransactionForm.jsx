@@ -8,6 +8,7 @@ import { Input } from '@/shared/ui/primitives/input'
 import { TextField } from '@/shared/ui/primitives/text-field'
 import { Label } from '@/shared/ui/primitives/label'
 import { useCategoryNames } from '@/shared/utils/categoryStore'
+import { localDate } from '@/shared/utils/dateRange'
 
 // Focusing on phones opens the keyboard mid sheet-animation, which makes it jump.
 const isTouch =
@@ -39,11 +40,6 @@ const CONFIG = {
 }
 
 // Local (not UTC) YYYY-MM-DD for <input type="date">.
-const dayString = (offset = 0) => {
-  const d = new Date()
-  d.setDate(d.getDate() + offset)
-  return d.toLocaleDateString('en-CA')
-}
 
 // One form for both income and expense: big amount first, quick picks for the rest.
 const TransactionForm = ({ kind, initialData, onSubmit }) => {
@@ -56,7 +52,7 @@ const TransactionForm = ({ kind, initialData, onSubmit }) => {
     amount: initialData?.amount ?? '',
     date: initialData?.date
       ? new Date(initialData.date).toISOString().split('T')[0]
-      : dayString(),
+      : localDate(),
     note: initialData?.note ?? '',
   }))
   const [submitting, setSubmitting] = useState(false)
@@ -140,14 +136,14 @@ const TransactionForm = ({ kind, initialData, onSubmit }) => {
             className="flex-1"
           />
           <Chip
-            active={values.date === dayString()}
-            onClick={() => set('date', dayString())}
+            active={values.date === localDate()}
+            onClick={() => set('date', localDate())}
           >
             Today
           </Chip>
           <Chip
-            active={values.date === dayString(-1)}
-            onClick={() => set('date', dayString(-1))}
+            active={values.date === localDate(-1)}
+            onClick={() => set('date', localDate(-1))}
           >
             Yesterday
           </Chip>

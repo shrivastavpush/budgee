@@ -3,8 +3,7 @@ import api from '../../../shared/utils/apiClient'
 import { API_PATHS } from '../../../shared/utils/apiPaths'
 import { act, notify } from '../../../shared/utils/notify'
 import { useLoader } from '../../../shared/hooks/useLoader'
-
-const timeZone = () => Intl.DateTimeFormat().resolvedOptions().timeZone
+import { userTimeZone } from '@/shared/utils/dateRange'
 
 // Monthly category budgets with this month's spend (computed by the API in the
 // user's timezone).
@@ -15,7 +14,7 @@ export const useBudgets = () => {
     failure: "Couldn't load budgets",
     load: async () => {
       const res = await api.get(API_PATHS.BUDGET.LIST, {
-        params: { tz: timeZone() },
+        params: { tz: userTimeZone() },
       })
       return res.data?.budgets ?? []
     },
@@ -45,7 +44,7 @@ export const useBudgets = () => {
         api.put(
           API_PATHS.BUDGET.UPSERT,
           { category, limit },
-          { params: { tz: timeZone() } }
+          { params: { tz: userTimeZone() } }
         ),
       { success: 'Budget saved', failure: "Couldn't save budget" }
     )

@@ -7,6 +7,7 @@ import {
   isDashboardFresh,
   setDashboardCache,
 } from '../../../shared/utils/dashboardCache'
+import { userTimeZone } from '@/shared/utils/dateRange'
 
 export const useDashboard = () => {
   const [dashboardData, setDashboardData] = useState(getDashboardCache)
@@ -17,7 +18,7 @@ export const useDashboard = () => {
     if (isDashboardFresh()) return
     try {
       // The server groups daily totals by the user's own calendar day.
-      const tz = Intl.DateTimeFormat().resolvedOptions().timeZone
+      const tz = userTimeZone()
       const response = await api.get(API_PATHS.DASHBOARD.GET_DATA, {
         params: { tz },
       })

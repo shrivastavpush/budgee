@@ -12,6 +12,8 @@ import {
 } from '@/shared/ui/primitives/card'
 import SegmentedControl from '@/shared/ui/SegmentedControl'
 import Money from '@/shared/ui/Money'
+import Reveal from '@/shared/privacy/Reveal'
+import { cn } from '@/shared/lib/utils'
 import TrendBars from '@/shared/charts/TrendBars'
 import ChartEmpty from '@/shared/charts/ChartEmpty'
 import { CHART_HEIGHT } from '@/shared/charts/chartConfig'
@@ -53,10 +55,12 @@ const SpendingCard = ({ trend, categories, total, weekDelta, hidden }) => {
           <CardTitle>Spending</CardTitle>
           <CardDescription className="flex min-h-5 flex-wrap items-center gap-2">
             Last 30 days
-            {weekDelta !== null && !hidden && (
-              <Badge variant={weekDelta > 0 ? 'expense' : 'income'}>
-                {weekDelta > 0 ? '↑' : '↓'} {Math.abs(weekDelta)}% this week
-              </Badge>
+            {weekDelta !== null && (
+              <Reveal show={!hidden} axis="x">
+                <Badge variant={weekDelta > 0 ? 'expense' : 'income'}>
+                  {weekDelta > 0 ? '↑' : '↓'} {Math.abs(weekDelta)}% this week
+                </Badge>
+              </Reveal>
             )}
           </CardDescription>
         </div>
@@ -111,7 +115,9 @@ const SpendingCard = ({ trend, categories, total, weekDelta, hidden }) => {
                   />
                   <span className="min-w-0 flex-1 truncate">{c.name}</span>
                   <span className="text-xs text-muted-foreground">
-                    {hidden ? '' : `${Math.round(c.pct)}%`}
+                    <span className={cn('inline-block', hidden && 'opacity-0')}>
+                      {Math.round(c.pct)}%
+                    </span>
                   </span>
                   <span className="w-24 text-right font-medium">
                     <Money value={c.amount} plain />

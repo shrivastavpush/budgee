@@ -49,11 +49,14 @@ const StatCard = ({
         </p>
         {hint && <p className="text-xs text-muted-foreground">{hint}</p>}
       </div>
-      {spark && !hidden && (
+      {spark && (
         <Sparkline
           data={spark}
           color={tones[tone].color}
-          className="hidden h-9 w-24 shrink-0 sm:block"
+          className={cn(
+            'hidden h-9 w-24 shrink-0  sm:block',
+            hidden && 'pointer-events-none origin-bottom scale-y-50 opacity-0'
+          )}
         />
       )}
     </Card>

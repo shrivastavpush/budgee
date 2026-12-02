@@ -10,6 +10,7 @@ import {
   invalidateDashboard,
   setListCache,
 } from '../utils/dashboardCache'
+import { userTimeZone } from '@/shared/utils/dateRange'
 
 const PAGE_SIZE = 20
 const UNDO_MS = 5000
@@ -103,7 +104,7 @@ export const useTransactions = ({
         const response = await api.get(paths.overview, {
           // Bucket days in the user's own timezone, like the dashboard does.
           params: {
-            tz: Intl.DateTimeFormat().resolvedOptions().timeZone,
+            tz: userTimeZone(),
             // A chosen month/range drives the chart too; otherwise the rolling window.
             ...(filtersRef.current.from && filtersRef.current.to
               ? { from: filtersRef.current.from, to: filtersRef.current.to }
