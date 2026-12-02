@@ -5,7 +5,7 @@ import {
   CardHeader,
   CardTitle,
 } from '@/shared/ui/primitives/card'
-import { LuListOrdered } from '@/shared/utils/icons'
+import { IconListOrdered } from '@/shared/utils/icons'
 import Money from '@/shared/ui/Money'
 import Private from '@/shared/privacy/Private'
 import EmptyState from '@/shared/ui/EmptyState'
@@ -23,7 +23,7 @@ const Breakdown = ({ title, description, items, barClass = 'bg-primary' }) => {
       </CardHeader>
       <CardContent>
         {items.length === 0 ? (
-          <EmptyState icon={LuListOrdered} title="No data yet" />
+          <EmptyState icon={IconListOrdered} title="No data yet" />
         ) : (
           <ul className="space-y-4">
             {items.map((item) => (

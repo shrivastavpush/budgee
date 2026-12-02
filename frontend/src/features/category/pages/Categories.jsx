@@ -1,10 +1,10 @@
 import { useEffect, useMemo, useState } from 'react'
 import {
-  LuGitMerge,
-  LuPlus,
-  LuTags,
-  LuTrash2,
-  TbEdit,
+  IconMerge,
+  IconPlus,
+  IconSell,
+  IconDelete,
+  IconEdit,
 } from '@/shared/utils/icons'
 import { errorMessage } from '@/shared/utils/errorMessage'
 import DeleteAlert from '@/shared/ui/DeleteAlert'
@@ -78,7 +78,7 @@ const Categories = () => {
             className="w-full sm:w-auto"
             onClick={() => setDialog({ kind: 'edit' })}
           >
-            <LuPlus aria-hidden="true" /> New category
+            <IconPlus aria-hidden="true" /> New category
           </Button>
         }
       />
@@ -114,12 +114,12 @@ const Categories = () => {
           </CardHeader>
           {ofType.length === 0 ? (
             <EmptyState
-              icon={LuTags}
+              icon={IconSell}
               title="No categories yet"
               text="Add one here, or just type a new name when you add a transaction."
               action={
                 <Button size="sm" onClick={() => setDialog({ kind: 'edit' })}>
-                  <LuPlus aria-hidden="true" /> New category
+                  <IconPlus aria-hidden="true" /> New category
                 </Button>
               }
             />
@@ -141,18 +141,18 @@ const Categories = () => {
                   </div>
                   <div className="flex items-center">
                     <IconButton
-                      icon={TbEdit}
+                      icon={IconEdit}
                       label={`Edit ${c.name}`}
                       onClick={() => setDialog({ kind: 'edit', item: c })}
                     />
                     <IconButton
-                      icon={LuGitMerge}
+                      icon={IconMerge}
                       label={`Merge ${c.name} into another category`}
                       disabled={ofType.length < 2}
                       onClick={() => setDialog({ kind: 'merge', item: c })}
                     />
                     <IconButton
-                      icon={LuTrash2}
+                      icon={IconDelete}
                       tone="danger"
                       label={`Delete ${c.name}`}
                       title={
@@ -174,7 +174,7 @@ const Categories = () => {
       <Modal
         isOpen={dialog?.kind === 'edit' && !dialog.closing}
         onClose={close}
-        icon={LuTags}
+        icon={IconSell}
         title={dialog?.item ? 'Edit category' : 'New category'}
         description={
           dialog?.item
@@ -194,7 +194,7 @@ const Categories = () => {
       <Modal
         isOpen={dialog?.kind === 'merge' && !dialog.closing}
         onClose={close}
-        icon={LuGitMerge}
+        icon={IconMerge}
         title="Merge category"
       >
         {dialog?.kind === 'merge' && (
@@ -211,7 +211,7 @@ const Categories = () => {
       <Modal
         isOpen={dialog?.kind === 'delete' && !dialog.closing}
         onClose={close}
-        icon={LuTrash2}
+        icon={IconDelete}
         title="Delete category"
       >
         {dialog?.kind === 'delete' && (

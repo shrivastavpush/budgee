@@ -1,5 +1,5 @@
 import { Link, NavLink } from 'react-router-dom'
-import { LuPlus } from '@/shared/utils/icons'
+import { IconPlus } from '@/shared/utils/icons'
 import Logo from '@/shared/assets/Budgee.png'
 import { Button } from '@/shared/ui/primitives/button'
 import { cn } from '@/shared/lib/utils'
@@ -21,14 +21,14 @@ const Sidebar = () => {
       <Link
         to="/dashboard"
         onClick={tabClick('/dashboard')}
-        className="flex items-center gap-2.5 rounded-control px-2 py-1.5 outline-none focus-visible:ring-[3px] focus-visible:ring-ring/40"
+        className="flex items-center gap-2.5 rounded-full px-2 py-1.5 outline-none focus-visible:ring-[3px] focus-visible:ring-ring/40"
       >
         <img src={Logo} alt="" className="size-8 object-contain" />
         <span className="text-lg font-semibold tracking-tight">Budgee</span>
       </Link>
 
       <Button className="mt-6 h-11" onClick={() => openQuickAdd()}>
-        <LuPlus aria-hidden="true" /> Add transaction
+        <IconPlus aria-hidden="true" /> Add transaction
       </Button>
 
       <nav aria-label="Main navigation" className="mt-6 flex flex-col gap-1">

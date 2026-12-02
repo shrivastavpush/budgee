@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react'
-import { LuWifiOff } from '@/shared/utils/icons'
+import { IconWifiOff } from '@/shared/utils/icons'
 import { useOnlineStatus } from './useOnlineStatus'
 
 // Thin notice under the top bar while the device has no connection.
@@ -19,7 +19,7 @@ const OfflineBanner = ({ onReconnect }) => {
       role="status"
       className="flex items-center justify-center gap-2 bg-[var(--expense-soft)] px-4 py-2 text-xs font-medium text-[var(--expense-color)]"
     >
-      <LuWifiOff aria-hidden="true" />
+      <IconWifiOff aria-hidden="true" />
       You're offline. Your data can't load or save until you reconnect.
     </div>
   )

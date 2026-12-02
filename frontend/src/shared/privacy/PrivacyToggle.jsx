@@ -1,11 +1,11 @@
-import { LuEye, LuEyeOff } from '@/shared/utils/icons'
+import { IconEye, IconEyeOff } from '@/shared/utils/icons'
 import { Button } from '@/shared/ui/primitives/button'
 import { usePrivacy } from './usePrivacy'
 
 // Eye button for the top bar: hides or reveals every amount in the app.
 const PrivacyToggle = () => {
   const { hidden, toggle } = usePrivacy()
-  const Icon = hidden ? LuEyeOff : LuEye
+  const Icon = hidden ? IconEyeOff : IconEye
   const label = hidden ? 'Show amounts' : 'Hide amounts'
 
   return (

@@ -2,11 +2,11 @@ import { lazy, Suspense, useContext, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { notify } from '@/shared/utils/notify'
 import {
-  LuLock,
-  LuLogOut,
-  LuSmartphone,
-  LuTags,
-  LuVibrate,
+  IconLock,
+  IconLogout,
+  IconSmartphone,
+  IconSell,
+  IconVibration,
 } from '@/shared/utils/icons'
 import {
   haptic,
@@ -105,14 +105,14 @@ export const ProfileMenu = () => {
           {/* Already installed: nothing to install. */}
           {!isPwa && (canInstall || showIosHint) && (
             <DropdownMenuItem onSelect={handleInstall}>
-              <LuSmartphone aria-hidden="true" /> Install app
+              <IconSmartphone aria-hidden="true" /> Install app
             </DropdownMenuItem>
           )}
           <DropdownMenuItem onSelect={() => navigate('/categories')}>
-            <LuTags aria-hidden="true" /> Categories
+            <IconSell aria-hidden="true" /> Categories
           </DropdownMenuItem>
           <DropdownMenuItem onSelect={() => setLockOpen(true)}>
-            <LuLock aria-hidden="true" /> App lock:{' '}
+            <IconLock aria-hidden="true" /> App lock:{' '}
             {lock.enabled ? 'On' : 'Off'}
           </DropdownMenuItem>
           {isTouch && (
@@ -125,11 +125,12 @@ export const ProfileMenu = () => {
                 if (next) haptic('success')
               }}
             >
-              <LuVibrate aria-hidden="true" /> Haptics: {haptics ? 'On' : 'Off'}
+              <IconVibration aria-hidden="true" /> Haptics:{' '}
+              {haptics ? 'On' : 'Off'}
             </DropdownMenuItem>
           )}
           <DropdownMenuItem onSelect={handleLogout}>
-            <LuLogOut aria-hidden="true" /> Log out
+            <IconLogout aria-hidden="true" /> Log out
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>

@@ -1,4 +1,4 @@
-import { LuRefreshCw, LuTriangleAlert } from '@/shared/utils/icons'
+import { IconRefresh, IconWarning } from '@/shared/utils/icons'
 import { Button } from '@/shared/ui/primitives/button'
 
 // The one "this failed to load" screen, the counterpart of EmptyState (no data)
@@ -13,13 +13,13 @@ const ErrorState = ({
     className="flex flex-col items-center gap-1 px-6 py-12 text-center"
   >
     <span className="mb-2 flex size-12 items-center justify-center rounded-full bg-[var(--expense-soft)] text-xl text-[var(--expense-color)]">
-      <LuTriangleAlert aria-hidden="true" />
+      <IconWarning aria-hidden="true" />
     </span>
     <p className="text-sm font-semibold">{title}</p>
     <p className="max-w-xs text-sm text-muted-foreground">{text}</p>
     {onRetry && (
       <Button size="sm" variant="outline" className="mt-4" onClick={onRetry}>
-        <LuRefreshCw aria-hidden="true" /> Try again
+        <IconRefresh aria-hidden="true" /> Try again
       </Button>
     )}
   </div>

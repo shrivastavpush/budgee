@@ -3,7 +3,7 @@ import { cn } from '@/shared/lib/utils'
 import Button from '@/shared/ui/Button'
 import { Input } from '@/shared/ui/primitives/input'
 import { Label } from '@/shared/ui/primitives/label'
-import { LuCheck } from '@/shared/utils/icons'
+import { IconCheck } from '@/shared/utils/icons'
 import { useDevice } from '@/app/device/DeviceContext'
 import ItemIcon from '@/shared/ui/ItemIcon'
 import { CATEGORY_COLORS, categoryTint } from '@/shared/utils/categoryStyle'
@@ -83,7 +83,7 @@ const CategoryForm = ({ initial, onSubmit }) => {
                 className="flex size-6 items-center justify-center rounded-full text-xs text-white"
                 style={{ background: categoryTint(token) }}
               >
-                {color === token && <LuCheck aria-hidden="true" />}
+                {color === token && <IconCheck aria-hidden="true" />}
               </span>
             </button>
           ))}

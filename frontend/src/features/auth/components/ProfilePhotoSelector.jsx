@@ -1,5 +1,5 @@
 import { useRef, useState, useEffect } from 'react'
-import { LuUser, LuUpload, LuTrash } from '../../../shared/utils/icons'
+import { IconUser, IconUpload, IconDelete } from '../../../shared/utils/icons'
 import { notify } from '@/shared/utils/notify'
 
 const safeImageSrc = (v) =>
@@ -65,14 +65,14 @@ const ProfilePhotoSelector = ({ image, setImage }) => {
 
       {!image ? (
         <div className="w-20 h-20 flex items-center justify-center bg-accent-soft rounded-full relative">
-          <LuUser className="text-4xl text-primary" />
+          <IconUser className="text-4xl text-primary" />
 
           <button
             type="button"
             className="w-8 h-8 flex items-center justify-center bg-primary rounded-full text-primary-foreground absolute cursor-pointer -bottom-1 -right-1"
             onClick={onChooseFile}
           >
-            <LuUpload />
+            <IconUpload />
           </button>
         </div>
       ) : (
@@ -89,7 +89,7 @@ const ProfilePhotoSelector = ({ image, setImage }) => {
             className="w-8 h-8 flex items-center justify-center bg-destructive rounded-full text-white absolute cursor-pointer -bottom-1 -right-1"
             onClick={handleRemoveImage}
           >
-            <LuTrash />
+            <IconDelete />
           </button>
         </div>
       )}

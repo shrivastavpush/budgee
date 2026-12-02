@@ -1,4 +1,4 @@
-import { LuHandCoins, LuWalletMinimal } from '@/shared/utils/icons'
+import { IconPayments, IconWallet } from '@/shared/utils/icons'
 import SegmentedControl from '@/shared/ui/SegmentedControl'
 import {
   Dialog,
@@ -10,8 +10,8 @@ import AddIncomeForm from '@/features/income/components/AddIncomeForm'
 import AddExpenseForm from '@/features/expense/components/AddExpenseForm'
 
 const TYPES = [
-  { value: 'expense', label: 'Expense', icon: LuHandCoins },
-  { value: 'income', label: 'Income', icon: LuWalletMinimal },
+  { value: 'expense', label: 'Expense', icon: IconPayments },
+  { value: 'income', label: 'Income', icon: IconWallet },
 ]
 
 // The one dialog for adding or editing a transaction. Adding shows an
@@ -33,7 +33,7 @@ const QuickAddDialog = ({
         onOpenAutoFocus={(e) => e.preventDefault()}
       >
         <DialogHeader
-          icon={type === 'income' ? LuWalletMinimal : LuHandCoins}
+          icon={type === 'income' ? IconWallet : IconPayments}
           title={editing ? `Edit ${type}` : 'New transaction'}
           description={
             editing

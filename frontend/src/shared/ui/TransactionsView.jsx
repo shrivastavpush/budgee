@@ -1,10 +1,10 @@
 import { useEffect, useMemo, useState } from 'react'
 import {
-  LuChevronLeft,
-  LuChevronRight,
-  LuCalendarDays,
-  LuDownload,
-  LuPlus,
+  IconChevronLeft,
+  IconChevronRight,
+  IconCalendar,
+  IconDownload,
+  IconPlus,
 } from '@/shared/utils/icons'
 import { cn } from '@/shared/lib/utils'
 import { useCategoryNames } from '@/shared/utils/categoryStore'
@@ -64,7 +64,7 @@ const MonthStepper = ({ filters, onChange }) => {
     <div className="flex shrink-0 items-center rounded-full border border-border bg-card sm:flex-none">
       <IconButton
         size="round"
-        icon={LuChevronLeft}
+        icon={IconChevronLeft}
         label={month ? 'Previous month' : 'Show by month'}
         onClick={() => step(-1)}
       />
@@ -76,7 +76,7 @@ const MonthStepper = ({ filters, onChange }) => {
       </span>
       <IconButton
         size="round"
-        icon={LuChevronRight}
+        icon={IconChevronRight}
         label="Next month"
         disabled={!month}
         onClick={() => step(1)}
@@ -326,7 +326,7 @@ const TransactionsView = ({
                       </Button>
                     ) : (
                       <Button size="sm" onClick={onAdd}>
-                        <LuPlus aria-hidden="true" /> Add {kind}
+                        <IconPlus aria-hidden="true" /> Add {kind}
                       </Button>
                     )
                   }

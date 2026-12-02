@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { LuSparkles } from '@/shared/utils/icons'
+import { IconAutoAwesome } from '@/shared/utils/icons'
 import { cn } from '@/shared/lib/utils'
 import { haptic } from '@/shared/utils/haptics'
 import { formatINR } from '@/shared/utils/helper'
@@ -37,7 +37,7 @@ const QuickEntry = ({ onAdd }) => {
   return (
     <form onSubmit={submit} className="mt-5">
       <div className="relative">
-        <LuSparkles
+        <IconAutoAwesome
           aria-hidden="true"
           className="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-primary"
         />

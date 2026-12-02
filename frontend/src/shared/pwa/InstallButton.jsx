@@ -1,4 +1,4 @@
-import { LuSmartphone } from '@/shared/utils/icons'
+import { IconSmartphone } from '@/shared/utils/icons'
 import { Button } from '@/shared/ui/primitives/button'
 import { usePwaInstall } from './usePwaInstall'
 
@@ -15,7 +15,7 @@ const InstallButton = ({ variant = 'outline', size = 'sm', className }) => {
       className={className}
       onClick={install}
     >
-      <LuSmartphone aria-hidden="true" /> Install app
+      <IconSmartphone aria-hidden="true" /> Install app
     </Button>
   )
 }

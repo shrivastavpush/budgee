@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { NavLink, useLocation } from 'react-router-dom'
-import { LuHandCoins, LuPlus, LuWalletMinimal } from '@/shared/utils/icons'
+import { IconPayments, IconPlus, IconWallet } from '@/shared/utils/icons'
 import { cn } from '@/shared/lib/utils'
 import { haptic } from '@/shared/utils/haptics'
 import { useShell } from '../shell/ShellContext'
@@ -113,8 +113,8 @@ const TabBar = () => {
               style={{ animation: 'menu-in 360ms var(--spring-soft) both' }}
             >
               {[
-                ['expense', 'Expense', LuHandCoins],
-                ['income', 'Income', LuWalletMinimal],
+                ['expense', 'Expense', IconPayments],
+                ['income', 'Income', IconWallet],
               ].map(([type, label, Icon]) => (
                 <button
                   key={type}
@@ -151,7 +151,7 @@ const TabBar = () => {
             }}
             className="-mt-5 mb-2 flex size-14 translate-y-0 cursor-pointer items-center justify-center rounded-2xl bg-primary text-2xl text-primary-foreground shadow-accent outline-none select-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
           >
-            <LuPlus
+            <IconPlus
               aria-hidden="true"
               className="transition-transform duration-300 ease-[var(--spring-soft)]"
               style={{ transform: menu ? 'rotate(45deg)' : undefined }}

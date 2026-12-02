@@ -1,10 +1,10 @@
 import { useState } from 'react'
 import {
-  LuCheck,
-  LuMonitor,
-  LuMoon,
-  LuPalette,
-  LuSun,
+  IconCheck,
+  IconComputer,
+  IconDarkMode,
+  IconPalette,
+  IconLightMode,
 } from '../../../shared/utils/icons'
 import { Button } from '@/shared/ui/primitives/button'
 import {
@@ -20,9 +20,9 @@ import { syncAppIconLazy } from '@/shared/pwa/syncAppIcon'
 import { useTheme } from '../context/useTheme'
 
 const MODES = [
-  { value: 'light', label: 'Light', icon: LuSun },
-  { value: 'dark', label: 'Dark', icon: LuMoon },
-  { value: 'system', label: 'Auto', icon: LuMonitor },
+  { value: 'light', label: 'Light', icon: IconLightMode },
+  { value: 'dark', label: 'Dark', icon: IconDarkMode },
+  { value: 'system', label: 'Auto', icon: IconComputer },
 ]
 
 const ACCENTS = [
@@ -87,7 +87,7 @@ const Appearance = () => {
                 className="flex size-6 shrink-0 items-center justify-center rounded-full text-xs text-white"
                 style={{ background: color }}
               >
-                {selected && <LuCheck />}
+                {selected && <IconCheck />}
               </span>
               <span className="truncate">{label}</span>
             </button>
@@ -126,7 +126,7 @@ const ThemeControls = ({ compact = false }) => {
         aria-haspopup="dialog"
         onClick={() => setOpen(true)}
       >
-        <LuPalette aria-hidden="true" className="text-primary" />
+        <IconPalette aria-hidden="true" className="text-primary" />
         {!compact && <span>Appearance</span>}
       </Button>
 
@@ -136,7 +136,7 @@ const ThemeControls = ({ compact = false }) => {
           className="max-h-[92vh] max-w-[420px] overflow-y-auto"
         >
           <DialogHeader
-            icon={LuPalette}
+            icon={IconPalette}
             title="Appearance"
             description={`Using ${resolvedMode} mode${mode === 'system' ? ' (from your device)' : ''}`}
           />

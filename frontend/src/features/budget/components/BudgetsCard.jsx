@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { LuPlus, LuTarget, LuTrash2, TbEdit } from '@/shared/utils/icons'
+import { IconPlus, IconGoal, IconDelete, IconEdit } from '@/shared/utils/icons'
 import { cn } from '@/shared/lib/utils'
 import Money from '@/shared/ui/Money'
 import Modal from '@/shared/ui/Modal'
@@ -71,7 +71,7 @@ const BudgetsCard = ({
             className="shrink-0"
             onClick={() => setDialog({})}
           >
-            <LuPlus aria-hidden="true" /> {compact ? 'Add' : 'Add budget'}
+            <IconPlus aria-hidden="true" /> {compact ? 'Add' : 'Add budget'}
           </Button>
         )}
       </CardHeader>
@@ -95,12 +95,12 @@ const BudgetsCard = ({
         />
       ) : budgets.length === 0 ? (
         <EmptyState
-          icon={LuTarget}
+          icon={IconGoal}
           title="Set a monthly budget"
           text="Pick a category and a limit, and Budgee shows how much of it you've used this month."
           action={
             <Button size="sm" onClick={() => setDialog({})}>
-              <LuPlus aria-hidden="true" /> Set a budget
+              <IconPlus aria-hidden="true" /> Set a budget
             </Button>
           }
         />
@@ -124,13 +124,13 @@ const BudgetsCard = ({
                   <div className="flex items-center gap-0.5 [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-focus-within:opacity-100 [@media(hover:hover)]:group-hover:opacity-100">
                     <IconButton
                       size="sm"
-                      icon={TbEdit}
+                      icon={IconEdit}
                       label={`Edit ${b.category} budget`}
                       onClick={() => setDialog({ budget: b })}
                     />
                     <IconButton
                       size="sm"
-                      icon={LuTrash2}
+                      icon={IconDelete}
                       tone="danger"
                       label={`Remove ${b.category} budget`}
                       onClick={() => onRemove(b.id)}
@@ -182,7 +182,7 @@ const BudgetsCard = ({
       <Modal
         isOpen={dialog !== null}
         onClose={() => setDialog(null)}
-        icon={LuTarget}
+        icon={IconGoal}
         title={dialog?.budget ? 'Edit budget' : 'Set a budget'}
         description="Limits reset on the 1st of every month."
       >

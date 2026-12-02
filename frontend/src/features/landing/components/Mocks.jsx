@@ -1,7 +1,7 @@
 import {
-  LuDownload,
-  LuTrendingDown,
-  LuTrendingUp,
+  IconDownload,
+  IconTrendingDown,
+  IconTrendingUp,
 } from '../../../shared/utils/icons'
 
 const bars = [38, 62, 48, 78, 54, 88, 66, 100]
@@ -30,13 +30,13 @@ export const HeroMock = () => (
     <div className="mt-5 grid grid-cols-2 gap-3 text-sm">
       <div className="rounded-2xl bg-[var(--surface-muted)] p-3">
         <p className="flex items-center gap-1.5 text-[var(--text-secondary)]">
-          <LuTrendingUp className="text-[var(--income-color)]" /> Income
+          <IconTrendingUp className="text-[var(--income-color)]" /> Income
         </p>
         <p className="mt-1 font-semibold tabular-nums">₹1,20,000</p>
       </div>
       <div className="rounded-2xl bg-[var(--surface-muted)] p-3">
         <p className="flex items-center gap-1.5 text-[var(--text-secondary)]">
-          <LuTrendingDown className="text-[var(--expense-color)]" /> Expenses
+          <IconTrendingDown className="text-[var(--expense-color)]" /> Expenses
         </p>
         <p className="mt-1 font-semibold tabular-nums">₹35,750</p>
       </div>
@@ -135,7 +135,7 @@ export const ExportMock = () => (
     <div className="mt-3 flex items-center justify-between rounded-2xl bg-[var(--surface-muted)] px-3 py-2.5 text-sm">
       <span className="text-[var(--text-secondary)]">Income + expenses</span>
       <span className="inline-flex items-center gap-1.5 font-medium text-[var(--accent)]">
-        <LuDownload /> Excel
+        <IconDownload /> Excel
       </span>
     </div>
   </Surface>

@@ -1,6 +1,6 @@
 import { Component } from 'react'
 import { useLocation } from 'react-router-dom'
-import { LuTriangleAlert } from '@/shared/utils/icons'
+import { IconWarning } from '@/shared/utils/icons'
 import { Button } from '@/shared/ui/primitives/button'
 import EmptyState from '@/shared/ui/EmptyState'
 
@@ -40,7 +40,7 @@ class Boundary extends Component {
     return (
       <div className="flex min-h-dvh items-center justify-center bg-background px-4 text-foreground">
         <EmptyState
-          icon={LuTriangleAlert}
+          icon={IconWarning}
           title="Something went wrong"
           text="This screen hit an unexpected error. Reloading usually fixes it; your data is safe."
           action={
