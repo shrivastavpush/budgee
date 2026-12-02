@@ -1,5 +1,5 @@
 import { Accordion as AccordionPrimitive } from 'radix-ui'
-import { LuPlus } from '@/shared/utils/icons'
+import { IconPlus } from '@/shared/utils/icons'
 import { cn } from '@/shared/lib/utils'
 
 const Accordion = (props) => (
@@ -25,7 +25,7 @@ const AccordionTrigger = ({ className, children, ...props }) => (
       {...props}
     >
       {children}
-      <LuPlus
+      <IconPlus
         aria-hidden="true"
         className="shrink-0 text-xl text-primary transition-transform duration-300 group-data-[state=open]:rotate-45"
       />

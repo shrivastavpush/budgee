@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { LuTrash2, TbEdit, LuWalletMinimal } from '@/shared/utils/icons'
+import { IconDelete, IconEdit, IconWallet } from '@/shared/utils/icons'
 import { formatTransactionDate } from '@/shared/utils/helper'
 import Money from './Money'
 import EmptyState from './EmptyState'
@@ -20,7 +20,7 @@ const Row = ({ item, onEdit, onDelete, entering }) => {
       swipeRight={
         onEdit && {
           label: 'Edit',
-          icon: TbEdit,
+          icon: IconEdit,
           tone: 'accent',
           onCommit: () => onEdit(item.raw),
         }
@@ -28,7 +28,7 @@ const Row = ({ item, onEdit, onDelete, entering }) => {
       swipeLeft={
         onDelete && {
           label: 'Delete',
-          icon: LuTrash2,
+          icon: IconDelete,
           tone: 'danger',
           collapse: true,
           onCommit: () => onDelete(item.id),
@@ -54,14 +54,14 @@ const Row = ({ item, onEdit, onDelete, entering }) => {
             <div className="flex items-center gap-1 transition-opacity pointer-coarse:sr-only [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-focus-within:opacity-100 [@media(hover:hover)]:group-hover:opacity-100">
               {onEdit && (
                 <IconButton
-                  icon={TbEdit}
+                  icon={IconEdit}
                   label={`Edit ${item.title}`}
                   onClick={() => onEdit(item.raw)}
                 />
               )}
               {onDelete && (
                 <IconButton
-                  icon={LuTrash2}
+                  icon={IconDelete}
                   tone="danger"
                   label={`Delete ${item.title}`}
                   onClick={() => collapseThen(() => onDelete(item.id))}
@@ -108,7 +108,7 @@ const TransactionList = ({
   if (!items?.length) {
     return (
       <EmptyState
-        icon={LuWalletMinimal}
+        icon={IconWallet}
         title={emptyTitle}
         text={emptyText}
         action={emptyAction}

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { notify } from '@/shared/utils/notify'
-import { LuLock } from '@/shared/utils/icons'
+import { IconLock } from '@/shared/utils/icons'
 import {
   Dialog,
   DialogContent,
@@ -9,6 +9,7 @@ import {
 import { Button } from '@/shared/ui/primitives/button'
 import { Select } from '@/shared/ui/primitives/select'
 import { Label } from '@/shared/ui/primitives/label'
+import SwitchRow from '@/shared/ui/SwitchRow'
 import PinPad from './PinPad'
 import { useLock } from './LockContext'
 import {
@@ -83,7 +84,11 @@ const LockSettings = ({ open, onClose }) => {
   return (
     <Dialog open={open} onOpenChange={(o) => !o && close()}>
       <DialogContent className="max-w-[420px]">
-        <DialogHeader icon={LuLock} title={header[0]} description={header[1]} />
+        <DialogHeader
+          icon={IconLock}
+          title={header[0]}
+          description={header[1]}
+        />
 
         <div className="mt-6">
           {step === 'pin' && <PinPad key="pin" onComplete={choosePin} />}
@@ -92,7 +97,9 @@ const LockSettings = ({ open, onClose }) => {
           )}
 
           {step === 'main' && !enabled && (
-            <Button onClick={() => setStep('pin')}>Set a PIN</Button>
+            <Button className="w-full" onClick={() => setStep('pin')}>
+              Set a PIN
+            </Button>
           )}
 
           {step === 'main' && enabled && (
@@ -118,13 +125,12 @@ const LockSettings = ({ open, onClose }) => {
               </div>
 
               {bioSupported && (
-                <Button
-                  variant="outline"
-                  onClick={toggleBiometrics}
-                  aria-pressed={Boolean(config?.bio)}
-                >
-                  Face ID / fingerprint: {config?.bio ? 'On' : 'Off'}
-                </Button>
+                <SwitchRow
+                  title="Face ID / fingerprint"
+                  description="Unlock without typing your PIN."
+                  checked={Boolean(config?.bio)}
+                  onCheckedChange={toggleBiometrics}
+                />
               )}
 
               <div className="grid grid-cols-2 gap-3">
@@ -143,7 +149,8 @@ const LockSettings = ({ open, onClose }) => {
               </div>
 
               <Button
-                variant="danger"
+                variant="outline"
+                className="w-full border-[var(--expense-color)]/40 text-[var(--expense-color)] hover:bg-[var(--expense-soft)]"
                 onClick={() => {
                   disable()
                   notify.neutral('App lock is off')

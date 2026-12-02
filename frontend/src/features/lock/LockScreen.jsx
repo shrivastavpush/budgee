@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
-import { LuFingerprint } from '@/shared/utils/icons'
+import { IconFingerprint } from '@/shared/utils/icons'
 import { haptic } from '@/shared/utils/haptics'
+import { cn } from '@/shared/lib/utils'
 import PinPad from './PinPad'
 import {
   COOLDOWN_MS,
@@ -76,12 +77,20 @@ const LockScreen = ({ onUnlock }) => {
       <img
         src="/favicon/android-chrome-192x192.png"
         alt=""
-        className="size-16 rounded-[22%] shadow-float"
+        className="size-20 rounded-3xl shadow-float"
       />
-      <h1 className="mt-4 text-xl font-semibold tracking-tight">
+      <h1 className="mt-5 text-2xl font-semibold tracking-tight">
         Budgee is locked
       </h1>
-      <p className="mt-1 mb-8 h-5 text-sm text-muted-foreground">
+      <p
+        aria-live="polite"
+        className={cn(
+          'mt-2 mb-8 flex h-8 items-center rounded-full px-4 text-sm transition-colors duration-200',
+          coolingDown || attempts > 0
+            ? 'bg-[var(--expense-soft)] text-[var(--expense-color)]'
+            : 'text-muted-foreground'
+        )}
+      >
         {coolingDown
           ? `Too many tries. Wait ${Math.ceil(left / 1000)}s.`
           : attempts > 0
@@ -97,9 +106,9 @@ const LockScreen = ({ onUnlock }) => {
               type="button"
               aria-label="Unlock with biometrics"
               onClick={tryBiometrics}
-              className="flex size-16 cursor-pointer items-center justify-center rounded-full text-3xl text-primary outline-none active:bg-muted"
+              className="flex size-[4.5rem] cursor-pointer items-center justify-center rounded-3xl bg-accent-soft text-3xl text-primary outline-none transition-[border-radius] duration-200 active:rounded-full focus-visible:ring-[3px] focus-visible:ring-ring/40"
             >
-              <LuFingerprint aria-hidden="true" />
+              <IconFingerprint aria-hidden="true" />
             </button>
           )
         }

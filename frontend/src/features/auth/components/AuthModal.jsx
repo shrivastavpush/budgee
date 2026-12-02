@@ -4,7 +4,7 @@ import {
   DialogContent,
   DialogHeader,
 } from '@/shared/ui/primitives/dialog'
-import { LuWalletMinimal } from '@/shared/utils/icons'
+import { IconWallet } from '@/shared/utils/icons'
 import SegmentedControl from '@/shared/ui/SegmentedControl'
 import AuthForm from './AuthForm'
 
@@ -43,7 +43,7 @@ const AuthModal = ({ mode, onModeChange, onClose }) => {
         onOpenAutoFocus={(e) => e.preventDefault()}
       >
         <DialogHeader
-          icon={LuWalletMinimal}
+          icon={IconWallet}
           title={title}
           description={description}
         />

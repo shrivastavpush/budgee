@@ -1,9 +1,5 @@
 import { useState } from 'react'
-import {
-  LuCalendarDays,
-  LuDownload,
-  LuWalletMinimal,
-} from '@/shared/utils/icons'
+import { IconCalendar, IconDownload, IconWallet } from '@/shared/utils/icons'
 import { presets } from '@/shared/utils/dateRange'
 import Modal from './Modal'
 import Button from './Button'
@@ -66,7 +62,7 @@ const RangeForm = ({ value, onApply, onDownload, onClose }) => {
           Clear
         </Button>
         <Button variant="outline" onClick={() => onDownload(range)}>
-          <LuDownload aria-hidden="true" /> Download
+          <IconDownload aria-hidden="true" /> Download
         </Button>
       </div>
     </div>
@@ -89,12 +85,12 @@ export const RangeModal = ({
         className={className}
         onClick={() => setOpen(true)}
       >
-        <LuCalendarDays aria-hidden="true" /> Date range
+        <IconCalendar aria-hidden="true" /> Date range
       </TriggerButton>
       <Modal
         isOpen={open}
         onClose={() => setOpen(false)}
-        icon={LuCalendarDays}
+        icon={IconCalendar}
         title="Date range"
         description="Show a period on screen or export it to Excel. Leave empty for everything."
       >

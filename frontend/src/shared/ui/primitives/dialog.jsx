@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react'
 import { Dialog as DialogPrimitive } from 'radix-ui'
 import { haptic } from '@/shared/utils/haptics'
 import { animateSpring } from '@/shared/utils/spring'
-import { LuX } from '@/shared/utils/icons'
+import { IconX } from '@/shared/utils/icons'
 import { cn } from '@/shared/lib/utils'
 
 // Back button (and the Android back gesture) closes an open dialog instead of leaving the
@@ -196,7 +196,7 @@ const DialogContent = ({
               !showClose && 'sr-only'
             )}
           >
-            <LuX />
+            <IconX />
           </DialogPrimitive.Close>
         </DialogPrimitive.Content>
       </div>

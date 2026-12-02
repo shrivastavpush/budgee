@@ -8,7 +8,7 @@ import {
   useState,
 } from 'react'
 import { Outlet, useLocation, useSearchParams } from 'react-router-dom'
-import { LuWifiOff } from '@/shared/utils/icons'
+import { IconWifiOff } from '@/shared/utils/icons'
 import { UserContext } from '@/features/auth/context/UserContextValue'
 import { useUserAuth } from '@/features/auth/hooks/useUserAuth'
 import { useIncome } from '@/features/income/hooks/useIncome'
@@ -130,7 +130,7 @@ const AppShell = () => {
           )}
           {!user && !online && (
             <EmptyState
-              icon={LuWifiOff}
+              icon={IconWifiOff}
               title="You're offline"
               text="Budgee needs a connection to load your data. It'll pick up again as soon as you're back online."
               action={

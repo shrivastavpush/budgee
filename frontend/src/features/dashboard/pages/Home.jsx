@@ -17,10 +17,10 @@ import StatCard from '@/shared/ui/StatCard'
 import TransactionList from '@/shared/ui/TransactionList'
 import TrendBars from '@/shared/charts/TrendBars'
 import {
-  LuArrowRight,
-  LuPlus,
-  LuTrendingDown,
-  LuTrendingUp,
+  IconArrowRight,
+  IconPlus,
+  IconTrendingDown,
+  IconTrendingUp,
 } from '@/shared/utils/icons'
 import { usePrivacy } from '@/shared/privacy/usePrivacy'
 import Money from '@/shared/ui/Money'
@@ -269,7 +269,7 @@ const Overview = () => {
                 </div>
                 <Button asChild variant="ghost" size="sm">
                   <Link to="/expense">
-                    View all <LuArrowRight aria-hidden="true" />
+                    View all <IconArrowRight aria-hidden="true" />
                   </Link>
                 </Button>
               </CardHeader>
@@ -279,7 +279,7 @@ const Overview = () => {
                 emptyText="Record your first income or expense to get started."
                 emptyAction={
                   <Button size="sm" onClick={() => openQuickAdd('expense')}>
-                    <LuPlus aria-hidden="true" /> Add transaction
+                    <IconPlus aria-hidden="true" /> Add transaction
                   </Button>
                 }
               />

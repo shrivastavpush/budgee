@@ -1,5 +1,5 @@
 import { useId, useState } from 'react'
-import { FaRegEye, FaRegEyeSlash } from '../utils/icons'
+import { IconEye, IconEyeOff } from '../utils/icons'
 import { Input as UIInput } from '@/shared/ui/primitives/input'
 import { Label } from '@/shared/ui/primitives/label'
 
@@ -42,7 +42,7 @@ const Input = ({
               showPassword ? 'text-primary' : 'text-subtle'
             }`}
           >
-            {showPassword ? <FaRegEye /> : <FaRegEyeSlash />}
+            {showPassword ? <IconEye /> : <IconEyeOff />}
           </button>
         )}
       </div>

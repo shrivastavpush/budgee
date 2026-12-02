@@ -5,10 +5,10 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { ScrollToPlugin } from 'gsap/ScrollToPlugin'
 import { useGSAP } from '@gsap/react'
 import {
-  LuArrowRight,
-  FaGithub,
-  HiOutlineMenu,
-  HiOutlineX,
+  IconArrowRight,
+  IconGithub,
+  IconMenu,
+  IconX,
 } from '../../../shared/utils/icons'
 import { cn } from '../components/cn'
 import { btn } from '../components/buttons'
@@ -207,7 +207,7 @@ const Landing = () => {
                 onClick={(e) => scrollTo(e, l.href)}
                 aria-current={activeId === l.href ? 'true' : undefined}
                 className={cn(
-                  'rounded-control px-3 py-1.5 text-sm font-medium transition-colors hover:text-[var(--text-primary)]',
+                  'rounded-full px-3 py-1.5 text-sm font-medium transition-colors hover:text-[var(--text-primary)]',
                   activeId === l.href
                     ? 'bg-[var(--surface-muted)] text-[var(--text-primary)]'
                     : 'text-[var(--text-secondary)]'
@@ -230,12 +230,12 @@ const Landing = () => {
             </Link>
             <button
               type="button"
-              className="rounded-control p-2 text-xl md:hidden"
+              className="rounded-full p-2 text-xl md:hidden"
               aria-label="Toggle menu"
               aria-expanded={menuOpen}
               onClick={() => setMenuOpen((o) => !o)}
             >
-              {menuOpen ? <HiOutlineX /> : <HiOutlineMenu />}
+              {menuOpen ? <IconX /> : <IconMenu />}
             </button>
           </div>
         </div>
@@ -246,7 +246,7 @@ const Landing = () => {
                 key={l.href}
                 href={l.href}
                 onClick={(e) => scrollTo(e, l.href)}
-                className="rounded-control px-3 py-2.5 text-sm font-medium"
+                className="rounded-full px-3 py-2.5 text-sm font-medium"
               >
                 {l.label}
               </a>
@@ -254,7 +254,7 @@ const Landing = () => {
             <Link
               to="/login"
               onClick={() => setMenuOpen(false)}
-              className="rounded-control px-3 py-2.5 text-sm font-medium"
+              className="rounded-full px-3 py-2.5 text-sm font-medium"
             >
               Sign in
             </Link>
@@ -277,7 +277,7 @@ const Landing = () => {
                 </p>
                 <div className="mt-8 flex flex-wrap items-center gap-3">
                   <Link to="/signup" className={btn('default', 'lg')}>
-                    Get started free <LuArrowRight />
+                    Get started free <IconArrowRight />
                   </Link>
                   <Link to="/login" className={btn('outline', 'lg')}>
                     Sign in
@@ -393,7 +393,7 @@ const Landing = () => {
               </p>
             </div>
             <Link to="/signup" className={cn(btn('default', 'lg'), 'shrink-0')}>
-              Create your account <LuArrowRight />
+              Create your account <IconArrowRight />
             </Link>
           </div>
         </section>
@@ -415,7 +415,7 @@ const Landing = () => {
             rel="noopener noreferrer"
             className="inline-flex items-center gap-2 transition-colors hover:text-[var(--text-primary)]"
           >
-            <FaGithub className="text-lg" />
+            <IconGithub className="text-lg" />
             Like this project? Star on GitHub
           </a>
         </div>
@@ -428,7 +428,7 @@ const Landing = () => {
         )}
       >
         <Link to="/signup" className={cn(btn('default', 'lg'), 'w-full')}>
-          Get started free <LuArrowRight />
+          Get started free <IconArrowRight />
         </Link>
       </div>
 

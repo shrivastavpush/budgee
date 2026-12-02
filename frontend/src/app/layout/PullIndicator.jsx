@@ -1,4 +1,4 @@
-import { LuLoader } from '@/shared/utils/icons'
+import { IconSpinner } from '@/shared/utils/icons'
 
 // The spinner that follows the finger during pull-to-refresh (installed app).
 const PullIndicator = ({ pull, refreshing }) => {
@@ -13,7 +13,7 @@ const PullIndicator = ({ pull, refreshing }) => {
       }}
     >
       <span className="flex size-9 items-center justify-center rounded-full border border-border bg-card shadow-float">
-        <LuLoader
+        <IconSpinner
           className={refreshing ? 'animate-spin' : ''}
           style={{
             transform: refreshing ? undefined : `rotate(${pull * 4}deg)`,

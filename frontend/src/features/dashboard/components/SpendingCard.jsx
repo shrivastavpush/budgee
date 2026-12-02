@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { LuArrowRight } from '@/shared/utils/icons'
+import { IconArrowRight } from '@/shared/utils/icons'
 import { Badge } from '@/shared/ui/primitives/badge'
 import { Button } from '@/shared/ui/primitives/button'
 import {
@@ -65,7 +65,7 @@ const SpendingCard = ({ trend, categories, total, weekDelta, hidden }) => {
           className="hidden sm:inline-flex"
         >
           <Link to="/expense">
-            All expenses <LuArrowRight aria-hidden="true" />
+            All expenses <IconArrowRight aria-hidden="true" />
           </Link>
         </Button>
       </CardHeader>

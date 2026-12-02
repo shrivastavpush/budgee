@@ -1,11 +1,11 @@
 import { useEffect, useMemo, useState } from 'react'
 import {
-  LuPause,
-  LuPlay,
-  LuPlus,
-  LuRepeat,
-  LuTrash2,
-  TbEdit,
+  IconPause,
+  IconPlay,
+  IconPlus,
+  IconRepeat,
+  IconDelete,
+  IconEdit,
 } from '@/shared/utils/icons'
 import { formatTransactionDate } from '@/shared/utils/helper'
 import Money from '@/shared/ui/Money'
@@ -60,13 +60,13 @@ const Row = ({ item, onToggle, onEdit, onDelete }) => {
     <SwipeRow
       swipeRight={{
         label: item.active ? 'Pause' : 'Resume',
-        icon: item.active ? LuPause : LuPlay,
+        icon: item.active ? IconPause : IconPlay,
         tone: 'warn',
         onCommit: () => onToggle(item),
       }}
       swipeLeft={{
         label: 'Delete',
-        icon: LuTrash2,
+        icon: IconDelete,
         tone: 'danger',
         onCommit: () => onDelete(item), // confirms first, so the row stays put
       }}
@@ -115,17 +115,17 @@ const Row = ({ item, onToggle, onEdit, onDelete }) => {
         {!isTouch && (
           <div className="flex items-center gap-1 [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-focus-within:opacity-100 [@media(hover:hover)]:group-hover:opacity-100">
             <IconButton
-              icon={item.active ? LuPause : LuPlay}
+              icon={item.active ? IconPause : IconPlay}
               label={`${item.active ? 'Pause' : 'Resume'} ${item.name}`}
               onClick={() => onToggle(item)}
             />
             <IconButton
-              icon={TbEdit}
+              icon={IconEdit}
               label={`Edit ${item.name}`}
               onClick={() => onEdit(item)}
             />
             <IconButton
-              icon={LuTrash2}
+              icon={IconDelete}
               tone="danger"
               label={`Delete ${item.name}`}
               onClick={() => onDelete(item)}
@@ -216,7 +216,7 @@ const Recurring = () => {
             className="w-full sm:w-auto"
             onClick={() => setDialog({})}
           >
-            <LuPlus aria-hidden="true" /> New recurring
+            <IconPlus aria-hidden="true" /> New recurring
           </Button>
         }
       />
@@ -244,12 +244,12 @@ const Recurring = () => {
       ) : items.length === 0 ? (
         <Card data-card>
           <EmptyState
-            icon={LuRepeat}
+            icon={IconRepeat}
             title="Nothing scheduled yet"
             text="Add your salary, rent or a subscription once and Budgee records it every time it's due."
             action={
               <Button size="sm" onClick={() => setDialog({})}>
-                <LuPlus aria-hidden="true" /> New recurring
+                <IconPlus aria-hidden="true" /> New recurring
               </Button>
             }
           />
@@ -337,7 +337,7 @@ const Recurring = () => {
 
               {visible.length === 0 ? (
                 <EmptyState
-                  icon={LuRepeat}
+                  icon={IconRepeat}
                   title="No matches"
                   text="Nothing fits those filters. Try loosening them."
                 />
@@ -362,7 +362,7 @@ const Recurring = () => {
       <Modal
         isOpen={dialog !== null}
         onClose={() => setDialog(null)}
-        icon={LuRepeat}
+        icon={IconRepeat}
         title={dialog?.item ? 'Edit recurring' : 'New recurring'}
         description="Starts on the date you pick and repeats until you pause or end it."
       >
@@ -378,7 +378,7 @@ const Recurring = () => {
       <Modal
         isOpen={deleting !== null}
         onClose={() => setDeleting(null)}
-        icon={LuTrash2}
+        icon={IconDelete}
         title="Delete recurring"
       >
         <DeleteAlert

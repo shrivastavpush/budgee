@@ -2,7 +2,7 @@ import { useLayoutEffect, useRef } from 'react'
 import { NavLink, useLocation } from 'react-router-dom'
 import gsap from 'gsap'
 import { NAV_ITEMS } from '@/shared/utils/data'
-import { LuPlus } from '@/shared/utils/icons'
+import { IconPlus } from '@/shared/utils/icons'
 import { cn } from '@/shared/lib/utils'
 import { haptic } from '@/shared/utils/haptics'
 import { useShell } from './ShellContext'
@@ -170,7 +170,7 @@ const DashboardDock = () => {
           }}
           className="flex size-10 cursor-pointer items-center justify-center rounded-full bg-foreground text-lg text-background outline-none transition-transform hover:scale-105 focus-visible:ring-[3px] focus-visible:ring-ring/50"
         >
-          <LuPlus aria-hidden="true" />
+          <IconPlus aria-hidden="true" />
         </button>
       </nav>
     </>

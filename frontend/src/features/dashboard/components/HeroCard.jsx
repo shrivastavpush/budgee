@@ -1,4 +1,4 @@
-import { LuTrendingDown, LuTrendingUp } from '@/shared/utils/icons'
+import { IconTrendingDown, IconTrendingUp } from '@/shared/utils/icons'
 import { Card } from '@/shared/ui/primitives/card'
 import Money from '@/shared/ui/Money'
 
@@ -34,10 +34,10 @@ const HeroCard = ({ balance, income30, expense30, safe, hidden, hint }) => (
 
       <div className="mt-6 lg:mt-0">
         <div className="grid grid-cols-2 gap-3">
-          <Pill icon={LuTrendingUp} label="Income · 30 days">
+          <Pill icon={IconTrendingUp} label="Income · 30 days">
             <Money value={income30} plain />
           </Pill>
-          <Pill icon={LuTrendingDown} label="Spent · 30 days">
+          <Pill icon={IconTrendingDown} label="Spent · 30 days">
             <Money value={expense30} plain />
           </Pill>
         </div>

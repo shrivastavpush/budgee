@@ -1,4 +1,4 @@
-import { LuChevronDown } from '@/shared/utils/icons'
+import { IconChevronDown } from '@/shared/utils/icons'
 import { cn } from '@/shared/lib/utils'
 import { fieldClass } from './field'
 
@@ -16,7 +16,7 @@ const Select = ({ className, size, children, ...props }) => (
     >
       {children}
     </select>
-    <LuChevronDown
+    <IconChevronDown
       aria-hidden="true"
       className="pointer-events-none absolute top-1/2 right-3.5 -translate-y-1/2 text-muted-foreground"
     />
