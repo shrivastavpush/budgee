@@ -10,6 +10,7 @@ import {
   CardHeader,
   CardTitle,
 } from '@/shared/ui/primitives/card'
+import PageHeader from '@/shared/ui/PageHeader'
 import ErrorState from '@/shared/ui/ErrorState'
 import { errorMessage } from '@/shared/utils/errorMessage'
 import { Badge } from '@/shared/ui/primitives/badge'
@@ -129,19 +130,14 @@ const Overview = () => {
 
   return (
     <div ref={root} className="space-y-6 lg:space-y-8">
-      <header data-card>
-        <p className="text-sm text-muted-foreground">
-          {new Date().toLocaleDateString('en-IN', {
-            weekday: 'long',
-            day: 'numeric',
-            month: 'long',
-          })}
-        </p>
-        <h1 className="mt-1 text-2xl font-semibold tracking-tight sm:text-3xl">
-          {greeting()}
-          {firstName ? `, ${firstName}` : ''}
-        </h1>
-      </header>
+      <PageHeader
+        title={`${greeting()}${firstName ? `, ${firstName}` : ''}`}
+        description={new Date().toLocaleDateString('en-IN', {
+          weekday: 'long',
+          day: 'numeric',
+          month: 'long',
+        })}
+      />
 
       {loading && !data ? (
         <DashboardBodySkeleton />

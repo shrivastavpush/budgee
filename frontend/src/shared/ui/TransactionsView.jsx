@@ -263,7 +263,7 @@ const TransactionsView = ({
                         : chartDescription}
                     </CardDescription>
                     <p className="mt-1 text-3xl font-semibold tracking-tight">
-                      <Money value={total} />
+                      <Money value={total} rollId={`${kind}-total`} />
                     </p>
                   </div>
                 </CardHeader>

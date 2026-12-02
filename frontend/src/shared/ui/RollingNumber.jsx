@@ -1,20 +1,26 @@
 import { useEffect, useState } from 'react'
+import { rollSettled, rollStart } from '@/shared/utils/rolling'
 
 const DIGITS = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
 
 // Odometer-style number: every digit is a 0-9 reel that scrolls on its own.
-// Takes an already-formatted string (e.g. "₹1,23,456.00"); non-digits stay static.
-const RollingNumber = ({ value }) => {
+// Takes an already-formatted string (e.g. "1,23,456"); non-digits stay static.
+// It only rolls when the figure changes (see utils/rolling): `id` names the figure
+// so a screen revisited with the same value shows it at rest instead of replaying.
+const RollingNumber = ({ value, id }) => {
   const text = String(value ?? '')
-  const [ready, setReady] = useState(false)
+  const [shown, setShown] = useState(() => rollStart(id, text))
 
-  // Mount with every reel at 0, then roll to the real value.
+  // Move the reels to the real value (from where they last were).
   useEffect(() => {
-    const id = requestAnimationFrame(() => setReady(true))
-    return () => cancelAnimationFrame(id)
-  }, [])
+    const frame = requestAnimationFrame(() => {
+      setShown(text)
+      rollSettled(id, text)
+    })
+    return () => cancelAnimationFrame(frame)
+  }, [id, text])
 
-  const chars = [...text]
+  const chars = [...shown]
   return (
     <span className="inline-flex whitespace-pre">
       <span className="sr-only">{text}</span>
@@ -45,7 +51,7 @@ const RollingNumber = ({ value }) => {
             <span
               className="absolute top-0 left-0 flex flex-col transition-transform duration-700 ease-out motion-reduce:transition-none"
               style={{
-                transform: `translateY(-${ready ? Number(ch) : 0}em)`,
+                transform: `translateY(-${Number(ch)}em)`,
               }}
             >
               {DIGITS.map((d) => (

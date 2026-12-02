@@ -20,7 +20,6 @@ import IconButton from '@/shared/ui/IconButton'
 import Amount from '@/shared/ui/Amount'
 import { useDevice } from '@/app/device/DeviceContext'
 import PageHeader from '@/shared/ui/PageHeader'
-import { Badge } from '@/shared/ui/primitives/badge'
 import { Button } from '@/shared/ui/primitives/button'
 import { ListCardSkeleton, SummaryCardSkeleton } from '@/shared/ui/skeletons'
 import SearchField from '@/shared/ui/SearchField'
@@ -55,7 +54,6 @@ const PER_MONTH = {
 // Desktop: hover buttons.
 const Row = ({ item, onToggle, onEdit, onDelete }) => {
   const { isTouch } = useDevice()
-  const isIncome = item.type === 'income'
   return (
     <SwipeRow
       swipeRight={{
@@ -74,7 +72,7 @@ const Row = ({ item, onToggle, onEdit, onDelete }) => {
       <div
         onClick={isTouch ? () => onEdit(item) : undefined}
         className={cn(
-          'group flex items-center gap-3 px-5 py-3.5 transition-colors hover:bg-muted/50',
+          'group flex items-center gap-3 px-5 py-3 transition-colors hover:bg-muted/50',
           isTouch && 'cursor-pointer active:bg-muted/50'
         )}
       >
@@ -83,26 +81,18 @@ const Row = ({ item, onToggle, onEdit, onDelete }) => {
         <div className="min-w-0 flex-1">
           <p
             className={cn(
-              'flex items-center gap-2 text-sm font-medium',
+              'truncate text-sm font-medium',
               !item.active && 'text-muted-foreground'
             )}
           >
-            <span className="truncate">{item.name}</span>
-            <Badge
-              variant={isIncome ? 'income' : 'expense'}
-              className="hidden sm:inline-flex"
-            >
-              {isIncome ? 'Income' : 'Expense'}
-            </Badge>
+            {item.name}
           </p>
-          <p className="mt-0.5 flex flex-wrap items-center gap-x-1.5 text-xs text-muted-foreground">
-            <span className="rounded-full bg-muted px-2 py-0.5 font-medium text-foreground/80">
-              {FREQ_LABEL[item.frequency]}
-            </span>
+          {/* Same two-line shape as a transaction row; the amount's sign and colour
+              already say income or expense. */}
+          <p className="text-xs text-muted-foreground">
+            {FREQ_LABEL[item.frequency]} ·{' '}
             {item.active ? (
-              <span>
-                Next {formatTransactionDate(item.nextRunAt, 'recent')}
-              </span>
+              `Next ${formatTransactionDate(item.nextRunAt, 'recent')}`
             ) : (
               <span className="font-medium text-[var(--warn-color)]">
                 Paused
@@ -266,7 +256,7 @@ const Recurring = () => {
                     Net per month, from active rules
                   </CardDescription>
                   <p className="mt-1 text-3xl font-semibold tracking-tight">
-                    <Money value={net} />
+                    <Money value={net} rollId="recurring-net" />
                   </p>
                 </div>
               </CardHeader>

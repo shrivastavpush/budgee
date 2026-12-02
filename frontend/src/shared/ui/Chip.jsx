@@ -8,10 +8,10 @@ const Chip = ({ active, className, children, ...props }) => (
     type="button"
     aria-pressed={active}
     className={cn(
-      'inline-flex cursor-pointer items-center rounded-full border px-3 py-1 text-xs font-medium outline-none focus-visible:ring-[3px] focus-visible:ring-ring/40',
+      'state-layer inline-flex cursor-pointer items-center rounded-full border px-3 py-1 text-xs font-medium outline-none focus-visible:ring-[3px] focus-visible:ring-ring/40',
       active
         ? 'border-transparent bg-accent-soft text-primary'
-        : 'border-border text-muted-foreground hover:bg-muted hover:text-foreground',
+        : 'border-border text-muted-foreground hover:text-foreground',
       className
     )}
     {...props}

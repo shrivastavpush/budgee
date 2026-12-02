@@ -15,10 +15,12 @@ import ItemIcon from '@/shared/ui/ItemIcon'
 import Modal from '@/shared/ui/Modal'
 import PageHeader from '@/shared/ui/PageHeader'
 import SegmentedControl from '@/shared/ui/SegmentedControl'
-import { ListCardSkeleton } from '@/shared/ui/skeletons'
+import SearchField from '@/shared/ui/SearchField'
+import { ChartCardSkeleton, ListCardSkeleton } from '@/shared/ui/skeletons'
 import { Button } from '@/shared/ui/primitives/button'
 import {
   Card,
+  CardContent,
   CardDescription,
   CardHeader,
   CardTitle,
@@ -54,6 +56,13 @@ const Categories = () => {
     () => items.filter((c) => c.type === type),
     [items, type]
   )
+  const [query, setQuery] = useState('')
+  const shown = useMemo(() => {
+    const q = query.trim().toLowerCase()
+    return q ? ofType.filter((c) => c.name.toLowerCase().includes(q)) : ofType
+  }, [ofType, query])
+  const inUse = ofType.filter((c) => c.count > 0).length
+  const transactions = ofType.reduce((t, c) => t + c.count, 0)
   // Keep the dialog's content mounted while the sheet animates out (no mid-exit collapse).
   const close = () => setDialog((d) => d && { ...d, closing: true })
 
@@ -73,25 +82,34 @@ const Categories = () => {
         title="Categories"
         description="Name, colour and emoji for what you earn and spend."
         actions={
-          <Button
-            size="sm"
-            className="w-full sm:w-auto"
-            onClick={() => setDialog({ kind: 'edit' })}
-          >
-            <IconPlus aria-hidden="true" /> New category
-          </Button>
+          <>
+            <SegmentedControl
+              label="Category type"
+              options={TYPES}
+              value={type}
+              onChange={setType}
+              className="w-full sm:w-56"
+            />
+            <Button
+              size="sm"
+              className="w-full sm:w-auto"
+              onClick={() => setDialog({ kind: 'edit' })}
+            >
+              <IconPlus aria-hidden="true" /> New category
+            </Button>
+          </>
         }
       />
 
-      <SegmentedControl
-        label="Category type"
-        options={TYPES}
-        value={type}
-        onChange={setType}
-      />
-
       {loading ? (
-        <ListCardSkeleton title="Categories" description="A to Z" />
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-start lg:gap-8">
+          <div className="lg:col-span-5">
+            <ChartCardSkeleton title="Overview" description="Your categories" />
+          </div>
+          <div className="lg:col-span-7">
+            <ListCardSkeleton title="Categories" description="A to Z" />
+          </div>
+        </div>
       ) : error && items.length === 0 ? (
         <Card data-card>
           <ErrorState
@@ -101,74 +119,126 @@ const Categories = () => {
           />
         </Card>
       ) : (
-        <Card data-card className="overflow-hidden">
-          <CardHeader className="pb-3">
-            <div>
-              <CardTitle>
-                {type === 'expense' ? 'Expense categories' : 'Income sources'}
-              </CardTitle>
-              <CardDescription>
-                {ofType.length} in total, A to Z
-              </CardDescription>
-            </div>
-          </CardHeader>
-          {ofType.length === 0 ? (
-            <EmptyState
-              icon={IconSell}
-              title="No categories yet"
-              text="Add one here, or just type a new name when you add a transaction."
-              action={
-                <Button size="sm" onClick={() => setDialog({ kind: 'edit' })}>
-                  <IconPlus aria-hidden="true" /> New category
-                </Button>
-              }
-            />
-          ) : (
-            <ul className="divide-y divide-border">
-              {ofType.map((c) => (
-                <li
-                  key={c.id}
-                  className="flex items-center gap-3 px-5 py-3 transition-colors hover:bg-muted/50"
-                >
-                  <ItemIcon name={c.name} />
-                  <div className="min-w-0 flex-1">
-                    <p className="truncate text-sm font-medium">{c.name}</p>
-                    <p className="text-xs text-muted-foreground">
-                      {c.count === 0
-                        ? 'Not used yet'
-                        : `${c.count} transaction${c.count === 1 ? '' : 's'}`}
-                    </p>
-                  </div>
-                  <div className="flex items-center">
-                    <IconButton
-                      icon={IconEdit}
-                      label={`Edit ${c.name}`}
-                      onClick={() => setDialog({ kind: 'edit', item: c })}
-                    />
-                    <IconButton
-                      icon={IconMerge}
-                      label={`Merge ${c.name} into another category`}
-                      disabled={ofType.length < 2}
-                      onClick={() => setDialog({ kind: 'merge', item: c })}
-                    />
-                    <IconButton
-                      icon={IconDelete}
-                      tone="danger"
-                      label={`Delete ${c.name}`}
-                      title={
-                        c.count > 0
-                          ? 'In use. Merge it into another category to remove it.'
-                          : undefined
-                      }
-                      disabled={c.count > 0}
-                      onClick={() => setDialog({ kind: 'delete', item: c })}
-                    />
-                  </div>
-                </li>
-              ))}
-            </ul>
-          )}
-        </Card>
+        // Same shape as Income, Expense and Recurring: summary left, list right.
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-start lg:gap-8">
+          <div className="lg:sticky lg:top-24 lg:col-span-5">
+            <Card data-card>
+              <CardHeader>
+                <div>
+                  <CardDescription>
+                    {type === 'expense'
+                      ? 'Expense categories'
+                      : 'Income sources'}
+                  </CardDescription>
+                  <p className="mt-1 text-3xl font-semibold tracking-tight">
+                    {ofType.length}
+                  </p>
+                </div>
+              </CardHeader>
+              <CardContent className="space-y-3">
+                <div className="flex items-baseline justify-between text-sm">
+                  <span className="text-muted-foreground">In use</span>
+                  <span className="font-semibold">{inUse}</span>
+                </div>
+                <div className="flex items-baseline justify-between text-sm">
+                  <span className="text-muted-foreground">Not used yet</span>
+                  <span className="font-semibold">{ofType.length - inUse}</span>
+                </div>
+                <div className="flex items-baseline justify-between border-t border-border pt-3 text-sm">
+                  <span className="text-muted-foreground">Transactions</span>
+                  <span className="font-medium">{transactions}</span>
+                </div>
+              </CardContent>
+            </Card>
+          </div>
+
+          <div className="min-w-0 lg:col-span-7">
+            <Card data-card className="overflow-hidden">
+              <CardHeader className="pb-3">
+                <div>
+                  <CardTitle>All categories</CardTitle>
+                  <CardDescription>
+                    {query.trim() ? `${shown.length} matching` : 'A to Z'}
+                  </CardDescription>
+                </div>
+              </CardHeader>
+              <div className="flex flex-wrap items-center gap-2 px-5 pb-3">
+                <SearchField
+                  className="relative min-w-40 flex-1"
+                  label="Search categories"
+                  placeholder="Search categories…"
+                  value={query}
+                  onChange={setQuery}
+                />
+              </div>
+              {ofType.length === 0 ? (
+                <EmptyState
+                  icon={IconSell}
+                  title="No categories yet"
+                  text="Add one here, or just type a new name when you add a transaction."
+                  action={
+                    <Button
+                      size="sm"
+                      onClick={() => setDialog({ kind: 'edit' })}
+                    >
+                      <IconPlus aria-hidden="true" /> New category
+                    </Button>
+                  }
+                />
+              ) : shown.length === 0 ? (
+                <EmptyState
+                  icon={IconSell}
+                  title="No matches"
+                  text="Nothing fits that search."
+                />
+              ) : (
+                <ul className="divide-y divide-border">
+                  {shown.map((c) => (
+                    <li
+                      key={c.id}
+                      className="flex items-center gap-3 px-5 py-3 transition-colors hover:bg-muted/50"
+                    >
+                      <ItemIcon name={c.name} />
+                      <div className="min-w-0 flex-1">
+                        <p className="truncate text-sm font-medium">{c.name}</p>
+                        <p className="text-xs text-muted-foreground">
+                          {c.count === 0
+                            ? 'Not used yet'
+                            : `${c.count} transaction${c.count === 1 ? '' : 's'}`}
+                        </p>
+                      </div>
+                      <div className="flex items-center">
+                        <IconButton
+                          icon={IconEdit}
+                          label={`Edit ${c.name}`}
+                          onClick={() => setDialog({ kind: 'edit', item: c })}
+                        />
+                        <IconButton
+                          icon={IconMerge}
+                          label={`Merge ${c.name} into another category`}
+                          disabled={ofType.length < 2}
+                          onClick={() => setDialog({ kind: 'merge', item: c })}
+                        />
+                        <IconButton
+                          icon={IconDelete}
+                          tone="danger"
+                          label={`Delete ${c.name}`}
+                          title={
+                            c.count > 0
+                              ? 'In use. Merge it into another category to remove it.'
+                              : undefined
+                          }
+                          disabled={c.count > 0}
+                          onClick={() => setDialog({ kind: 'delete', item: c })}
+                        />
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </Card>
+          </div>
+        </div>
       )}
 
       <Modal

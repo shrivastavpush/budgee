@@ -446,6 +446,40 @@
   }
 }
 
+/* Material 3 state layer: an overlay in the element's own text colour that fades in
+   to 8% on hover, 10% on keyboard focus and 12% while pressed. One utility instead of
+   a different hover colour on every component; it follows the colour of the label,
+   so it works on filled, tonal, outlined and text buttons alike. */
+@utility state-layer {
+  position: relative;
+  isolation: isolate;
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    background: currentColor;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity var(--dur-fast) var(--ease-out);
+  }
+  @media (hover: hover) {
+    &:hover::before {
+      opacity: 0.08;
+    }
+  }
+  &:focus-visible::before {
+    opacity: 0.1;
+  }
+  &:active::before {
+    opacity: 0.12;
+  }
+  &:disabled::before {
+    opacity: 0;
+  }
+}
+
 /* Type scale (Material 3 roles): use these instead of ad-hoc text sizes on headings.
    headline: page titles · title-lg: dialogs · title: card headers · label: captions */
 @utility type-headline {

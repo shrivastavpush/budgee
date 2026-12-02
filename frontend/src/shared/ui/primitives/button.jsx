@@ -8,12 +8,15 @@ const buttonVariants = cva(
   {
     variants: {
       variant: {
+        // Material 3: filled, tonal, outlined, text. Hover/focus/press come from the
+        // state-layer overlay, so no variant needs its own hover colour.
         default:
-          'bg-primary text-primary-foreground hover:bg-primary-strong hover:shadow-card active:shadow-none',
-        destructive: 'bg-destructive text-white hover:bg-destructive/90',
-        outline: 'border border-border bg-card text-foreground hover:bg-muted',
-        secondary: 'bg-accent-soft text-primary-strong hover:bg-accent-soft/70',
-        ghost: 'text-muted-foreground hover:bg-muted hover:text-foreground',
+          'state-layer bg-primary text-primary-foreground hover:shadow-card active:shadow-none',
+        destructive: 'state-layer bg-destructive text-white',
+        outline: 'state-layer border border-border bg-card text-primary',
+        secondary: 'state-layer bg-accent-soft text-primary-strong',
+        elevated: 'state-layer bg-card text-primary shadow-card',
+        ghost: 'state-layer text-primary',
         link: 'text-primary underline-offset-4 hover:underline',
       },
       size: {
