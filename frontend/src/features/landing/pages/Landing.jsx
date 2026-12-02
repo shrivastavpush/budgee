@@ -338,7 +338,7 @@ const Landing = () => {
         </section>
 
         <section id="features" data-reveal className="scroll-mt-20">
-          <div className="mx-auto max-w-6xl space-y-20 px-4 py-20 sm:px-6">
+          <div className="mx-auto max-w-6xl space-y-20 px-4 py-10 sm:px-6">
             <div data-item className="max-w-xl">
               <p className="text-sm font-medium text-[var(--accent)]">
                 Features
@@ -387,7 +387,7 @@ const Landing = () => {
           data-reveal
           className="scroll-mt-20 bg-[var(--surface-muted)]"
         >
-          <div className="mx-auto max-w-6xl px-4 py-20 sm:px-6">
+          <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
             <h2
               data-item
               className="text-3xl font-semibold tracking-tight sm:text-4xl"
@@ -419,7 +419,7 @@ const Landing = () => {
         <section
           id="faq"
           data-reveal
-          className="mx-auto max-w-3xl scroll-mt-20 px-4 py-20 sm:px-6"
+          className="mx-auto max-w-3xl scroll-mt-20 px-4 py-10 sm:px-6"
         >
           <h2
             data-item
