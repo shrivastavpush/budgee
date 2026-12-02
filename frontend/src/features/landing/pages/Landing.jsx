@@ -19,7 +19,8 @@ import { Card } from '@/shared/ui/primitives/card'
 import { cn } from '../components/cn'
 import { btn } from '../components/buttons'
 import { FaqList } from '../components/Ui'
-import Logo from '../../../shared/assets/Budgee.png'
+import { prefersReducedMotion } from '@/shared/utils/motion'
+import Logo from '../../../shared/assets/Budgee.webp'
 import InstallButton from '@/shared/pwa/InstallButton'
 import ThemeControls from '../../theme/components/ThemeControls'
 import AuthModal from '../../auth/components/AuthModal'
@@ -127,7 +128,8 @@ const Landing = () => {
     e.preventDefault()
     setMenuOpen(false)
     gsap.to(window, {
-      duration: 0.9,
+      // Jump straight there for people who asked for less motion.
+      duration: prefersReducedMotion() ? 0 : 0.9,
       ease: 'power3.inOut',
       scrollTo: { y: href, offsetY: 72 },
     })
@@ -192,6 +194,7 @@ const Landing = () => {
           delay: 0.5,
           ease: 'power2.out',
           onUpdate: () => {
+            if (!balEl) return
             balEl.textContent = Math.round(bal.v).toLocaleString('en-IN')
           },
         })

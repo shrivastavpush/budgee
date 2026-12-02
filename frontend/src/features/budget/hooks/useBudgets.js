@@ -1,5 +1,5 @@
 import { useCallback } from 'react'
-import axiosInstance from '../../../shared/utils/axiosInstance'
+import api from '../../../shared/utils/apiClient'
 import { API_PATHS } from '../../../shared/utils/apiPaths'
 import { act, notify } from '../../../shared/utils/notify'
 import { useLoader } from '../../../shared/hooks/useLoader'
@@ -13,7 +13,7 @@ export const useBudgets = () => {
     initialData: [],
     failure: "Couldn't load budgets",
     load: async () => {
-      const res = await axiosInstance.get(API_PATHS.BUDGET.LIST, {
+      const res = await api.get(API_PATHS.BUDGET.LIST, {
         params: { tz: timeZone() },
       })
       return res.data?.budgets ?? []
@@ -31,7 +31,7 @@ export const useBudgets = () => {
     }
     const { ok } = await act(
       () =>
-        axiosInstance.put(
+        api.put(
           API_PATHS.BUDGET.UPSERT,
           { category, limit },
           { params: { tz: timeZone() } }
@@ -45,10 +45,10 @@ export const useBudgets = () => {
   const removeBudget = async (id) => {
     const snapshot = data
     setData((prev) => prev.filter((b) => b.id !== id)) // optimistic
-    const { ok } = await act(
-      () => axiosInstance.delete(API_PATHS.BUDGET.DELETE(id)),
-      { success: 'Budget removed', failure: "Couldn't remove budget" }
-    )
+    const { ok } = await act(() => api.delete(API_PATHS.BUDGET.DELETE(id)), {
+      success: 'Budget removed',
+      failure: "Couldn't remove budget",
+    })
     if (!ok) setData(snapshot)
     return ok
   }

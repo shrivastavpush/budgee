@@ -1,5 +1,5 @@
 import { API_PATHS } from './apiPaths'
-import axiosInstance from './axiosInstance'
+import api from './apiClient'
 
 const uploadImage = async (imageFile) => {
   const formData = new FormData()
@@ -8,15 +8,8 @@ const uploadImage = async (imageFile) => {
   formData.append('image', imageFile)
 
   try {
-    const response = await axiosInstance.post(
-      API_PATHS.IMAGE.UPLOAD_IMAGE,
-      formData,
-      {
-        headers: {
-          'Content-Type': 'multipart/form-data',
-        },
-      }
-    )
+    // No Content-Type: the browser adds multipart/form-data with its boundary.
+    const response = await api.post(API_PATHS.IMAGE.UPLOAD_IMAGE, formData)
     return response.data
   } catch (error) {
     console.error('Error uploading the image', error)

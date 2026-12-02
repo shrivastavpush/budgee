@@ -1,9 +1,9 @@
-import axiosInstance from './axiosInstance'
+import api from './apiClient'
 import { notify } from './notify'
 
 export const downloadFile = async (url, filename, params) => {
   try {
-    const response = await axiosInstance.get(url, {
+    const response = await api.get(url, {
       responseType: 'blob',
       params,
     })

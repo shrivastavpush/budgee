@@ -1,5 +1,5 @@
 import { useCallback } from 'react'
-import axiosInstance from '../../../shared/utils/axiosInstance'
+import api from '../../../shared/utils/apiClient'
 import { API_PATHS } from '../../../shared/utils/apiPaths'
 import { invalidateDashboard } from '../../../shared/utils/dashboardCache'
 import { act, notify } from '../../../shared/utils/notify'
@@ -22,7 +22,7 @@ export const useRecurring = () => {
     initialData: [],
     failure: "Couldn't load recurring items",
     load: async () => {
-      const res = await axiosInstance.get(API_PATHS.RECURRING.LIST)
+      const res = await api.get(API_PATHS.RECURRING.LIST)
       announce(res.data?.created ?? 0)
       return res.data?.items ?? []
     },
@@ -39,21 +39,21 @@ export const useRecurring = () => {
 
   const create = (values) =>
     request(
-      () => axiosInstance.post(API_PATHS.RECURRING.CREATE, values),
+      () => api.post(API_PATHS.RECURRING.CREATE, values),
       'Recurring item added',
       "Couldn't add the recurring item"
     )
 
   const update = (id, values, success = 'Recurring item updated') =>
     request(
-      () => axiosInstance.patch(API_PATHS.RECURRING.UPDATE(id), values),
+      () => api.patch(API_PATHS.RECURRING.UPDATE(id), values),
       success,
       "Couldn't update the recurring item"
     )
 
   const remove = (id) =>
     request(
-      () => axiosInstance.delete(API_PATHS.RECURRING.DELETE(id)),
+      () => api.delete(API_PATHS.RECURRING.DELETE(id)),
       'Recurring item deleted',
       "Couldn't delete the recurring item"
     )

@@ -1,5 +1,5 @@
 import { useCallback } from 'react'
-import axiosInstance from '../../../shared/utils/axiosInstance'
+import api from '../../../shared/utils/apiClient'
 import { API_PATHS } from '../../../shared/utils/apiPaths'
 import { clearDashboardCache } from '../../../shared/utils/dashboardCache'
 import { act } from '../../../shared/utils/notify'
@@ -13,7 +13,7 @@ export const useCategories = () => {
     initialData: [],
     failure: "Couldn't load categories",
     load: async () => {
-      const res = await axiosInstance.get(API_PATHS.CATEGORY.LIST)
+      const res = await api.get(API_PATHS.CATEGORY.LIST)
       const items = res.data?.items ?? []
       setCategories(items)
       return items
@@ -32,14 +32,14 @@ export const useCategories = () => {
 
   const create = (values) =>
     run(
-      () => axiosInstance.post(API_PATHS.CATEGORY.CREATE, values),
+      () => api.post(API_PATHS.CATEGORY.CREATE, values),
       'Category added',
       "Couldn't add the category"
     )
 
   const update = (id, values, { renamed = false } = {}) =>
     run(
-      () => axiosInstance.patch(API_PATHS.CATEGORY.UPDATE(id), values),
+      () => api.patch(API_PATHS.CATEGORY.UPDATE(id), values),
       'Category updated',
       "Couldn't update the category",
       { staleData: renamed }
@@ -47,7 +47,7 @@ export const useCategories = () => {
 
   const merge = (id, into) =>
     run(
-      () => axiosInstance.post(API_PATHS.CATEGORY.MERGE(id), { into }),
+      () => api.post(API_PATHS.CATEGORY.MERGE(id), { into }),
       'Categories merged',
       "Couldn't merge the categories",
       { staleData: true }
@@ -55,7 +55,7 @@ export const useCategories = () => {
 
   const remove = (id) =>
     run(
-      () => axiosInstance.delete(API_PATHS.CATEGORY.DELETE(id)),
+      () => api.delete(API_PATHS.CATEGORY.DELETE(id)),
       'Category deleted',
       "Couldn't delete the category"
     )

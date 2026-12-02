@@ -7,10 +7,10 @@ const ITERATIONS = 150_000
 const toB64 = (bytes) => btoa(String.fromCharCode(...new Uint8Array(bytes)))
 const fromB64 = (text) => Uint8Array.from(atob(text), (c) => c.charCodeAt(0))
 
-export const newSalt = () =>
+const newSalt = () =>
   toB64(globalThis.crypto.getRandomValues(new Uint8Array(16)))
 
-export const hashPin = async (pin, salt) => {
+const hashPin = async (pin, salt) => {
   const key = await globalThis.crypto.subtle.importKey(
     'raw',
     enc.encode(pin),

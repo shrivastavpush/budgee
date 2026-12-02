@@ -1,7 +1,7 @@
 // The short-lived access token lives only in memory: unlike localStorage it is
 // never written to disk, so it can't be read back from storage later. On reload
 // the session is restored from the httpOnly refresh cookie (bootstrapSession in
-// axiosInstance).
+// apiClient).
 //
 // `budgee-session` is NOT a credential, just a "this browser has signed in"
 // hint so signed-out visitors skip the refresh round-trip and see the landing

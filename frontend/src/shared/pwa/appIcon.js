@@ -1,4 +1,4 @@
-import mascotUrl from '@/shared/assets/mascot.png'
+import mascotUrl from '@/shared/assets/mascot.webp'
 import { isIconSyncEnabled } from './iconPrefs'
 
 // Draws the app icon in the current theme: a tile in the accent colour on light,
@@ -56,7 +56,7 @@ const roundRect = (ctx, size, radius) => {
 
 // size px square. maskable: full-bleed (the OS applies its own shape).
 // bleed: square edge-to-edge (iOS rounds it itself; transparent corners would turn black).
-export const renderIcon = (
+const renderIcon = (
   mascot,
   { size, accent, dark, maskable = false, bleed = false }
 ) => {
@@ -167,7 +167,7 @@ const swapManifest = async (icons, themeColor) => {
   }
 }
 
-export const restoreStaticIcons = () => {
+const restoreStaticIcons = () => {
   const m = link('link[rel="manifest"]')
   if (m && originals.manifest) m.href = originals.manifest
   if (originals.favicon) {

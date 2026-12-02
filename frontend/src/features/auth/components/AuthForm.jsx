@@ -6,7 +6,7 @@ import Button from '@/shared/ui/Button'
 import ProfilePhotoSelector from './ProfilePhotoSelector'
 import { validateEmail } from '@/shared/utils/helper'
 import { setToken } from '@/shared/utils/tokenStore'
-import axiosInstance from '@/shared/utils/axiosInstance'
+import api from '@/shared/utils/apiClient'
 import { API_PATHS } from '@/shared/utils/apiPaths'
 import uploadImage from '@/shared/utils/uploadImage'
 import { UserContext } from '../context/UserContextValue'
@@ -39,7 +39,7 @@ const AuthForm = ({ mode }) => {
 
     setIsLoading(true)
     try {
-      const { data } = await axiosInstance.post(
+      const { data } = await api.post(
         signup ? API_PATHS.AUTH.REGISTER : API_PATHS.AUTH.LOGIN,
         signup
           ? { fullName: fullName.trim(), email: email.trim(), password }

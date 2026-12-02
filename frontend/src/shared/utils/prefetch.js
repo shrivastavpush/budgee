@@ -1,4 +1,4 @@
-import axiosInstance from './axiosInstance'
+import api from './apiClient'
 import { API_PATHS } from './apiPaths'
 import { getListCache, setListCache } from './dashboardCache'
 
@@ -15,7 +15,7 @@ const LISTS = {
 
 // Warm the Income and Expense tabs while the user is on another page, so switching to
 // them paints real data immediately (the pages read this cache; see useTransactions).
-export const prefetchLists = async () => {
+const prefetchLists = async () => {
   if (!navigator.onLine) return
   const tz = Intl.DateTimeFormat().resolvedOptions().timeZone
   await Promise.all(
@@ -23,8 +23,8 @@ export const prefetchLists = async () => {
       if (getListCache(kind)) return // already visited or warmed
       try {
         const [list, overview] = await Promise.all([
-          axiosInstance.get(paths.list, { params: { page: 1, limit: 20 } }),
-          axiosInstance.get(paths.overview, { params: { days: 30, tz } }),
+          api.get(paths.list, { params: { page: 1, limit: 20 } }),
+          api.get(paths.overview, { params: { days: 30, tz } }),
         ])
         // The user may have opened the tab meanwhile: never overwrite fresher data.
         if (getListCache(kind)) return

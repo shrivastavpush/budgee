@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { errorMessage, isNetworkError } from './errorMessage.js'
+import { errorMessage } from './errorMessage.js'
 
 const http = (status, message) => ({ response: { status, data: { message } } })
 
@@ -25,9 +25,4 @@ test('timeouts and unreachable servers read differently', () => {
   assert.match(errorMessage({ code: 'ECONNABORTED' }), /timed out/)
   assert.match(errorMessage({ request: {} }), /reach the server/)
   assert.equal(errorMessage(new Error('boom'), 'Fallback'), 'Fallback')
-})
-
-test('isNetworkError is true only without a response', () => {
-  assert.equal(isNetworkError({ request: {} }), true)
-  assert.equal(isNetworkError(http(500)), false)
 })

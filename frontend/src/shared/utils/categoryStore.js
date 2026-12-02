@@ -1,5 +1,5 @@
 import { useEffect, useSyncExternalStore } from 'react'
-import axiosInstance from './axiosInstance'
+import api from './apiClient'
 import { API_PATHS } from './apiPaths'
 
 // One in-memory copy of the user's categories, shared by the Categories page,
@@ -31,7 +31,7 @@ export const clearCategories = () => {
 
 // Quiet refresh: the callers that need the list never block or toast on it.
 export const refreshCategories = () => {
-  inflight ??= axiosInstance
+  inflight ??= api
     .get(API_PATHS.CATEGORY.LIST)
     .then((res) => setCategories(res.data?.items ?? []))
     .catch((e) => console.error('Failed to load categories', e))

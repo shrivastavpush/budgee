@@ -157,8 +157,8 @@ export default defineConfig({
               priority: 20,
             },
             {
-              name: 'net',
-              test: /node_modules[\\/](axios|sonner)[\\/]/,
+              name: 'toast',
+              test: /node_modules[\\/](sonner)[\\/]/,
               priority: 15,
             },
           ],
