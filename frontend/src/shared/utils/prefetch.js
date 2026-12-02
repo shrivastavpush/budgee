@@ -1,6 +1,7 @@
 import api from './apiClient'
 import { API_PATHS } from './apiPaths'
 import { getListCache, setListCache } from './dashboardCache'
+import { userTimeZone } from '@/shared/utils/dateRange'
 
 const LISTS = {
   income: {
@@ -17,7 +18,7 @@ const LISTS = {
 // them paints real data immediately (the pages read this cache; see useTransactions).
 const prefetchLists = async () => {
   if (!navigator.onLine) return
-  const tz = Intl.DateTimeFormat().resolvedOptions().timeZone
+  const tz = userTimeZone()
   await Promise.all(
     Object.entries(LISTS).map(async ([kind, paths]) => {
       if (getListCache(kind)) return // already visited or warmed

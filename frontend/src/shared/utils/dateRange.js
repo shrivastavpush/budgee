@@ -3,6 +3,17 @@ const pad = (n) => String(n).padStart(2, '0')
 export const ymd = (d) =>
   `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`
 
+// The caller's IANA zone: the server buckets days and months in it.
+export const userTimeZone = () =>
+  Intl.DateTimeFormat().resolvedOptions().timeZone
+
+// Local (not UTC) YYYY-MM-DD, `offset` days from today.
+export const localDate = (offset = 0) => {
+  const d = new Date()
+  d.setDate(d.getDate() + offset)
+  return ymd(d)
+}
+
 export const monthRange = (y, m) => ({
   from: ymd(new Date(y, m, 1)),
   to: ymd(new Date(y, m + 1, 0)),
