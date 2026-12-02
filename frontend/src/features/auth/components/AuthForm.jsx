@@ -54,7 +54,7 @@ const AuthForm = ({ mode }) => {
           const { imageUrl } = await uploadImage(profilePic)
           user = { ...user, profileImageUrl: imageUrl }
         } catch {
-          notify.error('Profile photo upload failed. You can retry later.')
+          notify.error("Couldn't upload profile photo. You can retry later")
         }
       }
       updateUser(user)

@@ -63,7 +63,7 @@ export const ProfileMenu = () => {
     clearToken()
     clearUser()
     navigate('/login', { replace: true })
-    notify.success('Logged out successfully')
+    notify.success('Logged out')
   }
 
   // Reserve the avatar's space so the header doesn't shift when the user loads.

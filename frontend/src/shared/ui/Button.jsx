@@ -19,14 +19,14 @@ const Button = ({
 }) => (
   <UIButton
     variant={variantMap[variant] || 'default'}
-    className={`h-12 w-full ${className || ''}`}
+    className={`w-full ${className || ''}`}
     disabled={disabled || isLoading}
     {...props}
   >
     {isLoading ? (
       <>
-        <LuLoader className="animate-spin" />
-        <span>Loading...</span>
+        <LuLoader aria-hidden="true" className="animate-spin" />
+        {children}
       </>
     ) : (
       children

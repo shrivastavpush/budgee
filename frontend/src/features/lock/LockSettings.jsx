@@ -44,7 +44,7 @@ const LockSettings = ({ open, onClose }) => {
   }
   const confirmPin = async (pin) => {
     if (pin !== firstPin) {
-      notify.error('The PINs did not match. Try again.')
+      notify.error("PINs don't match. Try again")
       setStep('pin')
       return false
     }
@@ -64,7 +64,7 @@ const LockSettings = ({ open, onClose }) => {
       }
       refresh()
     } catch {
-      notify.error('Could not set up biometrics on this device.')
+      notify.error("Couldn't set up biometrics on this device")
     }
   }
 
