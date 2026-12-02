@@ -249,11 +249,13 @@ const TransactionsView = ({
               <ChartCardSkeleton
                 title={chartTitle}
                 description={chartDescription}
+                figure
               />
             ) : (
               <Card data-card>
                 <CardHeader>
                   <div>
+                    <CardTitle>{chartTitle}</CardTitle>
                     <CardDescription>
                       {monthOf(filters)
                         ? `Daily totals, ${monthLabel(monthOf(filters))}`
@@ -272,7 +274,6 @@ const TransactionsView = ({
                         ? 'var(--income-color)'
                         : 'var(--expense-color)'
                     }
-                    height={240}
                   />
                 </CardContent>
               </Card>

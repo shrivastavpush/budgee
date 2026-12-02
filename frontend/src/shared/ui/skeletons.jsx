@@ -1,3 +1,4 @@
+import { CHART_HEIGHT } from '@/shared/charts/chartConfig'
 import { Skeleton } from '@/shared/ui/primitives/skeleton'
 import {
   Card,
@@ -57,9 +58,15 @@ export const ListCardSkeleton = ({ title, description, rows = 6 }) => (
   </Card>
 )
 
-export const ChartCardSkeleton = ({ title, description, height = 260 }) => (
+export const ChartCardSkeleton = ({
+  title,
+  description,
+  height = CHART_HEIGHT,
+  figure = false,
+}) => (
   <Card className="lg:col-span-2">
     <CardHeaderSkeleton title={title} description={description} />
+    {figure && <Skeleton className="mx-5 mt-1 h-9 w-32" />}
     <CardContent>
       <Skeleton style={{ height }} />
     </CardContent>

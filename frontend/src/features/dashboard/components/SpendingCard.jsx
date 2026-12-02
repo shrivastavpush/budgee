@@ -13,6 +13,8 @@ import {
 import SegmentedControl from '@/shared/ui/SegmentedControl'
 import Money from '@/shared/ui/Money'
 import TrendBars from '@/shared/charts/TrendBars'
+import ChartEmpty from '@/shared/charts/ChartEmpty'
+import { CHART_HEIGHT } from '@/shared/charts/chartConfig'
 import Donut from '@/shared/charts/Donut'
 import { categoryColor } from '@/shared/charts/categoryColor'
 import { useCategoryState } from '@/shared/utils/categoryStore'
@@ -80,13 +82,14 @@ const SpendingCard = ({ trend, categories, total, weekDelta, hidden }) => {
         />
 
         {view === 'daily' ? (
-          <TrendBars data={trend} color="var(--expense-color)" height={220} />
+          <TrendBars data={trend} color="var(--expense-color)" />
         ) : shown.length === 0 ? (
-          <p className="py-10 text-center text-sm text-muted-foreground">
-            No spending in the last 30 days.
-          </p>
+          <ChartEmpty>No spending in the last 30 days</ChartEmpty>
         ) : (
-          <div className="flex flex-col items-center gap-6 sm:flex-row sm:items-center sm:gap-8">
+          <div
+            className="flex flex-col items-center justify-center gap-6 sm:flex-row sm:gap-8"
+            style={{ minHeight: CHART_HEIGHT }}
+          >
             <Donut data={shown} activeIndex={active} onActive={setActive}>
               <span className="text-xs text-muted-foreground">Spent</span>
               <span className="text-lg font-semibold">

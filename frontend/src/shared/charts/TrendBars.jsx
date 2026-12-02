@@ -2,6 +2,8 @@ import { useEffect, useMemo, useState } from 'react'
 import { usePrivacy } from '@/shared/privacy/usePrivacy'
 import Private from '@/shared/privacy/Private'
 import Money from '@/shared/ui/Money'
+import ChartEmpty from './ChartEmpty'
+import { CHART_HEIGHT } from './chartConfig'
 
 const MARGIN = { top: 10, right: 4, bottom: 24, left: 56 }
 const MAX_BAR = 28
@@ -23,7 +25,11 @@ const barPath = (x, y, w, h, r) => {
 }
 
 // Responsive SVG bar chart (no chart library). data: [{ label, amount }]
-const TrendBars = ({ data = [], color = 'var(--accent)', height = 260 }) => {
+const TrendBars = ({
+  data = [],
+  color = 'var(--accent)',
+  height = CHART_HEIGHT,
+}) => {
   const { moneyCompact } = usePrivacy()
   // Callback ref (state): the chart wrapper only exists once there is data, so
   // the observer must attach whenever the element appears, not just on mount.
@@ -59,14 +65,7 @@ const TrendBars = ({ data = [], color = 'var(--accent)', height = 260 }) => {
   }, [width, height, data])
 
   if (!data.length) {
-    return (
-      <div
-        className="flex items-center justify-center text-sm text-muted-foreground"
-        style={{ height }}
-      >
-        No data to chart yet
-      </div>
-    )
+    return <ChartEmpty height={height}>No data to chart yet</ChartEmpty>
   }
 
   const { innerH, max, slot, barW, every } = layout
@@ -130,6 +129,7 @@ const TrendBars = ({ data = [], color = 'var(--accent)', height = 260 }) => {
                 y={MARGIN.top}
                 width={slot}
                 height={innerH}
+                rx="8"
                 fill="var(--surface-muted)"
               />
             )}
@@ -143,7 +143,7 @@ const TrendBars = ({ data = [], color = 'var(--accent)', height = 260 }) => {
               return (
                 <path
                   key={i}
-                  d={barPath(x, MARGIN.top + innerH - h, barW, h, 5)}
+                  d={barPath(x, MARGIN.top + innerH - h, barW, h, 6)}
                   fill={color}
                   style={{
                     transformBox: 'fill-box',
@@ -180,7 +180,7 @@ const TrendBars = ({ data = [], color = 'var(--accent)', height = 260 }) => {
 
         {active && (
           <div
-            className="pointer-events-none absolute z-10 -translate-x-1/2 rounded-control border border-border bg-card px-3 py-2 text-xs shadow-float"
+            className="pointer-events-none absolute z-10 -translate-x-1/2 rounded-2xl border border-border/60 bg-card px-3 py-2 text-xs shadow-float"
             style={{
               left: Math.min(Math.max(tipX, 50), Math.max(width - 50, 50)),
               top: Math.max(y(active.amount) - 56, 0),
