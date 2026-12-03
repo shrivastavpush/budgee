@@ -51,9 +51,12 @@ export const bootstrapSession = async () => {
   try {
     await refreshAccessToken()
     return true
-  } catch {
-    clearToken()
-    return false
+  } catch (error) {
+    if (error.response?.status === 401) {
+      clearToken()
+      return false
+    }
+    throw error
   }
 }
 
