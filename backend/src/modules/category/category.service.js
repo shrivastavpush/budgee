@@ -32,13 +32,21 @@ const canonicalName = async (userId, type, name) => {
   if (!trimmed) return trimmed
   const nameKey = keyOf(trimmed)
   try {
-    const found = await Category.findOne({ userId, type, nameKey }).lean()
+    const found = await Category.findOne({
+      userId: { $eq: userId },
+      type: { $eq: type },
+      nameKey: { $eq: nameKey },
+    }).lean()
     if (found) return found.name
     await Category.create({ userId, type, name: trimmed, nameKey })
     return trimmed
   } catch (e) {
     if (isDuplicateKey(e)) {
-      const winner = await Category.findOne({ userId, type, nameKey }).lean()
+      const winner = await Category.findOne({
+        userId: { $eq: userId },
+        type: { $eq: type },
+        nameKey: { $eq: nameKey },
+      }).lean()
       if (winner) return winner.name
     }
     console.error('Category lookup failed:', e)
