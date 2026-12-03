@@ -4,6 +4,11 @@ const { toObjectId } = require('../../utils/objectId')
 const bcrypt = require('bcryptjs')
 const crypto = require('crypto')
 const { verifyGoogleToken } = require('../../utils/googleToken')
+const Income = require('../income/income.model')
+const Expense = require('../expense/expense.model')
+const Budget = require('../budget/budget.model')
+const Category = require('../category/category.model')
+const Recurring = require('../recurring/recurring.model')
 const { toPublicUser } = require('../../utils/userResponse')
 const {
   signAccessToken,
@@ -13,13 +18,22 @@ const {
   readRefreshCookie,
 } = require('../../utils/tokens')
 
+// Signing in to a paused account switches it back on.
+const reactivate = async (user) => {
+  if (!user.deactivatedAt) return {}
+  user.deactivatedAt = null
+  await user.save()
+  return { reactivated: true }
+}
+
 // Used to equalise timing when the email doesn't exist (prevents user enumeration).
 const DUMMY_HASH = bcrypt.hashSync('timing-equaliser', User.BCRYPT_ROUNDS)
 
 // Short-lived access token in the body, long-lived refresh token in an httpOnly cookie.
-const issueSession = (res, user, status) => {
+const issueSession = (res, user, status, extra = {}) => {
   setRefreshCookie(res, user._id, user.tokenVersion ?? 0)
   res.status(status).json({
+    ...extra,
     id: user._id,
     user: toPublicUser(user),
     token: signAccessToken(user._id),
@@ -76,7 +90,7 @@ exports.loginUser = async (req, res, next) => {
       return sendError(res, 400, 'Incorrect email or password')
     }
 
-    issueSession(res, user, 200)
+    issueSession(res, user, 200, await reactivate(user))
   } catch (error) {
     next(error)
   }
@@ -101,7 +115,7 @@ exports.googleLogin = async (req, res, next) => {
         }
         await user.save()
       }
-      return issueSession(res, user, 200)
+      return issueSession(res, user, 200, await reactivate(user))
     }
 
     user = await User.create({
@@ -215,6 +229,55 @@ exports.changePassword = async (req, res, next) => {
     user.tokenVersion = (user.tokenVersion ?? 0) + 1
     await user.save()
     issueSession(res, user, 200)
+  } catch (error) {
+    next(error)
+  }
+}
+
+// Pause (data kept, signing in again reactivates) or permanently erase the account and
+// everything it owns. Asks for the password, or a fresh Google credential for accounts
+// linked to Google. Every refresh token is revoked either way.
+exports.closeAccount = async (req, res, next) => {
+  try {
+    const { mode, password, credential } = req.valid.body
+    const user = await User.findById(toObjectId(req.user.id))
+    if (!user) return sendError(res, 404, "We couldn't find your account")
+
+    let confirmed = false
+    if (credential && user.googleId) {
+      const profile = await verifyGoogleToken(credential)
+      confirmed = profile?.sub === user.googleId
+    } else if (password) {
+      confirmed = await user.comparePassword(password)
+    }
+    if (!confirmed) {
+      return sendError(
+        res,
+        400,
+        "We couldn't confirm it's you. Please try again"
+      )
+    }
+
+    if (mode === 'deactivate') {
+      user.deactivatedAt = new Date()
+      user.tokenVersion = (user.tokenVersion ?? 0) + 1
+      await user.save()
+    } else {
+      const userId = user._id
+      await Promise.all(
+        [Income, Expense, Budget, Category, Recurring].map((M) =>
+          M.deleteMany({ userId: { $eq: userId } })
+        )
+      )
+      await User.deleteOne({ _id: userId })
+    }
+    clearRefreshCookie(res)
+    sendMessage(
+      res,
+      mode === 'deactivate'
+        ? 'Your account is paused. Sign in anytime to turn it back on.'
+        : 'Your account and data were deleted.'
+    )
   } catch (error) {
     next(error)
   }

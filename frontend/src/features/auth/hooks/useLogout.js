@@ -9,7 +9,7 @@ import { useLock } from '@/features/lock/LockContext'
 import { UserContext } from '../context/UserContextValue'
 
 // Sign out: used by the profile menu and the settings page.
-export const useLogout = () => {
+export const useLogout = (message = 'Logged out') => {
   const { clearUser } = useContext(UserContext)
   const navigate = useNavigate()
   const lock = useLock()
@@ -22,6 +22,6 @@ export const useLogout = () => {
     clearToken()
     clearUser()
     navigate('/login', { replace: true })
-    notify.success('Logged out')
+    notify.success(message)
   }
 }

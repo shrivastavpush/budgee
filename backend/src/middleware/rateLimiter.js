@@ -43,6 +43,19 @@ const loginAccountLimiter = make('login-account', {
   },
 })
 
+// Changing a password asks for the current one, so a stolen access token could be used
+// to guess it. Failed attempts count against the signed-in account (not just the IP).
+const passwordChangeLimiter = make('password-change', {
+  windowMs: 15 * 60 * 1000,
+  limit: 5,
+  skipSuccessfulRequests: true,
+  keyGenerator: (req) => `pwd:${req.user?.id ?? 'unknown'}`,
+  message: {
+    message: 'Too many attempts. Please try again in 15 minutes',
+    code: 'RATE_LIMITED',
+  },
+})
+
 // General API traffic (dashboard loads fire several calls per page view).
 const apiLimiter = make('api', {
   windowMs: 15 * 60 * 1000,
@@ -66,6 +79,7 @@ module.exports = {
   authLimiter,
   registerLimiter,
   loginAccountLimiter,
+  passwordChangeLimiter,
   apiLimiter,
   uploadLimiter,
 }

@@ -87,4 +87,24 @@ const google = z.object({
   credential: z.string({ error: REQUIRED }).min(1, REQUIRED).max(4096),
 })
 
-module.exports = { register, login, google, updateProfile, changePassword }
+// Pause (reversible) or erase (permanent) the account. The caller proves it is them
+// with the password or, for Google accounts, a fresh Google credential.
+const closeAccount = z
+  .object({
+    mode: z.enum(['deactivate', 'delete'], { error: 'Choose what to do' }),
+    password: z.string().max(MAX_PASSWORD_LENGTH).optional(),
+    credential: z.string().max(4096).optional(),
+  })
+  .refine((v) => v.password || v.credential, {
+    message: 'Confirm it is you with your password',
+    path: ['password'],
+  })
+
+module.exports = {
+  register,
+  login,
+  google,
+  closeAccount,
+  updateProfile,
+  changePassword,
+}

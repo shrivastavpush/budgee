@@ -297,6 +297,7 @@ const routes = {
   }),
   'POST /api/v1/auth/refresh': () => ({ token: 'mock-token' }),
   'POST /api/v1/auth/logout': () => ({ message: 'ok' }),
+  'POST /api/v1/auth/close-account': () => ({ message: 'ok' }),
   'GET /api/v1/auth/getUser': () => user,
   'PATCH /api/v1/auth/profile': ({ body }) => {
     if (body.fullName) user.fullName = String(body.fullName).trim()

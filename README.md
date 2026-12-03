@@ -50,6 +50,7 @@ Budgee is a comprehensive personal finance management application designed to he
 - 👤 **Profile Management**
   - Custom profile image upload
   - Edit name and email, change password (signs your other devices out)
+- 🧹 **Close account**: deactivate for now (data kept, sign in to reactivate) or delete permanently (all data erased), confirmed with your password or Google
 - ⚙️ **Settings page**: appearance, privacy and security (hide amounts, app lock, haptics), categories, and Excel export of all income or expenses
 - 💰 **Income Management**
   - Add, edit, and delete income entries
@@ -212,6 +213,7 @@ All routes are under `/api/v1` and, except register, login, refresh and logout, 
 | GET    | `/api/v1/auth/getUser`         | Get user information                                                                                                |
 | PATCH  | `/api/v1/auth/profile`         | Update name and email                                                                                               |
 | POST   | `/api/v1/auth/change-password` | Change password (revokes other sessions)                                                                            |
+| POST   | `/api/v1/auth/close-account`   | Deactivate (reversible, sign in to reactivate) or permanently delete the account `{ mode, password \| credential }` |
 | POST   | `/api/v1/auth/upload-image`    | Upload profile image (authenticated, JPEG/PNG, 2 MB)                                                                |
 
 ### Income Endpoints

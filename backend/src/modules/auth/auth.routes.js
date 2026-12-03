@@ -6,6 +6,7 @@ const {
   authLimiter,
   registerLimiter,
   loginAccountLimiter,
+  passwordChangeLimiter,
   apiLimiter,
   uploadLimiter,
 } = require('../../middleware/rateLimiter')
@@ -13,6 +14,7 @@ const {
   registerUser,
   loginUser,
   googleLogin,
+  closeAccount,
   getUserInfo,
   refreshToken,
   logoutUser,
@@ -66,13 +68,23 @@ router.patch(
   validate({ body: schemas.updateProfile }),
   updateProfile
 )
-// Strict limiter: it checks a password, like login does.
+// Strict limiters: it checks a password, like login does (per IP and per account).
 router.post(
   '/change-password',
   authLimiter,
   protect,
+  passwordChangeLimiter,
   validate({ body: schemas.changePassword }),
   changePassword
+)
+
+// Strict limiter: it checks a password, like login does.
+router.post(
+  '/close-account',
+  authLimiter,
+  protect,
+  validate({ body: schemas.closeAccount }),
+  closeAccount
 )
 
 // Upload route with upload-specific rate limiting
