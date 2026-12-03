@@ -93,12 +93,13 @@ test('auth urls are never refreshed, and an unrecoverable 401 signs out', async 
     refresh: async () => {
       throw new Error('should not run')
     },
-    isAuthUrl: (u) => u === '/login',
+    isAuthUrl: (u) => ['/login', '/google'].includes(u),
     onUnauthorized: () => signedOut++,
     fetchImpl: async () => json(401, { message: 'no' }),
   })
   await assert.rejects(api.post('/login', {}), (e) => e.response.status === 401)
-  assert.equal(signedOut, 1)
+  await assert.rejects(api.post('/google', {}), (e) => e.response.status === 401)
+  assert.equal(signedOut, 2)
 
   const failing = createApiClient({
     refresh: async () => {
@@ -108,5 +109,5 @@ test('auth urls are never refreshed, and an unrecoverable 401 signs out', async 
     fetchImpl: async () => json(401, {}),
   })
   await assert.rejects(failing.get('/a'))
-  assert.equal(signedOut, 2)
+  assert.equal(signedOut, 3)
 })

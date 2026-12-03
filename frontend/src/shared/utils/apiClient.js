@@ -4,6 +4,7 @@ import { clearToken, getToken, hasSessionHint, setToken } from './tokenStore'
 
 const AUTH_URLS = [
   API_PATHS.AUTH.LOGIN,
+  API_PATHS.AUTH.GOOGLE,
   API_PATHS.AUTH.REGISTER,
   API_PATHS.AUTH.REFRESH,
   API_PATHS.AUTH.LOGOUT,
