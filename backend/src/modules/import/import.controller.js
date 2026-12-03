@@ -6,6 +6,7 @@ const { fromCents } = require('../../utils/money')
 const Category = require('../category/category.model')
 const { TYPES, keyOf, canonicalName } = require('../category/category.service')
 const { parseTransactions, MAX_ROWS } = require('./import.parser')
+const { markDuplicates } = require('./import.duplicates')
 const ImportMapping = require('./import.mapping.model')
 
 const MAX_MAPPINGS = 500
@@ -73,55 +74,27 @@ const alignNames = async (userId, rows, create) => {
 
 // Rows already in the account (same name, amount and day) are skipped, so importing
 // the same file twice is harmless. Two identical rows inside one file both count.
-const markDuplicates = async (userId, rows) => {
-  const keyFor = (name, cents, date) => `${keyOf(name)}|${cents}|${ymd(date)}`
+const findExistingTransactions = async (userId, rows, type) => {
+  const { Model, field } = TYPES[type]
+  const times = rows.map((r) => r.date.getTime())
+  return Model.find({
+    userId,
+    // A day either side, to spot near-matches too.
+    date: {
+      $gte: new Date(Math.min(...times) - DAY_MS),
+      $lt: new Date(Math.max(...times) + 2 * DAY_MS),
+    },
+  })
+    .select(`${field} amountCents date -_id`)
+    .lean()
+}
+
+const markExistingDuplicates = async (userId, rows) => {
   for (const type of Object.keys(TYPES)) {
     const mine = rows.filter((r) => r.type === type)
     if (!mine.length) continue
-    const { Model, field } = TYPES[type]
-    const times = mine.map((r) => r.date.getTime())
-    const have = await Model.find({
-      userId,
-      // A day either side, to spot near-matches too.
-      date: {
-        $gte: new Date(Math.min(...times) - DAY_MS),
-        $lt: new Date(Math.max(...times) + 2 * DAY_MS),
-      },
-    })
-      .select(`${field} amountCents date -_id`)
-      .lean()
-      .then((list) =>
-        list.map((h) => ({
-          key: keyFor(h[field], h.amountCents, h.date),
-          cents: h.amountCents,
-          time: h.date.getTime(),
-          used: false,
-        }))
-      )
-    // Exact repeats (same name, amount and day) are skipped outright.
-    for (const r of mine) {
-      const k = keyFor(r.name, r.amountCents, r.date)
-      const hit = have.find((h) => !h.used && h.key === k)
-      if (hit) {
-        hit.used = true
-        r.duplicate = true
-      }
-    }
-    // Same amount within a day under another name: probably the same payment, so the
-    // preview leaves it unticked for the user to decide.
-    for (const r of mine) {
-      if (r.duplicate) continue
-      const hit = have.find(
-        (h) =>
-          !h.used &&
-          h.cents === r.amountCents &&
-          Math.abs(h.time - r.date.getTime()) <= DAY_MS
-      )
-      if (hit) {
-        hit.used = true
-        r.maybe = true
-      }
-    }
+    const existing = await findExistingTransactions(userId, mine, type)
+    markDuplicates(mine, existing, TYPES[type].field)
   }
 }
 
@@ -235,7 +208,7 @@ exports.importTransactions = async (req, res, next) => {
     for (const r of rows) {
       r.name = aligned.get(`${r.type}|${keyOf(r.name)}`).name
     }
-    await markDuplicates(userId, rows)
+    await markExistingDuplicates(userId, rows)
     const fresh = rows.filter((r) => !r.duplicate)
 
     let batchId = null
