@@ -12,6 +12,7 @@ const {
 const {
   registerUser,
   loginUser,
+  googleLogin,
   getUserInfo,
   refreshToken,
   logoutUser,
@@ -33,6 +34,12 @@ router.post(
   registerLimiter,
   validate({ body: schemas.register }),
   registerUser
+)
+router.post(
+  '/google',
+  authLimiter,
+  validate({ body: schemas.google }),
+  googleLogin
 )
 router.post(
   '/login',

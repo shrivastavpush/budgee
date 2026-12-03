@@ -7,6 +7,7 @@ export const BASE_URL = import.meta.env.VITE_BACKEND_URL ?? ''
 export const API_PATHS = {
   AUTH: {
     LOGIN: '/api/v1/auth/login',
+    GOOGLE: '/api/v1/auth/google',
     REGISTER: '/api/v1/auth/register',
     GET_USER_INFO: '/api/v1/auth/getUser',
     REFRESH: '/api/v1/auth/refresh',

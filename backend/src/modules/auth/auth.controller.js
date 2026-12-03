@@ -2,6 +2,8 @@ const User = require('./user.model')
 const { sendError, sendMessage, MESSAGES } = require('../../utils/http')
 const { toObjectId } = require('../../utils/objectId')
 const bcrypt = require('bcryptjs')
+const crypto = require('crypto')
+const { verifyGoogleToken } = require('../../utils/googleToken')
 const { toPublicUser } = require('../../utils/userResponse')
 const {
   signAccessToken,
@@ -76,6 +78,44 @@ exports.loginUser = async (req, res, next) => {
 
     issueSession(res, user, 200)
   } catch (error) {
+    next(error)
+  }
+}
+
+// Sign in or sign up with a Google ID token. The email must be verified by Google; an
+// existing account with that email is linked, otherwise one is created (with an
+// unusable random password, so only Google can open it until a password is set).
+exports.googleLogin = async (req, res, next) => {
+  try {
+    const profile = await verifyGoogleToken(req.valid.body.credential)
+    if (!profile)
+      return sendError(res, 401, "We couldn't verify your Google sign-in")
+
+    let user = await User.findOne({ googleId: { $eq: profile.sub } })
+    if (!user) user = await User.findOne({ email: { $eq: profile.email } })
+    if (user) {
+      if (!user.googleId) {
+        user.googleId = profile.sub
+        if (!user.profileImageUrl && profile.picture) {
+          user.profileImageUrl = profile.picture
+        }
+        await user.save()
+      }
+      return issueSession(res, user, 200)
+    }
+
+    user = await User.create({
+      fullName: profile.name.slice(0, 100),
+      email: profile.email,
+      password: crypto.randomBytes(32).toString('hex'),
+      googleId: profile.sub,
+      profileImageUrl: profile.picture || null,
+    })
+    issueSession(res, user, 201)
+  } catch (error) {
+    if (error?.code === 11000) {
+      return sendError(res, 409, 'An account with this email already exists')
+    }
     next(error)
   }
 }

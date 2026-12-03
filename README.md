@@ -157,6 +157,10 @@ No MongoDB installed? `npm run db:up` starts one in Docker (`docker-compose.yml`
    npm run dev       # frontend on :5173
    ```
 
+### Google Sign-In (optional)
+
+Create an OAuth **Web application** client in Google Cloud Console and add your site origins (for example `http://localhost:5173` and your production URL) under Authorized JavaScript origins. Set `GOOGLE_CLIENT_ID` in `backend/.env` and the same value as `VITE_GOOGLE_CLIENT_ID` in the frontend env (a Vercel env var in production). Without them the button is hidden. The backend verifies the token's signature, audience, issuer and expiry, and requires a verified email. Accounts created this way get a random password, so they sign in with Google.
+
 ### Skipping login locally
 
 Set `DEV_AUTH_BYPASS=true` in `backend/.env` and `VITE_DEV_AUTO_LOGIN=true` in `frontend/.env.development.local`. The app then signs in as `demo@budgee.local` (seeded with sample data) via `POST /api/v1/auth/dev-login`. The route only exists when `NODE_ENV=development` and the flag is set, only answers requests from the same machine, and the frontend flag is ignored in production builds.
@@ -198,16 +202,17 @@ All routes are under `/api/v1` and, except register, login, refresh and logout, 
 
 ### Authentication Endpoints
 
-| Method | Endpoint                       | Description                                          |
-| ------ | ------------------------------ | ---------------------------------------------------- |
-| POST   | `/api/v1/auth/register`        | Register a new user (sets the refresh cookie)        |
-| POST   | `/api/v1/auth/login`           | Authenticate user (sets the refresh cookie)          |
-| POST   | `/api/v1/auth/refresh`         | Exchange the refresh cookie for a new access token   |
-| POST   | `/api/v1/auth/logout`          | Clear the refresh cookie                             |
-| GET    | `/api/v1/auth/getUser`         | Get user information                                 |
-| PATCH  | `/api/v1/auth/profile`         | Update name and email                                |
-| POST   | `/api/v1/auth/change-password` | Change password (revokes other sessions)             |
-| POST   | `/api/v1/auth/upload-image`    | Upload profile image (authenticated, JPEG/PNG, 2 MB) |
+| Method | Endpoint                       | Description                                                                                                         |
+| ------ | ------------------------------ | ------------------------------------------------------------------------------------------------------------------- |
+| POST   | `/api/v1/auth/register`        | Register a new user (sets the refresh cookie)                                                                       |
+| POST   | `/api/v1/auth/login`           | Authenticate user (sets the refresh cookie)                                                                         |
+| POST   | `/api/v1/auth/google`          | Sign in or sign up with a Google ID token `{ credential }` (links an existing account with the same verified email) |
+| POST   | `/api/v1/auth/refresh`         | Exchange the refresh cookie for a new access token                                                                  |
+| POST   | `/api/v1/auth/logout`          | Clear the refresh cookie                                                                                            |
+| GET    | `/api/v1/auth/getUser`         | Get user information                                                                                                |
+| PATCH  | `/api/v1/auth/profile`         | Update name and email                                                                                               |
+| POST   | `/api/v1/auth/change-password` | Change password (revokes other sessions)                                                                            |
+| POST   | `/api/v1/auth/upload-image`    | Upload profile image (authenticated, JPEG/PNG, 2 MB)                                                                |
 
 ### Income Endpoints
 
