@@ -9,6 +9,7 @@ const Expense = require('../expense/expense.model')
 const Budget = require('../budget/budget.model')
 const Category = require('../category/category.model')
 const Recurring = require('../recurring/recurring.model')
+const imagekit = require('../../config/imagekit')
 const { toPublicUser } = require('../../utils/userResponse')
 const {
   signAccessToken,
@@ -203,12 +204,21 @@ exports.logoutUser = async (req, res) => {
 // Name and photo removal (a new photo goes through upload-image). Never the email.
 exports.updateProfile = async (req, res, next) => {
   try {
+    const update = { ...req.valid.body }
+    const removingPhoto = update.profileImageUrl === null
+    if (removingPhoto) update.profileImageFileId = null
     const user = await User.findByIdAndUpdate(
       toObjectId(req.user.id),
-      { $set: req.valid.body },
-      { returnDocument: 'after' }
-    ).lean()
+      { $set: update },
+      { returnDocument: removingPhoto ? 'before' : 'after' }
+    )
+      .select('+profileImageFileId')
+      .lean()
     if (!user) return sendError(res, 404, "We couldn't find your account")
+    if (removingPhoto) {
+      await imagekit.deleteQuietly(user.profileImageFileId)
+      user.profileImageUrl = null
+    }
     res.status(200).json(toPublicUser(user))
   } catch (error) {
     next(error)
@@ -240,7 +250,9 @@ exports.changePassword = async (req, res, next) => {
 exports.closeAccount = async (req, res, next) => {
   try {
     const { mode, password, credential } = req.valid.body
-    const user = await User.findById(toObjectId(req.user.id))
+    const user = await User.findById(toObjectId(req.user.id)).select(
+      '+profileImageFileId'
+    )
     if (!user) return sendError(res, 404, "We couldn't find your account")
 
     let confirmed = false
@@ -270,6 +282,7 @@ exports.closeAccount = async (req, res, next) => {
         )
       )
       await User.deleteOne({ _id: userId })
+      await imagekit.deleteQuietly(user.profileImageFileId)
     }
     clearRefreshCookie(res)
     sendMessage(

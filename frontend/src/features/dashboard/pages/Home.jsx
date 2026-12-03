@@ -42,6 +42,7 @@ import HeroCard from '../components/HeroCard'
 import SpendingCard from '../components/SpendingCard'
 import { safeToSpend } from '../insights'
 import { DashboardBodySkeleton } from '../components/DashboardSkeleton'
+import DueSoon from '../../recurring/components/DueSoon'
 import BudgetsCard from '../../budget/components/BudgetsCard'
 import { useBudgets } from '../../budget/hooks/useBudgets'
 
@@ -257,6 +258,8 @@ const Overview = () => {
               />
             </Card>
           )}
+
+          {!isNew && <DueSoon />}
 
           {/* One grid for every screen: stacked on phones; on large screens balance
               is full width, then trend and recent activity (8) beside a tall budgets column (4). */}
