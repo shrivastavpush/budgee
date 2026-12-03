@@ -26,8 +26,9 @@ const env = Object.freeze({
   jwtSecret: process.env.JWT_SECRET,
   jwtRefreshSecret:
     process.env.JWT_REFRESH_SECRET || `${process.env.JWT_SECRET}:refresh`,
-  // Google Sign-In (optional): the OAuth web client ID the ID token must be issued for.
+  // Google Sign-In uses a backend-only secret to exchange popup authorization codes.
   googleClientId: process.env.GOOGLE_CLIENT_ID,
+  googleClientSecret: process.env.GOOGLE_CLIENT_SECRET,
   imagekitPrivateKey: process.env.IMAGEKIT_PRIVATE_KEY,
   keepAliveUrl: process.env.RENDER_EXTERNAL_URL,
 })

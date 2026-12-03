@@ -105,7 +105,14 @@ test('closeAccount needs a mode and a way to confirm identity', () => {
     true
   )
   assert.equal(
-    closeAccount.safeParse({ mode: 'delete', credential: 'jwt' }).success,
+    closeAccount.safeParse({ mode: 'delete', code: 'oauth-code' }).success,
     true
   )
+})
+
+test('Google sign-in requires an authorization code', () => {
+  const { google } = schemas
+  assert.equal(google.safeParse({ code: 'oauth-code' }).success, true)
+  assert.equal(google.safeParse({ credential: 'id-token' }).success, false)
+  assert.equal(google.safeParse({ code: '' }).success, false)
 })

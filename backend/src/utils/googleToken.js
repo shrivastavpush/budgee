@@ -3,6 +3,7 @@ const jwt = require('jsonwebtoken')
 const { env } = require('../config/env')
 
 const CERTS_URL = 'https://www.googleapis.com/oauth2/v3/certs'
+const TOKEN_URL = 'https://oauth2.googleapis.com/token'
 const ISSUERS = ['https://accounts.google.com', 'accounts.google.com']
 const CERTS_TTL_MS = 60 * 60 * 1000
 
@@ -46,6 +47,33 @@ const keyFor = async (kid) => {
   return cache.keys.get(kid)
 }
 
+// Exchange a one-time popup code without retaining Google's access/refresh tokens.
+const exchangeGoogleCode = async (code, redirectUri) => {
+  if (!env.googleClientId || !env.googleClientSecret) {
+    throw new Error('Google OAuth code exchange is not configured')
+  }
+
+  const response = await fetch(TOKEN_URL, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+    body: new URLSearchParams({
+      code,
+      client_id: env.googleClientId,
+      client_secret: env.googleClientSecret,
+      redirect_uri: redirectUri,
+      grant_type: 'authorization_code',
+    }),
+    signal: AbortSignal.timeout(10000),
+  })
+  if (response.status === 400) return null
+  if (!response.ok) {
+    throw new Error(`Google token exchange failed with HTTP ${response.status}`)
+  }
+
+  const tokens = await response.json()
+  return typeof tokens.id_token === 'string' ? tokens.id_token : null
+}
+
 // Verifies a Google Sign-In ID token (signature, issuer, audience, expiry) and returns
 // { sub, email, name, picture } for a verified email. Returns null for anything else.
 const verifyGoogleToken = async (credential) => {
@@ -75,4 +103,4 @@ const verifyGoogleToken = async (credential) => {
   }
 }
 
-module.exports = { verifyGoogleToken }
+module.exports = { exchangeGoogleCode, verifyGoogleToken }

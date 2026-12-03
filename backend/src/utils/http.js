@@ -16,6 +16,7 @@ const CODES = {
   409: 'CONFLICT',
   413: 'PAYLOAD_TOO_LARGE',
   429: 'RATE_LIMITED',
+  503: 'SERVICE_UNAVAILABLE',
 }
 
 const codeFor = (status) => CODES[status] ?? 'INTERNAL_ERROR'
