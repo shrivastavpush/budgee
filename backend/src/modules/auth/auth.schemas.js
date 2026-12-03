@@ -83,4 +83,8 @@ const login = z.object({
   password: z.string({ error: REQUIRED }).min(1, REQUIRED),
 })
 
-module.exports = { register, login, updateProfile, changePassword }
+const google = z.object({
+  credential: z.string({ error: REQUIRED }).min(1, REQUIRED).max(4096),
+})
+
+module.exports = { register, login, google, updateProfile, changePassword }
