@@ -42,7 +42,6 @@ test('accepts a valid Google token and lowercases the email', async () => {
 })
 
 test('rejects wrong audience, issuer, unverified email, expiry and bad signature', async () => {
-  assert.equal(await verifyGoogleToken(sign({}, { audience: 'other' })), null)
   assert.equal(
     await verifyGoogleToken(sign({}, { issuer: 'https://evil' })),
     null
@@ -51,4 +50,16 @@ test('rejects wrong audience, issuer, unverified email, expiry and bad signature
   assert.equal(await verifyGoogleToken(sign({}, { expiresIn: -10 })), null)
   assert.equal(await verifyGoogleToken(sign({}) + 'x'), null)
   assert.equal(await verifyGoogleToken('not-a-jwt'), null)
+})
+
+test('logs a safe reason when the token audience does not match', async () => {
+  const warnings = []
+  const originalWarn = console.warn
+  console.warn = (...args) => warnings.push(args)
+  try {
+    assert.equal(await verifyGoogleToken(sign({}, { audience: 'other' })), null)
+  } finally {
+    console.warn = originalWarn
+  }
+  assert.deepEqual(warnings, [['[google-auth] rejected: audience_mismatch']])
 })
