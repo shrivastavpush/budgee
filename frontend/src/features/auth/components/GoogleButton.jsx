@@ -53,7 +53,8 @@ const GoogleButton = ({ onCredential, text = 'continue_with' }) => {
         google.accounts.id.renderButton(box.current, {
           type: 'standard',
           theme: resolvedMode === 'dark' ? 'filled_black' : 'outline',
-          size: 'large',
+          // Medium size keeps the button generic instead of showing account details.
+          size: 'medium',
           shape: 'pill',
           text,
           logo_alignment: 'center',
@@ -93,27 +94,23 @@ const GoogleButton = ({ onCredential, text = 'continue_with' }) => {
         or
         <span className="h-px flex-1 bg-border" />
       </div>
-      <div className="relative min-h-11">
+      <div className="relative min-h-8">
         {!ready && (
           <div
             aria-hidden="true"
-            className={`absolute inset-0 mx-auto flex min-h-11 w-full max-w-[400px] animate-pulse items-center gap-3 rounded-full border px-4 ${
+            className={`absolute inset-0 mx-auto flex min-h-8 w-full max-w-[400px] animate-pulse items-center justify-center gap-2 rounded-full border px-3 ${
               resolvedMode === 'dark'
                 ? 'border-white/10 bg-[#131314]'
                 : 'border-border bg-white'
             }`}
           >
-            <span className="size-7 shrink-0 rounded-full bg-muted" />
-            <span className="flex flex-1 flex-col gap-1.5">
-              <span className="h-2.5 w-28 rounded-full bg-muted" />
-              <span className="h-2 w-36 max-w-full rounded-full bg-muted" />
-            </span>
             <span className="size-5 shrink-0 rounded-full bg-muted" />
+            <span className="h-2.5 w-32 max-w-[60%] rounded-full bg-muted" />
           </div>
         )}
         <div
           ref={box}
-          className={`flex min-h-11 justify-center overflow-hidden rounded-full transition-opacity duration-300 ${ready ? 'opacity-100' : 'opacity-0'}`}
+          className={`flex min-h-8 justify-center overflow-hidden rounded-full transition-opacity duration-300 ${ready ? 'opacity-100' : 'opacity-0'}`}
         />
       </div>
     </>
