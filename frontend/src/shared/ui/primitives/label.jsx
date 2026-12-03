@@ -5,7 +5,7 @@ const Label = ({ className, ...props }) => (
   <LabelPrimitive.Root
     data-slot="label"
     className={cn(
-      'flex items-center gap-2 text-[13px] leading-none font-semibold text-muted-foreground select-none',
+      'flex items-center gap-2 text-sm leading-none font-semibold text-muted-foreground select-none',
       className
     )}
     {...props}
