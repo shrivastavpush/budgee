@@ -87,6 +87,23 @@ test('a 401 refreshes once and retries with the new token', async () => {
   assert.deepEqual(calls, ['Bearer old', 'Bearer new'])
 })
 
+test('a transient refresh failure does not sign the user out', async () => {
+  let signedOut = 0
+  const api = createApiClient({
+    refresh: async () => {
+      throw Object.assign(new Error('offline'), { code: 'ERR_NETWORK' })
+    },
+    onUnauthorized: () => signedOut++,
+    fetchImpl: async () => json(401, { message: 'expired' }),
+  })
+
+  await assert.rejects(api.get('/private'), (error) => {
+    assert.equal(error.code, 'ERR_NETWORK')
+    return true
+  })
+  assert.equal(signedOut, 0)
+})
+
 test('auth urls are never refreshed, and an unrecoverable 401 signs out', async () => {
   let signedOut = 0
   const api = createApiClient({

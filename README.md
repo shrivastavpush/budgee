@@ -156,7 +156,7 @@ No MongoDB installed? `npm run db:up` starts one in Docker (`docker-compose.yml`
    cp frontend/.env.example frontend/.env.development.local
    ```
 
-   Edit the values (see the comments in each `.env.example`). `JWT_SECRET` must be at least 32 characters. In production set `NODE_ENV=production` (required for the cross-site refresh cookie) and optionally `JWT_REFRESH_SECRET` and `REDIS_URL`.
+   Edit the values (see the comments in each `.env.example`). `JWT_SECRET` must be at least 32 characters. In production set `NODE_ENV=production` (required for the cross-site refresh cookie) and use a separate, stable `JWT_REFRESH_SECRET`; keep both signing secrets unchanged across deployments to preserve existing sessions. `REDIS_URL` is optional.
 
    If you have data from before the INR/paise change, run `node backend/scripts/migrate-amount-to-cents.js` once.
 

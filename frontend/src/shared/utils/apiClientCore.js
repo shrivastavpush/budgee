@@ -124,7 +124,7 @@ export const createApiClient = ({
           })
         } catch (retryError) {
           // A retry that fails for another reason is that reason, not "signed out".
-          if (retryError.response?.status !== 401 && retryError.response) {
+          if (retryError.response?.status !== 401) {
             throw retryError
           }
         }

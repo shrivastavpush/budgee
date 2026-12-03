@@ -11,6 +11,7 @@ import { UserContext } from '../features/auth/context/UserContextValue'
 import api, { bootstrapSession } from '../shared/utils/apiClient'
 import { hasSessionHint, hasToken, setToken } from '../shared/utils/tokenStore'
 import { API_PATHS } from '../shared/utils/apiPaths'
+import Button from '../shared/ui/Button'
 import { Toaster } from '@/shared/ui/primitives/sonner'
 import AppShell from './shell/AppShell'
 import ErrorBoundary from './ErrorBoundary'
@@ -111,16 +112,43 @@ const DEV_AUTO_LOGIN =
 // the guards below can trust hasToken().
 const SessionBootstrap = ({ children }) => {
   const [ready, setReady] = useState(hasToken)
+  const [restoreError, setRestoreError] = useState(false)
+  const [attempt, setAttempt] = useState(0)
 
   useEffect(() => {
     if (ready) return
     let active = true
-    bootstrapSession().finally(() => active && setReady(true))
+    bootstrapSession()
+      .then(() => active && setReady(true))
+      .catch(() => active && setRestoreError(true))
     return () => {
       active = false
     }
-  }, [ready])
+  }, [attempt, ready])
 
+  if (restoreError) {
+    return (
+      <div className="flex min-h-dvh items-center justify-center px-5">
+        <div className="w-full max-w-sm rounded-3xl border border-border/60 bg-card p-6 text-center shadow-card">
+          <h1 className="text-lg font-semibold">
+            Couldn’t restore your session
+          </h1>
+          <p className="mt-2 mb-5 text-sm text-muted-foreground">
+            Check your connection and try again. Your sign-in hasn’t been
+            cleared.
+          </p>
+          <Button
+            onClick={() => {
+              setRestoreError(false)
+              setAttempt((value) => value + 1)
+            }}
+          >
+            Try again
+          </Button>
+        </div>
+      </div>
+    )
+  }
   return ready ? children : <PageFallback />
 }
 
