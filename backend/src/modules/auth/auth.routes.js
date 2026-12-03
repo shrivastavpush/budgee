@@ -1,5 +1,7 @@
 const express = require('express')
 const { protect, requireTrustedOrigin } = require('../../middleware/auth')
+const { allowedOrigins } = require('../../config/origins')
+const { sendError } = require('../../utils/http')
 const upload = require('../../middleware/upload')
 
 const {
@@ -29,6 +31,18 @@ const schemas = require('./auth.schemas')
 
 const router = express.Router()
 
+const requireGooglePopupRequest = (req, res, next) => {
+  const origin = req.get('origin')
+  if (
+    req.get('x-requested-with') !== 'XmlHttpRequest' ||
+    !origin ||
+    !allowedOrigins.includes(origin)
+  ) {
+    return sendError(res, 403, 'Google sign-in request could not be verified')
+  }
+  next()
+}
+
 // Auth routes with strict rate limiting and DB operation limiting
 router.post(
   '/register',
@@ -40,6 +54,7 @@ router.post(
 router.post(
   '/google',
   authLimiter,
+  requireGooglePopupRequest,
   validate({ body: schemas.google }),
   googleLogin
 )
@@ -84,6 +99,8 @@ router.post(
   authLimiter,
   protect,
   validate({ body: schemas.closeAccount }),
+  (req, res, next) =>
+    req.valid.body.code ? requireGooglePopupRequest(req, res, next) : next(),
   closeAccount
 )
 

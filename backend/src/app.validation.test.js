@@ -25,12 +25,13 @@ before(async () => {
 })
 after(() => server.close())
 
-const call = async (method, path, { body, auth } = {}) => {
+const call = async (method, path, { body, auth, headers = {} } = {}) => {
   const res = await fetch(base + path, {
     method,
     headers: {
       'Content-Type': 'application/json',
       ...(auth ? { Authorization: `Bearer ${token()}` } : {}),
+      ...headers,
     },
     body: body === undefined ? undefined : JSON.stringify(body),
   })
@@ -53,6 +54,41 @@ test('login: missing and operator-object credentials are rejected', async () => 
     body: { email: { $ne: null }, password: { $ne: null } },
   })
   assert.equal(injection.status, 400)
+})
+
+test('Google popup auth requires its CSRF header and an allowed origin', async () => {
+  const missingHeader = await call('POST', '/api/v1/auth/google', {
+    body: { code: 'unused' },
+    headers: { Origin: 'https://budgeee.vercel.app' },
+  })
+  assert.equal(missingHeader.status, 403)
+  assert.equal(
+    missingHeader.json.message,
+    'Google sign-in request could not be verified'
+  )
+
+  const missingOrigin = await call('POST', '/api/v1/auth/google', {
+    body: { code: 'unused' },
+    headers: { 'X-Requested-With': 'XmlHttpRequest' },
+  })
+  assert.equal(missingOrigin.status, 403)
+
+  const allowedRequest = await call('POST', '/api/v1/auth/google', {
+    body: {},
+    headers: {
+      Origin: 'https://budgeee.vercel.app',
+      'X-Requested-With': 'XmlHttpRequest',
+    },
+  })
+  assert.equal(allowedRequest.status, 400)
+})
+
+test('Google re-confirmation requires the popup CSRF header', async () => {
+  const result = await call('POST', '/api/v1/auth/close-account', {
+    body: { mode: 'delete', code: 'unused' },
+    auth: true,
+  })
+  assert.equal(result.status, 403)
 })
 
 test('transactions: auth is checked before validation', async () => {

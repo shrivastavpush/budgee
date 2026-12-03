@@ -38,9 +38,13 @@ const AuthForm = ({ mode }) => {
     notify.success(message)
   }
 
-  const handleGoogle = async (credential) => {
+  const handleGoogle = async (code) => {
     try {
-      const res = await api.post(API_PATHS.AUTH.GOOGLE, { credential })
+      const res = await api.post(
+        API_PATHS.AUTH.GOOGLE,
+        { code },
+        { headers: { 'X-Requested-With': 'XmlHttpRequest' } }
+      )
       if (res.data.token) {
         startSession(
           res.data,
@@ -122,10 +126,7 @@ const AuthForm = ({ mode }) => {
           {signup ? 'Create account' : 'Sign in'}
         </Button>
       </form>
-      <GoogleButton
-        onCredential={handleGoogle}
-        text={signup ? 'signup_with' : 'signin_with'}
-      />
+      <GoogleButton onCode={handleGoogle} />
     </>
   )
 }

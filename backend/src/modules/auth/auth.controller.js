@@ -3,7 +3,10 @@ const { sendError, sendMessage, MESSAGES } = require('../../utils/http')
 const { toObjectId } = require('../../utils/objectId')
 const bcrypt = require('bcryptjs')
 const crypto = require('crypto')
-const { verifyGoogleToken } = require('../../utils/googleToken')
+const {
+  exchangeGoogleCode,
+  verifyGoogleToken,
+} = require('../../utils/googleToken')
 const Income = require('../income/income.model')
 const Expense = require('../expense/expense.model')
 const Budget = require('../budget/budget.model')
@@ -12,6 +15,7 @@ const Recurring = require('../recurring/recurring.model')
 const ImportMapping = require('../import/import.mapping.model')
 const imagekit = require('../../config/imagekit')
 const { toPublicUser } = require('../../utils/userResponse')
+const { env } = require('../../config/env')
 const {
   signAccessToken,
   verifyRefreshToken,
@@ -98,12 +102,22 @@ exports.loginUser = async (req, res, next) => {
   }
 }
 
-// Sign in or sign up with a Google ID token. The email must be verified by Google; an
-// existing account with that email is linked, otherwise one is created (with an
-// unusable random password, so only Google can open it until a password is set).
+const googleProfileFromCode = async (code, origin) => {
+  const idToken = await exchangeGoogleCode(code, origin)
+  return idToken ? verifyGoogleToken(idToken) : null
+}
+
+// Sign in or sign up with a Google popup authorization code. The backend exchanges
+// the code and verifies Google's ID token before linking or creating an account.
 exports.googleLogin = async (req, res, next) => {
+  if (!env.googleClientId || !env.googleClientSecret) {
+    return sendError(res, 503, 'Google sign-in is not configured')
+  }
   try {
-    const profile = await verifyGoogleToken(req.valid.body.credential)
+    const profile = await googleProfileFromCode(
+      req.valid.body.code,
+      req.get('origin')
+    )
     if (!profile)
       return sendError(res, 401, "We couldn't verify your Google sign-in")
 
@@ -246,19 +260,22 @@ exports.changePassword = async (req, res, next) => {
 }
 
 // Pause (data kept, signing in again reactivates) or permanently erase the account and
-// everything it owns. Asks for the password, or a fresh Google credential for accounts
+// everything it owns. Asks for the password, or a fresh Google code for accounts
 // linked to Google. Every refresh token is revoked either way.
 exports.closeAccount = async (req, res, next) => {
   try {
-    const { mode, password, credential } = req.valid.body
+    const { mode, password, code } = req.valid.body
     const user = await User.findById(toObjectId(req.user.id)).select(
       '+profileImageFileId'
     )
     if (!user) return sendError(res, 404, "We couldn't find your account")
 
     let confirmed = false
-    if (credential && user.googleId) {
-      const profile = await verifyGoogleToken(credential)
+    if (code && user.googleId) {
+      if (!env.googleClientId || !env.googleClientSecret) {
+        return sendError(res, 503, 'Google sign-in is not configured')
+      }
+      const profile = await googleProfileFromCode(code, req.get('origin'))
       confirmed = profile?.sub === user.googleId
     } else if (password) {
       confirmed = await user.comparePassword(password)

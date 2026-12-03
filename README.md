@@ -169,7 +169,7 @@ No MongoDB installed? `npm run db:up` starts one in Docker (`docker-compose.yml`
 
 ### Google Sign-In (optional)
 
-Create an OAuth **Web application** client in Google Cloud Console and add your site origins (for example `http://localhost:5173` and your production URL) under Authorized JavaScript origins. Set `GOOGLE_CLIENT_ID` in `backend/.env` and the same value as `VITE_GOOGLE_CLIENT_ID` in the frontend env (a Vercel env var in production). Without them the button is hidden. The backend verifies the token's signature, audience, issuer and expiry, and requires a verified email. Accounts created this way get a random password, so they sign in with Google.
+Create an OAuth **Web application** client in Google Cloud Console and add your site origins (for example `http://localhost:5173` and your production URL) under Authorized JavaScript origins. Set `GOOGLE_CLIENT_ID` in `backend/.env` and the same value as `VITE_GOOGLE_CLIENT_ID` in the frontend env (a Vercel env var in production). Set `GOOGLE_CLIENT_SECRET` only in the backend environment (Render in production); never expose it in frontend/Vercel variables. Set `CLIENT_URL` on the backend to the frontend origin. The custom button opens Google's authorization popup; the backend securely exchanges the one-time code and verifies the returned ID token. Accounts created this way get a random password, so they sign in with Google.
 
 ### Skipping login locally
 

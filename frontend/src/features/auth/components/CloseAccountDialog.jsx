@@ -49,7 +49,13 @@ const CloseAccountDialog = ({ onClose }) => {
       return notify.error(`Type ${PHRASE} to confirm`)
     setBusy(true)
     try {
-      await api.post(API_PATHS.AUTH.CLOSE_ACCOUNT, { mode, ...proof })
+      await api.post(
+        API_PATHS.AUTH.CLOSE_ACCOUNT,
+        { mode, ...proof },
+        proof.code
+          ? { headers: { 'X-Requested-With': 'XmlHttpRequest' } }
+          : undefined
+      )
       logout()
     } catch (error) {
       notify.error(error, "Couldn't update your account")
@@ -166,7 +172,7 @@ const CloseAccountDialog = ({ onClose }) => {
             </Button>
           </div>
           {user?.googleLinked && (
-            <GoogleButton onCredential={(credential) => send({ credential })} />
+            <GoogleButton onCode={(code) => send({ code })} />
           )}
         </form>
       )}
