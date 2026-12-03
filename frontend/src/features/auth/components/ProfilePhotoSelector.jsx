@@ -2,9 +2,6 @@ import { useRef, useState, useEffect } from 'react'
 import { IconUser, IconUpload, IconDelete } from '../../../shared/utils/icons'
 import { notify } from '@/shared/utils/notify'
 
-const safeImageSrc = (v) =>
-  typeof v === 'string' && /^(https?:\/\/|blob:|\/)/i.test(v) ? v : null
-
 const ProfilePhotoSelector = ({ image, setImage }) => {
   const [prevURL, setPrevURL] = useState(null)
 
@@ -63,7 +60,7 @@ const ProfilePhotoSelector = ({ image, setImage }) => {
         className="hidden"
       />
 
-      {!image ? (
+      {!image || !prevURL ? (
         <div className="w-20 h-20 flex items-center justify-center bg-accent-soft rounded-full relative">
           <IconUser className="text-4xl text-primary" />
 
@@ -78,7 +75,8 @@ const ProfilePhotoSelector = ({ image, setImage }) => {
       ) : (
         <div className="relative">
           <img
-            src={safeImageSrc(prevURL) || safeImageSrc(image)}
+            // Always the blob: URL made from the chosen file just above, never typed text.
+            src={prevURL}
             alt="profile photo"
             className="w-20 h-20 rounded-full object-cover
                         "
