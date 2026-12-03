@@ -113,7 +113,7 @@ const GoogleButton = ({ onCredential, text = 'continue_with' }) => {
         )}
         <div
           ref={box}
-          className={`flex min-h-11 justify-center transition-opacity duration-300 ${ready ? 'opacity-100' : 'opacity-0'}`}
+          className={`flex min-h-11 justify-center overflow-hidden rounded-full transition-opacity duration-300 ${ready ? 'opacity-100' : 'opacity-0'}`}
         />
       </div>
     </>
