@@ -98,7 +98,10 @@ test('auth urls are never refreshed, and an unrecoverable 401 signs out', async 
     fetchImpl: async () => json(401, { message: 'no' }),
   })
   await assert.rejects(api.post('/login', {}), (e) => e.response.status === 401)
-  await assert.rejects(api.post('/google', {}), (e) => e.response.status === 401)
+  await assert.rejects(
+    api.post('/google', {}),
+    (e) => e.response.status === 401
+  )
   assert.equal(signedOut, 2)
 
   const failing = createApiClient({
