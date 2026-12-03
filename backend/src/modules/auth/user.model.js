@@ -20,6 +20,8 @@ const UserSchema = new mongoose.Schema(
     // Set while the account is paused; signing in again clears it.
     deactivatedAt: { type: Date, default: null },
     profileImageUrl: { type: String, default: null },
+    // ImageKit id of an uploaded photo (null for Google pictures), used to clean up.
+    profileImageFileId: { type: String, default: null, select: false },
     // Bumped on logout to revoke every outstanding refresh token.
     tokenVersion: { type: Number, default: 0 },
   },

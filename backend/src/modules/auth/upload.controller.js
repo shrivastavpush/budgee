@@ -40,7 +40,12 @@ exports.uploadImage = async (req, res, next) => {
       folder: '/budgee/avatars',
     })
 
-    await User.updateOne({ _id: req.user.id }, { profileImageUrl: result.url })
+    const previous = await User.findByIdAndUpdate(
+      req.user.id,
+      { profileImageUrl: result.url, profileImageFileId: result.fileId },
+      { returnDocument: 'before' }
+    ).select('+profileImageFileId')
+    await imagekit.deleteQuietly(previous?.profileImageFileId)
 
     res.status(200).json({ imageUrl: result.url })
   } catch (error) {

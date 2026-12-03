@@ -16,5 +16,15 @@ const getImageKit = () => {
 module.exports = {
   files: {
     upload: (...args) => getImageKit().files.upload(...args),
+    delete: (...args) => getImageKit().files.delete(...args),
+  },
+  // Best effort: a failed cleanup must never fail the request that triggered it.
+  deleteQuietly: async (fileId) => {
+    if (!fileId) return
+    try {
+      await getImageKit().files.delete(fileId)
+    } catch (error) {
+      console.warn('ImageKit cleanup failed:', error.message)
+    }
   },
 }
