@@ -44,7 +44,11 @@ const AuthForm = ({ mode }) => {
       if (res.data.token) {
         startSession(
           res.data,
-          res.status === 201 ? 'Signup successful' : 'Login successful'
+          res.data.reactivated
+            ? 'Welcome back! Your account is active again'
+            : res.status === 201
+              ? 'Signup successful'
+              : 'Login successful'
         )
       }
     } catch (error) {
@@ -66,7 +70,14 @@ const AuthForm = ({ mode }) => {
           : { email: email.trim(), password }
       )
       if (!data.token) return
-      startSession(data, signup ? 'Signup successful' : 'Login successful')
+      startSession(
+        data,
+        data.reactivated
+          ? 'Welcome back! Your account is active again'
+          : signup
+            ? 'Signup successful'
+            : 'Login successful'
+      )
     } catch (error) {
       notify.error(error, 'Something went wrong. Please try again')
     } finally {

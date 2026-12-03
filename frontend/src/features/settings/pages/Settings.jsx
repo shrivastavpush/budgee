@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { UserContext } from '@/features/auth/context/UserContextValue'
 import { useLogout } from '@/features/auth/hooks/useLogout'
 import EditProfileDialog from '@/features/auth/components/EditProfileDialog'
+import CloseAccountDialog from '@/features/auth/components/CloseAccountDialog'
 import ChangePasswordDialog from '@/features/auth/components/ChangePasswordDialog'
 import { Appearance } from '@/features/theme/components/ThemeControls'
 import FeelSettings from '../components/FeelSettings'
@@ -12,6 +13,7 @@ import { API_PATHS } from '@/shared/utils/apiPaths'
 import { downloadFile } from '@/shared/utils/downloadUtils'
 import {
   IconArrowRight,
+  IconDelete,
   IconDownload,
   IconEdit,
   IconLock,
@@ -197,6 +199,18 @@ const Settings = () => {
             ))}
           </Section>
 
+          <Section
+            title="Close account"
+            description="Pause it for a while, or delete it for good."
+          >
+            <ActionRow
+              icon={IconDelete}
+              title="Deactivate or delete account"
+              description="You'll choose and confirm on the next step."
+              onClick={() => setDialog('close')}
+            />
+          </Section>
+
           <Button variant="outline" className="w-full" onClick={logout}>
             <IconLogout aria-hidden="true" /> Log out
           </Button>
@@ -205,6 +219,9 @@ const Settings = () => {
 
       {dialog === 'profile' && (
         <EditProfileDialog onClose={() => setDialog(null)} />
+      )}
+      {dialog === 'close' && (
+        <CloseAccountDialog onClose={() => setDialog(null)} />
       )}
       {dialog === 'password' && (
         <ChangePasswordDialog onClose={() => setDialog(null)} />

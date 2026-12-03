@@ -92,3 +92,20 @@ test('change password needs a different, valid new password', () => {
     !schemas.changePassword.safeParse({ ...ok, newPassword: 'short' }).success
   )
 })
+
+test('closeAccount needs a mode and a way to confirm identity', () => {
+  const { closeAccount } = schemas
+  assert.equal(closeAccount.safeParse({ mode: 'delete' }).success, false)
+  assert.equal(
+    closeAccount.safeParse({ mode: 'erase', password: 'x' }).success,
+    false
+  )
+  assert.equal(
+    closeAccount.safeParse({ mode: 'deactivate', password: 'x' }).success,
+    true
+  )
+  assert.equal(
+    closeAccount.safeParse({ mode: 'delete', credential: 'jwt' }).success,
+    true
+  )
+})

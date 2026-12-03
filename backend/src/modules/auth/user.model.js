@@ -17,6 +17,8 @@ const UserSchema = new mongoose.Schema(
     password: { type: String, required: true, minlength: 8 },
     // Google account id (`sub`) once the user signs in with Google.
     googleId: { type: String, unique: true, sparse: true },
+    // Set while the account is paused; signing in again clears it.
+    deactivatedAt: { type: Date, default: null },
     profileImageUrl: { type: String, default: null },
     // Bumped on logout to revoke every outstanding refresh token.
     tokenVersion: { type: Number, default: 0 },

@@ -7,6 +7,8 @@ const toPublicUser = (user) => {
     fullName: u.fullName,
     email: u.email,
     profileImageUrl: u.profileImageUrl ?? null,
+    // Lets the client offer Google as a way to confirm sensitive actions.
+    googleLinked: Boolean(u.googleId),
     createdAt: u.createdAt,
   }
 }

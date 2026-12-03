@@ -287,6 +287,14 @@ test('profile: name can change, the email cannot, and a password change needs th
     currentPassword: 'password456',
     newPassword: 'password123',
   })
+  // Guessing the current password is throttled per account.
+  let last
+  for (let i = 0; i < 6; i++)
+    last = await api('POST', '/api/v1/auth/change-password', {
+      currentPassword: `guess-${i}`,
+      newPassword: 'password789',
+    })
+  assert.equal(last.status, 429)
 })
 
 test("another user cannot read, edit or delete someone else's data", async () => {
