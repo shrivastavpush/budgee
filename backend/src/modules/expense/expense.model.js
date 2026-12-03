@@ -15,6 +15,8 @@ const ExpenseSchema = new mongoose.Schema(
     date: { type: Date, default: Date.now },
     // Set by clients that queue writes offline, so a retried request is not added twice.
     clientId: { type: String },
+    // Rows added by one import share an id, so the whole import can be undone.
+    importBatch: { type: String },
   },
   { timestamps: true, toJSON: { transform: jsonTransform } }
 )
@@ -22,6 +24,11 @@ const ExpenseSchema = new mongoose.Schema(
 // Index for optimizing dashboard queries
 // amountCents included so dashboard totals/windows are served from the index alone
 ExpenseSchema.index({ userId: 1, date: -1, amountCents: 1 })
+
+ExpenseSchema.index(
+  { userId: 1, importBatch: 1 },
+  { partialFilterExpression: { importBatch: { $type: 'string' } } }
+)
 
 ExpenseSchema.index(
   { userId: 1, clientId: 1 },

@@ -310,6 +310,47 @@ const routes = {
     return { id: user._id, user, token: 'mock-token' }
   },
   // The real API stores the photo on ImageKit; locally just hand back a placeholder.
+  // The real API parses the file; locally answer with a fixed summary.
+  'POST /api/v1/import': ({ query }) => ({
+    committed: query.get('mode') === 'commit',
+    imported: query.get('mode') === 'commit' ? 3 : 0,
+    toImport: 3,
+    duplicates: 1,
+    skippedCount: 0,
+    skipped: [],
+    income: { count: 1, total: 50000 },
+    expense: { count: 2, total: 1450 },
+    range: { from: '2024-04-04', to: '2024-04-06' },
+    newCategories: ['Ferry'],
+    columns: {},
+    batchId: '00000000-0000-4000-8000-000000000000',
+    rows:
+      query.get('mode') === 'commit'
+        ? undefined
+        : [
+            {
+              type: 'expense',
+              name: 'Ferry',
+              amount: 1250,
+              date: '2024-04-04',
+              note: '',
+            },
+            {
+              type: 'expense',
+              name: 'Tea',
+              amount: 200,
+              date: '2024-04-05',
+              note: '',
+            },
+            {
+              type: 'income',
+              name: 'Salary',
+              amount: 50000,
+              date: '2024-04-06',
+              note: '',
+            },
+          ],
+  }),
   'POST /api/v1/auth/upload-image': () => {
     user.profileImageUrl = 'https://placehold.co/160x160/png'
     return { imageUrl: user.profileImageUrl }
@@ -483,6 +524,9 @@ const mutate = (method, url, body) => {
     if (body.color !== undefined) c.color = body.color
     if (body.icon !== undefined) c.icon = body.icon
     return { status: 200, data: publicCategory(c) }
+  }
+  if (method === 'DELETE' && url.startsWith('/api/v1/import/')) {
+    return { status: 200, data: { message: 'Removed 3 imported transactions' } }
   }
   const bm = url.match(/^\/api\/v1\/budget\/([^/]+)$/)
   if (bm && method === 'DELETE') {

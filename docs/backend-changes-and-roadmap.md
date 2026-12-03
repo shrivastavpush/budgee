@@ -170,3 +170,14 @@ All shaping lives in `backend/src/utils/http.js`; controllers never hand-build a
 - **Hardening:** API responses carry `Cache-Control: no-store`; CORS rejections are logged; upload and rate-limit failures use the same error shape; spreadsheet cells starting with `= + - @` are escaped in exports; exports cap at 50,000 rows.
 - **Overview:** `GET /income|expense/overview` also accepts an explicit `from`/`to` (inclusive) instead of `days`, and buckets days in `?tz=`.
 - **CI:** `npm run test:integration` runs against a real MongoDB in the backend job.
+
+## Latest pass (import, notes, photo cleanup)
+
+- **Import** (`modules/import/`): `POST /import` (multipart; preview or commit) and `DELETE /import/:batchId`. `import.parser.js` is pure and unit-tested: finds the header row, maps columns by name (or by the user's `mapping`), parses dates (day-first, month-first only if the file proves it, Excel serials, text months) and amounts (₹, grouping, brackets, Cr/Dr), and decides income vs expense (type column, debit/credit, Cr/Dr, sign, else the default). `import.categorize.js` turns a bank narration into a short category (keyword rules, else the first meaningful words) and keeps the full text as the note.
+- **Safety:** files are limited to 2 MB, 5,000 rows, `.csv`/`.xlsx` only, with magic-byte checks; CSV is decoded as UTF-8; cells are stored as text. Previews use the normal API limit; commits use the upload limit (10 per hour).
+- **Review and learn:** the preview returns every row; the client sends `edits` (category, type, skip) with the commit. Category edits are saved in `ImportMapping` (max 500 per user, removed with the account) and applied to later imports.
+- **Repeats:** exact matches (name, amount, day) are skipped; same amount within a day under another name is returned as `maybe` and the client leaves it unticked.
+- **Undo:** each commit tags its rows with `importBatch` (partial index per user); the batch can be removed in one call.
+- **Notes:** `note` (max 200) on income and expense, searched with `q` and exported.
+- **Photos:** the ImageKit file id is kept (`profileImageFileId`, hidden from queries); replacing or removing a photo, or deleting the account, deletes the old file (best effort, failures are logged only).
+- **Password change** has a per-account failed-attempt limit (5 per 15 minutes) on top of the IP limit.
