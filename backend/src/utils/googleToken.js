@@ -8,6 +8,21 @@ const CERTS_TTL_MS = 60 * 60 * 1000
 
 let cache = { keys: new Map(), fetchedAt: 0 }
 
+const reject = (reason) => {
+  console.warn(`[google-auth] rejected: ${reason}`)
+  return null
+}
+
+const verificationFailureReason = (error) => {
+  if (error.name === 'TokenExpiredError') return 'expired'
+  if (error.name === 'NotBeforeError') return 'not_yet_valid'
+  if (error.message?.startsWith('jwt audience invalid'))
+    return 'audience_mismatch'
+  if (error.message?.startsWith('jwt issuer invalid')) return 'issuer_mismatch'
+  if (error.message === 'invalid signature') return 'invalid_signature'
+  return 'invalid_claims'
+}
+
 const loadKeys = async () => {
   const res = await fetch(CERTS_URL, { signal: AbortSignal.timeout(5000) })
   if (!res.ok) throw new Error('Could not load Google signing keys')
@@ -34,11 +49,12 @@ const keyFor = async (kid) => {
 // Verifies a Google Sign-In ID token (signature, issuer, audience, expiry) and returns
 // { sub, email, name, picture } for a verified email. Returns null for anything else.
 const verifyGoogleToken = async (credential) => {
-  if (!env.googleClientId) return null
+  if (!env.googleClientId) return reject('client_id_not_configured')
   const header = jwt.decode(credential, { complete: true })?.header
-  if (header?.alg !== 'RS256' || !header.kid) return null
+  if (header?.alg !== 'RS256' || !header.kid)
+    return reject('invalid_token_header')
   const key = await keyFor(header.kid)
-  if (!key) return null
+  if (!key) return reject('signing_key_not_found')
   let claims
   try {
     claims = jwt.verify(credential, key, {
@@ -46,11 +62,11 @@ const verifyGoogleToken = async (credential) => {
       audience: env.googleClientId,
       issuer: ISSUERS,
     })
-  } catch {
-    return null
+  } catch (error) {
+    return reject(verificationFailureReason(error))
   }
   if (!claims.sub || !claims.email || claims.email_verified !== true)
-    return null
+    return reject('unverified_or_incomplete_claims')
   return {
     sub: claims.sub,
     email: String(claims.email).toLowerCase(),
