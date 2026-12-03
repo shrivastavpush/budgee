@@ -94,7 +94,7 @@ const GoogleButton = ({ onCredential, text = 'continue_with' }) => {
         or
         <span className="h-px flex-1 bg-border" />
       </div>
-      <div className="relative min-h-8">
+      <div className="relative min-h-8 w-full">
         {!ready && (
           <div
             aria-hidden="true"
@@ -110,7 +110,7 @@ const GoogleButton = ({ onCredential, text = 'continue_with' }) => {
         )}
         <div
           ref={box}
-          className={`flex min-h-8 justify-center overflow-hidden rounded-full transition-opacity duration-300 ${ready ? 'opacity-100' : 'opacity-0'}`}
+          className={`mx-auto flex min-h-8 w-full max-w-[400px] justify-center overflow-hidden rounded-full transition-opacity duration-300 ${ready ? 'opacity-100' : 'opacity-0'}`}
         />
       </div>
     </>
