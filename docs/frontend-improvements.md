@@ -165,3 +165,12 @@ See also: [backend-changes-and-roadmap.md](backend-changes-and-roadmap.md).
 - **PWA:** `beforeinstallprompt` is captured at import time (`usePwaInstall.js`); `InstallPrompt` shows a banner after 8 seconds with a 14-day cooldown; `InstallButton` is in the footer and menus. The "match the app icon" switch appears only in mobile web when signed in; an installed app's icon cannot be changed after install (a note says so).
 - **App lock:** `features/lock/` (PIN pad, lock screen, settings) restyled to Material 3.
 - **Landing:** Material 3 landing page with feature rows, a highlights grid (budgets, recurring, install and offline, app lock), steps, FAQ, tonal CTA and a flush footer; the sticky mobile button hides at the footer. Mockups in `features/landing/components/Mocks.jsx` mirror the live app.
+
+## Latest pass (import, onboarding, polish)
+
+- **Import dialog** (`features/settings/components/ImportDialog.jsx`, Settings → Data): choose a file, review the editable preview (category, income/expense flip, untick rows, "Maybe repeat" badges), column picker when headers aren't recognised, plain-language notices (date format used, sign rule, guessed types, rows left out), template and "rows that can't be read" CSV downloads (`importFiles.js`).
+- **Background save** (`importJob.js`): lives outside the dialog, so closing it or changing page doesn't stop the import. One toast reports importing then synced, with a 15-second Undo; open pages refresh on completion. A `beforeunload` prompt guards against closing mid-way; closing the app anyway stops it (rows already saved are skipped on retry). The fetch-based client has no upload progress, so the toast shows no percentage.
+- **Home:** "Coming up" card for recurring expenses due within three days; photo prompt moved from sign-up to onboarding (a step, plus a dismissible banner).
+- **Profile and notes:** edit name and photo (email fixed), change password; optional note on transactions, shown under the name.
+- **Google button:** a placeholder holds the space until Google's own button settles, so it no longer changes shape after load.
+- **Shape scale:** `--radius-tile` joins control/card/sheet; dialogs share one width; no one-off radii.

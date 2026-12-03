@@ -6,6 +6,7 @@ const dashboardRoutes = require('../modules/dashboard/dashboard.routes')
 const budgetRoutes = require('../modules/budget/budget.routes')
 const recurringRoutes = require('../modules/recurring/recurring.routes')
 const categoryRoutes = require('../modules/category/category.routes')
+const importRoutes = require('../modules/import/import.routes')
 
 // Mounted at /api/v1 by app.js
 const router = express.Router()
@@ -23,5 +24,6 @@ router.use('/dashboard', dashboardRoutes)
 router.use('/budget', budgetRoutes)
 router.use('/recurring', recurringRoutes)
 router.use('/category', categoryRoutes)
+router.use('/import', importRoutes)
 
 module.exports = router

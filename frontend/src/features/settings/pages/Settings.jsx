@@ -6,6 +6,7 @@ import EditProfileDialog from '@/features/auth/components/EditProfileDialog'
 import CloseAccountDialog from '@/features/auth/components/CloseAccountDialog'
 import ChangePasswordDialog from '@/features/auth/components/ChangePasswordDialog'
 import { Appearance } from '@/features/theme/components/ThemeControls'
+import ImportDialog from '../components/ImportDialog'
 import FeelSettings from '../components/FeelSettings'
 import { useLock } from '@/features/lock/LockContext'
 import { usePrivacy } from '@/shared/privacy/usePrivacy'
@@ -19,6 +20,7 @@ import {
   IconLock,
   IconLogout,
   IconSell,
+  IconUpload,
 } from '@/shared/utils/icons'
 import PageHeader from '@/shared/ui/PageHeader'
 import SwitchRow from '@/shared/ui/SwitchRow'
@@ -197,6 +199,12 @@ const Settings = () => {
                 onClick={() => !exporting && exportData(kind, path)}
               />
             ))}
+            <ActionRow
+              icon={IconUpload}
+              title="Import transactions"
+              description="From a CSV or Excel file."
+              onClick={() => setDialog('import')}
+            />
           </Section>
 
           <Section
@@ -223,6 +231,7 @@ const Settings = () => {
       {dialog === 'close' && (
         <CloseAccountDialog onClose={() => setDialog(null)} />
       )}
+      {dialog === 'import' && <ImportDialog onClose={() => setDialog(null)} />}
       {dialog === 'password' && (
         <ChangePasswordDialog onClose={() => setDialog(null)} />
       )}

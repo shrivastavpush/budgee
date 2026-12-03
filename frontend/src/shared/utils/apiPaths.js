@@ -17,6 +17,7 @@ export const API_PATHS = {
     CHANGE_PASSWORD: '/api/v1/auth/change-password',
     DEV_LOGIN: '/api/v1/auth/dev-login', // local dev only
   },
+  IMPORT: '/api/v1/import',
   CATEGORY: {
     LIST: '/api/v1/category',
     CREATE: '/api/v1/category',

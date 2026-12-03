@@ -36,7 +36,7 @@ Budgee is a comprehensive personal finance management application designed to he
 - 🔒 **Secure Authentication**: JWT-based authentication system
 - 📱 **Responsive Design**: Works seamlessly across all devices
 - 📊 **Data Visualization**: Interactive charts and graphs
-- 💾 **Data Export**: Excel export functionality
+- 💾 **Data Export and Import**: Excel export, and CSV/Excel import with a reviewable preview and undo
 - ₹ **INR First**: Indian Rupee formatting (lakh/crore grouping) and paise-accurate amounts
 
 ## ✨ Features
@@ -48,8 +48,8 @@ Budgee is a comprehensive personal finance management application designed to he
   - Protected routes
   - Secure password handling (bcrypt)
 - 👤 **Profile Management**
-  - Custom profile image upload
-  - Edit name and email, change password (signs your other devices out)
+  - Profile photo (added during onboarding, not at sign-up); replacing or removing it deletes the old file from ImageKit
+  - Edit your name (the email can't be changed), change password (signs your other devices out)
 - 🧹 **Close account**: deactivate for now (data kept, sign in to reactivate) or delete permanently (all data erased), confirmed with your password or Google
 - ⚙️ **Settings page**: appearance, privacy and security (hide amounts, app lock, haptics), categories, and Excel export of all income or expenses
 - 💰 **Income Management**
@@ -81,6 +81,15 @@ Budgee is a comprehensive personal finance management application designed to he
   - Excel export for income
   - Excel export for expenses
   - Optional From/To date range for exports
+- 📤 **Import transactions** (Settings → Data): CSV or Excel, including Budgee's own exports
+  - Columns found by header name (Date, Amount, Category/Source, Description, Note, Type, Debit/Credit); if the headers aren't recognised you pick the columns yourself
+  - Dates normalised (day-first unless the file proves otherwise), amounts cleaned (₹, commas, brackets, Cr/Dr), income vs expense worked out from a type column, debit/credit columns or signs
+  - A bank narration is split into a short category and the full text as the note; names are matched to your existing categories
+  - Review before saving: edit a category, flip income/expense or untick any row; category edits are remembered for the next import
+  - Exact repeats are skipped; same amount within a day under another name is flagged "Maybe repeat" and left unticked
+  - Saves in the background with a live toast (importing, then synced) and a 15-second **Undo**; template and "rows that can't be read" CSVs are downloadable
+- 📝 **Notes** on transactions (searchable, included in the Excel export)
+- 🗓️ **Coming up**: Home lists recurring expenses due in the next three days
 
 ## 🛠️ Tech Stack
 
@@ -211,7 +220,7 @@ All routes are under `/api/v1` and, except register, login, refresh and logout, 
 | POST   | `/api/v1/auth/refresh`         | Exchange the refresh cookie for a new access token                                                                  |
 | POST   | `/api/v1/auth/logout`          | Clear the refresh cookie                                                                                            |
 | GET    | `/api/v1/auth/getUser`         | Get user information                                                                                                |
-| PATCH  | `/api/v1/auth/profile`         | Update name and email                                                                                               |
+| PATCH  | `/api/v1/auth/profile`         | Update name (email is not editable); `profileImageUrl: null` removes the photo                                      |
 | POST   | `/api/v1/auth/change-password` | Change password (revokes other sessions)                                                                            |
 | POST   | `/api/v1/auth/close-account`   | Deactivate (reversible, sign in to reactivate) or permanently delete the account `{ mode, password \| credential }` |
 | POST   | `/api/v1/auth/upload-image`    | Upload profile image (authenticated, JPEG/PNG, 2 MB)                                                                |
@@ -264,6 +273,13 @@ All routes are under `/api/v1` and, except register, login, refresh and logout, 
 | PATCH  | `/api/v1/category/:id`       | Rename or recolour                                   |
 | POST   | `/api/v1/category/:id/merge` | Merge into another category, moving its transactions |
 | DELETE | `/api/v1/category/:id`       | Delete a category                                    |
+
+### Import Endpoints
+
+| Method | Endpoint                  | Description                                                                                                                                                                                                                                                                                                                                                                                                        |
+| ------ | ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| POST   | `/api/v1/import`          | Multipart `file` (.csv/.xlsx, 2 MB, 5,000 rows). `?mode=preview\|commit&type=expense\|income` (`type` is the default for rows that don't say). Optional form fields `edits` (per-row category/type/skip) and `mapping` (column indexes). A preview writes nothing and lists every row to review; a commit returns a `batchId`. Responds `400 NEEDS_MAPPING` with the file's headers when columns aren't recognised |
+| DELETE | `/api/v1/import/:batchId` | Undo an import: removes every transaction it added                                                                                                                                                                                                                                                                                                                                                                 |
 
 ### Other Endpoints
 

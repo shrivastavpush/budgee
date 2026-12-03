@@ -237,6 +237,144 @@ test('notes are saved, searchable, kept by edits without one, and exported', asy
   await api('DELETE', `/api/v1/expense/${add.data._id}`)
 })
 
+test('import: previews, aligns to existing categories, adds both types, skips repeats', async () => {
+  await api('POST', '/api/v1/expense/add', {
+    category: 'Groceries',
+    amount: 100,
+    date: '2024-04-03',
+  })
+  const file = [
+    'Txn Date,Description,Category,Amount',
+    '03/04/2024,Milk,groceries,"-100.00"', // same as the existing row: skipped
+    '04/04/2024,Fuel,FERRY,"-1,250"',
+    '05/04/2024,Salary,Pay,"₹50,000"',
+    'later,Bad row,Food,10',
+  ].join('\n')
+  const send = async (mode) => {
+    const form = new FormData()
+    form.append('file', new Blob([file], { type: 'text/csv' }), 'bank.csv')
+    const r = await fetch(`${base}/api/v1/import?mode=${mode}`, {
+      method: 'POST',
+      headers: { authorization: `Bearer ${token}` },
+      body: form,
+    })
+    return { status: r.status, data: await r.json() }
+  }
+
+  const preview = await send('preview')
+  assert.equal(preview.status, 200)
+  assert.equal(preview.data.toImport, 2)
+  assert.equal(preview.data.duplicates, 1)
+  assert.equal(preview.data.skippedCount, 1)
+  assert.deepEqual(preview.data.range, { from: '2024-04-04', to: '2024-04-05' })
+  assert.equal(preview.data.expense.total, 1250)
+  assert.equal(preview.data.income.total, 50000)
+  assert.equal(
+    (await api('GET', '/api/v1/expense/get?q=ferry')).data.data.length,
+    0 // a preview writes nothing
+  )
+
+  const done = await send('commit')
+  assert.equal(done.status, 201)
+  assert.equal(done.data.imported, 2)
+  const travel = await api('GET', '/api/v1/expense/get?q=ferry')
+  assert.equal(travel.data.data[0].category, 'Ferry')
+  assert.equal(travel.data.data[0].amount, 1250)
+  assert.equal((await send('commit')).data.imported, 0) // importing again adds nothing
+
+  const bad = new FormData()
+  bad.append('file', new Blob(['x'], { type: 'text/plain' }), 'notes.txt')
+  const rejected = await fetch(`${base}/api/v1/import`, {
+    method: 'POST',
+    headers: { authorization: `Bearer ${token}` },
+    body: bad,
+  })
+  assert.equal(rejected.status, 400)
+})
+
+test('import: edits apply, are remembered for next time, and an import can be undone', async () => {
+  const csv = (rows) => ['Date,Narration,Debit,Credit', ...rows].join('\n')
+  const send = async (mode, file, edits) => {
+    const form = new FormData()
+    form.append('file', new Blob([file], { type: 'text/csv' }), 'bank.csv')
+    if (edits) form.append('edits', JSON.stringify(edits))
+    const r = await fetch(`${base}/api/v1/import?mode=${mode}`, {
+      method: 'POST',
+      headers: { authorization: `Bearer ${token}` },
+      body: form,
+    })
+    return { status: r.status, data: await r.json() }
+  }
+
+  const first = csv([
+    '01/06/2024,NEFT-QUARRY WORKS-REF 1,700,',
+    '02/06/2024,NEFT-OTHER SHOP-REF 2,50,',
+  ])
+  const preview = await send('preview', first)
+  assert.equal(preview.data.rows.length, 2)
+  assert.equal(preview.data.rows[0].name, 'Quarry Works')
+  const line = preview.data.rows[0].line
+  const skipLine = preview.data.rows[1].line
+
+  const done = await send('commit', first, {
+    [line]: { name: 'Stonework' },
+    [skipLine]: { skip: true },
+  })
+  assert.equal(done.data.imported, 1)
+  assert.match(done.data.batchId, /^[0-9a-f-]{36}$/)
+  const stone = await api('GET', '/api/v1/expense/get?q=stonework')
+  assert.equal(stone.data.data.length, 1)
+
+  // The same source in a later file is already filed under the edited category.
+  const later = await send(
+    'preview',
+    csv(['09/06/2024,NEFT-QUARRY WORKS-REF 9,800,'])
+  )
+  assert.equal(later.data.rows[0].name, 'Stonework')
+
+  const undone = await api('DELETE', `/api/v1/import/${done.data.batchId}`)
+  assert.equal(undone.status, 200)
+  assert.equal(
+    (await api('GET', '/api/v1/expense/get?q=stonework')).data.data.length,
+    0
+  )
+  assert.equal(
+    (await api('DELETE', `/api/v1/import/${done.data.batchId}`)).status,
+    404
+  )
+  assert.equal((await api('DELETE', '/api/v1/import/not-an-id')).status, 400)
+})
+
+test('import: a same-amount row a day apart is flagged, and unknown headers ask for a mapping', async () => {
+  await api('POST', '/api/v1/expense/add', {
+    category: 'Cabs',
+    amount: 321,
+    date: '2024-07-10',
+  })
+  const send = async (file, mapping) => {
+    const form = new FormData()
+    form.append('file', new Blob([file], { type: 'text/csv' }), 'x.csv')
+    if (mapping) form.append('mapping', JSON.stringify(mapping))
+    const r = await fetch(`${base}/api/v1/import?mode=preview`, {
+      method: 'POST',
+      headers: { authorization: `Bearer ${token}` },
+      body: form,
+    })
+    return { status: r.status, data: await r.json() }
+  }
+  const near = await send('Date,Amount,Category\n11/07/2024,321,Taxi\n')
+  assert.equal(near.data.rows[0].maybe, true)
+
+  const odd = 'When,Paid,What\n01/08/2024,99,Chai\n'
+  const need = await send(odd)
+  assert.equal(need.status, 400)
+  assert.equal(need.data.code, 'NEEDS_MAPPING')
+  assert.deepEqual(need.data.needsMapping.headers, ['When', 'Paid', 'What'])
+  const mapped = await send(odd, { date: 0, amount: 1, name: 2 })
+  assert.equal(mapped.status, 200)
+  assert.equal(mapped.data.rows[0].amount, 99)
+})
+
 test('profile: name can change, the email cannot, and a password change needs the old one', async () => {
   const bad = await api('PATCH', '/api/v1/auth/profile', {
     email: 'new@example.com',

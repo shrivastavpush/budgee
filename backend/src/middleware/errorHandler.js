@@ -21,8 +21,15 @@ const errorHandler = (err, _req, res, _next) => {
   }
 
   if (err.code === 'LIMIT_FILE_SIZE') {
-    return sendError(res, 400, 'That image is too large. Choose one under 2 MB')
+    return sendError(
+      res,
+      400,
+      err.field === 'file'
+        ? 'That file is too large. Choose one under 2 MB'
+        : 'That image is too large. Choose one under 2 MB'
+    )
   }
+  if (err.code === 'BAD_FILE') return sendError(res, 400, err.message)
   if (err.message?.startsWith('Only JPEG')) {
     return sendError(res, 400, err.message)
   }

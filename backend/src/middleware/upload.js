@@ -20,4 +20,16 @@ const upload = multer({
   limits: { fileSize: 2 * 1024 * 1024 }, // 2MB
 })
 
+// Spreadsheets for import: CSV or XLSX, kept in memory and parsed straight away.
+upload.sheet = multer({
+  storage,
+  fileFilter: (req, file, cb) => {
+    if (/\.(csv|xlsx)$/i.test(file.originalname)) return cb(null, true)
+    const err = new Error('Only CSV and XLSX files can be imported')
+    err.code = 'BAD_FILE'
+    cb(err, false)
+  },
+  limits: { fileSize: 2 * 1024 * 1024, files: 1 },
+})
+
 module.exports = upload
