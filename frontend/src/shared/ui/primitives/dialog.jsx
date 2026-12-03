@@ -180,7 +180,7 @@ const DialogContent = ({
           data-slot="dialog-content"
           onOpenAutoFocus={(e) => e.preventDefault()}
           className={cn(
-            'pointer-events-auto relative w-full max-w-[440px] rounded-t-sheet border border-border bg-[var(--surface-raised)] p-6 pt-8 pb-[calc(1.5rem+env(safe-area-inset-bottom))] text-foreground shadow-float outline-none sm:my-auto sm:rounded-sheet sm:p-8',
+            'pointer-events-auto relative w-full max-w-[28rem] rounded-t-sheet border border-border bg-[var(--surface-raised)] p-6 pt-8 pb-[calc(1.5rem+env(safe-area-inset-bottom))] text-foreground shadow-float outline-none sm:my-auto sm:rounded-sheet sm:p-8',
             className
           )}
           {...props}

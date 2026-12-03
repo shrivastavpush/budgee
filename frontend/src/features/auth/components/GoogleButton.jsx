@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 
 const CLIENT_ID = import.meta.env.VITE_GOOGLE_CLIENT_ID
 const SRC = 'https://accounts.google.com/gsi/client'
@@ -25,6 +25,9 @@ const loadGoogle = () => {
 const GoogleButton = ({ onCredential, text = 'continue_with' }) => {
   const box = useRef(null)
   const handler = useRef(onCredential)
+  // Google swaps its button for a "Continue as <name>" one once it knows the signed-in
+  // account. Keep our skeleton up until that settles, then fade the final button in.
+  const [ready, setReady] = useState(false)
   useEffect(() => {
     handler.current = onCredential
   })
@@ -49,6 +52,12 @@ const GoogleButton = ({ onCredential, text = 'continue_with' }) => {
           logo_alignment: 'center',
           width: Math.min(box.current.clientWidth || 320, 400),
         })
+        const reveal = () => setTimeout(() => !cancelled && setReady(true), 900)
+        const frame = box.current.querySelector('iframe')
+        if (frame) frame.addEventListener('load', reveal, { once: true })
+        else reveal()
+        // Never leave the skeleton up if the iframe never reports in.
+        setTimeout(() => !cancelled && setReady(true), 3000)
       })
       .catch(() => {
         // Blocked or offline: email sign-in still works, so the button just stays empty.
@@ -66,7 +75,18 @@ const GoogleButton = ({ onCredential, text = 'continue_with' }) => {
         or
         <span className="h-px flex-1 bg-border" />
       </div>
-      <div ref={box} className="flex min-h-11 justify-center" />
+      <div className="relative min-h-11">
+        {!ready && (
+          <div
+            aria-hidden="true"
+            className="absolute inset-0 animate-pulse rounded-full bg-muted"
+          />
+        )}
+        <div
+          ref={box}
+          className={`flex min-h-11 justify-center transition-opacity duration-300 ${ready ? 'opacity-100' : 'opacity-0'}`}
+        />
+      </div>
     </>
   )
 }

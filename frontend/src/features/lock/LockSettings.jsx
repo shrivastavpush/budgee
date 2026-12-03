@@ -82,7 +82,7 @@ const LockSettings = ({ open, onClose }) => {
 
   return (
     <Dialog open={open} onOpenChange={(o) => !o && close()}>
-      <DialogContent className="max-w-[420px]">
+      <DialogContent className="max-w-[28rem]">
         <DialogHeader
           icon={IconLock}
           title={header[0]}

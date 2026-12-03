@@ -60,6 +60,7 @@
 @theme {
   /* Shape scale: controls < cards < sheets (pills and avatars use rounded-full). */
   --radius-control: 0.75rem;
+  --radius-tile: 1rem; /* icon tiles, inset panels, menus, tooltips */
   --radius-card: 1.5rem;
   --radius-sheet: 1.75rem;
   --font-family: 'Roboto Flex Variable', 'Roboto', sans-serif;

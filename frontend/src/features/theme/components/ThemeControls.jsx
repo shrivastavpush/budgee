@@ -150,7 +150,7 @@ const ThemeControls = ({ compact = false }) => {
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent
           clearOverlay
-          className="max-h-[92vh] max-w-[420px] overflow-y-auto"
+          className="max-h-[92vh] max-w-[28rem] overflow-y-auto"
         >
           <DialogHeader
             icon={IconPalette}
