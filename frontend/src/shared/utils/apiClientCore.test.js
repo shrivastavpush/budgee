@@ -44,6 +44,7 @@ test('errors carry response.status and response.data like axios', async () => {
 
 test('a network failure has no response; a timeout has code ECONNABORTED', async () => {
   const down = createApiClient({
+    retryDelays: [],
     fetchImpl: async () => {
       throw new TypeError('Failed to fetch')
     },
@@ -130,4 +131,43 @@ test('auth urls are never refreshed, and an unrecoverable 401 signs out', async 
   })
   await assert.rejects(failing.get('/a'))
   assert.equal(signedOut, 3)
+})
+
+test('a GET that failed for a transient reason is retried; writes are not', async () => {
+  const run = (method, failures) => {
+    let calls = 0
+    const waits = []
+    const api = createApiClient({
+      retryDelays: [5, 10],
+      sleep: async (ms) => waits.push(ms),
+      fetchImpl: async () =>
+        ++calls <= failures ? json(503, {}) : json(200, { ok: true }),
+    })
+    return api[method]('/a', ...(method === 'post' ? [{}] : [])).then(
+      (res) => ({ calls, waits, res }),
+      (error) => ({ calls, waits, error })
+    )
+  }
+  const recovered = await run('get', 2)
+  assert.equal(recovered.calls, 3)
+  assert.deepEqual(recovered.waits, [5, 10])
+  assert.equal(recovered.res.data.ok, true)
+
+  const gaveUp = await run('get', 9)
+  assert.equal(gaveUp.calls, 3) // first try + 2 retries
+  assert.equal(gaveUp.error.response.status, 503)
+
+  const write = await run('post', 1)
+  assert.equal(write.calls, 1)
+})
+
+test('a 4xx is never retried', async () => {
+  let calls = 0
+  const api = createApiClient({
+    retryDelays: [1],
+    sleep: async () => {},
+    fetchImpl: async () => (calls++, json(404, {})),
+  })
+  await assert.rejects(api.get('/a'))
+  assert.equal(calls, 1)
 })
