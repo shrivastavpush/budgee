@@ -98,19 +98,26 @@ module.exports = ({ Model, field, label, entity, type }) => {
           )
         }
       }
-      const [data, total, sums] = await Promise.all([
+      const [data, [totals]] = await Promise.all([
         Model.find(filter)
           .sort(SORTS[query.sort])
           .skip(skip)
           .limit(limit)
           .lean(),
-        Model.countDocuments(filter),
-        // Total of everything matching the filters (not just this page).
+        // Count and sum of everything matching the filters (not just this page),
+        // in one pass over the index instead of two.
         Model.aggregate([
           { $match: filter },
-          { $group: { _id: null, cents: { $sum: '$amountCents' } } },
+          {
+            $group: {
+              _id: null,
+              count: { $sum: 1 },
+              cents: { $sum: '$amountCents' },
+            },
+          },
         ]),
       ])
+      const total = totals?.count ?? 0
       res.json({
         data: data.map(serializeTransaction),
         pagination: {
@@ -119,7 +126,7 @@ module.exports = ({ Model, field, label, entity, type }) => {
           limit,
           pages: Math.max(Math.ceil(total / limit), 1),
         },
-        summary: { totalAmount: fromCents(sums[0]?.cents) },
+        summary: { totalAmount: fromCents(totals?.cents) },
       })
     } catch (e) {
       next(e)

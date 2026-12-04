@@ -32,6 +32,9 @@ const failure = (message, props) => Object.assign(new Error(message), props)
  * @param options.refresh       async () => new access token (called once on a 401)
  * @param options.isAuthUrl     (url) => true for login/register/refresh/logout: never refreshed
  * @param options.onUnauthorized called when a 401 could not be recovered
+ * @param options.retryDelays   ms to wait before each retry of a GET that failed for a
+ *                              transient reason (offline blip, timeout, 502/503/504 while
+ *                              the server wakes up). [] disables retries.
  * @param options.fetchImpl     injectable for tests
  */
 export const createApiClient = ({
@@ -41,6 +44,8 @@ export const createApiClient = ({
   refresh,
   isAuthUrl = () => false,
   onUnauthorized,
+  retryDelays = [600, 1800],
+  sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
   fetchImpl = (...args) => globalThis.fetch(...args),
 } = {}) => {
   // One attempt, no auth handling. `raw` exposes this for the refresh call itself.
@@ -103,6 +108,34 @@ export const createApiClient = ({
     return response
   }
 
+  const TRANSIENT_STATUS = [502, 503, 504]
+  const isTransient = (e) =>
+    e.code === 'ERR_NETWORK' ||
+    e.code === 'ECONNABORTED' ||
+    TRANSIENT_STATUS.includes(e.response?.status)
+
+  // Reads are safe to repeat, so a hiccup (or a free-tier server waking up) costs a
+  // short wait instead of an error screen. Writes are never retried: they are not
+  // idempotent here, and the offline outbox already handles them.
+  const attempt = async (method, url, config) => {
+    for (let i = 0; ; i++) {
+      try {
+        return await send(method, url, config)
+      } catch (e) {
+        const offline = globalThis.navigator?.onLine === false
+        if (
+          method !== 'get' ||
+          !isTransient(e) ||
+          offline ||
+          config.signal?.aborted ||
+          i >= retryDelays.length
+        )
+          throw e
+        await sleep(retryDelays[i])
+      }
+    }
+  }
+
   const request = async (method, url, config = {}) => {
     const withAuth = (c) => {
       const token = getToken()
@@ -111,14 +144,14 @@ export const createApiClient = ({
         : c
     }
     try {
-      return await send(method, url, withAuth(config))
+      return await attempt(method, url, withAuth(config))
     } catch (error) {
       if (error.response?.status !== 401) throw error
       // Access token expired: refresh once, then retry the original request.
       if (refresh && !isAuthUrl(url)) {
         try {
           const token = await refresh()
-          return await send(method, url, {
+          return await attempt(method, url, {
             ...config,
             headers: { ...config.headers, Authorization: `Bearer ${token}` },
           })
