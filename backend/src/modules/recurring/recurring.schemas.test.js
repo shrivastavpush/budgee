@@ -20,6 +20,7 @@ const ok = {
 test('create: builds the stored rule (paise, UTC start, anchor day)', () => {
   const out = createBody.parse({
     ...ok,
+    note: '  Monthly rent  ',
     startDate: '2030-03-31',
     endDate: '2030-12-31',
   })
@@ -28,6 +29,7 @@ test('create: builds the stored rule (paise, UTC start, anchor day)', () => {
   assert.equal(out.nextRunAt.toISOString(), '2030-03-31T00:00:00.000Z')
   assert.equal(out.endDate.toISOString(), '2030-12-31T00:00:00.000Z')
   assert.equal(out.icon, '')
+  assert.equal(out.note, 'Monthly rent')
 })
 
 test('create: field-specific errors', () => {
@@ -75,6 +77,11 @@ test('update: partial changes, paise conversion, nothing-to-update guard', () =>
   assert.deepEqual(updateBody.parse({ active: false }), { active: false })
   assert.deepEqual(updateBody.parse({ amount: '10.5' }), { amountCents: 1050 })
   assert.equal(updateBody.parse({ endDate: null }).endDate, null)
+  assert.deepEqual(updateBody.parse({ note: '  renewal  ' }), {
+    note: 'renewal',
+  })
+  assert.equal(updateBody.parse({ note: '' }).note, '')
   assert.equal(first(updateBody, {}), 'Nothing to update')
   assert.ok(first(updateBody, { active: 'yes' }))
+  assert.match(first(updateBody, { note: 'x'.repeat(201) }), /200/)
 })

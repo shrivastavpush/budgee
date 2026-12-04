@@ -27,8 +27,6 @@ const transactionBody = ({ field, label }) =>
         .min(1, `${label} is required`)
         .max(MAX_LABEL_LENGTH, `${label} is too long`),
       amount,
-      date,
-      icon: z.string().max(MAX_ICON_LENGTH, 'Icon is too long').optional(),
       // An empty note clears it; an absent one leaves a saved note alone.
       note: z
         .string()
@@ -38,6 +36,8 @@ const transactionBody = ({ field, label }) =>
           `Note must be ${MAX_NOTE_LENGTH} characters or fewer`
         )
         .optional(),
+      date,
+      icon: z.string().max(MAX_ICON_LENGTH, 'Icon is too long').optional(),
       clientId: z
         .string()
         .trim()
@@ -49,12 +49,12 @@ const transactionBody = ({ field, label }) =>
     // that doesn't send them must not wipe what was saved earlier.
     .transform(
       ({ icon, note, clientId, amount: amountCents, date: when, ...rest }) => ({
-        ...(icon !== undefined && { icon }),
-        ...(note !== undefined && { note }),
-        ...(clientId !== undefined && { clientId }),
         ...rest,
         amountCents,
+        ...(note !== undefined && { note }),
         date: when,
+        ...(icon !== undefined && { icon }),
+        ...(clientId !== undefined && { clientId }),
       })
     )
 

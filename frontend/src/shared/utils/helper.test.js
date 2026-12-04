@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import {
   formatINR,
   formatINRCompact,
+  formatINRParts,
   formatTransactionDate,
   getInitials,
   prepareOverviewData,
@@ -18,6 +19,12 @@ test('formatINR returns empty string for non-numeric input', () => {
   assert.equal(formatINR(null), '')
   assert.equal(formatINR(''), '')
   assert.equal(formatINR('abc'), '')
+})
+
+test('formatINRParts separates currency-free numeric parts and keeps signs', () => {
+  assert.deepEqual(formatINRParts(34827), { whole: '34,827', paise: '00' })
+  assert.deepEqual(formatINRParts(-1234.5), { whole: '-1,234', paise: '50' })
+  assert.equal(formatINRParts('abc'), null)
 })
 
 test('formatINRCompact abbreviates K / L / Cr', () => {

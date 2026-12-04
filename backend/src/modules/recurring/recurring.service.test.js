@@ -78,6 +78,7 @@ const rule = (over = {}) => ({
   type: 'expense',
   name: 'Rent',
   icon: '',
+  note: 'Monthly rent',
   amountCents: 1800000,
   frequency: 'monthly',
   nextRunAt: d('2026-09-15'),
@@ -97,6 +98,7 @@ test('catch-up creates every missed occurrence and advances nextRunAt', async ()
   assert.equal(iso(w.state.rules[0].nextRunAt), '2026-12-15')
   assert.equal(w.state.expense[0].category, 'Rent')
   assert.equal(w.state.expense[0].amountCents, 1800000)
+  assert.equal(w.state.expense[0].note, 'Monthly rent')
 })
 
 test('running again right away creates nothing (idempotent)', async () => {

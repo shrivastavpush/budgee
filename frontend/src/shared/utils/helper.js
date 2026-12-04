@@ -43,6 +43,18 @@ export const formatINR = (amount) => {
   return inrFormatter.format(value)
 }
 
+export const formatINRParts = (amount) => {
+  const value = Number(amount)
+  if (amount == null || amount === '' || !Number.isFinite(value)) return null
+  const numeric = inrFormatter
+    .formatToParts(value)
+    .filter(({ type }) => type !== 'currency' && type !== 'literal')
+    .map(({ value: part }) => part)
+    .join('')
+  const [whole, paise] = numeric.split('.')
+  return { whole, paise }
+}
+
 // Whole rupees for sentences ("₹1,200 left"): no decimals.
 export const formatINRWhole = (amount) =>
   `₹${Math.round(Number(amount) || 0).toLocaleString('en-IN')}`
