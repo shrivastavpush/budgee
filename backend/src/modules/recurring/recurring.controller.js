@@ -13,6 +13,7 @@ const publicRule = (r) => ({
   type: r.type,
   name: r.name,
   icon: r.icon || null,
+  note: r.note ?? '',
   amount: fromCents(r.amountCents),
   frequency: r.frequency,
   nextRunAt: r.nextRunAt,

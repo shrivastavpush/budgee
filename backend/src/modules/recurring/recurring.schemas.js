@@ -3,6 +3,7 @@ const { amountSchema } = require('../../utils/amountSchema')
 const { FREQUENCIES, DAY, toUtcDay } = require('../../utils/recurrence')
 
 const NAME_MAX = 100
+const NOTE_MAX = 200
 
 const amount = amountSchema('Amount')
 
@@ -20,6 +21,11 @@ const name = z
   .max(NAME_MAX, 'Name is too long')
 
 const icon = z.string().max(200, 'Icon is too long')
+const note = z
+  .string()
+  .trim()
+  .max(NOTE_MAX, `Note must be ${NOTE_MAX} characters or fewer`)
+  .optional()
 
 // A rule starts today or later (a past start would silently backfill rows).
 // One day of slack covers users whose "today" is ahead of UTC.
@@ -27,18 +33,19 @@ const notInPast = (d) => d.getTime() >= toUtcDay(new Date()).getTime() - DAY
 
 const createBody = z
   .object({
-    type: z.enum(['income', 'expense'], {
-      error: 'Type must be income or expense',
-    }),
     name,
     amount,
-    frequency: z.enum(FREQUENCIES, {
-      error: 'Frequency must be daily, weekly, monthly or yearly',
-    }),
+    note,
     startDate: day('A valid start date is required').refine(
       notInPast,
       "Start date can't be in the past"
     ),
+    type: z.enum(['income', 'expense'], {
+      error: 'Type must be income or expense',
+    }),
+    frequency: z.enum(FREQUENCIES, {
+      error: 'Frequency must be daily, weekly, monthly or yearly',
+    }),
     endDate: day('A valid end date is required').nullish(),
     icon: icon.optional(),
   })
@@ -47,13 +54,14 @@ const createBody = z
     path: ['endDate'],
   })
   .transform((v) => ({
-    type: v.type,
     name: v.name,
-    icon: v.icon ?? '',
     amountCents: v.amount,
+    ...(v.note !== undefined && { note: v.note }),
+    nextRunAt: v.startDate,
+    type: v.type,
+    icon: v.icon ?? '',
     frequency: v.frequency,
     anchorDay: v.startDate.getUTCDate(),
-    nextRunAt: v.startDate,
     endDate: v.endDate ?? null,
   }))
 
@@ -62,6 +70,7 @@ const updateBody = z
   .object({
     name: name.optional(),
     amount: amount.optional(),
+    note,
     frequency: z.enum(FREQUENCIES).optional(),
     endDate: day('A valid end date is required').nullable().optional(),
     active: z.boolean({ error: 'active must be true or false' }).optional(),

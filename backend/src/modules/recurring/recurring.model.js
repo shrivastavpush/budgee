@@ -14,6 +14,7 @@ const RecurringSchema = new mongoose.Schema(
     type: { type: String, enum: ['income', 'expense'], required: true },
     name: { type: String, required: true, trim: true, maxlength: 100 }, // source / category
     icon: { type: String, default: '' },
+    note: { type: String, maxlength: 200 },
     amountCents: amountField,
     frequency: { type: String, enum: FREQUENCIES, required: true },
     anchorDay: { type: Number, min: 1, max: 31, required: true },

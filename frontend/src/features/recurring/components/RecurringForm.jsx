@@ -32,6 +32,7 @@ const RecurringForm = ({ initial, onSubmit }) => {
   const [v, setV] = useState({
     type: initial?.type ?? 'expense',
     name: initial?.name ?? '',
+    note: initial?.note ?? '',
     amount: initial?.amount ?? '',
     frequency: initial?.frequency ?? 'monthly',
     startDate: localDate(),
@@ -49,11 +50,16 @@ const RecurringForm = ({ initial, onSubmit }) => {
         editing
           ? {
               name: v.name,
+              note: v.note.trim(),
               amount: v.amount,
               frequency: v.frequency,
               endDate: v.endDate || null,
             }
-          : { ...v, endDate: v.endDate || undefined }
+          : {
+              ...v,
+              ...(v.note.trim() && { note: v.note.trim() }),
+              endDate: v.endDate || undefined,
+            }
       )
     } finally {
       setSaving(false)
@@ -62,17 +68,6 @@ const RecurringForm = ({ initial, onSubmit }) => {
 
   return (
     <form onSubmit={submit} className="space-y-5">
-      <Segmented
-        label="Type"
-        value={v.type}
-        disabled={editing}
-        onChange={(t) => set('type', t)}
-        options={[
-          { value: 'expense', label: 'Expense' },
-          { value: 'income', label: 'Income' },
-        ]}
-      />
-
       <div>
         <TextField
           label="Name"
@@ -104,6 +99,38 @@ const RecurringForm = ({ initial, onSubmit }) => {
         />
       </div>
 
+      <TextField
+        label="Note (optional)"
+        id="rec-note"
+        type="text"
+        maxLength={200}
+        placeholder="Monthly rent for apartment"
+        value={v.note}
+        onChange={(e) => set('note', e.target.value)}
+      />
+
+      {!editing && (
+        <TextField
+          label="Starts"
+          id="rec-start"
+          type="date"
+          min={localDate()}
+          value={v.startDate}
+          onChange={(e) => set('startDate', e.target.value)}
+        />
+      )}
+
+      <Segmented
+        label="Type"
+        value={v.type}
+        disabled={editing}
+        onChange={(t) => set('type', t)}
+        options={[
+          { value: 'expense', label: 'Expense' },
+          { value: 'income', label: 'Income' },
+        ]}
+      />
+
       <Segmented
         label="Repeats"
         value={v.frequency}
@@ -111,30 +138,14 @@ const RecurringForm = ({ initial, onSubmit }) => {
         options={FREQUENCIES}
       />
 
-      <div className="grid grid-cols-2 gap-3">
-        {!editing && (
-          <div>
-            <TextField
-              label="Starts"
-              id="rec-start"
-              type="date"
-              min={localDate()}
-              value={v.startDate}
-              onChange={(e) => set('startDate', e.target.value)}
-            />
-          </div>
-        )}
-        <div className={editing ? 'col-span-2' : undefined}>
-          <TextField
-            label="Ends (optional)"
-            id="rec-end"
-            type="date"
-            min={v.startDate}
-            value={v.endDate}
-            onChange={(e) => set('endDate', e.target.value)}
-          />
-        </div>
-      </div>
+      <TextField
+        label="Ends (optional)"
+        id="rec-end"
+        type="date"
+        min={v.startDate}
+        value={v.endDate}
+        onChange={(e) => set('endDate', e.target.value)}
+      />
 
       <Button type="submit" isLoading={saving}>
         {editing ? 'Save changes' : 'Add recurring'}

@@ -90,7 +90,7 @@ const Row = ({ item, onToggle, onEdit, onDelete }) => {
           </p>
           {/* Same two-line shape as a transaction row; the amount's sign and colour
               already say income or expense. */}
-          <p className="text-xs text-muted-foreground">
+          <p className="truncate text-xs text-muted-foreground">
             {FREQ_LABEL[item.frequency]} ·{' '}
             {item.active ? (
               `Next ${formatTransactionDate(item.nextRunAt, 'recent')}`
@@ -99,6 +99,7 @@ const Row = ({ item, onToggle, onEdit, onDelete }) => {
                 Paused
               </span>
             )}
+            {item.note && ` · ${item.note}`}
           </p>
         </div>
 

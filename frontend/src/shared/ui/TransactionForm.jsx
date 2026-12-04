@@ -41,7 +41,7 @@ const CONFIG = {
 
 // Local (not UTC) YYYY-MM-DD for <input type="date">.
 
-// One form for both income and expense: big amount first, quick picks for the rest.
+// One form for both income and expense, with the same field order for each.
 const TransactionForm = ({ kind, initialData, onSubmit }) => {
   const cfg = CONFIG[kind]
   // The user's own categories once loaded; the starter picks until then.
@@ -82,6 +82,22 @@ const TransactionForm = ({ kind, initialData, onSubmit }) => {
   return (
     <form onSubmit={handleSubmit} className="space-y-5">
       <div>
+        <TextField
+          label={cfg.label}
+          id="tx-name"
+          type="text"
+          placeholder={cfg.placeholder}
+          value={values.name}
+          onChange={(e) => set('name', e.target.value)}
+        />
+        <SuggestionChips
+          items={picks}
+          value={values.name}
+          onPick={(s) => set('name', s)}
+        />
+      </div>
+
+      <div>
         <Label htmlFor="tx-amount" className="mb-2">
           Amount
         </Label>
@@ -109,21 +125,15 @@ const TransactionForm = ({ kind, initialData, onSubmit }) => {
         </div>
       </div>
 
-      <div>
-        <TextField
-          label={cfg.label}
-          id="tx-name"
-          type="text"
-          placeholder={cfg.placeholder}
-          value={values.name}
-          onChange={(e) => set('name', e.target.value)}
-        />
-        <SuggestionChips
-          items={picks}
-          value={values.name}
-          onPick={(s) => set('name', s)}
-        />
-      </div>
+      <TextField
+        label="Note (optional)"
+        id="tx-note"
+        type="text"
+        maxLength={200}
+        placeholder="Dinner with Asha"
+        value={values.note}
+        onChange={(e) => set('note', e.target.value)}
+      />
 
       <div>
         <div className="flex items-center gap-2">
@@ -149,16 +159,6 @@ const TransactionForm = ({ kind, initialData, onSubmit }) => {
           </Chip>
         </div>
       </div>
-
-      <TextField
-        label="Note (optional)"
-        id="tx-note"
-        type="text"
-        maxLength={200}
-        placeholder="Dinner with Asha"
-        value={values.note}
-        onChange={(e) => set('note', e.target.value)}
-      />
 
       <Button type="submit" isLoading={submitting}>
         {initialData ? 'Save changes' : `Add ${kind}`}

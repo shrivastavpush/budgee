@@ -1,6 +1,6 @@
 import { cn } from '@/shared/lib/utils'
 import { usePrivacy } from '@/shared/privacy/usePrivacy'
-import { formatINR } from '@/shared/utils/helper'
+import { formatINRParts } from '@/shared/utils/helper'
 import RollingNumber from './RollingNumber'
 
 // Renders a rupee amount with the currency sign, whole part and paise sized so
@@ -10,8 +10,8 @@ import RollingNumber from './RollingNumber'
 // the figure so it rolls only when its value changes, not on every visit.
 const Money = ({ value, className, plain = false, rollId }) => {
   const { hidden } = usePrivacy()
-  const text = formatINR(value) // e.g. ₹12,34,567.50
-  if (!text && !hidden) return null
+  const parts = formatINRParts(value)
+  if (!parts && !hidden) return null
 
   return (
     <span
@@ -24,39 +24,32 @@ const Money = ({ value, className, plain = false, rollId }) => {
         // Asterisks sit high in most fonts; nudge them to the middle of the digits.
         <span className="relative top-[0.2em] tracking-[0.08em]">****</span>
       ) : (
-        (() => {
-          const [whole, paise] = text.slice(1).split('.')
-          return (
-            <>
-              <span>
-                {plain ? (
-                  whole
-                ) : (
-                  <RollingNumber
-                    value={whole}
-                    id={rollId && `${rollId}:whole`}
-                  />
-                )}
-              </span>
-              {paise && (
-                <span
-                  className={cn(
-                    !plain && 'text-[0.62em] font-medium opacity-60'
-                  )}
-                >
-                  {plain ? (
-                    `.${paise}`
-                  ) : (
-                    <RollingNumber
-                      value={`.${paise}`}
-                      id={rollId && `${rollId}:paise`}
-                    />
-                  )}
-                </span>
+        <>
+          <span>
+            {plain ? (
+              parts.whole
+            ) : (
+              <RollingNumber
+                value={parts.whole}
+                id={rollId && `${rollId}:whole`}
+              />
+            )}
+          </span>
+          {parts.paise && (
+            <span
+              className={cn(!plain && 'text-[0.62em] font-medium opacity-60')}
+            >
+              {plain ? (
+                `.${parts.paise}`
+              ) : (
+                <RollingNumber
+                  value={`.${parts.paise}`}
+                  id={rollId && `${rollId}:paise`}
+                />
               )}
-            </>
-          )
-        })()
+            </span>
+          )}
+        </>
       )}
     </span>
   )
