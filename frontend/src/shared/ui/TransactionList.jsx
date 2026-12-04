@@ -1,5 +1,13 @@
 import { useState } from 'react'
-import { IconDelete, IconEdit, IconWallet } from '@/shared/utils/icons'
+import { useDevice } from '@/app/device/DeviceContext'
+import { dismissHint, useHint } from '@/shared/utils/useHint'
+import {
+  IconChevronLeft,
+  IconChevronRight,
+  IconDelete,
+  IconEdit,
+  IconWallet,
+} from '@/shared/utils/icons'
 import { formatTransactionDate } from '@/shared/utils/helper'
 import EmptyState from './EmptyState'
 import ItemIcon from './ItemIcon'
@@ -9,12 +17,14 @@ import Amount from './Amount'
 
 // One transaction. Touch: swipe right to edit, left to delete (see SwipeRow).
 // Desktop: hover buttons.
-const Row = ({ item, onEdit, onDelete, entering }) => {
+const Row = ({ item, onEdit, onDelete, entering, peek }) => {
   const interactive = Boolean(onEdit || onDelete) && !item.pending
 
   return (
     <SwipeRow
       entering={entering}
+      peek={peek}
+      onSwipe={() => dismissHint('swipe-rows')}
       disabled={!interactive}
       swipeRight={
         onEdit && {
@@ -106,6 +116,10 @@ const TransactionList = ({
     })
   }
 
+  const { isTouch } = useDevice()
+  const hintOpen = useHint('swipe-rows')
+  const showHint = isTouch && hintOpen && Boolean(onEdit || onDelete)
+
   if (!items?.length) {
     return (
       <EmptyState
@@ -118,17 +132,37 @@ const TransactionList = ({
   }
 
   return (
-    <ul className="divide-y divide-border">
-      {items.map((item) => (
-        <Row
-          key={item.id}
-          item={item}
-          onEdit={onEdit}
-          onDelete={onDelete}
-          entering={tracked.fresh.includes(item.id)}
-        />
-      ))}
-    </ul>
+    <>
+      {showHint && (
+        <div
+          role="note"
+          className="flex items-center gap-2 border-y border-border bg-accent-soft px-5 py-2.5 text-xs text-primary-strong first:border-t-0"
+        >
+          <IconChevronRight aria-hidden="true" className="shrink-0 text-base" />
+          <span className="flex-1">Swipe right to edit, left to delete.</span>
+          <IconChevronLeft aria-hidden="true" className="shrink-0 text-base" />
+          <button
+            type="button"
+            onClick={() => dismissHint('swipe-rows')}
+            className="ml-1 cursor-pointer rounded-full px-2.5 py-1 font-semibold outline-none focus-visible:ring-[3px] focus-visible:ring-ring/40"
+          >
+            Got it
+          </button>
+        </div>
+      )}
+      <ul className="divide-y divide-border">
+        {items.map((item, index) => (
+          <Row
+            key={item.id}
+            item={item}
+            onEdit={onEdit}
+            onDelete={onDelete}
+            entering={tracked.fresh.includes(item.id)}
+            peek={showHint && index === 0}
+          />
+        ))}
+      </ul>
+    </>
   )
 }
 

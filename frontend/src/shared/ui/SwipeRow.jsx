@@ -1,5 +1,6 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { haptic } from '@/shared/utils/haptics'
+import { prefersReducedMotion } from '@/shared/utils/motion'
 import { SPRINGS, animateSpring, resist } from '@/shared/utils/spring'
 
 const COMMIT_DISTANCE = 88
@@ -13,9 +14,19 @@ const LEAVE_MS = 260
 //
 //   swipeRight / swipeLeft: { label, icon, tone: 'accent'|'danger'|'warn',
 //                             collapse?: boolean, onCommit }
+//   `peek` nudges the row open once on mount to show that it can be swiped;
+//   `onSwipe` runs when a real swipe starts.
 //   `collapse` shrinks the row away before onCommit (for delete-like actions).
 //   children may be a function receiving { collapseThen(fn) } so buttons can reuse it.
-const SwipeRow = ({ swipeRight, swipeLeft, disabled, entering, children }) => {
+const SwipeRow = ({
+  swipeRight,
+  swipeLeft,
+  disabled,
+  entering,
+  peek,
+  onSwipe,
+  children,
+}) => {
   const inner = useRef(null)
   const drag = useRef(null)
   const stop = useRef(() => {})
@@ -61,6 +72,30 @@ const SwipeRow = ({ swipeRight, swipeLeft, disabled, entering, children }) => {
     setTimeout(fn, LEAVE_MS)
   }
 
+  // Discoverability: a short nudge toward the right-swipe action, then back.
+  useEffect(() => {
+    if (!peek || !enabled || prefersReducedMotion()) return
+    let live = true
+    const nudge = setTimeout(() => {
+      if (!live || drag.current) return
+      stop.current = animateSpring({
+        from: 0,
+        to: 44,
+        ...SPRINGS.bounce,
+        onUpdate: paint,
+        onDone: () =>
+          setTimeout(() => live && !drag.current && springTo(0, 0), 260),
+      })
+    }, 900)
+    return () => {
+      live = false
+      clearTimeout(nudge)
+      stop.current()
+    }
+    // paint/springTo only touch refs, so they are safe to leave out.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [peek, enabled])
+
   const handlers = enabled
     ? {
         onPointerDown: (e) => {
@@ -86,6 +121,7 @@ const SwipeRow = ({ swipeRight, swipeLeft, disabled, entering, children }) => {
               d.on = true
               e.currentTarget.setPointerCapture(e.pointerId)
               haptic('tick')
+              onSwipe?.()
             } else return
           }
           const allowed = dx < 0 ? Boolean(swipeLeft) : Boolean(swipeRight)
