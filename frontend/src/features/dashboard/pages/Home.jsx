@@ -7,7 +7,6 @@ import IconButton from '@/shared/ui/IconButton'
 import EditProfileDialog from '@/features/auth/components/EditProfileDialog'
 import {
   Card,
-  CardContent,
   CardDescription,
   CardHeader,
   CardTitle,
@@ -15,21 +14,9 @@ import {
 import PageHeader from '@/shared/ui/PageHeader'
 import ErrorState from '@/shared/ui/ErrorState'
 import { errorMessage } from '@/shared/utils/errorMessage'
-import { Badge } from '@/shared/ui/primitives/badge'
-import StatCard from '@/shared/ui/StatCard'
 import TransactionList from '@/shared/ui/TransactionList'
-import TrendBars from '@/shared/charts/TrendBars'
-import {
-  IconArrowRight,
-  IconPlus,
-  IconTrendingDown,
-  IconUser,
-  IconX,
-  IconTrendingUp,
-} from '@/shared/utils/icons'
+import { IconArrowRight, IconPlus, IconUser, IconX } from '@/shared/utils/icons'
 import { usePrivacy } from '@/shared/privacy/usePrivacy'
-import Money from '@/shared/ui/Money'
-import Private from '@/shared/privacy/Private'
 import { useDashboard } from '../hooks/useDashboard'
 import {
   dailyTotals,

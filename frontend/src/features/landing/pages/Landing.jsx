@@ -1,9 +1,5 @@
 import { useRef, useState } from 'react'
 import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom'
-import gsap from 'gsap'
-import { ScrollTrigger } from 'gsap/ScrollTrigger'
-import { ScrollToPlugin } from 'gsap/ScrollToPlugin'
-import { useGSAP } from '@gsap/react'
 import {
   IconArrowRight,
   IconGithub,
@@ -19,7 +15,8 @@ import { Card } from '@/shared/ui/primitives/card'
 import { cn } from '../components/cn'
 import { btn } from '../components/buttons'
 import { FaqList } from '../components/Ui'
-import { motionLevel, prefersReducedMotion } from '@/shared/utils/motion'
+import { prefersReducedMotion } from '@/shared/utils/motion'
+import { useLandingMotion } from '../useLandingMotion'
 import Logo from '../../../shared/assets/Budgee.webp'
 import InstallButton from '@/shared/pwa/InstallButton'
 import ThemeControls from '../../theme/components/ThemeControls'
@@ -31,13 +28,12 @@ import {
   TransactionsMock,
 } from '../components/Mocks'
 
-gsap.registerPlugin(ScrollTrigger, ScrollToPlugin, useGSAP)
-
 const navLinks = [
   { href: '#features', label: 'Features' },
   { href: '#how', label: 'How it works' },
   { href: '#faq', label: 'FAQ' },
 ]
+const SECTION_IDS = navLinks.map((l) => l.href)
 
 const features = [
   {
@@ -131,108 +127,18 @@ const Landing = () => {
   const scrollTo = (e, href) => {
     e.preventDefault()
     setMenuOpen(false)
-    gsap.to(window, {
-      // Jump straight there for people who asked for less motion.
-      duration: prefersReducedMotion() ? 0 : 0.9,
-      ease: 'power3.inOut',
-      scrollTo: { y: href, offsetY: 72 },
+    // scroll-mt on each section leaves room for the sticky header.
+    document.querySelector(href)?.scrollIntoView({
+      behavior: prefersReducedMotion() ? 'auto' : 'smooth',
+      block: 'start',
     })
   }
 
-  useGSAP(
-    () => {
-      // Scroll-spy + sticky CTA are behaviour, not decoration: always on.
-      navLinks.forEach(({ href }) =>
-        ScrollTrigger.create({
-          trigger: href,
-          start: 'top 45%',
-          end: 'bottom 45%',
-          onToggle: (self) =>
-            setActiveId((cur) =>
-              self.isActive ? href : cur === href ? '' : cur
-            ),
-        })
-      )
-      ScrollTrigger.create({
-        trigger: '[data-hero]',
-        start: 'bottom 20%',
-        end: 'max',
-        onToggle: (self) => setShowStickyCta(self.isActive),
-      })
-      // The footer has no spare room, so the floating button steps aside for it.
-      ScrollTrigger.create({
-        trigger: 'footer',
-        start: 'top bottom',
-        end: 'max',
-        onToggle: (self) => setFooterInView(self.isActive),
-      })
-
-      const mm = gsap.matchMedia()
-      mm.add('all', () => {
-        if (prefersReducedMotion()) return // Minimal motion: content just appears
-        if (motionLevel() === 'lite') gsap.ticker.fps(30)
-        // The h1 is the LCP element: keep it visible from first paint
-        // (animating it in delayed LCP by >1s on mobile).
-        gsap
-          .timeline({ defaults: { ease: 'power3.out' } })
-          .from('[data-hero-sub] > *', {
-            y: 16,
-            opacity: 0,
-            duration: 0.6,
-            stagger: 0.08,
-          })
-          .from(
-            '[data-hero-mock]',
-            { y: 32, opacity: 0, duration: 0.8 },
-            '-=0.7'
-          )
-          .from(
-            '[data-bar]',
-            { scaleY: 0, duration: 0.6, stagger: 0.05 },
-            '-=0.4'
-          )
-
-        const bal = { v: 0 }
-        const balEl = root.current.querySelector('[data-count]')
-        gsap.to(bal, {
-          v: 84250,
-          duration: 1.6,
-          delay: 0.5,
-          ease: 'power2.out',
-          onUpdate: () => {
-            if (!balEl) return
-            balEl.textContent = Math.round(bal.v).toLocaleString('en-IN')
-          },
-        })
-
-        gsap.utils.toArray('[data-reveal]').forEach((group) => {
-          gsap.from(group.querySelectorAll('[data-item]'), {
-            y: 24,
-            opacity: 0,
-            duration: 0.6,
-            stagger: 0.08,
-            ease: 'power3.out',
-            scrollTrigger: { trigger: group, start: 'top 85%', once: true },
-          })
-        })
-
-        gsap.from('[data-fill]', {
-          scaleX: 0,
-          duration: 0.9,
-          stagger: 0.1,
-          ease: 'power3.out',
-          scrollTrigger: {
-            trigger: '[data-fill]',
-            start: 'top 90%',
-            once: true,
-          },
-        })
-      })
-
-      return () => mm.revert()
-    },
-    { scope: root }
-  )
+  useLandingMotion(root, SECTION_IDS, {
+    onActive: setActiveId,
+    onSticky: setShowStickyCta,
+    onFooter: setFooterInView,
+  })
 
   return (
     <div
