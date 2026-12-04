@@ -17,6 +17,8 @@ import ErrorState from '@/shared/ui/ErrorState'
 import { errorMessage } from '@/shared/utils/errorMessage'
 import ItemIcon from '@/shared/ui/ItemIcon'
 import SwipeRow from '@/shared/ui/SwipeRow'
+import SwipeHint from '@/shared/ui/SwipeHint'
+import { dismissHint, useHint } from '@/shared/utils/useHint'
 import IconButton from '@/shared/ui/IconButton'
 import Amount from '@/shared/ui/Amount'
 import { useDevice } from '@/app/device/DeviceContext'
@@ -53,10 +55,12 @@ const PER_MONTH = {
 // One rule. Phones and the installed app: a calm two-line row (no inline buttons, no
 // type badge): tap to edit, swipe right to pause/resume, swipe left to delete.
 // Desktop: hover buttons.
-const Row = ({ item, onToggle, onEdit, onDelete }) => {
+const Row = ({ item, onToggle, onEdit, onDelete, peek }) => {
   const { isTouch } = useDevice()
   return (
     <SwipeRow
+      peek={peek}
+      onSwipe={() => dismissHint('swipe-recurring')}
       swipeRight={{
         label: item.active ? 'Pause' : 'Resume',
         icon: item.active ? IconPause : IconPlay,
@@ -182,11 +186,16 @@ const Recurring = () => {
       item.active ? 'Paused' : 'Resumed'
     )
 
-  const list = (rows) => (
+  const { isTouch } = useDevice()
+  const hintOpen = useHint('swipe-recurring')
+  const showHint = isTouch && hintOpen && items.length > 0
+
+  const list = (rows, first = false) => (
     <ul className="divide-y divide-border">
-      {rows.map((item) => (
+      {rows.map((item, index) => (
         <Row
           key={item.id}
+          peek={showHint && first && index === 0}
           item={item}
           onToggle={toggle}
           onEdit={(i) => setDialog({ item: i })}
@@ -337,13 +346,18 @@ const Recurring = () => {
                 />
               ) : (
                 <>
-                  {active.length > 0 && list(active)}
+                  {showHint && (
+                    <SwipeHint onDismiss={() => dismissHint('swipe-recurring')}>
+                      Swipe right to pause, left to delete. Tap to edit.
+                    </SwipeHint>
+                  )}
+                  {active.length > 0 && list(active, true)}
                   {paused.length > 0 && (
                     <>
                       <p className="border-t border-border px-5 py-3 text-xs font-semibold tracking-wide text-muted-foreground uppercase">
                         Paused
                       </p>
-                      {list(paused)}
+                      {list(paused, active.length === 0)}
                     </>
                   )}
                 </>
