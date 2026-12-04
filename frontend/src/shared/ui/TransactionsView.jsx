@@ -2,8 +2,6 @@ import { useEffect, useMemo, useState } from 'react'
 import {
   IconChevronLeft,
   IconChevronRight,
-  IconCalendar,
-  IconDownload,
   IconPlus,
 } from '@/shared/utils/icons'
 import { cn } from '@/shared/lib/utils'
@@ -17,11 +15,7 @@ import { collapseWhenSearching } from './searchCollapse'
 import { prepareOverviewData } from '@/shared/utils/helper'
 import Money from './Money'
 import { Button } from '@/shared/ui/primitives/button'
-import {
-  ChartCardSkeleton,
-  ListCardSkeleton,
-  StatCardSkeleton,
-} from '@/shared/ui/skeletons'
+import { ChartCardSkeleton, ListCardSkeleton } from '@/shared/ui/skeletons'
 import {
   Card,
   CardContent,
@@ -33,7 +27,6 @@ import { Select } from '@/shared/ui/primitives/select'
 import TrendBars from '@/shared/charts/TrendBars'
 import ErrorState from './ErrorState'
 import PageHeader from './PageHeader'
-import StatCard from './StatCard'
 import TransactionList from './TransactionList'
 
 const monthLabel = ({ y, m }) =>

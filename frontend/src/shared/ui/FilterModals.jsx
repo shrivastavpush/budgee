@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { IconCalendar, IconDownload, IconWallet } from '@/shared/utils/icons'
+import { IconCalendar, IconDownload } from '@/shared/utils/icons'
 import { presets } from '@/shared/utils/dateRange'
 import Modal from './Modal'
 import Button from './Button'
