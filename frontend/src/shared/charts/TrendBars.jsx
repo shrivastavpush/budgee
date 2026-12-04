@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
+import { haptic } from '@/shared/utils/haptics'
 import { usePrivacy } from '@/shared/privacy/usePrivacy'
 import Private from '@/shared/privacy/Private'
 import Money from '@/shared/ui/Money'
@@ -35,7 +36,8 @@ const TrendBars = ({
   // the observer must attach whenever the element appears, not just on mount.
   const [wrap, setWrap] = useState(null)
   const [width, setWidth] = useState(0)
-  const [hover, setHover] = useState(null)
+  const [hover, setHover] = useState(null) // mouse: follows the pointer
+  const [pinned, setPinned] = useState(null) // touch and keyboard: stays until dismissed
   const [ready, setReady] = useState(false)
 
   useEffect(() => {
@@ -46,6 +48,14 @@ const TrendBars = ({
     ro.observe(wrap)
     return () => ro.disconnect()
   }, [wrap])
+
+  // Tapping anywhere else lets go of the selected bar.
+  useEffect(() => {
+    if (pinned === null || !wrap) return
+    const away = (e) => !wrap.contains(e.target) && setPinned(null)
+    document.addEventListener('pointerdown', away)
+    return () => document.removeEventListener('pointerdown', away)
+  }, [pinned, wrap])
 
   // Grow the bars in once after mount (CSS handles reduced motion).
   useEffect(() => {
@@ -81,25 +91,57 @@ const TrendBars = ({
     return i >= 0 && i < data.length ? i : null
   }
 
-  const active = hover !== null ? data[hover] : null
-  const tipX = hover !== null ? MARGIN.left + slot * (hover + 0.5) : 0
+  const shown = hover ?? pinned
+  const active = shown !== null ? data[shown] : null
+  const tipX = shown !== null ? MARGIN.left + slot * (shown + 0.5) : 0
+
+  // Touch and pen select (tap, or slide a finger across the bars) and keep the
+  // selection; a mouse just follows the pointer. Each new bar gives a small tick.
+  const select = (i) => {
+    if (i !== null && i !== pinned) haptic('tick')
+    setPinned(i)
+  }
+  const onKeyDown = (e) => {
+    const last = data.length - 1
+    const next =
+      e.key === 'ArrowRight'
+        ? Math.min((pinned ?? -1) + 1, last)
+        : e.key === 'ArrowLeft'
+          ? Math.max((pinned ?? last + 1) - 1, 0)
+          : e.key === 'Escape'
+            ? null
+            : undefined
+    if (next === undefined) return
+    e.preventDefault()
+    select(next)
+  }
 
   return (
     <Private>
       <div
         ref={setWrap}
-        className="relative w-full touch-pan-y select-none"
+        tabIndex={0}
+        className="relative w-full touch-pan-y rounded-control outline-none select-none focus-visible:ring-[3px] focus-visible:ring-ring/40"
         style={{ height }}
-        onPointerMove={(e) => setHover(indexAt(e.clientX))}
-        onPointerLeave={() => setHover(null)}
-        onPointerDown={(e) => setHover(indexAt(e.clientX))}
+        onKeyDown={onKeyDown}
+        onPointerMove={(e) =>
+          e.pointerType === 'mouse'
+            ? setHover(indexAt(e.clientX))
+            : e.buttons && select(indexAt(e.clientX))
+        }
+        onPointerLeave={(e) => e.pointerType === 'mouse' && setHover(null)}
+        onPointerDown={(e) =>
+          e.pointerType === 'mouse'
+            ? setHover(indexAt(e.clientX))
+            : select(indexAt(e.clientX))
+        }
       >
         {width > 0 && (
           <svg
             width={width}
             height={height}
             role="img"
-            aria-label={`Bar chart of ${data.length} days`}
+            aria-label={`Bar chart of ${data.length} days. Use the arrow keys to read each bar.`}
           >
             {ticks.map((t) => (
               <g key={t}>
@@ -123,9 +165,9 @@ const TrendBars = ({
               </g>
             ))}
 
-            {hover !== null && (
+            {shown !== null && (
               <rect
-                x={MARGIN.left + slot * hover}
+                x={MARGIN.left + slot * shown}
                 y={MARGIN.top}
                 width={slot}
                 height={innerH}
@@ -179,6 +221,7 @@ const TrendBars = ({
 
         {active && (
           <div
+            role="status"
             className="pointer-events-none absolute z-10 -translate-x-1/2 rounded-2xl border border-border/60 bg-card px-3 py-2 text-xs shadow-float"
             style={{
               left: Math.min(Math.max(tipX, 50), Math.max(width - 50, 50)),
