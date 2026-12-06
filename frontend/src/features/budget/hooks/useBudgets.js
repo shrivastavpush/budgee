@@ -4,6 +4,7 @@ import { API_PATHS } from '../../../shared/utils/apiPaths'
 import { act, notify } from '../../../shared/utils/notify'
 import { useLoader } from '../../../shared/hooks/useLoader'
 import { userTimeZone } from '@/shared/utils/dateRange'
+import { amountProblem } from '@/shared/utils/validation'
 
 // Monthly category budgets with this month's spend (computed by the API in the
 // user's timezone).
@@ -25,8 +26,9 @@ export const useBudgets = () => {
       notify.error('Please choose a category')
       return false
     }
-    if (!Number(limit) || Number(limit) <= 0) {
-      notify.error('Enter a limit greater than 0')
+    const limitIssue = amountProblem(limit, 'limit')
+    if (limitIssue) {
+      notify.error(limitIssue)
       return false
     }
     // An existing category's limit changes at once; a new one waits for its id.

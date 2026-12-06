@@ -1,6 +1,9 @@
 // Amounts are stored as integer cents (field `amountCents`) to avoid float drift
 // in sums. The API still speaks decimal `amount`, so clients are unaffected.
-const MAX_AMOUNT = 1e12
+// Largest single amount (₹100 crore). Far above any personal figure, far below the
+// point where float sums lose paise.
+const MAX_AMOUNT = 1e9
+const MAX_AMOUNT_LABEL = '₹100 crore'
 // App is INR-only for now; all amounts are rupees (decimal) / paise (integer cents).
 const CURRENCY = 'INR'
 // Excel number format with lakh/crore grouping, e.g. 12,34,567.50
@@ -38,6 +41,8 @@ const jsonTransform = (_doc, ret) => serializeTransaction(ret)
 module.exports = {
   CURRENCY,
   INR_EXCEL_FORMAT,
+  MAX_AMOUNT,
+  MAX_AMOUNT_LABEL,
   toCents,
   fromCents,
   serializeTransaction,

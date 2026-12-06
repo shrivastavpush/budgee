@@ -21,7 +21,7 @@ const register = z.object({
     .string({ error: REQUIRED })
     .trim()
     .min(1, REQUIRED)
-    .max(MAX_NAME_LENGTH, 'Enter a valid name'),
+    .max(MAX_NAME_LENGTH, 'Name can be up to 100 characters'),
   email,
   password: z
     .string({ error: REQUIRED })
@@ -56,7 +56,7 @@ const updateProfile = z
       .string()
       .trim()
       .min(1, 'Enter your name')
-      .max(MAX_NAME_LENGTH, 'Enter a valid name')
+      .max(MAX_NAME_LENGTH, 'Name can be up to 100 characters')
       .optional(),
     profileImageUrl: z.null().optional(),
   })

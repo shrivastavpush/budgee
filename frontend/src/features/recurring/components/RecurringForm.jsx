@@ -4,6 +4,9 @@ import Button from '@/shared/ui/Button'
 import SuggestionChips from '@/shared/ui/SuggestionChips'
 import { TextField } from '@/shared/ui/primitives/text-field'
 import { Label } from '@/shared/ui/primitives/label'
+import SwitchRow from '@/shared/ui/SwitchRow'
+import { notify } from '@/shared/utils/notify'
+import { amountProblem } from '@/shared/utils/validation'
 import { localDate } from '@/shared/utils/dateRange'
 
 const FREQUENCIES = [
@@ -27,23 +30,30 @@ const Segmented = ({ label, ...props }) => (
 )
 
 // Create or edit a recurring rule. When editing, the type and start date are fixed.
-const RecurringForm = ({ initial, onSubmit }) => {
+const RecurringForm = ({ initial, prefill, onSubmit }) => {
   const editing = Boolean(initial)
   const [v, setV] = useState({
-    type: initial?.type ?? 'expense',
-    name: initial?.name ?? '',
-    note: initial?.note ?? '',
-    amount: initial?.amount ?? '',
+    type: initial?.type ?? prefill?.type ?? 'expense',
+    name: initial?.name ?? prefill?.name ?? '',
+    note: initial?.note ?? prefill?.note ?? '',
+    amount: initial?.amount ?? prefill?.amount ?? '',
     frequency: initial?.frequency ?? 'monthly',
-    startDate: localDate(),
+    startDate: prefill?.startDate ?? localDate(),
     endDate: initial?.endDate ? initial.endDate.slice(0, 10) : '',
   })
+  // A past start can also add the entries since then.
+  const [backfill, setBackfill] = useState(true)
   const [saving, setSaving] = useState(false)
+  const past = !editing && v.startDate < localDate()
+  const fromEntry = Boolean(prefill?.alreadyRecorded)
   const set = (k, val) => setV((s) => ({ ...s, [k]: val }))
 
   const submit = async (e) => {
     e.preventDefault()
     if (saving) return
+    if (!v.name.trim()) return notify.error('Enter a name')
+    const amountIssue = amountProblem(v.amount)
+    if (amountIssue) return notify.error(amountIssue)
     setSaving(true)
     try {
       await onSubmit(
@@ -59,6 +69,8 @@ const RecurringForm = ({ initial, onSubmit }) => {
               ...v,
               ...(v.note.trim() && { note: v.note.trim() }),
               endDate: v.endDate || undefined,
+              ...(past && (backfill ? { backfill: true } : { skipPast: true })),
+              ...(fromEntry && { alreadyRecorded: true }),
             }
       )
     } finally {
@@ -111,12 +123,28 @@ const RecurringForm = ({ initial, onSubmit }) => {
 
       {!editing && (
         <TextField
-          label="Starts"
+          label={fromEntry ? 'First entry (already recorded)' : 'Starts'}
           id="rec-start"
           type="date"
-          min={localDate()}
+          // The date belongs to the entry this rule was made from.
+          disabled={fromEntry}
           value={v.startDate}
           onChange={(e) => set('startDate', e.target.value)}
+        />
+      )}
+
+      {past && (
+        <SwitchRow
+          title="Add the entries since then"
+          description={
+            backfill
+              ? fromEntry
+                ? 'This entry counts as the first; later ones up to today are added.'
+                : 'Every occurrence from the start date up to today is added.'
+              : 'Nothing is added for past dates; it starts from the next one.'
+          }
+          checked={backfill}
+          onCheckedChange={setBackfill}
         />
       )}
 

@@ -58,6 +58,8 @@ export default defineConfig({
         display: 'standalone',
         orientation: 'any',
         categories: ['finance', 'productivity'],
+        // Opening a link or shortcut reuses the installed window (Chromium).
+        launch_handler: { client_mode: 'navigate-existing' },
         theme_color: '#f5f7f5',
         background_color: '#f5f7f5',
         icons: [

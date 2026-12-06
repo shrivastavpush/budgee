@@ -36,6 +36,8 @@ import { useStandaloneBackStack } from './useTabNavigation'
 import { useShortcuts } from './useShortcuts'
 import { usePullToRefresh } from './usePullToRefresh'
 
+const STALE_AFTER_MS = 3 * 60 * 1000
+
 // Persistent layout route: navigation, top bar and the quick-add dialog stay mounted
 // across page changes; only the page swaps. What surrounds the page depends on the
 // device: a sidebar on large screens, a bottom tab bar on phones and the installed app.
@@ -78,6 +80,21 @@ const AppShell = () => {
 
   // Coming back online: refetch whatever the page is showing.
   const handleReconnect = useCallback(() => setRefreshKey((k) => k + 1), [])
+
+  // Back in the app after a while (a phone left in a pocket): the screen may be stale,
+  // so refetch it. Short trips to another app leave it alone.
+  useEffect(() => {
+    let hiddenAt = 0
+    const onChange = () => {
+      if (document.visibilityState === 'hidden') hiddenAt = Date.now()
+      else if (hiddenAt && Date.now() - hiddenAt > STALE_AFTER_MS) {
+        hiddenAt = 0
+        if (navigator.onLine) setRefreshKey((k) => k + 1)
+      }
+    }
+    document.addEventListener('visibilitychange', onChange)
+    return () => document.removeEventListener('visibilitychange', onChange)
+  }, [])
 
   // No type given -> pick the one that matches the current page.
   const openQuickAdd = useCallback(

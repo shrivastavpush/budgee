@@ -174,3 +174,12 @@ See also: [backend-changes-and-roadmap.md](backend-changes-and-roadmap.md).
 - **Profile and notes:** edit name and photo (email fixed), change password; optional note on transactions, shown under the name.
 - **Google button:** a placeholder holds the space until Google's own button settles, so it no longer changes shape after load.
 - **Shape scale:** `--radius-tile` joins control/card/sheet; dialogs share one width; no one-off radii.
+
+## Polish pass (sign-in, account, recurring, errors)
+
+- **Google button** (`features/auth/components/GoogleButton.jsx`): Google's own button under the login and signup forms, hidden without `VITE_GOOGLE_CLIENT_ID`. `vercel.json` allows Google's script, frame and styles and uses `Cross-Origin-Opener-Policy: same-origin-allow-popups` so the popup can talk to the page.
+- **Close account** (`CloseAccountDialog`): Settings, "Close account". Step one picks Deactivate (reversible) or Delete permanently; step two confirms with the password (or Google for linked accounts), and permanent deletion also asks for the word DELETE.
+- **Make recurring:** the edit dialog of any transaction has a "Make recurring" button that opens the Recurring form prefilled; the entry counts as the first occurrence, so its date is locked and the rule starts at the next one.
+- **Backdated recurring:** a past start date shows an "Add the entries since then" switch (on: all missed occurrences are created; off: it starts from the next one).
+- **Amount messages:** `shared/utils/validation.js` (`amountProblem`) mirrors the server's wording, used by the transaction, budget and recurring forms, so "Amount can't be more than ₹100 crore" appears before any request is sent.
+- **Session restore:** `bootstrapSession` retries transient failures (cold server) up to three more times and only signs out on a 401.

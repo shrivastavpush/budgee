@@ -26,12 +26,20 @@ test('budget body rejects bad categories and limits', () => {
   )
   assert.equal(
     first(upsertBody, { category: 'x'.repeat(101), limit: 5 }),
-    'Category is too long'
+    'Category can be up to 100 characters'
   )
-  for (const limit of [0, -1, 'abc', null, undefined, { $gt: 0 }]) {
+  const expected = [
+    [0, 'Limit must be more than ₹0'],
+    [-1, 'Limit must be more than ₹0'],
+    ['abc', 'Enter the limit as a number, like 250 or 99.50'],
+    [null, 'Enter the limit'],
+    [undefined, 'Enter the limit'],
+    [{ $gt: 0 }, 'Enter the limit as a number, like 250 or 99.50'],
+  ]
+  for (const [limit, message] of expected) {
     assert.equal(
       first(upsertBody, { category: 'Food', limit }),
-      'Limit must be a number greater than 0',
+      message,
       String(limit)
     )
   }

@@ -42,29 +42,34 @@ test('body errors name the offending field', () => {
   )
   assert.equal(
     first(income, { ...ok, source: 'x'.repeat(101) }),
-    'Source is too long'
+    'Source can be up to 100 characters'
   )
   assert.equal(
     first(income, { ...ok, amount: 0 }),
-    'Amount must be a number greater than 0'
+    'Amount must be more than ₹0'
   )
   assert.equal(
     first(income, { ...ok, amount: -3 }),
-    'Amount must be a number greater than 0'
+    'Amount must be more than ₹0'
   )
   assert.equal(
     first(income, { ...ok, amount: 'abc' }),
-    'Amount must be a number greater than 0'
+    'Enter the amount as a number, like 250 or 99.50'
+  )
+  assert.equal(first(income, { ...ok, amount: null }), 'Enter the amount')
+  assert.equal(
+    first(income, { ...ok, amount: '90000000000000000000000' }),
+    "Amount can't be more than ₹100 crore"
   )
   assert.equal(
-    first(income, { ...ok, amount: null }),
-    'Amount must be a number greater than 0'
+    first(income, { ...ok, amount: 0.001 }),
+    'Amount must be at least ₹0.01'
   )
   assert.equal(
     first(income, { ...ok, date: 'not a date' }),
-    'A valid date is required'
+    'Choose a valid date'
   )
-  assert.equal(first(income, { ...ok, date: null }), 'A valid date is required')
+  assert.equal(first(income, { ...ok, date: null }), 'Choose a valid date')
   assert.equal(
     first(income, { ...ok, icon: 'i'.repeat(201) }),
     'Icon is too long'
@@ -128,10 +133,13 @@ test('list query: search, amount range (rupees -> paise) and sort', () => {
 })
 
 test('list query rejects bad search/amount/sort values', () => {
-  assert.equal(first(listQuery, { q: 'x'.repeat(101) }), 'Search is too long')
+  assert.equal(
+    first(listQuery, { q: 'x'.repeat(101) }),
+    'Search can be up to 100 characters'
+  )
   assert.equal(
     first(listQuery, { min: '-1' }),
-    'Minimum amount must be 0 or more'
+    "Minimum amount can't be negative"
   )
   assert.ok(first(listQuery, { max: 'abc' }))
   assert.equal(

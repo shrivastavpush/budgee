@@ -115,6 +115,23 @@ const SessionBootstrap = ({ children }) => {
   const [restoreError, setRestoreError] = useState(false)
   const [attempt, setAttempt] = useState(0)
 
+  // Waiting for a connection: try again by itself when it returns or the app is
+  // brought back to the front, so nobody has to find the button.
+  useEffect(() => {
+    if (!restoreError) return
+    const retry = () => {
+      if (!navigator.onLine || document.visibilityState === 'hidden') return
+      setRestoreError(false)
+      setAttempt((value) => value + 1)
+    }
+    window.addEventListener('online', retry)
+    document.addEventListener('visibilitychange', retry)
+    return () => {
+      window.removeEventListener('online', retry)
+      document.removeEventListener('visibilitychange', retry)
+    }
+  }, [restoreError])
+
   useEffect(() => {
     if (ready) return
     let active = true
@@ -134,8 +151,9 @@ const SessionBootstrap = ({ children }) => {
             Couldn’t restore your session
           </h1>
           <p className="mt-2 mb-5 text-sm text-muted-foreground">
-            Check your connection and try again. Your sign-in hasn’t been
-            cleared.
+            {navigator.onLine
+              ? 'The server may be waking up. Your sign-in hasn’t been cleared; try again in a moment.'
+              : 'You’re offline. Budgee will open as soon as you’re back online, and your sign-in hasn’t been cleared.'}
           </p>
           <Button
             onClick={() => {
