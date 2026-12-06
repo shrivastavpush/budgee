@@ -34,6 +34,7 @@ import QuickAddDialog from './QuickAddDialog'
 import { ShellContext } from './ShellContext'
 import { useStandaloneBackStack } from './useTabNavigation'
 import { useShortcuts } from './useShortcuts'
+import { contentPad, mainClass } from './shellLayout'
 import { usePullToRefresh } from './usePullToRefresh'
 
 const STALE_AFTER_MS = 3 * 60 * 1000
@@ -132,7 +133,7 @@ const AppShell = () => {
         {sidebar && <Sidebar />}
         {rail && <Rail />}
 
-        <div className={sidebar ? 'pl-60' : rail ? 'pl-20' : undefined}>
+        <div className={contentPad(layout)}>
           <TopBar />
           <OfflineBanner onReconnect={handleReconnect} />
           {!isPwa && <InstallPrompt />}
@@ -142,13 +143,7 @@ const AppShell = () => {
               id="main"
               tabIndex={-1}
               style={{ outline: 'none' }}
-              className={
-                sidebar
-                  ? 'mx-auto max-w-[84rem] px-8 pt-8 pb-16 xl:px-10'
-                  : rail
-                    ? 'mx-auto max-w-3xl px-6 pt-6 pb-16'
-                    : 'mx-auto max-w-3xl px-4 pt-5 pb-[calc(6.5rem+env(safe-area-inset-bottom))]'
-              }
+              className={mainClass(layout)}
             >
               {user ? (
                 <Suspense fallback={<PageSkeleton />}>
