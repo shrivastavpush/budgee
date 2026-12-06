@@ -1,22 +1,42 @@
-import { useRef, useState, useEffect } from 'react'
+import { useRef, useEffect } from 'react'
 import { IconUser, IconUpload, IconDelete } from '../../../shared/utils/icons'
 import { notify } from '@/shared/utils/notify'
 
-const ProfilePhotoSelector = ({ image, setImage }) => {
-  const [prevURL, setPrevURL] = useState(null)
+const PREVIEW = 160 // canvas pixels (shown at 80 CSS px, sharp on 2x screens)
 
-  /* Safe URL generation and cleanup */
+const ProfilePhotoSelector = ({ image, setImage }) => {
+  const canvasRef = useRef(null)
+
+  // The preview is painted from the picked file onto a canvas (cover-cropped), so no
+  // URL string is ever built from the file or put into the page.
   useEffect(() => {
+    const canvas = canvasRef.current
+    if (!image || !canvas || !('createImageBitmap' in window)) return
+    let cancelled = false
+    createImageBitmap(image)
+      .then((bitmap) => {
+        if (cancelled) return bitmap.close()
+        const side = Math.min(bitmap.width, bitmap.height)
+        const ctx = canvas.getContext('2d')
+        ctx.clearRect(0, 0, PREVIEW, PREVIEW)
+        ctx.drawImage(
+          bitmap,
+          (bitmap.width - side) / 2,
+          (bitmap.height - side) / 2,
+          side,
+          side,
+          0,
+          0,
+          PREVIEW,
+          PREVIEW
+        )
+        bitmap.close()
+      })
+      .catch(() => {})
     return () => {
-      if (
-        prevURL &&
-        typeof prevURL === 'string' &&
-        prevURL.startsWith('blob:')
-      ) {
-        URL.revokeObjectURL(prevURL)
-      }
+      cancelled = true
     }
-  }, [prevURL])
+  }, [image])
 
   const inputRef = useRef(null)
 
@@ -32,13 +52,10 @@ const ProfilePhotoSelector = ({ image, setImage }) => {
     }
 
     setImage(file)
-    const url = URL.createObjectURL(file)
-    setPrevURL(url)
   }
 
   const handleRemoveImage = () => {
     setImage(null)
-    setPrevURL(null)
 
     // Reset file input value so the same file can be selected again
     if (inputRef.current) {
@@ -60,7 +77,7 @@ const ProfilePhotoSelector = ({ image, setImage }) => {
         className="hidden"
       />
 
-      {!image || !prevURL ? (
+      {!image ? (
         <div className="w-20 h-20 flex items-center justify-center bg-accent-soft rounded-full relative">
           <IconUser className="text-4xl text-primary" />
 
@@ -74,12 +91,13 @@ const ProfilePhotoSelector = ({ image, setImage }) => {
         </div>
       ) : (
         <div className="relative">
-          <img
-            // Always the blob: URL made from the chosen file just above, never typed text.
-            src={prevURL}
-            alt="profile photo"
-            className="w-20 h-20 rounded-full object-cover
-                        "
+          <canvas
+            ref={canvasRef}
+            role="img"
+            aria-label="Selected profile photo"
+            width={PREVIEW}
+            height={PREVIEW}
+            className="size-20 rounded-full bg-accent-soft"
           />
 
           <button
