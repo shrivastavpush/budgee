@@ -2,14 +2,14 @@ const { z } = require('zod')
 const Category = require('./category.model')
 
 const type = z.enum(['income', 'expense'], {
-  error: 'Type must be income or expense',
+  error: 'Choose income or expense',
 })
 
 const name = z
   .string({ error: 'Name is required' })
   .trim()
   .min(1, 'Name is required')
-  .max(100, 'Name is too long')
+  .max(100, 'Name can be up to 100 characters')
 
 const color = z
   .enum(Category.COLORS, { error: 'Pick one of the listed colours' })

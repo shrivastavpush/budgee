@@ -48,15 +48,20 @@ export const bootstrapSession = async () => {
   localStorage.removeItem('token')
   if (getToken()) return true
   if (!hasSessionHint()) return false // signed-out visitor: no API call needed
-  try {
-    await refreshAccessToken()
-    return true
-  } catch (error) {
-    if (error.response?.status === 401) {
-      clearToken()
-      return false
+  // The server may be waking from a cold start: retry a few times before giving up.
+  // Only a 401 (cookie missing, expired or revoked) means the user is signed out.
+  for (let attempt = 0; ; attempt++) {
+    try {
+      await refreshAccessToken()
+      return true
+    } catch (error) {
+      if (error.response?.status === 401) {
+        clearToken()
+        return false
+      }
+      if (attempt >= 3) throw error
+      await new Promise((r) => setTimeout(r, 1500 * (attempt + 1)))
     }
-    throw error
   }
 }
 

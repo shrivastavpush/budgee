@@ -11,6 +11,7 @@ import {
   invalidateDashboard,
   setListCache,
 } from '../utils/dashboardCache'
+import { amountProblem } from '../utils/validation'
 import { userTimeZone } from '@/shared/utils/dateRange'
 
 const PAGE_SIZE = 20
@@ -135,10 +136,8 @@ export const useTransactions = ({
   const validate = (values) => {
     if (!String(values[nameField] ?? '').trim())
       return `Please enter a ${nameLabel.toLowerCase()}`
-    const amount = Number(values.amount)
-    if (!amount || Number.isNaN(amount) || amount <= 0) {
-      return 'Enter an amount greater than 0'
-    }
+    const amountIssue = amountProblem(values.amount)
+    if (amountIssue) return amountIssue
     if (!values.date) return 'Please choose a date'
     return null
   }

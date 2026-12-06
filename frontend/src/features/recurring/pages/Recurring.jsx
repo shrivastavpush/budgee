@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
+import { useLocation, useNavigate } from 'react-router-dom'
 import { useShell } from '@/app/shell/ShellContext'
 import {
   IconPause,
@@ -139,8 +140,17 @@ const Recurring = () => {
   const { refreshKey } = useShell()
   const { items, loading, error, fetchItems, create, update, remove } =
     useRecurring()
-  const [dialog, setDialog] = useState(null) // null | { item? }
+  const location = useLocation()
+  const navigate = useNavigate()
+  const [dialog, setDialog] = useState(() =>
+    location.state?.prefill ? { prefill: location.state.prefill } : null
+  ) // null | { item?, prefill? }
   const [deleting, setDeleting] = useState(null)
+
+  // The prefill came with the navigation: drop it so a refresh doesn't reopen the dialog.
+  useEffect(() => {
+    if (location.state?.prefill) navigate('.', { replace: true, state: null })
+  }, [location.state, navigate])
 
   useEffect(() => {
     fetchItems()
@@ -372,12 +382,13 @@ const Recurring = () => {
         onClose={() => setDialog(null)}
         icon={IconRepeat}
         title={dialog?.item ? 'Edit recurring' : 'New recurring'}
-        description="Starts on the date you pick and repeats until you pause or end it."
+        description="Starts on the date you pick (past dates can add the entries since then) and repeats until you pause or end it."
       >
         {dialog && (
           <RecurringForm
             key={dialog.item?.id ?? 'new'}
             initial={dialog.item}
+            prefill={dialog.prefill}
             onSubmit={save}
           />
         )}

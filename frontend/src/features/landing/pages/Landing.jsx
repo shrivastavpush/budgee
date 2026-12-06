@@ -103,6 +103,10 @@ const faqs = [
     a: 'Yes. Download your income and expense records as Excel for any date range, or everything from Settings.',
   },
   {
+    q: 'Can I sign in with Google, and delete my account?',
+    a: 'Yes to both. Continue with Google or use an email and password. In Settings you can pause your account or delete it permanently with all its data.',
+  },
+  {
     q: 'Can I use it offline or install it?',
     a: 'Yes. Install Budgee from your browser on Android, iOS or desktop. Transactions added offline are saved on your device and sync when you reconnect.',
   },

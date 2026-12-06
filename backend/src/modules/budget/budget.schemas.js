@@ -8,7 +8,7 @@ const upsertBody = z
       .string({ error: 'Category is required' })
       .trim()
       .min(1, 'Category is required')
-      .max(100, 'Category is too long'),
+      .max(100, 'Category can be up to 100 characters'),
     limit: amountSchema('Limit'),
   })
   .transform(({ category, limit }) => ({

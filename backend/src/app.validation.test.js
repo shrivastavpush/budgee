@@ -101,9 +101,9 @@ test('transactions: invalid payloads get field-specific 400s', async () => {
     [{ source: '', amount: 5, date: '2026-01-01' }, 'Source is required'],
     [
       { source: 'x', amount: 0, date: '2026-01-01' },
-      'Amount must be a number greater than 0',
+      'Amount must be more than ₹0',
     ],
-    [{ source: 'x', amount: 5, date: 'nope' }, 'A valid date is required'],
+    [{ source: 'x', amount: 5, date: 'nope' }, 'Choose a valid date'],
   ]
   for (const [body, message] of cases) {
     const r = await call('POST', '/api/v1/income/add', { body, auth: true })
@@ -153,7 +153,7 @@ test('budgets: auth first, then field-specific validation', async () => {
     auth: true,
   })
   assert.equal(bad.status, 400)
-  assert.equal(bad.json.message, 'Limit must be a number greater than 0')
+  assert.equal(bad.json.message, 'Limit must be more than ₹0')
   const noCat = await call('PUT', '/api/v1/budget', {
     body: { limit: 100 },
     auth: true,
@@ -173,10 +173,7 @@ test('recurring: auth first, then field-specific validation', async () => {
   }
   const cases = [
     [{ ...base, name: '' }, 'Name is required'],
-    [
-      { ...base, frequency: 'hourly' },
-      'Frequency must be daily, weekly, monthly or yearly',
-    ],
+    [{ ...base, frequency: 'hourly' }, 'Choose how often it repeats'],
     [{ ...base, startDate: '2001-01-01' }, "Start date can't be in the past"],
   ]
   for (const [body, message] of cases) {

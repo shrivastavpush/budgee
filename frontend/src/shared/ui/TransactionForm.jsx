@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 import { cn } from '@/shared/lib/utils'
 import Button from './Button'
 import Chip from './Chip'
@@ -9,6 +10,7 @@ import { TextField } from '@/shared/ui/primitives/text-field'
 import { Label } from '@/shared/ui/primitives/label'
 import { useCategoryNames } from '@/shared/utils/categoryStore'
 import { localDate } from '@/shared/utils/dateRange'
+import { IconRepeat } from '@/shared/utils/icons'
 
 // Focusing on phones opens the keyboard mid sheet-animation, which makes it jump.
 const isTouch =
@@ -56,6 +58,7 @@ const TransactionForm = ({ kind, initialData, onSubmit }) => {
     note: initialData?.note ?? '',
   }))
   const [submitting, setSubmitting] = useState(false)
+  const navigate = useNavigate()
   const set = (key, value) => setValues((v) => ({ ...v, [key]: value }))
 
   const handleSubmit = async (e) => {
@@ -163,6 +166,30 @@ const TransactionForm = ({ kind, initialData, onSubmit }) => {
       <Button type="submit" isLoading={submitting}>
         {initialData ? 'Save changes' : `Add ${kind}`}
       </Button>
+      {initialData && (
+        <Button
+          type="button"
+          variant="outline"
+          disabled={submitting}
+          onClick={() =>
+            // Opens the Recurring form filled from this entry; it counts as the first one.
+            navigate('/recurring', {
+              state: {
+                prefill: {
+                  type: kind,
+                  name: values.name,
+                  amount: values.amount,
+                  note: values.note.trim(),
+                  startDate: values.date,
+                  alreadyRecorded: true,
+                },
+              },
+            })
+          }
+        >
+          <IconRepeat aria-hidden="true" /> Make recurring
+        </Button>
+      )}
     </form>
   )
 }

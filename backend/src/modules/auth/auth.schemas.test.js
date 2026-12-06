@@ -30,7 +30,7 @@ test('register reports the same messages the API always used', () => {
   )
   assert.equal(
     msg(register, { ...ok, fullName: 'x'.repeat(101) }),
-    'Enter a valid name'
+    'Name can be up to 100 characters'
   )
   assert.equal(
     msg(register, { ...ok, email: 'nope' }),

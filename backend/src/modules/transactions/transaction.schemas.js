@@ -1,5 +1,5 @@
 const { z } = require('zod')
-const { toCents } = require('../../utils/money')
+const { MAX_AMOUNT, MAX_AMOUNT_LABEL, toCents } = require('../../utils/money')
 const { amountSchema } = require('../../utils/amountSchema')
 const { safeTimeZone } = require('../../utils/timezone')
 
@@ -13,9 +13,9 @@ const MAX_LIMIT = 100
 const amount = amountSchema('Amount')
 
 const date = z
-  .union([z.string(), z.number()], { error: 'A valid date is required' })
+  .union([z.string(), z.number()], { error: 'Choose a valid date' })
   .transform((v) => new Date(v))
-  .refine((d) => !Number.isNaN(d.getTime()), 'A valid date is required')
+  .refine((d) => !Number.isNaN(d.getTime()), 'Choose a valid date')
 
 /** Body for create/update. Output is shaped for the model (amountCents, Date). */
 const transactionBody = ({ field, label }) =>
@@ -25,7 +25,10 @@ const transactionBody = ({ field, label }) =>
         .string({ error: `${label} is required` })
         .trim()
         .min(1, `${label} is required`)
-        .max(MAX_LABEL_LENGTH, `${label} is too long`),
+        .max(
+          MAX_LABEL_LENGTH,
+          `${label} can be up to ${MAX_LABEL_LENGTH} characters`
+        ),
       amount,
       // An empty note clears it; an absent one leaves a saved note alone.
       note: z
@@ -69,9 +72,9 @@ const rangeBound = z
 
 const money = (label) =>
   z.coerce
-    .number({ error: `${label} must be a number` })
-    .min(0, `${label} must be 0 or more`)
-    .max(1e12, `${label} is too large`)
+    .number({ error: `Enter the ${label.toLowerCase()} as a number` })
+    .min(0, `${label} can't be negative`)
+    .max(MAX_AMOUNT, `${label} can't be more than ${MAX_AMOUNT_LABEL}`)
     .transform((n) => toCents(n) ?? 0)
     .optional()
 
@@ -88,9 +91,17 @@ const listQuery = z.object({
   from: rangeBound,
   to: rangeBound,
   // Exactly this name (source/category), case-insensitive.
-  category: z.string().trim().max(100, 'Category is too long').optional(),
+  category: z
+    .string()
+    .trim()
+    .max(100, 'Category can be up to 100 characters')
+    .optional(),
   // Search the name (source/category) and the note, literal and case-insensitive.
-  q: z.string().trim().max(100, 'Search is too long').optional(),
+  q: z
+    .string()
+    .trim()
+    .max(100, 'Search can be up to 100 characters')
+    .optional(),
   min: money('Minimum amount'),
   max: money('Maximum amount'),
   sort: z
@@ -101,7 +112,11 @@ const listQuery = z.object({
 const exportQuery = z.object({
   from: rangeBound,
   to: rangeBound,
-  category: z.string().trim().max(100, 'Category is too long').optional(),
+  category: z
+    .string()
+    .trim()
+    .max(100, 'Category can be up to 100 characters')
+    .optional(),
 })
 
 // Overview buckets days in the caller's zone; IST stays the default (INR-only app).

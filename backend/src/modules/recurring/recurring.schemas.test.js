@@ -35,20 +35,20 @@ test('create: builds the stored rule (paise, UTC start, anchor day)', () => {
 test('create: field-specific errors', () => {
   assert.equal(
     first(createBody, { ...ok, type: 'loan' }),
-    'Type must be income or expense'
+    'Choose income or expense'
   )
   assert.equal(first(createBody, { ...ok, name: ' ' }), 'Name is required')
   assert.equal(
     first(createBody, { ...ok, amount: 0 }),
-    'Amount must be a number greater than 0'
+    'Amount must be more than ₹0'
   )
   assert.equal(
     first(createBody, { ...ok, frequency: 'hourly' }),
-    'Frequency must be daily, weekly, monthly or yearly'
+    'Choose how often it repeats'
   )
   assert.equal(
     first(createBody, { ...ok, startDate: 'nope' }),
-    'A valid start date is required'
+    'Choose a valid start date'
   )
 })
 
@@ -84,4 +84,52 @@ test('update: partial changes, paise conversion, nothing-to-update guard', () =>
   assert.equal(first(updateBody, {}), 'Nothing to update')
   assert.ok(first(updateBody, { active: 'yes' }))
   assert.match(first(updateBody, { note: 'x'.repeat(201) }), /200/)
+})
+
+test('create: backfill allows a past start, capped at 366 entries', () => {
+  const past = { ...ok, startDate: plusDays(-90), backfill: true }
+  assert.equal(first(createBody, past), null)
+  assert.equal(
+    createBody.parse(past).nextRunAt.toISOString().slice(0, 10),
+    plusDays(-90)
+  )
+  assert.match(
+    first(createBody, {
+      ...ok,
+      frequency: 'daily',
+      startDate: plusDays(-800),
+      backfill: true,
+    }),
+    /more than 366 past entries/
+  )
+})
+
+test('create: skipPast moves a past start to the next occurrence', () => {
+  const out = createBody.parse({
+    ...ok,
+    frequency: 'weekly',
+    startDate: plusDays(-10),
+    skipPast: true,
+  })
+  const run = out.nextRunAt.toISOString().slice(0, 10)
+  assert.ok(run >= plusDays(-1) && run <= plusDays(7), run)
+})
+
+test('create: alreadyRecorded starts at the next occurrence', () => {
+  const out = createBody.parse({
+    ...ok,
+    startDate: '2030-01-31',
+    alreadyRecorded: true,
+  })
+  assert.equal(out.nextRunAt.toISOString().slice(0, 10), '2030-02-28')
+  // A past start whose next occurrence is still ahead needs no backfill.
+  assert.equal(
+    first(createBody, {
+      ...ok,
+      frequency: 'yearly',
+      startDate: plusDays(-10),
+      alreadyRecorded: true,
+    }),
+    null
+  )
 })

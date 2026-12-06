@@ -171,20 +171,23 @@ exports.refreshToken = async (req, res) => {
     return sendError(res, 401, MESSAGES.sessionExpired)
   }
 
+  // A bad, expired or revoked token ends the session. Anything else (a database that is
+  // still waking up, a timeout) must NOT: clearing the cookie there signed people out
+  // whenever the first request after a restart hit a cold server.
+  let decoded
   try {
-    const decoded = verifyRefreshToken(token)
-    if (!decoded) {
-      clearRefreshCookie(res)
-      return sendError(res, 401, MESSAGES.sessionExpired)
-    }
+    decoded = verifyRefreshToken(token)
+  } catch {
+    decoded = null
+  }
+  const userId = toObjectId(decoded?.id)
+  if (!decoded || !userId) {
+    clearRefreshCookie(res)
+    return sendError(res, 401, MESSAGES.sessionExpired)
+  }
 
+  try {
     // One DB read per refresh (every ~15 min) also catches deleted accounts.
-    const userId = toObjectId(decoded.id)
-    if (!userId) {
-      clearRefreshCookie(res)
-      return sendError(res, 401, MESSAGES.sessionExpired)
-    }
-
     const user = await User.findById(userId).select('_id tokenVersion').lean()
     // Missing user, or token issued before the last logout/revocation.
     if (!user || (decoded.v ?? 0) !== (user.tokenVersion ?? 0)) {
@@ -194,9 +197,9 @@ exports.refreshToken = async (req, res) => {
 
     setRefreshCookie(res, user._id, user.tokenVersion ?? 0)
     res.json({ token: signAccessToken(user._id) })
-  } catch {
-    clearRefreshCookie(res)
-    sendError(res, 401, MESSAGES.sessionExpired)
+  } catch (error) {
+    console.error('Refresh failed:', error)
+    sendError(res, 503, 'Budgee is starting up. Please try again in a moment')
   }
 }
 
