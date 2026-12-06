@@ -104,7 +104,7 @@
       name="viewport"
       content="width=device-width, initial-scale=1.0, viewport-fit=cover"
     />
-    <meta name="theme-color" content="#f5f7f5" />
+    <meta name="theme-color" content="#eff5f1" />
     <meta
       name="description"
       content="Budgee helps you track income and expenses and see where your money goes. Free to sign up."
@@ -125,22 +125,10 @@
     <meta name="color-scheme" content="light dark" />
     <script src="/theme-init.js"></script>
     <style>
-      :root {
-        --splash-bg: #f5f7f5;
-        --splash-fg: #17231d;
-        --splash-track: #e4ebe6;
-        --splash-accent: #127b55;
-      }
-      :root[data-theme='dark'] {
-        --splash-bg: #0e110f;
-        --splash-fg: #eef2ef;
-        --splash-track: #2a2f2c;
-        --splash-accent: #62c893;
-      }
       html,
       body {
         margin: 0;
-        background: var(--splash-bg);
+        background: var(--page-bg, #eff5f1);
       }
       .splash {
         display: flex;
@@ -150,10 +138,11 @@
         align-items: center;
         justify-content: center;
         gap: 14px;
-        background: var(--splash-bg);
-        color: var(--splash-fg);
+        background: var(--page-bg, #eff5f1);
+        color: var(--text-primary, #17231d);
         font:
-          700 1.5rem/1 system-ui,
+          700 1.5rem/1 'Roboto Flex Variable',
+          system-ui,
           -apple-system,
           sans-serif;
         letter-spacing: -0.03em;
@@ -162,11 +151,12 @@
         width: 88px;
         height: 88px;
         border-radius: 22%;
-        box-shadow: 0 12px 32px -8px rgb(18 123 85 / 45%);
-        animation: splash-in 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+        box-shadow: 0 12px 32px -8px
+          color-mix(in srgb, var(--accent, #127b55) 45%, transparent);
+        animation: splash-in 0.4s cubic-bezier(0.2, 0, 0, 1) both;
       }
       .splash-name {
-        animation: splash-in 0.5s 0.08s cubic-bezier(0.22, 1, 0.36, 1) both;
+        animation: splash-in 0.4s 0.06s cubic-bezier(0.2, 0, 0, 1) both;
       }
       .splash-bar {
         position: relative;
@@ -175,7 +165,7 @@
         margin-top: 10px;
         overflow: hidden;
         border-radius: 3px;
-        background: var(--splash-track);
+        background: var(--border, #e4ebe6);
       }
       .splash-bar::after {
         content: '';
@@ -183,7 +173,7 @@
         inset: 0;
         width: 40%;
         border-radius: 3px;
-        background: var(--splash-accent);
+        background: var(--accent, #127b55);
         animation: splash-slide 1.1s ease-in-out infinite;
       }
       @keyframes splash-in {

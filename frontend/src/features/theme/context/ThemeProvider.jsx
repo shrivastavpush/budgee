@@ -20,7 +20,7 @@ const KEYS = {
   accent: 'budgee-theme-accent',
 }
 
-const THEME_COLORS = { light: '#f5f7f5', dark: '#000000' }
+const THEME_COLORS = { light: '#eff5f1', dark: '#000000' }
 
 const read = (key, valid, fallback) => {
   const value = localStorage.getItem(key)

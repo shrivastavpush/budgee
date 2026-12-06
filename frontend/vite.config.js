@@ -60,8 +60,8 @@ export default defineConfig({
         categories: ['finance', 'productivity'],
         // Opening a link or shortcut reuses the installed window (Chromium).
         launch_handler: { client_mode: 'navigate-existing' },
-        theme_color: '#f5f7f5',
-        background_color: '#f5f7f5',
+        theme_color: '#eff5f1',
+        background_color: '#eff5f1',
         icons: [
           {
             src: '/favicon/android-chrome-192x192.png',

@@ -14,6 +14,7 @@ import { API_PATHS } from '../shared/utils/apiPaths'
 import Button from '../shared/ui/Button'
 import { Toaster } from '@/shared/ui/primitives/sonner'
 import AppShell from './shell/AppShell'
+import LaunchShell from './shell/LaunchShell'
 import ErrorBoundary from './ErrorBoundary'
 import { ThemeProvider } from '../features/theme/context/ThemeProvider'
 import { DeviceProvider } from './device/DeviceProvider'
@@ -167,8 +168,18 @@ const SessionBootstrap = ({ children }) => {
       </div>
     )
   }
-  return ready ? children : <PageFallback />
+  // A returning user gets the app's own chrome straight away (see LaunchShell).
+  return ready ? (
+    children
+  ) : hasSessionHint() ? (
+    <LaunchShell />
+  ) : (
+    <PageFallback />
+  )
 }
+
+// Page code still downloading: keep the app's layout if we are inside it.
+const RouteFallback = () => (hasToken() ? <LaunchShell /> : <PageFallback />)
 
 const DevAutoLogin = ({ children }) => {
   const { updateUser } = useContext(UserContext)
@@ -204,7 +215,7 @@ const App = () => {
                 <SessionBootstrap>
                   <DevAutoLogin>
                     <ErrorBoundary>
-                      <Suspense fallback={<PageFallback />}>
+                      <Suspense fallback={<RouteFallback />}>
                         <Routes>
                           <Route
                             element={
