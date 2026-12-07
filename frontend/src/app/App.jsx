@@ -13,7 +13,6 @@ import { hasSessionHint, hasToken, setToken } from '../shared/utils/tokenStore'
 import { API_PATHS } from '../shared/utils/apiPaths'
 import Button from '../shared/ui/Button'
 import { Toaster } from '@/shared/ui/primitives/sonner'
-import AppShell from './shell/AppShell'
 import BootScreen from './BootScreen'
 import ErrorBoundary from './ErrorBoundary'
 import { ThemeProvider } from '../features/theme/context/ThemeProvider'
@@ -22,6 +21,7 @@ import { LockProvider } from '../features/lock/LockProvider'
 import { PrivacyProvider } from '../shared/privacy/PrivacyProvider'
 
 const pages = {
+  AppShell: () => import('./shell/AppShell'),
   Landing: () => import('../features/landing/pages/Landing'),
   Home: () => import('../features/dashboard/pages/Home'),
   Income: () => import('../features/income/pages/Income'),
@@ -30,6 +30,7 @@ const pages = {
   Categories: () => import('../features/category/pages/Categories'),
   Settings: () => import('../features/settings/pages/Settings'),
 }
+const AppShell = lazy(pages.AppShell)
 const Landing = lazy(pages.Landing)
 const Home = lazy(pages.Home)
 const Income = lazy(pages.Income)
@@ -48,8 +49,11 @@ const PRELOAD = {
   '/categories': pages.Categories,
   '/settings': pages.Settings,
 }
-if (hasToken() || hasSessionHint()) PRELOAD[location.pathname]?.()
-else if (['/', '/login', '/signup'].includes(location.pathname)) pages.Landing()
+if (hasToken() || hasSessionHint()) {
+  pages.AppShell() // the layout chunk, in parallel with the page's own chunk
+  PRELOAD[location.pathname]?.()
+} else if (['/', '/login', '/signup'].includes(location.pathname))
+  pages.Landing()
 
 // Once the app is idle, warm every page chunk so tab switches never wait on a download.
 if (hasToken() || hasSessionHint()) {

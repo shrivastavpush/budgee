@@ -73,6 +73,9 @@ export const haptic = (type = 'select') => {
   if (now - last < MIN_GAP_MS && !OUTCOMES.has(type)) return
   last = now
   if (kind === 'vibrate') {
+    // Chrome blocks (and logs) vibration until the user has touched the page.
+    if (navigator.userActivation && !navigator.userActivation.hasBeenActive)
+      return
     navigator.vibrate(
       scalePattern(PATTERNS[type] ?? PATTERNS.select, LEVELS[level])
     )
