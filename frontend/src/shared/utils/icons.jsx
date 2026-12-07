@@ -125,10 +125,6 @@ export const IconSmartphone = make(
   '0 0 24 24',
   'M17 1.01 7 1c-1.1 0-2 .9-2 2v18c0 1.1.9 2 2 2h10c1.1 0 2-.9 2-2V3c0-1.1-.9-1.99-2-1.99M17 19H7V5h10z'
 )
-export const IconVibration = make(
-  '0 0 24 24',
-  'M0 15h2V9H0zm3 2h2V7H3zm19-8v6h2V9zm-3 8h2V7h-2zM16.5 3h-9C6.67 3 6 3.67 6 4.5v15c0 .83.67 1.5 1.5 1.5h9c.83 0 1.5-.67 1.5-1.5v-15c0-.83-.67-1.5-1.5-1.5M16 19H8V5h8z'
-)
 export const IconChevronLeft = make(
   '0 0 24 24',
   'M15.41 7.41 14 6l-6 6 6 6 1.41-1.41L10.83 12z'
@@ -164,10 +160,6 @@ export const IconCheck = make(
 export const IconCalendar = make(
   '0 0 24 24',
   'M19 4h-1V2h-2v2H8V2H6v2H5c-1.11 0-1.99.9-1.99 2L3 20a2 2 0 0 0 2 2h14c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2m0 16H5V10h14zm0-12H5V6h14zM9 14H7v-2h2zm4 0h-2v-2h2zm4 0h-2v-2h2zm-8 4H7v-2h2zm4 0h-2v-2h2zm4 0h-2v-2h2z'
-)
-export const IconListOrdered = make(
-  '0 0 24 24',
-  'M2 17h2v.5H3v1h1v.5H2v1h3v-4H2zm1-9h1V4H2v1h1zm-1 3h1.8L2 13.1v.9h3v-1H3.2L5 10.9V10H2zm5-6v2h14V5zm0 14h14v-2H7zm0-6h14v-2H7z'
 )
 export const IconSell = make(
   '0 0 24 24',

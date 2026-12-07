@@ -19,7 +19,7 @@ export const PATTERNS = {
 
 // How hard each setting presses. Phone motors differ a lot, so this is user-tunable.
 export const LEVELS = { light: 0.7, medium: 1, strong: 1.8 }
-export const LEVEL_NAMES = ['off', ...Object.keys(LEVELS)]
+const LEVEL_NAMES = ['off', ...Object.keys(LEVELS)]
 
 const MIN_PULSE_MS = 3 // shorter pulses are dropped by most motors
 

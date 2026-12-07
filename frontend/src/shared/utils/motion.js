@@ -7,7 +7,7 @@
 //   system   (the default) follows the OS Reduce Motion switch: reduced or full
 //
 // CSS reads the result from <html data-motion>; JS reads motionLevel().
-export const MOTION_PREFS = ['system', 'full', 'lite', 'reduced']
+const MOTION_PREFS = ['system', 'full', 'lite', 'reduced']
 
 const KEY = 'budgee-motion'
 

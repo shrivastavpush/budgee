@@ -1,6 +1,6 @@
 // Largest single amount the API accepts (keep in step with backend utils/money.js).
-export const MAX_AMOUNT = 1e9
-export const MAX_AMOUNT_LABEL = '₹100 crore'
+const MAX_AMOUNT = 1e9
+const MAX_AMOUNT_LABEL = '₹100 crore'
 
 // What is wrong with a typed money amount, in plain words, or null when it is fine.
 // Mirrors the server's messages so the user hears the same thing either way.
