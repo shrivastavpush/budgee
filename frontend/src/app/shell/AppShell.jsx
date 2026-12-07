@@ -14,7 +14,7 @@ import { useUserAuth } from '@/features/auth/hooks/useUserAuth'
 import { useIncome } from '@/features/income/hooks/useIncome'
 import { useExpense } from '@/features/expense/hooks/useExpense'
 import OfflineBanner from '@/shared/pwa/OfflineBanner'
-import InstallPrompt from '@/shared/pwa/InstallPrompt'
+import InstallFab from '@/shared/pwa/InstallFab'
 import { useOnlineStatus } from '@/shared/pwa/useOnlineStatus'
 import EmptyState from '@/shared/ui/EmptyState'
 import { Button } from '@/shared/ui/primitives/button'
@@ -136,7 +136,7 @@ const AppShell = () => {
         <div className={contentPad(layout)}>
           <TopBar />
           <OfflineBanner onReconnect={handleReconnect} />
-          {!isPwa && <InstallPrompt />}
+          <InstallFab />
 
           {(user || online) && (
             <main
