@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { ThemeContext } from './ThemeContext'
-import { syncAppIconLazy } from '@/shared/pwa/syncAppIcon'
 
 const MODES = ['light', 'dark', 'system']
 const ACCENTS = [
@@ -65,7 +64,6 @@ export const ThemeProvider = ({ children }) => {
     applyToDom(mode, accent)
     localStorage.setItem(KEYS.mode, mode)
     localStorage.setItem(KEYS.accent, accent)
-    syncAppIconLazy() // favicon, touch icon and manifest follow the theme (idle, lazy)
   }, [mode, accent, systemDark])
 
   // Sync across tabs

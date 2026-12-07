@@ -1,4 +1,4 @@
-import { useContext, useState } from 'react'
+import { useState } from 'react'
 import {
   IconCheck,
   IconComputer,
@@ -13,12 +13,7 @@ import {
   DialogHeader,
 } from '@/shared/ui/primitives/dialog'
 import SegmentedControl from '@/shared/ui/SegmentedControl'
-import SwitchRow from '@/shared/ui/SwitchRow'
 import { cn } from '@/shared/lib/utils'
-import { isIconSyncEnabled, setIconSyncEnabled } from '@/shared/pwa/iconPrefs'
-import { syncAppIconLazy } from '@/shared/pwa/syncAppIcon'
-import { UserContext } from '@/features/auth/context/UserContextValue'
-import { useDevice } from '@/app/device/DeviceContext'
 import { useTheme } from '../context/useTheme'
 
 const MODES = [
@@ -50,12 +45,6 @@ const Label = ({ id, children }) => (
 
 export const Appearance = () => {
   const { mode, setMode, accent, setAccent } = useTheme()
-  const [iconSync, setIconSync] = useState(isIconSyncEnabled)
-  const { user } = useContext(UserContext) ?? {}
-  const { isMobileWeb, isPwa } = useDevice()
-  // The icon is copied when the app is added to the home screen, so the choice only
-  // matters in a phone browser, for someone signed in. An installed app keeps its icon.
-  const showIconSync = isMobileWeb && Boolean(user)
 
   return (
     <div>
@@ -101,29 +90,6 @@ export const Appearance = () => {
           )
         })}
       </div>
-
-      {isPwa && Boolean(user) && (
-        <p className="mt-5 rounded-control bg-muted px-4 py-3 text-xs text-muted-foreground">
-          The home-screen icon can't change after the app is installed. Remove
-          Budgee and add it again to get an icon that matches your theme and
-          accent.
-        </p>
-      )}
-
-      {showIconSync && (
-        <div className="mt-5">
-          <SwitchRow
-            title="Match the app icon"
-            description="Icon follows your theme and accent when you add the app to your home screen."
-            checked={iconSync}
-            onCheckedChange={(next) => {
-              setIconSyncEnabled(next)
-              setIconSync(next)
-              syncAppIconLazy()
-            }}
-          />
-        </div>
-      )}
     </div>
   )
 }

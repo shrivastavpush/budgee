@@ -75,7 +75,7 @@ Budgee is a comprehensive personal finance management application designed to he
 - 😀 **Automatic icons**: each transaction gets an emoji derived from its name, with no picker and no extra library; categories use a colour chip
 - ➕ **Quick add**: one dialog for income and expenses (type switch, amount first, quick-pick categories and dates)
 - 🎨 **Material 3 design**: tonal surfaces, pill buttons, floating-label fields, filter chips, switches and Material icons; adaptive navigation (bottom tabs on phones, navigation rail on tablets, sidebar on desktop)
-- 🎨 **Theming**: light / dark / auto, "Midnight" dark style, nine accent colours; optional "match the app icon" for mobile web
+- 🎨 **Theming**: light / dark / auto, "Midnight" dark style, nine accent colours; optional
 - 📲 **Installable**: install banner on supported browsers, plus an in-app install button
 - 📥 **Data Export**
   - Excel export for income
