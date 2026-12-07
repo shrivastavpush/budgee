@@ -49,18 +49,31 @@
         margin: 0;
         background: var(--page-bg, #000);
       }
-      /* Launch screen: always black, same logo in every theme. */
+      /* Launch screen: always black, same in every theme. */
       .boot {
         position: fixed;
         inset: 0;
-        display: grid;
-        place-items: center;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 28px;
         background: #000;
       }
       .boot img {
-        width: 96px;
-        height: 96px;
-        border-radius: 22%;
+        width: 128px;
+        height: 128px;
+      }
+      .boot svg {
+        width: 28px;
+        height: 28px;
+        fill: #62c893;
+        animation: boot-spin 1s linear infinite;
+      }
+      @keyframes boot-spin {
+        to {
+          transform: rotate(360deg);
+        }
       }
     </style>
     <title>Budgee - Your Personal Budget Manager</title>
@@ -69,12 +82,12 @@
   <body>
     <div id="root">
       <div class="boot" role="status" aria-label="Loading Budgee">
-        <img
-          src="/favicon/android-chrome-192x192.png"
-          alt=""
-          width="96"
-          height="96"
-        />
+        <img src="/boot-mascot.webp" alt="" width="128" height="128" />
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path
+            d="M12 6v3l4-4-4-4v3c-4.42 0-8 3.58-8 8 0 1.57.46 3.03 1.24 4.26L6.7 14.8A5.9 5.9 0 0 1 6 12c0-3.31 2.69-6 6-6m6.76 1.74L17.3 9.2c.44.84.7 1.79.7 2.8 0 3.31-2.69 6-6 6v-3l-4 4 4 4v-3c4.42 0 8-3.58 8-8 0-1.57-.46-3.03-1.24-4.26"
+          />
+        </svg>
       </div>
     </div>
     <script type="module" src="/src/main.jsx"></script>
