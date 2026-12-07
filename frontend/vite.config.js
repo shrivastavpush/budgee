@@ -48,7 +48,7 @@ export default defineConfig({
       includeAssets: ['favicon/*.png', 'favicon/favicon.ico'],
       manifest: {
         id: '/',
-        name: 'Budgee - Personal Budget Manager',
+        name: 'Budgee',
         short_name: 'Budgee',
         description:
           'Track income and expenses, and see where your money goes.',

@@ -11,6 +11,10 @@ import GoogleButton from './GoogleButton'
 import { UserContext } from '../context/UserContextValue'
 
 // One form for both modes: sign-up just adds a name on top of login.
+// Google's sign-in popup is unreliable inside an installed iOS app, so sign-in there is
+// email only. (iOS-only property: true when launched from the home screen.)
+const googleBlocked = () => window.navigator.standalone === true
+
 const AuthForm = ({ mode }) => {
   const signup = mode === 'signup'
   const [fullName, setFullName] = useState('')
@@ -126,7 +130,7 @@ const AuthForm = ({ mode }) => {
           {signup ? 'Create account' : 'Sign in'}
         </Button>
       </form>
-      <GoogleButton onCode={handleGoogle} />
+      {!googleBlocked() && <GoogleButton onCode={handleGoogle} />}
     </>
   )
 }
