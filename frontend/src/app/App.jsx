@@ -14,7 +14,7 @@ import { API_PATHS } from '../shared/utils/apiPaths'
 import Button from '../shared/ui/Button'
 import { Toaster } from '@/shared/ui/primitives/sonner'
 import AppShell from './shell/AppShell'
-import LaunchShell from './shell/LaunchShell'
+import BootScreen from './BootScreen'
 import ErrorBoundary from './ErrorBoundary'
 import { ThemeProvider } from '../features/theme/context/ThemeProvider'
 import { DeviceProvider } from './device/DeviceProvider'
@@ -85,23 +85,6 @@ const NotFound = () => (
   </div>
 )
 
-// Same markup as the splash in index.html, so there is no visual jump when React takes over.
-const PageFallback = () => (
-  <div
-    className="splash splash-static"
-    role="status"
-    aria-label="Loading Budgee"
-  >
-    <img
-      src="/favicon/android-chrome-192x192.png"
-      alt=""
-      className="splash-logo"
-    />
-    <span className="splash-name">Budgee</span>
-    <span className="splash-bar" aria-hidden="true" />
-  </div>
-)
-
 // Local dev only: skip the login screen by calling the backend's dev-login route.
 // Both flags are build-time (`import.meta.env.DEV` is false in production builds, so
 // this is dead-code-eliminated) and the backend only serves the route when
@@ -168,18 +151,8 @@ const SessionBootstrap = ({ children }) => {
       </div>
     )
   }
-  // A returning user gets the app's own chrome straight away (see LaunchShell).
-  return ready ? (
-    children
-  ) : hasSessionHint() ? (
-    <LaunchShell />
-  ) : (
-    <PageFallback />
-  )
+  return ready ? children : <BootScreen />
 }
-
-// Page code still downloading: keep the app's layout if we are inside it.
-const RouteFallback = () => (hasToken() ? <LaunchShell /> : <PageFallback />)
 
 const DevAutoLogin = ({ children }) => {
   const { updateUser } = useContext(UserContext)
@@ -201,7 +174,7 @@ const DevAutoLogin = ({ children }) => {
       .finally(() => setReady(true))
   }, [ready, updateUser])
 
-  return ready ? children : <PageFallback />
+  return ready ? children : <BootScreen />
 }
 
 const App = () => {
@@ -215,7 +188,7 @@ const App = () => {
                 <SessionBootstrap>
                   <DevAutoLogin>
                     <ErrorBoundary>
-                      <Suspense fallback={<RouteFallback />}>
+                      <Suspense fallback={<BootScreen />}>
                         <Routes>
                           <Route
                             element={
