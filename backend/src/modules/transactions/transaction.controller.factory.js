@@ -3,6 +3,7 @@ const { sendError, sendMessage, MESSAGES } = require('../../utils/http')
 const { catchUp } = require('../recurring/recurring.catchup')
 const { toObjectId } = require('../../utils/objectId')
 const { canonicalName, exactName } = require('../category/category.service')
+const { ownsGroup } = require('../group/group.service')
 const sanitize = require('mongo-sanitize')
 const {
   parseTransactionDate,
@@ -16,6 +17,7 @@ const {
 } = require('../../utils/money')
 
 const MAX_EXPORT_ROWS = 50000
+const GROUP_GONE = 'That trip or group no longer exists'
 
 // Prevent spreadsheet formula injection in exported cells.
 const safeCell = (v) =>
@@ -38,6 +40,9 @@ module.exports = ({ Model, field, label, entity, type }) => {
       if (!userId) return sendError(res, 401, MESSAGES.signIn)
       // req.valid.body is parsed by the route's schema (see transaction.schemas.js).
       const body = await withCanonicalName(userId, req.valid.body)
+      if (body.groupId === null) delete body.groupId
+      if (body.groupId && !(await ownsGroup(userId, body.groupId)))
+        return sendError(res, 400, GROUP_GONE)
       const { clientId } = body
       // A retried offline write carries the same clientId: answer with the row
       // that already exists instead of adding a duplicate.
@@ -73,6 +78,7 @@ module.exports = ({ Model, field, label, entity, type }) => {
       if (!range) return sendError(res, 400, 'Choose a valid date range')
       const filter = { userId: { $eq: userId } }
       if (Object.keys(range).length) filter.date = range
+      if (query.groupId) filter.groupId = { $eq: toObjectId(query.groupId) }
       // q is escaped, so it can only ever match literally (no regex injection).
       const nameFilters = []
       if (query.q) {
@@ -172,11 +178,20 @@ module.exports = ({ Model, field, label, entity, type }) => {
     }
     try {
       // clientId identifies a create; an edit must never rewrite it.
-      const changes = await withCanonicalName(userId, req.valid.body)
+      const { groupId, ...changes } = await withCanonicalName(
+        userId,
+        req.valid.body
+      )
       delete changes.clientId
+      if (groupId && !(await ownsGroup(userId, groupId)))
+        return sendError(res, 400, GROUP_GONE)
+      // groupId: a string tags the row, null removes the tag, absent leaves it alone.
       const doc = await Model.findOneAndUpdate(
         { _id: { $eq: _id }, userId: { $eq: userId } },
-        changes,
+        {
+          $set: { ...changes, ...(groupId && { groupId }) },
+          ...(groupId === null && { $unset: { groupId: '' } }),
+        },
         { returnDocument: 'after' }
       ).lean()
       if (!doc)

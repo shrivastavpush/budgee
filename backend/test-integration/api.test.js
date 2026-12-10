@@ -621,3 +621,122 @@ test('recurring rules and budgets use the category list spelling and follow rena
   assert.ok(rules.data.items.some((r) => r.name === 'Fitness'))
   assert.ok(!rules.data.items.some((r) => r.name === 'Gym'))
 })
+
+test('trips/groups: tag transactions, totals, filter, untag on delete', async () => {
+  const goa = await api('POST', '/api/v1/group', {
+    name: 'Goa trip',
+    kind: 'trip',
+    icon: '🏖️',
+    color: 'cyan',
+    startDate: day(10),
+    endDate: day(5),
+  })
+  assert.equal(goa.status, 201)
+  assert.equal(goa.data.expense, 0)
+  const dup = await api('POST', '/api/v1/group', { name: 'GOA TRIP' })
+  assert.equal(dup.status, 409)
+  const backwards = await api('POST', '/api/v1/group', {
+    name: 'Bad dates',
+    startDate: day(1),
+    endDate: day(5),
+  })
+  assert.equal(backwards.status, 400)
+
+  const groupId = goa.data.id
+  const hotel = await api('POST', '/api/v1/expense/add', {
+    category: 'Stay',
+    amount: 5000,
+    date: day(8),
+    groupId,
+  })
+  await api('POST', '/api/v1/expense/add', {
+    category: 'Food',
+    amount: 1200.5,
+    date: day(7),
+    groupId,
+  })
+  await api('POST', '/api/v1/income/add', {
+    source: 'Refund',
+    amount: 700,
+    date: day(6),
+    groupId,
+  })
+  await api('POST', '/api/v1/expense/add', {
+    category: 'Misc',
+    amount: 33,
+    date: day(2),
+  }) // untagged
+  assert.equal(hotel.data.groupId, groupId)
+
+  const detail = await api('GET', `/api/v1/group/${groupId}`)
+  assert.equal(detail.data.expense, 6200.5)
+  assert.equal(detail.data.income, 700)
+  assert.equal(detail.data.net, -5500.5)
+  assert.equal(detail.data.count, 3)
+  assert.equal(detail.data.expenseByCategory[0].name, 'Stay')
+
+  const tagged = await api('GET', `/api/v1/expense/get?groupId=${groupId}`)
+  assert.equal(tagged.data.pagination.total, 2)
+  assert.equal(tagged.data.summary.totalAmount, 6200.5)
+
+  // Someone else's (or a missing) group can't be used; null removes the tag.
+  const ghost = await api('POST', '/api/v1/expense/add', {
+    category: 'Food',
+    amount: 10,
+    date: day(1),
+    groupId: 'a'.repeat(24),
+  })
+  assert.equal(ghost.status, 400)
+  const untag = await api('PATCH', `/api/v1/expense/${hotel.data._id}`, {
+    category: 'Stay',
+    amount: 5000,
+    date: day(8),
+    groupId: null,
+  })
+  assert.equal(untag.data.groupId, undefined)
+  const afterUntag = await api('GET', `/api/v1/group/${groupId}`)
+  assert.equal(afterUntag.data.expense, 1200.5)
+  // Editing without groupId leaves the tag alone.
+  const keep = await api('GET', `/api/v1/expense/get?groupId=${groupId}`)
+  const food = keep.data.data[0]
+  await api('PATCH', `/api/v1/expense/${food._id}`, {
+    category: 'Food',
+    amount: 1300,
+    date: day(7),
+  })
+  assert.equal(
+    (await api('GET', `/api/v1/group/${groupId}`)).data.expense,
+    1300
+  )
+
+  const list = await api('GET', '/api/v1/group')
+  assert.equal(list.data.items[0].name, 'Goa trip')
+
+  const dash = await api('GET', '/api/v1/dashboard')
+  assert.equal(dash.data.groups[0].id, groupId)
+  assert.equal(dash.data.months.length, 3)
+  assert.match(dash.data.months[0].month, /^\d{4}-\d{2}$/)
+
+  const gone = await api('DELETE', `/api/v1/group/${groupId}`)
+  assert.equal(gone.status, 200)
+  const after = await api('GET', `/api/v1/expense/get?q=Food`)
+  assert.ok(after.data.data.every((t) => t.groupId === undefined))
+  assert.equal((await api('GET', `/api/v1/group/${groupId}`)).status, 404)
+})
+
+test('dashboard months and the month detail agree', async () => {
+  const month = new Date().toISOString().slice(0, 7)
+  const dash = await api('GET', '/api/v1/dashboard?tz=UTC')
+  const card = dash.data.months.find((m) => m.month === month)
+  const detail = await api(
+    'GET',
+    `/api/v1/dashboard/month?month=${month}&tz=UTC`
+  )
+  assert.equal(detail.status, 200)
+  assert.equal(detail.data.expense.total, card.expense)
+  assert.equal(detail.data.income.total, card.income)
+  assert.equal(detail.data.net, card.net)
+  assert.ok(detail.data.expense.breakdown.length > 0)
+  const bad = await api('GET', '/api/v1/dashboard/month?month=2026-13')
+  assert.equal(bad.status, 400)
+})

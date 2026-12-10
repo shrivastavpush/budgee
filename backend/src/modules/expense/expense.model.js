@@ -15,6 +15,8 @@ const ExpenseSchema = new mongoose.Schema(
     date: { type: Date, default: Date.now },
     // Set by clients that queue writes offline, so a retried request is not added twice.
     clientId: { type: String },
+    // Optional trip/group this belongs to (see modules/group). Absent = untagged.
+    groupId: { type: mongoose.Schema.Types.ObjectId, ref: 'Group' },
     // Rows added by one import share an id, so the whole import can be undone.
     importBatch: { type: String },
   },
@@ -33,6 +35,11 @@ ExpenseSchema.index(
 ExpenseSchema.index(
   { userId: 1, clientId: 1 },
   { unique: true, partialFilterExpression: { clientId: { $type: 'string' } } }
+)
+
+ExpenseSchema.index(
+  { userId: 1, groupId: 1, date: -1 },
+  { partialFilterExpression: { groupId: { $type: 'objectId' } } }
 )
 
 module.exports = mongoose.model('Expense', ExpenseSchema)

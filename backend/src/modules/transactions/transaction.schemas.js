@@ -12,6 +12,8 @@ const MAX_LIMIT = 100
 
 const amount = amountSchema('Amount')
 
+const objectId = z.string().regex(/^[0-9a-f]{24}$/i, 'Invalid id')
+
 const date = z
   .union([z.string(), z.number()], { error: 'Choose a valid date' })
   .transform((v) => new Date(v))
@@ -47,12 +49,23 @@ const transactionBody = ({ field, label }) =>
         .min(1)
         .max(MAX_CLIENT_ID_LENGTH, 'Client id is too long')
         .optional(),
+      // Trip/group to tag this with; null removes the tag when editing.
+      groupId: objectId.nullable().optional(),
     })
     // `icon` and `note` are only included when sent: editing a row from a client
     // that doesn't send them must not wipe what was saved earlier.
     .transform(
-      ({ icon, note, clientId, amount: amountCents, date: when, ...rest }) => ({
+      ({
+        icon,
+        note,
+        clientId,
+        groupId,
+        amount: amountCents,
+        date: when,
+        ...rest
+      }) => ({
         ...rest,
+        ...(groupId !== undefined && { groupId }),
         amountCents,
         ...(note !== undefined && { note }),
         date: when,
@@ -90,6 +103,8 @@ const listQuery = z.object({
     .transform((n) => Math.min(n, MAX_LIMIT)),
   from: rangeBound,
   to: rangeBound,
+  // Only transactions tagged with this trip/group.
+  groupId: objectId.optional(),
   // Exactly this name (source/category), case-insensitive.
   category: z
     .string()
