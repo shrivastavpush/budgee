@@ -65,7 +65,7 @@ Budgee is a comprehensive personal finance management application designed to he
   - 30-day spending chart with week-over-week change
   - Top spending categories and income sources
   - Recent activity feed
-- 🔎 **Search and filters** on Income and Expense: text search, category, date range (with presets) and sort on one row, with a running total for whatever matches
+- 🔎 **One Transactions screen** for income and expenses: an All / Expenses / Income switch, one search, one date range (month stepper and presets), category and sort dropdowns, and a running total for whatever matches. Old `/income` and `/expense` links redirect to it. Trips is its own tab
 - 🏷️ **Categories**: a dedicated page to create, rename, recolour, merge or delete categories; names stay consistent across transactions, budgets and recurring rules
 - 🎯 **Monthly budgets**: set a limit per category and see this month's progress on the dashboard (green, amber at 80%, red when over); limits reset on the 1st in your own timezone
 - 🔁 **Recurring transactions**: schedule salary, rent or subscriptions (daily / weekly / monthly / yearly, optional end date); due items are added automatically, you can pause, edit or stop any rule; start in the past to add the entries since then, or turn any existing transaction into a rule with **Make recurring** in its edit dialog
@@ -187,7 +187,7 @@ Deploy checklist when switching an existing deployment:
 
 ### Installable app (PWA)
 
-Production builds are installable on Android, iOS (Share, then Add to Home Screen), Windows, macOS and ChromeOS. The service worker caches only the app shell (never API responses, so financial data is not stored offline); users see an "update available" prompt when a new version ships. Long-press the installed icon for shortcuts (add expense, add income, income, expenses); `/dashboard?add=income` and `?add=expense` open the add dialog directly. Config: `frontend/vite.config.js` (manifest, caching), `frontend/src/shared/pwa/` (registration, install prompt, offline banner), `frontend/public/screenshots` and `favicon/maskable-512x512.png` (install UI assets). The service worker is disabled in `npm run dev`; test with `npm run build && npm --prefix frontend run preview`.
+Production builds are installable on Android, iOS (Share, then Add to Home Screen), Windows, macOS and ChromeOS. The service worker caches only the app shell (never API responses, so financial data is not stored offline); users see an "update available" prompt when a new version ships. Long-press the installed icon for shortcuts (add expense, add income); `/dashboard?add=income` and `?add=expense` open the add dialog directly. Config: `frontend/vite.config.js` (manifest, caching), `frontend/src/shared/pwa/` (registration, install prompt, offline banner), `frontend/public/screenshots` and `favicon/maskable-512x512.png` (install UI assets). The service worker is disabled in `npm run dev`; test with `npm run build && npm --prefix frontend run preview`.
 
 ### Scripts
 
@@ -237,6 +237,13 @@ All routes are under `/api/v1` and, except register, login, refresh and logout, 
 | GET    | `/api/v1/income/downloadexcel` | Download income as Excel (optional `?from=YYYY-MM-DD&to=YYYY-MM-DD`)                                                                                                                 |
 
 ### Expense Endpoints
+
+**Income and expenses together**
+
+| Method | Endpoint                       | Description                                                                                                                                                   |
+| ------ | ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| GET    | `/api/v1/transaction/get`      | Merged list, newest first (`?type=all\|income\|expense` plus the same filters as income; rows carry `type` and `name`; `summary` has `income`, `expense`, `net`) |
+| GET    | `/api/v1/transaction/overview` | Daily totals as `[{date, income, expense}]` (`?days=` or `?from=&to=`, `?tz=`)                                                                                 |
 
 | Method | Endpoint                        | Description                                                            |
 | ------ | ------------------------------- | ---------------------------------------------------------------------- |

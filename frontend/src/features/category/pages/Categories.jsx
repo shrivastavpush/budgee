@@ -123,7 +123,7 @@ const Categories = () => {
           />
         </Card>
       ) : (
-        // Same shape as Income, Expense and Recurring: summary left, list right.
+        // Same shape as Transactions and Recurring: summary left, list right.
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-start lg:gap-8">
           <div className="lg:sticky lg:top-24 lg:col-span-5">
             <Card data-card>

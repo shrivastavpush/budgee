@@ -63,6 +63,11 @@ export const API_PATHS = {
     DOWNLOAD_EXPENSE_EXCEL: '/api/v1/expense/downloadexcel',
     EXPENSE_OVERVIEW: '/api/v1/expense/overview',
   },
+  // Income and expenses together (type=all|income|expense).
+  TRANSACTION: {
+    LIST: '/api/v1/transaction/get',
+    OVERVIEW: '/api/v1/transaction/overview',
+  },
   IMAGE: {
     UPLOAD_IMAGE: '/api/v1/auth/upload-image',
   },

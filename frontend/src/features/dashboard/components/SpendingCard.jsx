@@ -64,7 +64,10 @@ const SpendingCard = ({ trend, categories, total, weekDelta, hidden }) => {
             )}
           </CardDescription>
         </div>
-        <SectionLink to="/expense" className="hidden sm:inline-flex">
+        <SectionLink
+          to="/transactions?type=expense"
+          className="hidden sm:inline-flex"
+        >
           All expenses
         </SectionLink>
       </CardHeader>

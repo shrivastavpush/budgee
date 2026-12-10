@@ -727,6 +727,40 @@ test('trips/groups: tag transactions, totals, filter, untag on delete', async ()
   assert.equal((await api('GET', `/api/v1/group/${groupId}`)).status, 404)
 })
 
+test('transaction: income and expenses merged, filtered and charted together', async () => {
+  const inc = await api('GET', '/api/v1/income/get?limit=100')
+  const exp = await api('GET', '/api/v1/expense/get?limit=100')
+  const all = await api('GET', '/api/v1/transaction/get?limit=100')
+  assert.equal(all.status, 200)
+  assert.equal(
+    all.data.pagination.total,
+    inc.data.pagination.total + exp.data.pagination.total
+  )
+  assert.equal(all.data.summary.income, inc.data.summary.totalAmount)
+  assert.equal(all.data.summary.expense, exp.data.summary.totalAmount)
+  const times = all.data.data.map((t) => new Date(t.date).getTime())
+  assert.deepEqual(
+    times,
+    [...times].sort((a, b) => b - a)
+  )
+  assert.ok(all.data.data.every((t) => t.name && t.type))
+  assert.ok(all.data.data.some((t) => t.type === 'income'))
+
+  const onlyIncome = await api('GET', '/api/v1/transaction/get?type=income')
+  assert.ok(onlyIncome.data.data.every((t) => t.type === 'income'))
+  assert.equal(onlyIncome.data.pagination.total, inc.data.pagination.total)
+
+  const q = await api('GET', '/api/v1/transaction/get?q=refund')
+  assert.ok(q.data.data.every((t) => /refund/i.test(t.name + (t.note ?? ''))))
+
+  const bad = await api('GET', '/api/v1/transaction/get?type=nope')
+  assert.equal(bad.status, 400)
+
+  const chart = await api('GET', '/api/v1/transaction/overview?days=365')
+  assert.equal(chart.status, 200)
+  assert.ok(chart.data.every((d) => 'income' in d && 'expense' in d))
+})
+
 test('dashboard months and the month detail agree', async () => {
   const month = new Date().toISOString().slice(0, 7)
   const dash = await api('GET', '/api/v1/dashboard?tz=UTC')

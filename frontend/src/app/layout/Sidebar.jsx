@@ -57,7 +57,7 @@ const Sidebar = () => {
       </nav>
 
       <p className="mt-auto px-3 text-xs text-muted-foreground">
-        Shortcuts: N add · / search · G then D, E, I or R to go to a page.
+        Shortcuts: N add · / search · G then D, T, E, I, G or R to go to a page.
       </p>
     </aside>
   )

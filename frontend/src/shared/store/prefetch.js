@@ -4,18 +4,14 @@ import { getListCache, setListCache } from './dashboardCache'
 import { userTimeZone } from '@/shared/utils/dateRange'
 
 const LISTS = {
-  income: {
-    list: API_PATHS.INCOME.GET_ALL_INCOME,
-    overview: API_PATHS.INCOME.INCOME_OVERVIEW,
-  },
-  expense: {
-    list: API_PATHS.EXPENSE.GET_ALL_EXPENSE,
-    overview: API_PATHS.EXPENSE.EXPENSE_OVERVIEW,
+  all: {
+    list: API_PATHS.TRANSACTION.LIST,
+    overview: API_PATHS.TRANSACTION.OVERVIEW,
   },
 }
 
-// Warm the Income and Expense tabs while the user is on another page, so switching to
-// them paints real data immediately (the pages read this cache; see useTransactions).
+// Warm the Transactions tab while the user is on another page, so switching to
+// it paints real data immediately (the pages read this cache; see useTransactions).
 const prefetchLists = async () => {
   if (!navigator.onLine) return
   const tz = userTimeZone()

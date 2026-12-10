@@ -2,7 +2,14 @@ import { useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useDevice } from '@/app/device/DeviceContext.js'
 
-const GO = { d: '/dashboard', e: '/expense', i: '/income', r: '/recurring' }
+const GO = {
+  d: '/dashboard',
+  t: '/transactions',
+  e: '/transactions?type=expense',
+  i: '/transactions?type=income',
+  g: '/groups',
+  r: '/recurring',
+}
 const GO_WINDOW_MS = 1000
 
 const typing = (el) =>
@@ -11,7 +18,7 @@ const typing = (el) =>
     el.closest('[role="dialog"],[role="menu"]'))
 
 // Desktop keyboard shortcuts (not on touch screens):
-//   N  add a transaction     /  search the list     G then D / E / I / R  go to a page
+//   N  add a transaction     /  search the list     G then D / T / E / I / G / R  go to a page
 export const useShortcuts = (openQuickAdd) => {
   const { isTouch } = useDevice()
   const navigate = useNavigate()

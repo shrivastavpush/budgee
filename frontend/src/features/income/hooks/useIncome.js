@@ -1,39 +1,14 @@
 import { API_PATHS } from '@/shared/api'
 import { useTransactions } from '@/features/transactions/hooks/useTransactions.js'
 
-const paths = {
-  list: API_PATHS.INCOME.GET_ALL_INCOME,
-  add: API_PATHS.INCOME.ADD_INCOME,
-  update: API_PATHS.INCOME.UPDATE_INCOME,
-  remove: API_PATHS.INCOME.DELETE_INCOME,
-  overview: API_PATHS.INCOME.INCOME_OVERVIEW,
-  download: API_PATHS.INCOME.DOWNLOAD_INCOME_EXCEL,
-}
-
+// Adding income (optimistic, queued offline). Listing, editing and deleting live in
+// the combined Transactions screen.
 export const useIncome = () => {
   const t = useTransactions({
     kind: 'income',
     nameField: 'source',
     nameLabel: 'Source',
-    paths,
-    overviewDays: 30,
+    paths: { add: API_PATHS.INCOME.ADD_INCOME },
   })
-
-  return {
-    incomeData: t.items,
-    loading: t.loading,
-    error: t.error,
-    pagination: t.pagination,
-    overview: t.overview,
-    fetchIncomeOverview: t.fetchOverview,
-    fetchIncomeDetails: t.fetchDetails,
-    addIncome: t.add,
-    editIncome: t.edit,
-    deleteIncome: t.remove,
-    downloadIncomeReport: t.downloadReport,
-    filters: t.filters,
-    summary: t.summary,
-    applyFilters: t.applyFilters,
-    clearFilters: t.clearFilters,
-  }
+  return { addIncome: t.add }
 }

@@ -5,7 +5,7 @@ import {
   IconPlus,
 } from '@/shared/utils/icons'
 import { cn } from '@/shared/lib/utils'
-import { useCategoryNames } from '@/shared/store'
+import { useCategoryState } from '@/shared/store'
 import { errorMessage } from '@/shared/api'
 import { monthOf, monthRange } from '@/shared/utils/dateRange'
 import { RangeModal } from './FilterModals'
@@ -27,6 +27,8 @@ import { Select } from '@/shared/ui/primitives/select'
 import TrendBars from '@/shared/charts/TrendBars'
 import ErrorState from '@/shared/ui/ErrorState.jsx'
 import PageHeader from '@/shared/ui/PageHeader.jsx'
+import SegmentedControl from '@/shared/ui/SegmentedControl.jsx'
+import { StatGrid } from '@/shared/ui/Summary'
 import TransactionList from './TransactionList'
 
 const monthLabel = ({ y, m }) =>
@@ -76,6 +78,31 @@ const MonthStepper = ({ filters, onChange }) => {
   )
 }
 
+const TYPES = [
+  { value: 'all', label: 'All' },
+  { value: 'expense', label: 'Expenses' },
+  { value: 'income', label: 'Income' },
+]
+const NOUN = {
+  all: 'transactions',
+  expense: 'expenses',
+  income: 'income',
+}
+
+// Category names for the dropdown: one list for a type, both (grouped) for All.
+// Switching type drops a chosen name that isn't in the new list (see Transactions page).
+const useCategoryGroups = (kind) => {
+  const { items } = useCategoryState()
+  const of = (t) => items.filter((c) => c.type === t).map((c) => c.name)
+  if (kind === 'all') {
+    return [
+      { label: 'Expenses', names: of('expense') },
+      { label: 'Income', names: of('income') },
+    ].filter((g) => g.names.length)
+  }
+  return [{ label: null, names: of(kind) }]
+}
+
 const SORTS = [
   { value: 'newest', label: 'Newest first' },
   { value: 'oldest', label: 'Oldest first' },
@@ -88,7 +115,8 @@ const SORTS = [
 const FilterBar = ({ filters, onFilters, kind }) => {
   const [text, setText] = useState(filters.q || '')
   const [focused, setFocused] = useState(false)
-  const categories = useCategoryNames(kind)
+  const groups = useCategoryGroups(kind)
+  const hasCategories = groups.some((g) => g.names.length > 0)
 
   useEffect(() => {
     if (text === (filters.q || '')) return
@@ -102,14 +130,14 @@ const FilterBar = ({ filters, onFilters, kind }) => {
     <div className="flex flex-wrap items-center gap-2 px-5 pb-3">
       <SearchField
         className="relative min-w-40 flex-1"
-        label={`Search ${kind}`}
-        placeholder={`Search ${kind}…`}
+        label={`Search ${NOUN[kind]}`}
+        placeholder={`Search ${NOUN[kind]}…`}
         value={text}
         onChange={setText}
         onFocusChange={setFocused}
       />
 
-      {categories.length > 0 && (
+      {hasCategories && (
         <div
           inert={focused}
           className={cn(
@@ -125,12 +153,26 @@ const FilterBar = ({ filters, onFilters, kind }) => {
             value={filters.category || ''}
             onChange={(e) => onFilters({ category: e.target.value })}
           >
-            <option value="">All categories</option>
-            {categories.map((name) => (
-              <option key={name} value={name}>
-                {name}
-              </option>
-            ))}
+            <option value="">
+              {kind === 'income' ? 'All sources' : 'All categories'}
+            </option>
+            {groups.map((g) =>
+              g.label ? (
+                <optgroup key={g.label} label={g.label}>
+                  {g.names.map((name) => (
+                    <option key={name} value={name}>
+                      {name}
+                    </option>
+                  ))}
+                </optgroup>
+              ) : (
+                g.names.map((name) => (
+                  <option key={name} value={name}>
+                    {name}
+                  </option>
+                ))
+              )
+            )}
           </Select>
         </div>
       )}
@@ -156,11 +198,30 @@ const FilterBar = ({ filters, onFilters, kind }) => {
   )
 }
 
-// Shared screen for the Income and Expense pages.
+const EMPTY = {
+  all: {
+    title: 'No transactions yet',
+    text: 'Use Add to record your first expense or income.',
+  },
+  expense: {
+    title: 'No expenses yet',
+    text: 'Use Add to record your first expense.',
+  },
+  income: {
+    title: 'No income yet',
+    text: 'Use Add to record your first income.',
+  },
+}
+
+const CHART = {
+  all: { title: 'Spending trend', color: 'var(--expense-color)' },
+  expense: { title: 'Spending trend', color: 'var(--expense-color)' },
+  income: { title: 'Income trend', color: 'var(--income-color)' },
+}
+
+// The one screen for income and expenses: a switch (All, Expenses, Income), one search,
+// one date range and the dropdown filters. `overview` rows are { date, income, expense }.
 const TransactionsView = ({
-  title,
-  description,
-  kind, // 'income' | 'expense'
   items,
   loading,
   error,
@@ -176,25 +237,31 @@ const TransactionsView = ({
   summary,
   onFilters,
   onClearFilters,
-  chartTitle,
-  chartDescription,
-  emptyTitle,
-  emptyText,
 }) => {
+  const kind = filters.type || 'all'
   const chartData = useMemo(
     () =>
-      prepareOverviewData(overview).map(({ month, amount }) => ({
+      prepareOverviewData(
+        (overview || []).map((r) => ({
+          date: r.date,
+          amount: kind === 'income' ? r.income : r.expense,
+        }))
+      ).map(({ month, amount }) => ({
         label: month.replace(/-\d{4}$/, '').replace('-', ' '),
         amount,
       })),
-    [overview]
+    [overview, kind]
   )
   const total = useMemo(
-    () => (overview || []).reduce((sum, r) => sum + (r.amount || 0), 0),
-    [overview]
+    () =>
+      (overview || []).reduce(
+        (sum, r) => sum + ((kind === 'income' ? r.income : r.expense) || 0),
+        0
+      ),
+    [overview, kind]
   )
   const initialLoad = loading && items.length === 0
-  const categoryNames = useCategoryNames(kind) // lets the skeleton match the filter row
+  const hasCategories = useCategoryState().items.length > 0 // skeleton matches the filter row
   const [clearCount, setClearCount] = useState(0) // remounts inputs on "Clear"
   // A from/to that is not one calendar month is a custom range (the stepper shows months).
   const customRange = Boolean(filters.from || filters.to) && !monthOf(filters)
@@ -205,12 +272,13 @@ const TransactionsView = ({
     setClearCount((n) => n + 1)
     onClearFilters()
   }
+  const chart = CHART[kind]
 
   return (
     <div className="space-y-6 lg:space-y-8">
       <PageHeader
-        title={title}
-        description={description}
+        title="Transactions"
+        description="Everything you earn and spend, in one place."
         actions={
           <>
             <MonthStepper filters={filters} onChange={onFilters} />
@@ -225,10 +293,18 @@ const TransactionsView = ({
         }
       />
 
+      <SegmentedControl
+        label="Show"
+        options={TYPES}
+        value={kind}
+        onChange={(value) => onFilters({ type: value === 'all' ? '' : value })}
+        className="w-full sm:w-80"
+      />
+
       {error && items.length === 0 && !loading ? (
         <Card data-card>
           <ErrorState
-            title={`Couldn't load ${kind}`}
+            title="Couldn't load transactions"
             text={errorMessage(error)}
             onRetry={onRetry}
           />
@@ -239,34 +315,39 @@ const TransactionsView = ({
           <div className="lg:sticky lg:top-24 lg:col-span-5">
             {initialLoad ? (
               <ChartCardSkeleton
-                title={chartTitle}
-                description={chartDescription}
+                title={chart.title}
+                description="Daily totals, last 30 days"
                 figure
               />
             ) : (
               <Card data-card>
                 <CardHeader>
-                  <div>
-                    <CardTitle>{chartTitle}</CardTitle>
+                  <div className="w-full">
+                    <CardTitle>{chart.title}</CardTitle>
                     <CardDescription>
                       {monthOf(filters)
                         ? `Daily totals, ${monthLabel(monthOf(filters))}`
-                        : chartDescription}
+                        : 'Daily totals, last 30 days'}
                     </CardDescription>
-                    <p className="mt-1 text-3xl font-semibold tracking-tight">
-                      <Money value={total} rollId={`${kind}-total`} />
-                    </p>
+                    {kind === 'all' ? (
+                      summary?.income !== undefined && (
+                        <div className="mt-3">
+                          <StatGrid
+                            income={summary.income}
+                            expense={summary.expense}
+                            net={summary.net}
+                          />
+                        </div>
+                      )
+                    ) : (
+                      <p className="mt-1 text-3xl font-semibold tracking-tight">
+                        <Money value={total} rollId={`${kind}-total`} />
+                      </p>
+                    )}
                   </div>
                 </CardHeader>
                 <CardContent>
-                  <TrendBars
-                    data={chartData}
-                    color={
-                      kind === 'income'
-                        ? 'var(--income-color)'
-                        : 'var(--expense-color)'
-                    }
-                  />
+                  <TrendBars data={chartData} color={chart.color} />
                 </CardContent>
               </Card>
             )}
@@ -275,20 +356,21 @@ const TransactionsView = ({
             {initialLoad ? (
               <ListCardSkeleton
                 filters
-                category={categoryNames.length > 0}
-                title={`All ${kind}`}
+                category={hasCategories}
+                title={`All ${NOUN[kind]}`}
                 description="Newest first"
               />
             ) : (
               <Card data-card className="overflow-hidden">
                 <CardHeader className="pb-3">
                   <div>
-                    <CardTitle>All {kind}</CardTitle>
+                    <CardTitle>All {NOUN[kind]}</CardTitle>
                     <CardDescription>
                       {activeCount > 0 && summary ? (
                         <>
                           {pagination?.total ?? items.length} matching ·{' '}
                           <Money value={summary.totalAmount} plain />
+                          {kind === 'all' && ' net'}
                         </>
                       ) : (
                         (SORTS.find(
@@ -308,11 +390,13 @@ const TransactionsView = ({
                   items={items}
                   onEdit={onEdit}
                   onDelete={onDelete}
-                  emptyTitle={activeCount > 0 ? 'No matches' : emptyTitle}
+                  emptyTitle={
+                    activeCount > 0 ? 'No matches' : EMPTY[kind].title
+                  }
                   emptyText={
                     activeCount > 0
                       ? 'Nothing fits those filters. Try loosening them.'
-                      : emptyText
+                      : EMPTY[kind].text
                   }
                   emptyAction={
                     activeCount > 0 ? (
@@ -321,7 +405,8 @@ const TransactionsView = ({
                       </Button>
                     ) : (
                       <Button size="sm" onClick={onAdd}>
-                        <IconPlus aria-hidden="true" /> Add {kind}
+                        <IconPlus aria-hidden="true" /> Add{' '}
+                        {kind === 'all' ? 'transaction' : kind}
                       </Button>
                     )
                   }

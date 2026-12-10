@@ -5,6 +5,7 @@ import {
   useEffect,
   useLayoutEffect,
   useMemo,
+  useRef,
   useState,
 } from 'react'
 import { Outlet, useLocation, useSearchParams } from 'react-router-dom'
@@ -98,12 +99,16 @@ const AppShell = () => {
   // No type given -> pick the one that matches the current page. On a trip or group's
   // page (or when a group id is passed) new entries are tagged with it by default.
   const [quickAddGroup, setQuickAddGroup] = useState(null)
+  const addType = useRef('expense')
+  const setAddType = useCallback((t) => {
+    addType.current = t || 'expense'
+  }, [])
   const openQuickAdd = useCallback(
     (type, groupId) => {
       setQuickAddGroup(
         groupId ?? pathname.match(/^\/groups\/([0-9a-f]{24})$/i)?.[1] ?? null
       )
-      setQuickAdd(type || (pathname === '/income' ? 'income' : 'expense'))
+      setQuickAdd(type || addType.current)
     },
     [pathname]
   )
@@ -117,8 +122,8 @@ const AppShell = () => {
   useShortcuts(openQuickAdd)
 
   const ctx = useMemo(
-    () => ({ openQuickAdd, refreshKey }),
-    [openQuickAdd, refreshKey]
+    () => ({ openQuickAdd, refreshKey, setAddType }),
+    [openQuickAdd, refreshKey, setAddType]
   )
 
   const sidebar = layout === 'sidebar'

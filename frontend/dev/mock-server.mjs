@@ -541,6 +541,69 @@ const routes = {
     groups.push(g)
     return groupDetail(g)
   },
+  // Income and expenses together, like GET /transaction/get on the real API.
+  'GET /api/v1/transaction/get': (ctx) => {
+    const type = ctx.query.get('type') || 'all'
+    const kinds = type === 'all' ? ['expense', 'income'] : [type]
+    const tagged = kinds.flatMap((k) => {
+      const label = k === 'income' ? 'source' : 'category'
+      const ownQuery = new URLSearchParams(ctx.query)
+      ownQuery.set('page', '1')
+      ownQuery.set('limit', '100000')
+      const part = routes[`GET /api/v1/${k}/get`]({ query: ownQuery })
+      return part.data.map((t) => ({ ...t, type: k, name: t[label] }))
+    })
+    const sorts = {
+      newest: byDate,
+      oldest: (a, b) => -byDate(a, b),
+      highest: (a, b) => b.amount - a.amount,
+      lowest: (a, b) => a.amount - b.amount,
+    }
+    tagged.sort(sorts[ctx.query.get('sort')] || byDate)
+    const page = Math.max(1, Number(ctx.query.get('page')) || 1)
+    const limit = Math.max(1, Number(ctx.query.get('limit')) || 20)
+    const total = (k) => sum(tagged.filter((t) => t.type === k))
+    const income = total('income')
+    const expense = total('expense')
+    return {
+      data: tagged.slice((page - 1) * limit, page * limit),
+      pagination: {
+        page,
+        pages: Math.max(1, Math.ceil(tagged.length / limit)),
+        total: tagged.length,
+      },
+      summary: {
+        income,
+        expense,
+        net: income - expense,
+        totalAmount:
+          type === 'income'
+            ? income
+            : type === 'expense'
+              ? expense
+              : income - expense,
+      },
+    }
+  },
+  'GET /api/v1/transaction/overview': ({ query }) => {
+    const args = [
+      Number(query.get('days')) || 30,
+      query.get('from'),
+      query.get('to'),
+    ]
+    const days = new Map()
+    for (const [k, list] of [
+      ['income', incomes],
+      ['expense', expenses],
+    ]) {
+      for (const r of overview(list, ...args)) {
+        const d = days.get(r.date) ?? { date: r.date, income: 0, expense: 0 }
+        d[k] = r.amount
+        days.set(r.date, d)
+      }
+    }
+    return [...days.values()].sort((a, b) => (a.date < b.date ? -1 : 1))
+  },
   ...collection('income', incomes, 'source'),
   ...collection('expense', expenses, 'category'),
   'GET /api/v1/category': ({ query }) => {

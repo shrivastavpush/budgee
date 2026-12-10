@@ -189,3 +189,9 @@ All shaping lives in `backend/src/utils/http.js`; controllers never hand-build a
 - **Session restore fix:** `/auth/refresh` clears the cookie only for a bad, expired or revoked token. A database error or cold start now answers 503 and keeps the cookie; the client retries a few times at startup. Before this, the first request after an idle restart could sign the user out.
 - **Recurring:** `createBody` accepts `backfill` (add the entries from a past start up to today, max 366), `skipPast` (begin at the first occurrence from today) and `alreadyRecorded` (the start date's entry exists, begin at the next one). A past start with none of these is still rejected.
 - **Validation messages:** `utils/amountSchema.js` gives each failure its own plain-language message (empty, not a number, not above ₹0, over the ₹100 crore cap in `money.js`, under ₹0.01). Text limits read "can be up to N characters". `middleware/validate.js` replaces raw zod wording ("Invalid input: expected string...") with "Check the <field> and try again".
+
+## Combined transactions list
+
+- `GET /api/v1/transaction/get?type=all|income|expense` merges the two collections with `$unionWith`, tagging each row with `type` and a common `name` (category or source). Filters (`q`, `category`, `from`/`to`, `min`/`max`, `groupId`, `sort`, paging) are built by `buildListFilter` in `transaction.filter.js`, the same code the per-type lists use, so both always agree. `summary` carries `income`, `expense`, `net` and `totalAmount` (the shown type's total, or the net for All).
+- `GET /api/v1/transaction/overview` returns `[{date, income, expense}]` per day.
+- Adds, edits and deletes still go to `/income` and `/expense`. The frontend Transactions screen replaces the separate Income and Expense pages, and Trips (`/groups`) is a tab of its own.

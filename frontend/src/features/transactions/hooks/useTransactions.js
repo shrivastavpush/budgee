@@ -11,19 +11,51 @@ import {
   refreshCategories,
   setListCache,
 } from '@/shared/store'
-import { api, downloadFile } from '@/shared/api'
+import { api, API_PATHS, downloadFile } from '@/shared/api'
 import { amountProblem } from '@/shared/utils/validation.js'
 import { userTimeZone } from '@/shared/utils/dateRange'
 
 const PAGE_SIZE = 20
 const UNDO_MS = 5000
 
+// What differs between the two kinds of row. The combined list (kind 'all') holds
+// both, so each row's own kind decides which endpoints and name field it uses.
+const PARTS = {
+  expense: {
+    nameField: 'category',
+    nameLabel: 'Category',
+    paths: {
+      update: API_PATHS.EXPENSE.UPDATE_EXPENSE,
+      remove: API_PATHS.EXPENSE.DELETE_EXPENSE,
+      download: API_PATHS.EXPENSE.DOWNLOAD_EXPENSE_EXCEL,
+    },
+  },
+  income: {
+    nameField: 'source',
+    nameLabel: 'Source',
+    paths: {
+      update: API_PATHS.INCOME.UPDATE_INCOME,
+      remove: API_PATHS.INCOME.DELETE_INCOME,
+      download: API_PATHS.INCOME.DOWNLOAD_INCOME_EXCEL,
+    },
+  },
+}
+const typeOfRow = (row) =>
+  row.type ?? ('category' in row ? 'expense' : 'income')
+const capital = (text) => text[0].toUpperCase() + text.slice(1)
+
+// Filters that narrow the list (the type switch and sort don't hide rows by themselves).
+const narrowing = (filters) =>
+  Object.entries(filters).some(
+    ([k, v]) => k !== 'type' && !(k === 'sort' && v === 'newest')
+  )
+
 // Shared data layer for income and expense (the two only differ in endpoints,
 // the name field, and the overview window). See useIncome / useExpense.
 export const useTransactions = ({
-  kind, // 'income' | 'expense' (used for messages)
-  nameField, // 'source' | 'category'
-  nameLabel, // 'Source' | 'Category'
+  kind, // 'income' | 'expense' | 'all' (income and expenses together)
+  nameField, // 'source' | 'category' (not for 'all')
+  nameLabel, // 'Source' | 'Category' (not for 'all')
   paths, // { list, add, update(id), remove(id), overview, download }
   overviewDays,
 }) => {
@@ -39,7 +71,7 @@ export const useTransactions = ({
   const loadedRef = useRef(Boolean(cached)) // something is on screen already
   const [summary, setSummary] = useState(cached?.summary ?? null) // totals for the current filters
   const [filters, setFilters] = useState({}) // { from, to, q, min, max, sort, category }
-  const label = kind[0].toUpperCase() + kind.slice(1)
+  const label = capital(kind === 'all' ? 'transaction' : kind)
   const pageRef = useRef(1)
   const filtersRef = useRef({}) // same as `filters`, readable inside callbacks
   const listReqRef = useRef(0) // ignore out-of-order list responses
@@ -134,7 +166,7 @@ export const useTransactions = ({
   )
 
   // Returns a message when invalid, otherwise null.
-  const validate = (values) => {
+  const validate = (values, nameField, nameLabel) => {
     if (!String(values[nameField] ?? '').trim())
       return `Please enter a ${nameLabel.toLowerCase()}`
     const amountIssue = amountProblem(values.amount)
@@ -143,7 +175,7 @@ export const useTransactions = ({
     return null
   }
 
-  const payloadOf = (values) => ({
+  const payloadOf = (values, nameField) => ({
     [nameField]: values[nameField],
     amount: values.amount,
     date: values.date,
@@ -154,7 +186,7 @@ export const useTransactions = ({
   // Optimistic: the row appears at once (and the dialog can close), the request
   // finishes in the background. The page refetches when it settles.
   const add = async (values) => {
-    const problem = validate(values)
+    const problem = validate(values, nameField, nameLabel)
     if (problem) {
       notify.error(problem)
       return false
@@ -173,7 +205,7 @@ export const useTransactions = ({
       },
     })
     const clientId = newClientId()
-    const payload = { ...payloadOf(values), clientId }
+    const payload = { ...payloadOf(values, nameField), clientId }
     api
       .post(paths.add, payload)
       .then(() => {
@@ -197,21 +229,32 @@ export const useTransactions = ({
     return true
   }
 
-  // Show other instances' optimistic rows (only on the unfiltered list).
+  // Show other instances' optimistic rows (only on the unfiltered list). The combined
+  // list takes both kinds, tagged like its server rows, unless a type is chosen.
   useEffect(() => {
+    const mine = (e) => e.kind === kind || kind === 'all'
     const offPending = onTx('pending', (e) => {
-      if (e.kind !== kind || Object.keys(filtersRef.current).length) return
-      setItems((prev) => [e.item, ...prev])
+      if (!mine(e) || narrowing(filtersRef.current)) return
+      const only = filtersRef.current.type
+      if (only && only !== e.kind) return
+      const row =
+        kind === 'all'
+          ? {
+              ...e.item,
+              type: e.kind,
+              name: e.item[PARTS[e.kind].nameField],
+            }
+          : e.item
+      setItems((prev) => [row, ...prev])
     })
     const offQueued = onTx('queued', (e) => {
-      if (e.kind !== kind) return
+      if (!mine(e)) return
       setItems((prev) =>
         prev.map((t) => (t._id === e.id ? { ...t, queued: true } : t))
       )
     })
     const offFailed = onTx('failed', (e) => {
-      if (e.kind === kind)
-        setItems((prev) => prev.filter((t) => t._id !== e.id))
+      if (mine(e)) setItems((prev) => prev.filter((t) => t._id !== e.id))
     })
     return () => {
       offPending()
@@ -224,7 +267,11 @@ export const useTransactions = ({
   // Optimistic: the row shows the new values at once and the dialog closes; if the
   // server refuses, the old values come back and an error says why.
   const edit = async (id, values) => {
-    const problem = validate(values)
+    const rowKind =
+      kind === 'all' ? typeOfRow(items.find((t) => t._id === id) ?? {}) : kind
+    const part =
+      kind === 'all' ? PARTS[rowKind] : { nameField, nameLabel, paths }
+    const problem = validate(values, part.nameField, part.nameLabel)
     if (problem) {
       notify.error(problem)
       return false
@@ -235,7 +282,10 @@ export const useTransactions = ({
         t._id === id
           ? {
               ...t,
-              [nameField]: String(values[nameField]).trim(),
+              [part.nameField]: String(values[part.nameField]).trim(),
+              ...(kind === 'all' && {
+                name: String(values[part.nameField]).trim(),
+              }),
               amount: Number(values.amount),
               date: values.date,
               ...(values.note !== undefined && { note: values.note }),
@@ -247,18 +297,18 @@ export const useTransactions = ({
       )
     )
     api
-      .patch(paths.update(id), payloadOf(values))
+      .patch(part.paths.update(id), payloadOf(values, part.nameField))
       .then(() => {
         invalidateDashboard()
-        notify.success(`${label} updated`)
+        notify.success(`${capital(rowKind)} updated`)
         refreshCategories()
         fetchDetails()
         fetchOverview()
       })
       .catch((error) => {
-        console.error(`Error while updating ${kind}`, error)
+        console.error(`Error while updating ${rowKind}`, error)
         setItems(snapshot)
-        notify.error(error, `Couldn't update ${kind}`)
+        notify.error(error, `Couldn't update ${rowKind}`)
       })
     return true
   }
@@ -266,22 +316,26 @@ export const useTransactions = ({
   // Delete with Undo: the row disappears now, the request is sent after the Undo
   // window. Undo (or a failure) brings the row back.
   const remove = async (id) => {
+    const rowKind =
+      kind === 'all' ? typeOfRow(items.find((t) => t._id === id) ?? {}) : kind
+    const removePath = (kind === 'all' ? PARTS[rowKind] : { paths }).paths
+      .remove
     setItems((prev) => prev.filter((t) => t._id !== id))
     let undone = false
     const timer = setTimeout(async () => {
       if (undone) return
       try {
-        await api.delete(paths.remove(id))
+        await api.delete(removePath(id))
         invalidateDashboard()
         fetchDetails()
         fetchOverview()
       } catch (error) {
-        console.error(`Error while deleting ${kind}`, error)
-        notify.error(error, `Couldn't delete ${kind}. It has been restored.`)
+        console.error(`Error while deleting ${rowKind}`, error)
+        notify.error(error, `Couldn't delete ${rowKind}. It has been restored.`)
         fetchDetails()
       }
     }, UNDO_MS)
-    notify.neutral(`${label} deleted`, {
+    notify.neutral(`${capital(rowKind)} deleted`, {
       duration: UNDO_MS,
       action: {
         label: 'Undo',
@@ -324,7 +378,21 @@ export const useTransactions = ({
     if (to) params.to = to
     if (filtersRef.current.category)
       params.category = filtersRef.current.category
-    return downloadFile(paths.download, `${kind}-details.xlsx`, params)
+    // The combined list exports one file per kind (just the chosen one if filtered).
+    const kinds =
+      kind !== 'all'
+        ? [kind]
+        : [filtersRef.current.type ?? 'expense'].concat(
+            filtersRef.current.type ? [] : ['income']
+          )
+    // One after the other: browsers drop a second download started in the same tick.
+    return kinds.reduce(
+      (done, k) =>
+        done.then(() =>
+          downloadFile(PARTS[k].paths.download, `${k}-details.xlsx`, params)
+        ),
+      Promise.resolve()
+    )
   }
 
   return {

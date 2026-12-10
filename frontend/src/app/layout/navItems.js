@@ -7,15 +7,14 @@ export const SIDEBAR_ITEMS = NAV_ITEMS
 const byId = Object.fromEntries(NAV_ITEMS.map((i) => [i.path, i]))
 export const TAB_ITEMS = [
   byId['/dashboard'],
-  byId['/expense'],
-  byId['/income'],
+  byId['/transactions'],
+  byId['/groups'],
   byId['/recurring'],
 ]
 
 export const TITLES = {
   '/dashboard': 'Overview',
-  '/income': 'Income',
-  '/expense': 'Expense',
+  '/transactions': 'Transactions',
   '/recurring': 'Recurring',
   '/groups': 'Trips & groups',
   '/categories': 'Categories',

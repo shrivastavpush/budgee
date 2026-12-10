@@ -69,10 +69,14 @@ const Details = ({ data }) => {
       {income.count + expense.count > 0 && (
         <div className="mt-6 flex flex-wrap gap-1 border-t border-border pt-3">
           {expense.count > 0 && (
-            <SectionLink to={`/expense?${range}`}>See expenses</SectionLink>
+            <SectionLink to={`/transactions?type=expense&${range}`}>
+              See expenses
+            </SectionLink>
           )}
           {income.count > 0 && (
-            <SectionLink to={`/income?${range}`}>See income</SectionLink>
+            <SectionLink to={`/transactions?type=income&${range}`}>
+              See income
+            </SectionLink>
           )}
         </div>
       )}

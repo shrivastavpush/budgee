@@ -30,8 +30,7 @@ const pages = {
   AppShell: () => import('@/app/shell/AppShell.jsx'),
   Landing: () => import('@/features/landing/pages/Landing.jsx'),
   Home: () => import('@/features/dashboard/pages/Home.jsx'),
-  Income: () => import('@/features/income/pages/Income.jsx'),
-  Expense: () => import('@/features/expense/pages/Expense.jsx'),
+  Transactions: () => import('@/features/transactions/pages/Transactions.jsx'),
   Recurring: () => import('@/features/recurring/pages/Recurring.jsx'),
   Categories: () => import('@/features/category/pages/Categories.jsx'),
   Settings: () => import('@/features/settings/pages/Settings.jsx'),
@@ -41,8 +40,7 @@ const pages = {
 const AppShell = lazy(pages.AppShell)
 const Landing = lazy(pages.Landing)
 const Home = lazy(pages.Home)
-const Income = lazy(pages.Income)
-const Expense = lazy(pages.Expense)
+const Transactions = lazy(pages.Transactions)
 const Recurring = lazy(pages.Recurring)
 const Categories = lazy(pages.Categories)
 const Settings = lazy(pages.Settings)
@@ -53,8 +51,7 @@ const GroupDetail = lazy(pages.GroupDetail)
 // refresh, instead of after it (avoids a request waterfall on cold loads).
 const PRELOAD = {
   '/dashboard': pages.Home,
-  '/income': pages.Income,
-  '/expense': pages.Expense,
+  '/transactions': pages.Transactions,
   '/recurring': pages.Recurring,
   '/categories': pages.Categories,
   '/settings': pages.Settings,
@@ -71,8 +68,7 @@ if (hasToken() || hasSessionHint()) {
   const warm = () =>
     [
       pages.Home,
-      pages.Income,
-      pages.Expense,
+      pages.Transactions,
       pages.Recurring,
       pages.Categories,
       pages.Settings,
@@ -230,8 +226,29 @@ const App = () => {
                             }
                           >
                             <Route path="/dashboard" element={<Home />} />
-                            <Route path="/income" element={<Income />} />
-                            <Route path="/expense" element={<Expense />} />
+                            <Route
+                              path="/transactions"
+                              element={<Transactions />}
+                            />
+                            {/* Old links: income and expense are filters of one list now. */}
+                            <Route
+                              path="/income"
+                              element={
+                                <Navigate
+                                  to="/transactions?type=income"
+                                  replace
+                                />
+                              }
+                            />
+                            <Route
+                              path="/expense"
+                              element={
+                                <Navigate
+                                  to="/transactions?type=expense"
+                                  replace
+                                />
+                              }
+                            />
                             <Route path="/recurring" element={<Recurring />} />
                             <Route
                               path="/categories"
