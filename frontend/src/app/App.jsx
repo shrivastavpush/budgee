@@ -17,6 +17,7 @@ import {
   setToken,
 } from '@/shared/api'
 import Button from '@/shared/ui/Button.jsx'
+import { Button as LinkButton } from '@/shared/ui/primitives/button'
 import { Toaster } from '@/shared/ui/primitives/sonner'
 import BootScreen from './BootScreen'
 import ErrorBoundary from './ErrorBoundary'
@@ -94,9 +95,14 @@ const NotFound = () => (
   <div className="flex min-h-dvh flex-col items-center justify-center gap-3 px-4 text-center">
     <p className="text-sm font-semibold text-primary">404</p>
     <h1 className="text-2xl font-semibold tracking-tight">Page not found</h1>
-    <Link className="text-sm font-medium text-primary underline" to="/">
-      Go home
-    </Link>
+    <p className="text-sm text-muted-foreground">
+      The page may have moved, or the link is wrong.
+    </p>
+    <LinkButton asChild size="sm">
+      <Link to={hasToken() ? '/dashboard' : '/'}>
+        {hasToken() ? 'Back to dashboard' : 'Back to home'}
+      </Link>
+    </LinkButton>
   </div>
 )
 

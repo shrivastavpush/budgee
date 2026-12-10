@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { SectionLink } from '@/shared/ui/NavLinks'
 import { useShell } from '@/app/shell/ShellContext'
 import { IconRepeat } from '@/shared/utils/icons'
 import { formatTransactionDate } from '@/shared/utils/helper'
@@ -47,12 +47,7 @@ const DueSoon = () => {
             Recorded automatically on the day
           </span>
         </p>
-        <Link
-          to="/recurring"
-          className="text-sm font-medium text-primary hover:underline"
-        >
-          Manage
-        </Link>
+        <SectionLink to="/recurring">Manage recurring</SectionLink>
       </div>
       <ul className="mt-3 divide-y divide-border">
         {due.slice(0, MAX_SHOWN).map((r) => (

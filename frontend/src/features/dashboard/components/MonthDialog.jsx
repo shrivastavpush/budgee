@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Link } from 'react-router-dom'
-import { Button } from '@/shared/ui/primitives/button'
+import { SectionLink } from '@/shared/ui/NavLinks'
 import { monthRange } from '@/shared/utils/dateRange'
 import { api, API_PATHS, errorMessage } from '@/shared/api'
 import { userTimeZone } from '@/shared/utils/dateRange'
@@ -68,16 +67,12 @@ const Details = ({ data }) => {
         </DetailSection>
       )}
       {income.count + expense.count > 0 && (
-        <div className="mt-6 flex flex-wrap gap-2">
+        <div className="mt-6 flex flex-wrap gap-1 border-t border-border pt-3">
           {expense.count > 0 && (
-            <Button asChild variant="outline" size="sm">
-              <Link to={`/expense?${range}`}>See expenses</Link>
-            </Button>
+            <SectionLink to={`/expense?${range}`}>See expenses</SectionLink>
           )}
           {income.count > 0 && (
-            <Button asChild variant="outline" size="sm">
-              <Link to={`/income?${range}`}>See income</Link>
-            </Button>
+            <SectionLink to={`/income?${range}`}>See income</SectionLink>
           )}
         </div>
       )}

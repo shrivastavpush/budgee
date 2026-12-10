@@ -8,6 +8,7 @@ import {
   IconEdit,
 } from '@/shared/utils/icons'
 import { errorMessage } from '@/shared/api'
+import { BackLink } from '@/shared/ui/NavLinks'
 import DeleteAlert from '@/shared/ui/DeleteAlert'
 import EmptyState from '@/shared/ui/EmptyState'
 import ErrorState from '@/shared/ui/ErrorState'
@@ -80,6 +81,7 @@ const Categories = () => {
 
   return (
     <div className="space-y-6 lg:space-y-8">
+      <BackLink to="/settings">Settings</BackLink>
       <PageHeader
         title="Categories"
         description="Name, colour and emoji for what you earn and spend."

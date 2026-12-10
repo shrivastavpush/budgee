@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom'
-import { IconArrowRight, IconPlus, IconTrip } from '@/shared/utils/icons'
-import { Button } from '@/shared/ui/primitives/button'
+import { IconPlus, IconTrip } from '@/shared/utils/icons'
+import { SectionLink } from '@/shared/ui/NavLinks'
 import { Card } from '@/shared/ui/primitives/card'
 import GroupCard from '@/features/groups/components/GroupCard'
 
@@ -11,12 +11,9 @@ const GroupsOverview = ({ groups }) => (
       <h2 id="groups-title" className="type-title-lg">
         Trips &amp; groups
       </h2>
-      <Button asChild variant="ghost" size="sm">
-        <Link to="/groups">
-          {groups.length ? 'View all' : 'Create one'}{' '}
-          <IconArrowRight aria-hidden="true" />
-        </Link>
-      </Button>
+      <SectionLink to="/groups">
+        {groups.length ? 'All trips & groups' : 'Create one'}
+      </SectionLink>
     </div>
 
     {groups.length ? (

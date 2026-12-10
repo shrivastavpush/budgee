@@ -1,17 +1,12 @@
 import { useEffect, useState } from 'react'
-import { Link, useNavigate, useParams } from 'react-router-dom'
+import { useNavigate, useParams } from 'react-router-dom'
 import { useShell } from '@/app/shell/ShellContext'
 import QuickAddDialog from '@/app/shell/QuickAddDialog'
-import {
-  IconChevronLeft,
-  IconDelete,
-  IconEdit,
-  IconPlus,
-  IconTrip,
-} from '@/shared/utils/icons'
+import { IconDelete, IconEdit, IconPlus, IconTrip } from '@/shared/utils/icons'
 import { api, API_PATHS, errorMessage } from '@/shared/api'
 import { invalidateDashboard } from '@/shared/store'
 import { act } from '@/shared/utils/notify.js'
+import { BackLink } from '@/shared/ui/NavLinks'
 import DeleteAlert from '@/shared/ui/DeleteAlert'
 import EmptyState from '@/shared/ui/EmptyState'
 import ErrorState from '@/shared/ui/ErrorState'
@@ -115,11 +110,7 @@ const GroupView = ({ id }) => {
           icon={IconTrip}
           title="That trip or group is gone"
           text="It may have been deleted."
-          action={
-            <Button asChild size="sm">
-              <Link to="/groups">Back to trips &amp; groups</Link>
-            </Button>
-          }
+          action={<BackLink to="/groups">Trips &amp; groups</BackLink>}
         />
       </Card>
     )
@@ -148,11 +139,7 @@ const GroupView = ({ id }) => {
 
   return (
     <div className="space-y-6 lg:space-y-8">
-      <Button asChild variant="ghost" size="sm" className="-ml-3">
-        <Link to="/groups">
-          <IconChevronLeft aria-hidden="true" /> Trips &amp; groups
-        </Link>
-      </Button>
+      <BackLink to="/groups">Trips &amp; groups</BackLink>
 
       <Card data-card className="p-5 sm:p-6">
         <div className="flex items-start gap-3 sm:gap-4">

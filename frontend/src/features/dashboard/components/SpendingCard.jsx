@@ -1,8 +1,6 @@
 import { useState } from 'react'
-import { Link } from 'react-router-dom'
-import { IconArrowRight } from '@/shared/utils/icons'
+import { SectionLink } from '@/shared/ui/NavLinks'
 import { Badge } from '@/shared/ui/primitives/badge'
-import { Button } from '@/shared/ui/primitives/button'
 import {
   Card,
   CardContent,
@@ -66,16 +64,9 @@ const SpendingCard = ({ trend, categories, total, weekDelta, hidden }) => {
             )}
           </CardDescription>
         </div>
-        <Button
-          asChild
-          variant="ghost"
-          size="sm"
-          className="hidden sm:inline-flex"
-        >
-          <Link to="/expense">
-            All expenses <IconArrowRight aria-hidden="true" />
-          </Link>
-        </Button>
+        <SectionLink to="/expense" className="hidden sm:inline-flex">
+          All expenses
+        </SectionLink>
       </CardHeader>
 
       <CardContent>
