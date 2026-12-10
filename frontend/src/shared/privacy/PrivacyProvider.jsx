@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { formatINR, formatINRCompact } from '../utils/helper'
+import { formatINR, formatINRCompact } from '@/shared/utils/helper.js'
 import { PrivacyContext } from './PrivacyContext'
 
 const STORAGE_KEY = 'budgee-hide-amounts'

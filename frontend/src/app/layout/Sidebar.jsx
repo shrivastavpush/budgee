@@ -3,8 +3,8 @@ import { IconPlus } from '@/shared/utils/icons'
 import Logo from '@/shared/assets/Budgee.webp'
 import { Button } from '@/shared/ui/primitives/button'
 import { cn } from '@/shared/lib/utils'
-import { useShell } from '../shell/ShellContext'
-import { useTabNavigation } from '../shell/useTabNavigation'
+import { useShell } from '@/app/shell/ShellContext.js'
+import { useTabNavigation } from '@/app/shell/useTabNavigation.js'
 import { SIDEBAR_ITEMS } from './navItems'
 
 // Desktop navigation (>= 1024px): always visible, labelled, with Add up top where the

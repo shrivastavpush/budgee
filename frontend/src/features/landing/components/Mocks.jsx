@@ -2,7 +2,7 @@ import {
   IconDownload,
   IconTrendingDown,
   IconTrendingUp,
-} from '../../../shared/utils/icons'
+} from '@/shared/utils/icons.jsx'
 
 const bars = [38, 62, 48, 78, 54, 88, 66, 100]
 

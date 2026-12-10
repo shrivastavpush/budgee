@@ -1,7 +1,7 @@
 import { useCallback, useEffect } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { notify } from '@/shared/utils/notify'
-import { useDevice } from '../device/DeviceContext'
+import { useDevice } from '@/app/device/DeviceContext.js'
 
 const HOME = '/dashboard'
 

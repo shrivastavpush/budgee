@@ -1,17 +1,17 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { notify } from '../utils/notify'
-import { haptic } from '../utils/haptics'
-import { refreshCategories } from '../utils/categoryStore'
-import api from '../utils/apiClient'
-import { downloadFile } from '../utils/downloadUtils'
-import { emitTx, onTx } from '../utils/txEvents'
-import { newClientId, outbox } from '../utils/outbox'
+import { notify } from '@/shared/utils/notify.js'
+import { haptic } from '@/shared/utils/haptics.js'
+import { refreshCategories } from '@/shared/utils/categoryStore.js'
+import api from '@/shared/utils/apiClient.js'
+import { downloadFile } from '@/shared/utils/downloadUtils.js'
+import { emitTx, onTx } from '@/shared/utils/txEvents.js'
+import { newClientId, outbox } from '@/shared/utils/outbox.js'
 import {
   getListCache,
   invalidateDashboard,
   setListCache,
-} from '../utils/dashboardCache'
-import { amountProblem } from '../utils/validation'
+} from '@/shared/utils/dashboardCache.js'
+import { amountProblem } from '@/shared/utils/validation.js'
 import { userTimeZone } from '@/shared/utils/dateRange'
 
 const PAGE_SIZE = 20

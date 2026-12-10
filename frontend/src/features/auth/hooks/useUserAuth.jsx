@@ -1,9 +1,9 @@
 import { useContext, useEffect } from 'react'
 import { UserContext } from '../context/UserContextValue'
 import { useNavigate } from 'react-router-dom'
-import { clearToken } from '../../../shared/utils/tokenStore'
-import api from '../../../shared/utils/apiClient'
-import { API_PATHS } from '../../../shared/utils/apiPaths'
+import { clearToken } from '@/shared/utils/tokenStore.js'
+import api from '@/shared/utils/apiClient.js'
+import { API_PATHS } from '@/shared/utils/apiPaths.js'
 import { notify } from '@/shared/utils/notify'
 
 export const useUserAuth = () => {

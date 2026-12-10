@@ -6,29 +6,33 @@ import {
   Navigate,
   Link,
 } from 'react-router-dom'
-import UserProvider from '../features/auth/context/UserContext'
-import { UserContext } from '../features/auth/context/UserContextValue'
-import api, { bootstrapSession } from '../shared/utils/apiClient'
-import { hasSessionHint, hasToken, setToken } from '../shared/utils/tokenStore'
-import { API_PATHS } from '../shared/utils/apiPaths'
-import Button from '../shared/ui/Button'
+import UserProvider from '@/features/auth/context/UserContext.jsx'
+import { UserContext } from '@/features/auth/context/UserContextValue.js'
+import api, { bootstrapSession } from '@/shared/utils/apiClient.js'
+import {
+  hasSessionHint,
+  hasToken,
+  setToken,
+} from '@/shared/utils/tokenStore.js'
+import { API_PATHS } from '@/shared/utils/apiPaths.js'
+import Button from '@/shared/ui/Button.jsx'
 import { Toaster } from '@/shared/ui/primitives/sonner'
 import BootScreen from './BootScreen'
 import ErrorBoundary from './ErrorBoundary'
-import { ThemeProvider } from '../features/theme/context/ThemeProvider'
-import { DeviceProvider } from './device/DeviceProvider'
-import { LockProvider } from '../features/lock/LockProvider'
-import { PrivacyProvider } from '../shared/privacy/PrivacyProvider'
+import { ThemeProvider } from '@/features/theme/context/ThemeProvider.jsx'
+import { DeviceProvider } from '@/app/device/DeviceProvider.jsx'
+import { LockProvider } from '@/features/lock/LockProvider.jsx'
+import { PrivacyProvider } from '@/shared/privacy/PrivacyProvider.jsx'
 
 const pages = {
-  AppShell: () => import('./shell/AppShell'),
-  Landing: () => import('../features/landing/pages/Landing'),
-  Home: () => import('../features/dashboard/pages/Home'),
-  Income: () => import('../features/income/pages/Income'),
-  Expense: () => import('../features/expense/pages/Expense'),
-  Recurring: () => import('../features/recurring/pages/Recurring'),
-  Categories: () => import('../features/category/pages/Categories'),
-  Settings: () => import('../features/settings/pages/Settings'),
+  AppShell: () => import('@/app/shell/AppShell.jsx'),
+  Landing: () => import('@/features/landing/pages/Landing.jsx'),
+  Home: () => import('@/features/dashboard/pages/Home.jsx'),
+  Income: () => import('@/features/income/pages/Income.jsx'),
+  Expense: () => import('@/features/expense/pages/Expense.jsx'),
+  Recurring: () => import('@/features/recurring/pages/Recurring.jsx'),
+  Categories: () => import('@/features/category/pages/Categories.jsx'),
+  Settings: () => import('@/features/settings/pages/Settings.jsx'),
 }
 const AppShell = lazy(pages.AppShell)
 const Landing = lazy(pages.Landing)

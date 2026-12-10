@@ -9,7 +9,7 @@ import {
   IconRepeat,
   IconSmartphone,
   IconX,
-} from '../../../shared/utils/icons'
+} from '@/shared/utils/icons.jsx'
 import { Badge } from '@/shared/ui/primitives/badge'
 import { Card } from '@/shared/ui/primitives/card'
 import { cn } from '../components/cn'
@@ -17,10 +17,10 @@ import { btn } from '../components/buttons'
 import { FaqList } from '../components/Ui'
 import { prefersReducedMotion } from '@/shared/utils/motion'
 import { useLandingMotion } from '../useLandingMotion'
-import Logo from '../../../shared/assets/Budgee.webp'
+import Logo from '@/shared/assets/Budgee.webp'
 import InstallButton from '@/shared/pwa/InstallButton'
-import ThemeControls from '../../theme/components/ThemeControls'
-import AuthModal from '../../auth/components/AuthModal'
+import ThemeControls from '@/features/theme/components/ThemeControls.jsx'
+import AuthModal from '@/features/auth/components/AuthModal.jsx'
 import {
   CategoriesMock,
   ExportMock,

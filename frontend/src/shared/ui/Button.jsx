@@ -1,4 +1,4 @@
-import { IconSpinner } from '../utils/icons'
+import { IconSpinner } from '@/shared/utils/icons.jsx'
 import { Button as UIButton } from '@/shared/ui/primitives/button'
 
 // App-level wrapper: full-width by default, adds an isLoading state.

@@ -1,5 +1,5 @@
 import { useRef, useEffect } from 'react'
-import { IconUser, IconUpload, IconDelete } from '../../../shared/utils/icons'
+import { IconUser, IconUpload, IconDelete } from '@/shared/utils/icons.jsx'
 import { notify } from '@/shared/utils/notify'
 
 const PREVIEW = 160 // canvas pixels (shown at 80 CSS px, sharp on 2x screens)

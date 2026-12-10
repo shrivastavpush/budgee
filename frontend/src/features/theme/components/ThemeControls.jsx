@@ -5,7 +5,7 @@ import {
   IconDarkMode,
   IconPalette,
   IconLightMode,
-} from '../../../shared/utils/icons'
+} from '@/shared/utils/icons.jsx'
 import { Button } from '@/shared/ui/primitives/button'
 import {
   Dialog,

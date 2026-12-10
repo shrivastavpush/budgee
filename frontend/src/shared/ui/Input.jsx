@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { IconEye, IconEyeOff } from '../utils/icons'
+import { IconEye, IconEyeOff } from '@/shared/utils/icons.jsx'
 import { TextField } from '@/shared/ui/primitives/text-field'
 
 // Labelled field used by the sign-in forms and the date-range filter; adds a

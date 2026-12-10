@@ -5,7 +5,7 @@ import { haptic } from '@/shared/utils/haptics'
 import Logo from '@/shared/assets/Budgee.webp'
 import PrivacyToggle from '@/shared/privacy/PrivacyToggle'
 import ThemeControls from '@/features/theme/components/ThemeControls'
-import { useDevice } from '../device/DeviceContext'
+import { useDevice } from '@/app/device/DeviceContext.js'
 import { ProfileMenu } from './ProfileMenu'
 import { TITLES } from './navItems'
 

@@ -1,8 +1,8 @@
 import { useCallback } from 'react'
-import api from '../../../shared/utils/apiClient'
-import { API_PATHS } from '../../../shared/utils/apiPaths'
-import { act, notify } from '../../../shared/utils/notify'
-import { useLoader } from '../../../shared/hooks/useLoader'
+import api from '@/shared/utils/apiClient.js'
+import { API_PATHS } from '@/shared/utils/apiPaths.js'
+import { act, notify } from '@/shared/utils/notify.js'
+import { useLoader } from '@/shared/hooks/useLoader.js'
 import { userTimeZone } from '@/shared/utils/dateRange'
 import { amountProblem } from '@/shared/utils/validation'
 

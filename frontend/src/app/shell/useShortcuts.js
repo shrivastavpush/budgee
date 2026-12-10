@@ -1,6 +1,6 @@
 import { useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { useDevice } from '../device/DeviceContext'
+import { useDevice } from '@/app/device/DeviceContext.js'
 
 const GO = { d: '/dashboard', e: '/expense', i: '/income', r: '/recurring' }
 const GO_WINDOW_MS = 1000

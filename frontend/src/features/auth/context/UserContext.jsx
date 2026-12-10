@@ -1,6 +1,6 @@
 import { useCallback, useMemo, useState } from 'react'
-import { clearDashboardCache } from '../../../shared/utils/dashboardCache'
-import { clearCategories } from '../../../shared/utils/categoryStore'
+import { clearDashboardCache } from '@/shared/utils/dashboardCache.js'
+import { clearCategories } from '@/shared/utils/categoryStore.js'
 import { UserContext } from './UserContextValue'
 
 const UserProvider = ({ children }) => {

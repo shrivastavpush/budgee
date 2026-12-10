@@ -29,9 +29,9 @@ import HeroCard from '../components/HeroCard'
 import SpendingCard from '../components/SpendingCard'
 import { safeToSpend } from '../insights'
 import { DashboardBodySkeleton } from '../components/DashboardSkeleton'
-import DueSoon from '../../recurring/components/DueSoon'
-import BudgetsCard from '../../budget/components/BudgetsCard'
-import { useBudgets } from '../../budget/hooks/useBudgets'
+import DueSoon from '@/features/recurring/components/DueSoon.jsx'
+import BudgetsCard from '@/features/budget/components/BudgetsCard.jsx'
+import { useBudgets } from '@/features/budget/hooks/useBudgets.js'
 
 const Overview = () => {
   const { user } = useContext(UserContext)

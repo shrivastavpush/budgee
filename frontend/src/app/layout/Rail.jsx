@@ -2,8 +2,8 @@ import { NavLink } from 'react-router-dom'
 import { IconPlus } from '@/shared/utils/icons'
 import Logo from '@/shared/assets/Budgee.webp'
 import { cn } from '@/shared/lib/utils'
-import { useShell } from '../shell/ShellContext'
-import { useTabNavigation } from '../shell/useTabNavigation'
+import { useShell } from '@/app/shell/ShellContext.js'
+import { useTabNavigation } from '@/app/shell/useTabNavigation.js'
 import { SIDEBAR_ITEMS } from './navItems'
 
 // Material navigation rail for tablets (768 to 1023px): a slim column with the Add

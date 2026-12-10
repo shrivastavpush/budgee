@@ -19,7 +19,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/shared/ui/primitives/dropdown-menu'
-import { useDevice } from '../device/DeviceContext'
+import { useDevice } from '@/app/device/DeviceContext.js'
 
 // Profile menu: only what you reach for from anywhere. Everything else (categories,
 // app lock, haptics, theme, export) lives on the Settings page, once.

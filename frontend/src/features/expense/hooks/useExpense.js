@@ -1,5 +1,5 @@
-import { API_PATHS } from '../../../shared/utils/apiPaths'
-import { useTransactions } from '../../../shared/hooks/useTransactions'
+import { API_PATHS } from '@/shared/utils/apiPaths.js'
+import { useTransactions } from '@/shared/hooks/useTransactions.js'
 
 const paths = {
   list: API_PATHS.EXPENSE.GET_ALL_EXPENSE,

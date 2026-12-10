@@ -1,9 +1,9 @@
 import { useCallback } from 'react'
-import api from '../../../shared/utils/apiClient'
-import { API_PATHS } from '../../../shared/utils/apiPaths'
-import { invalidateDashboard } from '../../../shared/utils/dashboardCache'
-import { act, notify } from '../../../shared/utils/notify'
-import { useLoader } from '../../../shared/hooks/useLoader'
+import api from '@/shared/utils/apiClient.js'
+import { API_PATHS } from '@/shared/utils/apiPaths.js'
+import { invalidateDashboard } from '@/shared/utils/dashboardCache.js'
+import { act, notify } from '@/shared/utils/notify.js'
+import { useLoader } from '@/shared/hooks/useLoader.js'
 
 // Tell the user when the API created transactions that came due while away.
 const announce = (created) => {

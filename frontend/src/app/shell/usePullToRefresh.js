@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { haptic } from '@/shared/utils/haptics'
 import { rubberBand } from '@/shared/utils/spring'
-import { useDevice } from '../device/DeviceContext'
+import { useDevice } from '@/app/device/DeviceContext.js'
 
 const THRESHOLD = 72
 const MAX = 130 // the indicator never travels further than this
