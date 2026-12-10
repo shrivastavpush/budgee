@@ -1,12 +1,12 @@
 import { useState } from 'react'
 import SegmentedControl from '@/shared/ui/SegmentedControl'
-import { useMotionPref } from '@/shared/utils/useMotionPref'
 import {
   getHapticLevel,
   haptic,
   hapticSupport,
   setHapticLevel,
-} from '@/shared/utils/haptics'
+  useMotionPref,
+} from '@/shared/motion'
 
 const MOTION = [
   { value: 'system', label: 'Auto' },

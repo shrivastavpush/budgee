@@ -1,7 +1,11 @@
 import { useEffect, useRef, useState } from 'react'
-import { haptic } from '@/shared/utils/haptics'
-import { prefersReducedMotion } from '@/shared/utils/motion'
-import { SPRINGS, animateSpring, resist } from '@/shared/utils/spring'
+import {
+  animateSpring,
+  haptic,
+  prefersReducedMotion,
+  resist,
+  SPRINGS,
+} from '@/shared/motion'
 
 const COMMIT_DISTANCE = 88
 const COMMIT_VELOCITY = 0.55 // px per ms

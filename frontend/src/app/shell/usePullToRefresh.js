@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { haptic } from '@/shared/utils/haptics'
-import { rubberBand } from '@/shared/utils/spring'
+import { haptic, rubberBand } from '@/shared/motion'
 import { useDevice } from '@/app/device/DeviceContext.js'
 
 const THRESHOLD = 72

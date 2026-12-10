@@ -1,10 +1,10 @@
 import { useState } from 'react'
 import { IconCalendar, IconDownload } from '@/shared/utils/icons'
 import { presets } from '@/shared/utils/dateRange'
-import Modal from './Modal'
-import Button from './Button'
-import Input from './Input'
-import Chip from './Chip'
+import Modal from '@/shared/ui/Modal.jsx'
+import Button from '@/shared/ui/Button.jsx'
+import Input from '@/shared/ui/Input.jsx'
+import Chip from '@/shared/ui/Chip.jsx'
 import { Button as TriggerButton } from '@/shared/ui/primitives/button'
 
 // Date range: filters the list/chart and drives the Excel export. The form mounts

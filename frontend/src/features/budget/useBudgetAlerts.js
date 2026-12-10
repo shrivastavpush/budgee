@@ -1,10 +1,9 @@
 import { useEffect } from 'react'
 import { notify } from '@/shared/utils/notify'
-import api from '@/shared/utils/apiClient'
-import { API_PATHS } from '@/shared/utils/apiPaths'
+import { api, API_PATHS } from '@/shared/api'
 import { formatINRWhole } from '@/shared/utils/helper'
-import { haptic } from '@/shared/utils/haptics'
-import { onTx } from '@/shared/utils/txEvents'
+import { haptic } from '@/shared/motion'
+import { onTx } from '@/shared/store'
 import { evaluateAlerts } from './alerts'
 import { userTimeZone } from '@/shared/utils/dateRange'
 

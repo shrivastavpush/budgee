@@ -1,10 +1,8 @@
 import { useContext } from 'react'
 import { useNavigate } from 'react-router-dom'
-import api from '@/shared/utils/apiClient'
-import { API_PATHS } from '@/shared/utils/apiPaths'
+import { api, API_PATHS, clearToken } from '@/shared/api'
 import { notify } from '@/shared/utils/notify'
-import { outbox } from '@/shared/utils/outbox'
-import { clearToken } from '@/shared/utils/tokenStore'
+import { outbox } from '@/shared/store'
 import { useLock } from '@/features/lock/LockContext'
 import { UserContext } from '../context/UserContextValue'
 

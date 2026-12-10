@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { haptic } from '@/shared/utils/haptics'
+import { haptic } from '@/shared/motion'
 import { usePrivacy } from '@/shared/privacy/usePrivacy'
 import Private from '@/shared/privacy/Private'
 import Money from '@/shared/ui/Money'

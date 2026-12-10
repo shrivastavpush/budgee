@@ -1,7 +1,5 @@
 import { useContext, useState } from 'react'
-import api from '@/shared/utils/apiClient'
-import { API_PATHS } from '@/shared/utils/apiPaths'
-import uploadImage from '@/shared/utils/uploadImage'
+import { api, API_PATHS, uploadImage } from '@/shared/api'
 import { act, notify } from '@/shared/utils/notify'
 import { IconUser } from '@/shared/utils/icons'
 import Modal from '@/shared/ui/Modal'

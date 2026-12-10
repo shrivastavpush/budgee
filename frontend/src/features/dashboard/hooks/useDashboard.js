@@ -1,12 +1,11 @@
 import { useState, useCallback } from 'react'
-import api from '@/shared/utils/apiClient.js'
-import { API_PATHS } from '@/shared/utils/apiPaths.js'
+import { api, API_PATHS } from '@/shared/api'
 import { notify } from '@/shared/utils/notify.js'
 import {
   getDashboardCache,
   isDashboardFresh,
   setDashboardCache,
-} from '@/shared/utils/dashboardCache.js'
+} from '@/shared/store'
 import { userTimeZone } from '@/shared/utils/dateRange'
 
 export const useDashboard = () => {

@@ -7,7 +7,7 @@ import {
   IconDelete,
   IconEdit,
 } from '@/shared/utils/icons'
-import { errorMessage } from '@/shared/utils/errorMessage'
+import { errorMessage } from '@/shared/api'
 import DeleteAlert from '@/shared/ui/DeleteAlert'
 import EmptyState from '@/shared/ui/EmptyState'
 import ErrorState from '@/shared/ui/ErrorState'

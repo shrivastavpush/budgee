@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { outbox } from '@/shared/utils/outbox'
-import { onTx } from '@/shared/utils/txEvents'
+import { onTx, outbox } from '@/shared/store'
 import { IconWifiOff } from '@/shared/utils/icons'
 import { useOnlineStatus } from './useOnlineStatus'
 

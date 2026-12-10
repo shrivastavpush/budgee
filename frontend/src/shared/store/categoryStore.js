@@ -1,6 +1,6 @@
 import { useEffect, useSyncExternalStore } from 'react'
-import api from './apiClient'
-import { API_PATHS } from './apiPaths'
+import api from '@/shared/api/apiClient.js'
+import { API_PATHS } from '@/shared/api/apiPaths.js'
 
 // One in-memory copy of the user's categories, shared by the Categories page,
 // the transaction form, the list filters and every icon. Loaded on first use.

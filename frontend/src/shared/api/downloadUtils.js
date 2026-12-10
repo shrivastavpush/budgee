@@ -1,5 +1,5 @@
 import api from './apiClient'
-import { notify } from './notify'
+import { notify } from '@/shared/utils/notify.js'
 
 export const downloadFile = async (url, filename, params) => {
   try {

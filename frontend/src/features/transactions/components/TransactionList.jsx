@@ -3,12 +3,12 @@ import { useDevice } from '@/app/device/DeviceContext'
 import { dismissHint, useHint } from '@/shared/utils/useHint'
 import { IconDelete, IconEdit, IconWallet } from '@/shared/utils/icons'
 import { formatTransactionDate } from '@/shared/utils/helper'
-import EmptyState from './EmptyState'
-import ItemIcon from './ItemIcon'
-import SwipeRow from './SwipeRow'
-import IconButton from './IconButton'
-import Amount from './Amount'
-import SwipeHint from './SwipeHint'
+import EmptyState from '@/shared/ui/EmptyState.jsx'
+import ItemIcon from '@/shared/ui/ItemIcon.jsx'
+import SwipeRow from '@/shared/ui/SwipeRow.jsx'
+import IconButton from '@/shared/ui/IconButton.jsx'
+import Amount from '@/shared/ui/Amount.jsx'
+import SwipeHint from '@/shared/ui/SwipeHint.jsx'
 
 // One transaction. Touch: swipe right to edit, left to delete (see SwipeRow).
 // Desktop: hover buttons.

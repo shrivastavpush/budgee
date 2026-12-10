@@ -19,7 +19,7 @@ import ChartEmpty from '@/shared/charts/ChartEmpty'
 import { CHART_HEIGHT } from '@/shared/charts/chartConfig'
 import Donut from '@/shared/charts/Donut'
 import { categoryColor } from '@/shared/charts/categoryColor'
-import { useCategoryState } from '@/shared/utils/categoryStore'
+import { useCategoryState } from '@/shared/store'
 import { categoryTint } from '@/shared/utils/categoryStyle'
 
 const VIEWS = [

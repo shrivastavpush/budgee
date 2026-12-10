@@ -1,7 +1,5 @@
 import { useState } from 'react'
-import api from '@/shared/utils/apiClient'
-import { API_PATHS } from '@/shared/utils/apiPaths'
-import { setToken } from '@/shared/utils/tokenStore'
+import { api, API_PATHS, setToken } from '@/shared/api'
 import { act, notify } from '@/shared/utils/notify'
 import { IconLock } from '@/shared/utils/icons'
 import Modal from '@/shared/ui/Modal'

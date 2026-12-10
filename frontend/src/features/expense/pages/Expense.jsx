@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { useShell } from '@/app/shell/ShellContext'
 import { useExpense } from '../hooks/useExpense'
 import QuickAddDialog from '@/app/shell/QuickAddDialog'
-import TransactionsView from '@/shared/ui/TransactionsView'
+import TransactionsView from '@/features/transactions/components/TransactionsView'
 
 const ExpenseView = () => {
   const { openQuickAdd, refreshKey } = useShell()

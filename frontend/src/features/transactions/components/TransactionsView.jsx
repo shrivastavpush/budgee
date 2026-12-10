@@ -5,15 +5,15 @@ import {
   IconPlus,
 } from '@/shared/utils/icons'
 import { cn } from '@/shared/lib/utils'
-import { useCategoryNames } from '@/shared/utils/categoryStore'
-import { errorMessage } from '@/shared/utils/errorMessage'
+import { useCategoryNames } from '@/shared/store'
+import { errorMessage } from '@/shared/api'
 import { monthOf, monthRange } from '@/shared/utils/dateRange'
 import { RangeModal } from './FilterModals'
-import IconButton from './IconButton'
-import SearchField from './SearchField'
-import { collapseWhenSearching } from './searchCollapse'
+import IconButton from '@/shared/ui/IconButton.jsx'
+import SearchField from '@/shared/ui/SearchField.jsx'
+import { collapseWhenSearching } from '@/shared/ui/searchCollapse.js'
 import { prepareOverviewData } from '@/shared/utils/helper'
-import Money from './Money'
+import Money from '@/shared/ui/Money.jsx'
 import { Button } from '@/shared/ui/primitives/button'
 import { ChartCardSkeleton, ListCardSkeleton } from '@/shared/ui/skeletons'
 import {
@@ -25,8 +25,8 @@ import {
 } from '@/shared/ui/primitives/card'
 import { Select } from '@/shared/ui/primitives/select'
 import TrendBars from '@/shared/charts/TrendBars'
-import ErrorState from './ErrorState'
-import PageHeader from './PageHeader'
+import ErrorState from '@/shared/ui/ErrorState.jsx'
+import PageHeader from '@/shared/ui/PageHeader.jsx'
 import TransactionList from './TransactionList'
 
 const monthLabel = ({ y, m }) =>

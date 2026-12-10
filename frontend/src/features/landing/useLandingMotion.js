@@ -1,5 +1,5 @@
 import { useLayoutEffect } from 'react'
-import { prefersReducedMotion } from '@/shared/utils/motion'
+import { prefersReducedMotion } from '@/shared/motion'
 
 const EASE = 'cubic-bezier(0.22, 1, 0.36, 1)' // ease-out with a soft landing
 

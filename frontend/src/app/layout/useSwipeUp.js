@@ -1,6 +1,5 @@
 import { useRef } from 'react'
-import { haptic } from '@/shared/utils/haptics'
-import { SPRINGS, animateSpring, rubberBand } from '@/shared/utils/spring'
+import { animateSpring, haptic, rubberBand, SPRINGS } from '@/shared/motion'
 
 const TRIGGER_DISTANCE = 56
 const TRIGGER_VELOCITY = 0.5 // px per ms

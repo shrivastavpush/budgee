@@ -1,16 +1,17 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { notify } from '@/shared/utils/notify.js'
-import { haptic } from '@/shared/utils/haptics.js'
-import { refreshCategories } from '@/shared/utils/categoryStore.js'
-import api from '@/shared/utils/apiClient.js'
-import { downloadFile } from '@/shared/utils/downloadUtils.js'
-import { emitTx, onTx } from '@/shared/utils/txEvents.js'
-import { newClientId, outbox } from '@/shared/utils/outbox.js'
+import { haptic } from '@/shared/motion'
 import {
+  emitTx,
   getListCache,
   invalidateDashboard,
+  newClientId,
+  onTx,
+  outbox,
+  refreshCategories,
   setListCache,
-} from '@/shared/utils/dashboardCache.js'
+} from '@/shared/store'
+import { api, downloadFile } from '@/shared/api'
 import { amountProblem } from '@/shared/utils/validation.js'
 import { userTimeZone } from '@/shared/utils/dateRange'
 

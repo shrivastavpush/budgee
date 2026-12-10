@@ -1,6 +1,6 @@
 import { cn } from '@/shared/lib/utils'
 import { emojiFor } from '@/shared/utils/emoji'
-import { useCategoryLook } from '@/shared/utils/categoryStore'
+import { useCategoryLook } from '@/shared/store'
 import { categoryTint } from '@/shared/utils/categoryStyle'
 
 // Stable, pleasant colour per name for the initial-letter fallback.

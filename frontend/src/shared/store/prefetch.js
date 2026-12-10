@@ -1,5 +1,5 @@
-import api from './apiClient'
-import { API_PATHS } from './apiPaths'
+import api from '@/shared/api/apiClient.js'
+import { API_PATHS } from '@/shared/api/apiPaths.js'
 import { getListCache, setListCache } from './dashboardCache'
 import { userTimeZone } from '@/shared/utils/dateRange'
 

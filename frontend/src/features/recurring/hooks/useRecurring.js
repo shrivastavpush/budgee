@@ -1,7 +1,6 @@
 import { useCallback } from 'react'
-import api from '@/shared/utils/apiClient.js'
-import { API_PATHS } from '@/shared/utils/apiPaths.js'
-import { invalidateDashboard } from '@/shared/utils/dashboardCache.js'
+import { api, API_PATHS } from '@/shared/api'
+import { invalidateDashboard } from '@/shared/store'
 import { act, notify } from '@/shared/utils/notify.js'
 import { useLoader } from '@/shared/hooks/useLoader.js'
 

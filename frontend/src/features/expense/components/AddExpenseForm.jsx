@@ -1,4 +1,4 @@
-import TransactionForm from '@/shared/ui/TransactionForm.jsx'
+import TransactionForm from '@/features/transactions/components/TransactionForm.jsx'
 
 const AddExpenseForm = ({ onAddExpense, initialData }) => (
   <TransactionForm

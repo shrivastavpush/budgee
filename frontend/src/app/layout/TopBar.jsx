@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useLocation } from 'react-router-dom'
 import { cn } from '@/shared/lib/utils'
-import { haptic } from '@/shared/utils/haptics'
+import { haptic } from '@/shared/motion'
 import Logo from '@/shared/assets/Budgee.webp'
 import PrivacyToggle from '@/shared/privacy/PrivacyToggle'
 import ThemeControls from '@/features/theme/components/ThemeControls'

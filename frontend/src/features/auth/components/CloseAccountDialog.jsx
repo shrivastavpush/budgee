@@ -1,6 +1,5 @@
 import { useContext, useState } from 'react'
-import api from '@/shared/utils/apiClient'
-import { API_PATHS } from '@/shared/utils/apiPaths'
+import { api, API_PATHS } from '@/shared/api'
 import { notify } from '@/shared/utils/notify'
 import { cn } from '@/shared/lib/utils'
 import { IconDelete, IconLock } from '@/shared/utils/icons'

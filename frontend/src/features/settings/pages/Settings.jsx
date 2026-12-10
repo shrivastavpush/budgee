@@ -10,8 +10,7 @@ import ImportDialog from '../components/ImportDialog'
 import FeelSettings from '../components/FeelSettings'
 import { useLock } from '@/features/lock/LockContext'
 import { usePrivacy } from '@/shared/privacy/usePrivacy'
-import { API_PATHS } from '@/shared/utils/apiPaths'
-import { downloadFile } from '@/shared/utils/downloadUtils'
+import { API_PATHS, downloadFile } from '@/shared/api'
 import {
   IconArrowRight,
   IconDelete,

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { IconFingerprint } from '@/shared/utils/icons'
-import { haptic } from '@/shared/utils/haptics'
+import { haptic } from '@/shared/motion'
 import { cn } from '@/shared/lib/utils'
 import PinPad from './PinPad'
 import {

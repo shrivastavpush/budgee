@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import { IconAutoAwesome } from '@/shared/utils/icons'
 import { cn } from '@/shared/lib/utils'
-import { haptic } from '@/shared/utils/haptics'
+import { haptic } from '@/shared/motion'
 import { formatINR } from '@/shared/utils/helper'
 import { parseQuickEntry } from '@/shared/utils/quickEntry'
 import { emojiFor } from '@/shared/utils/emoji'

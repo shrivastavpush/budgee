@@ -1,7 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { Dialog as DialogPrimitive } from 'radix-ui'
-import { haptic } from '@/shared/utils/haptics'
-import { SPRINGS, animateSpring, rubberBand } from '@/shared/utils/spring'
+import { animateSpring, haptic, rubberBand, SPRINGS } from '@/shared/motion'
 import { IconX } from '@/shared/utils/icons'
 import { cn } from '@/shared/lib/utils'
 

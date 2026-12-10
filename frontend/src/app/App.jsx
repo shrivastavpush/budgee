@@ -8,13 +8,14 @@ import {
 } from 'react-router-dom'
 import UserProvider from '@/features/auth/context/UserContext.jsx'
 import { UserContext } from '@/features/auth/context/UserContextValue.js'
-import api, { bootstrapSession } from '@/shared/utils/apiClient.js'
 import {
+  api,
+  API_PATHS,
+  bootstrapSession,
   hasSessionHint,
   hasToken,
   setToken,
-} from '@/shared/utils/tokenStore.js'
-import { API_PATHS } from '@/shared/utils/apiPaths.js'
+} from '@/shared/api'
 import Button from '@/shared/ui/Button.jsx'
 import { Toaster } from '@/shared/ui/primitives/sonner'
 import BootScreen from './BootScreen'

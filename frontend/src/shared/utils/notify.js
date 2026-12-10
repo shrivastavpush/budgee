@@ -1,5 +1,5 @@
 import { toast } from 'sonner'
-import { errorMessage } from './errorMessage'
+import { errorMessage } from '@/shared/api'
 
 // The only way the app talks to the user about the result of an action.
 // success / info / error toasts share one look, and an identical message shown

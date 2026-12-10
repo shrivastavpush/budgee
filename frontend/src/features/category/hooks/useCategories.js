@@ -1,9 +1,7 @@
 import { useCallback } from 'react'
-import api from '@/shared/utils/apiClient.js'
-import { API_PATHS } from '@/shared/utils/apiPaths.js'
-import { clearDashboardCache } from '@/shared/utils/dashboardCache.js'
+import { api, API_PATHS } from '@/shared/api'
+import { clearDashboardCache, setCategories } from '@/shared/store'
 import { act } from '@/shared/utils/notify.js'
-import { setCategories } from '@/shared/utils/categoryStore.js'
 import { useLoader } from '@/shared/hooks/useLoader.js'
 
 // Manage the user's categories. The list also feeds the shared store, so pickers,

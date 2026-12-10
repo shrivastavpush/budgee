@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { IconBackspace } from '@/shared/utils/icons'
 import { cn } from '@/shared/lib/utils'
-import { haptic } from '@/shared/utils/haptics'
+import { haptic } from '@/shared/motion'
 
 const KEYS = ['1', '2', '3', '4', '5', '6', '7', '8', '9']
 

@@ -1,9 +1,7 @@
 import { useEffect } from 'react'
 import { notify } from '@/shared/utils/notify'
-import api from '@/shared/utils/apiClient.js'
-import { outbox } from '@/shared/utils/outbox.js'
-import { invalidateDashboard } from '@/shared/utils/dashboardCache.js'
-import { emitTx } from '@/shared/utils/txEvents.js'
+import { api } from '@/shared/api'
+import { emitTx, invalidateDashboard, outbox } from '@/shared/store'
 
 let flushing = false
 

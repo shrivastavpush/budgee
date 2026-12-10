@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { notify } from '@/shared/utils/notify.js'
-import { getListCache, setListCache } from '@/shared/utils/dashboardCache.js'
+import { getListCache, setListCache } from '@/shared/store'
 
 /**
  * Standard "load a resource" state: { data, loading, error, reload, setData }.
