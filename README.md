@@ -101,7 +101,7 @@ Budgee is a comprehensive personal finance management application designed to he
 - **Animation**: GSAP (ScrollTrigger, SplitText) with `prefers-reduced-motion` respected
 - **State Management**: React Context API
 - **Data Visualization**: custom SVG charts (no chart library)
-- **HTTP Client**: small `fetch`-based client (`shared/utils/apiClient.js`) with automatic token refresh and in-memory list caching
+- **HTTP Client**: small `fetch`-based client (`shared/api/apiClient.js`) with automatic token refresh and in-memory list caching
 - **Routing**: React Router v7
 - **Tests**: `node:test` for pure utilities and the API client core
 - **Formatting**: `Intl` (en-IN) for INR amounts and dates
@@ -298,13 +298,15 @@ Amounts are decimal rupees in the API (`amount`, e.g. `1234.56`) and stored as i
 backend/   server.js and src/ (app, config, middleware, modules/{auth,income,expense,transactions,dashboard,budget,category,recurring}, utils, jobs)
 frontend/  src/
              app/        routes, guards, device detection and layout (tab bar, rail, sidebar, top bar), shell and quick-add dialog
-             features/   auth, dashboard, income, expense, recurring, budget, category, settings, lock, landing, theme
-             shared/     ui (+ primitives = shadcn/Material 3), charts, hooks, pwa, utils
+             features/   auth, dashboard, transactions (shared by income/expense), income, expense, recurring, budget, category, settings, lock, landing, theme
+             shared/     ui (+ primitives = shadcn/Material 3), charts, hooks, pwa, privacy,
+                         api (client, paths, tokens), motion (haptics, spring, motion setting),
+                         store (caches, offline outbox, tx events), utils
            dev/          mock API and runner for `npm run dev:mock`
 docs/      engineering notes: backend and frontend changes, known gaps and roadmaps
 ```
 
-Conventions: Prettier (no semicolons, single quotes) and ESLint are enforced in CI; use the `@/` alias for `src/`; `shared/` never imports from `features/`; features don't import each other's internals (the `app/` layer wires them together).
+Conventions: Prettier (no semicolons, single quotes) and ESLint are enforced in CI; use the `@/` alias for `src/` (relative paths only for siblings and a feature's own private files); `shared/api`, `shared/motion` and `shared/store` each expose one barrel (`import { haptic } from '@/shared/motion'`); `shared/` never imports from `features/`; features don't import each other's internals (the `app/` layer wires them together).
 
 See [docs/backend-changes-and-roadmap.md](docs/backend-changes-and-roadmap.md) and [docs/frontend-improvements.md](docs/frontend-improvements.md) for details.
 
