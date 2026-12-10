@@ -413,25 +413,23 @@ const TransactionsView = ({
                 />
                 {pagination?.pages > 1 && (
                   <div className="flex items-center justify-between border-t border-border px-5 py-3">
-                    <Button
-                      variant="outline"
-                      size="sm"
+                    <IconButton
+                      icon={IconChevronLeft}
+                      label="Previous page"
+                      size="round"
                       disabled={pagination.page <= 1}
                       onClick={() => onPageChange(pagination.page - 1)}
-                    >
-                      Previous
-                    </Button>
+                    />
                     <span className="text-xs text-muted-foreground">
                       Page {pagination.page} of {pagination.pages}
                     </span>
-                    <Button
-                      variant="outline"
-                      size="sm"
+                    <IconButton
+                      icon={IconChevronRight}
+                      label="Next page"
+                      size="round"
                       disabled={pagination.page >= pagination.pages}
                       onClick={() => onPageChange(pagination.page + 1)}
-                    >
-                      Next
-                    </Button>
+                    />
                   </div>
                 )}
               </Card>

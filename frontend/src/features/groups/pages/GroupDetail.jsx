@@ -190,29 +190,7 @@ const GroupView = ({ id }) => {
       </Card>
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-start lg:gap-8">
-        <Card data-card className="overflow-hidden lg:col-span-8">
-          <CardHeader className="pb-3">
-            <div>
-              <CardTitle>Transactions</CardTitle>
-              <CardDescription>
-                {data.total > data.items.length
-                  ? `Latest ${data.items.length} of ${data.total}`
-                  : 'Everything tagged with this'}
-              </CardDescription>
-            </div>
-          </CardHeader>
-          <TransactionList
-            items={data.items}
-            onEdit={setEditing}
-            onDelete={(itemId) =>
-              setDeleting(data.items.find((i) => i.id === itemId))
-            }
-            emptyTitle="Nothing tagged yet"
-            emptyText="Add an expense or income here, or pick this trip when you add one anywhere."
-          />
-        </Card>
-
-        <div className="space-y-6 lg:col-span-4 lg:space-y-8">
+        <div className="space-y-6 lg:col-span-5 lg:space-y-8">
           {group.expenseByCategory.length > 0 && (
             <Breakdown
               title="Where it went"
@@ -245,6 +223,28 @@ const GroupView = ({ id }) => {
             />
           )}
         </div>
+
+        <Card data-card className="overflow-hidden lg:col-span-7 min-w-0">
+          <CardHeader className="pb-3">
+            <div>
+              <CardTitle>Transactions</CardTitle>
+              <CardDescription>
+                {data.total > data.items.length
+                  ? `Latest ${data.items.length} of ${data.total}`
+                  : `Everything tagged to this ${group.kind}`}
+              </CardDescription>
+            </div>
+          </CardHeader>
+          <TransactionList
+            items={data.items}
+            onEdit={setEditing}
+            onDelete={(itemId) =>
+              setDeleting(data.items.find((i) => i.id === itemId))
+            }
+            emptyTitle="Nothing tagged yet"
+            emptyText="Add an expense or income here, or pick this trip when you add one anywhere."
+          />
+        </Card>
       </div>
 
       <Modal

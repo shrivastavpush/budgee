@@ -35,7 +35,7 @@ const Groups = () => {
     <div className="space-y-6 lg:space-y-8">
       <PageHeader
         title="Trips & groups"
-        description="Collect the income and expenses of a trip, a flat or an event in one place."
+        description="Everything for a trip, a flat or an event, in one place."
         actions={items.length > 0 ? newButton : null}
       />
 
