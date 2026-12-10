@@ -34,6 +34,8 @@ const pages = {
   Recurring: () => import('@/features/recurring/pages/Recurring.jsx'),
   Categories: () => import('@/features/category/pages/Categories.jsx'),
   Settings: () => import('@/features/settings/pages/Settings.jsx'),
+  Groups: () => import('@/features/groups/pages/Groups.jsx'),
+  GroupDetail: () => import('@/features/groups/pages/GroupDetail.jsx'),
 }
 const AppShell = lazy(pages.AppShell)
 const Landing = lazy(pages.Landing)
@@ -43,6 +45,8 @@ const Expense = lazy(pages.Expense)
 const Recurring = lazy(pages.Recurring)
 const Categories = lazy(pages.Categories)
 const Settings = lazy(pages.Settings)
+const Groups = lazy(pages.Groups)
+const GroupDetail = lazy(pages.GroupDetail)
 
 // Start downloading the current page's chunk now, in parallel with the session
 // refresh, instead of after it (avoids a request waterfall on cold loads).
@@ -53,6 +57,7 @@ const PRELOAD = {
   '/recurring': pages.Recurring,
   '/categories': pages.Categories,
   '/settings': pages.Settings,
+  '/groups': pages.Groups,
 }
 if (hasToken() || hasSessionHint()) {
   pages.AppShell() // the layout chunk, in parallel with the page's own chunk
@@ -70,6 +75,7 @@ if (hasToken() || hasSessionHint()) {
       pages.Recurring,
       pages.Categories,
       pages.Settings,
+      pages.Groups,
     ].forEach((load) => load())
   if ('requestIdleCallback' in window)
     requestIdleCallback(warm, { timeout: 3000 })
@@ -224,6 +230,11 @@ const App = () => {
                             <Route
                               path="/categories"
                               element={<Categories />}
+                            />
+                            <Route path="/groups" element={<Groups />} />
+                            <Route
+                              path="/groups/:id"
+                              element={<GroupDetail />}
                             />
                             <Route path="/settings" element={<Settings />} />
                           </Route>

@@ -1,32 +1,22 @@
 import { useContext, useEffect, useMemo, useRef, useState } from 'react'
-import { Link } from 'react-router-dom'
 import { useShell } from '@/app/shell/ShellContext'
 import { UserContext } from '@/features/auth/context/UserContextValue'
 import { Button } from '@/shared/ui/primitives/button'
 import IconButton from '@/shared/ui/IconButton'
 import EditProfileDialog from '@/features/auth/components/EditProfileDialog'
-import {
-  Card,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from '@/shared/ui/primitives/card'
+import { Card } from '@/shared/ui/primitives/card'
 import PageHeader from '@/shared/ui/PageHeader'
 import ErrorState from '@/shared/ui/ErrorState'
 import { errorMessage } from '@/shared/api'
-import TransactionList from '@/features/transactions/components/TransactionList'
-import { IconArrowRight, IconPlus, IconUser, IconX } from '@/shared/utils/icons'
+import { IconUser, IconX } from '@/shared/utils/icons'
+import { formatINRWhole } from '@/shared/utils/helper'
 import { usePrivacy } from '@/shared/privacy/usePrivacy'
 import { useDashboard } from '../hooks/useDashboard'
-import {
-  dailyTotals,
-  fillDaily,
-  greeting,
-  topBreakdown,
-  withShare,
-} from '../utils'
+import { greeting } from '../utils'
 import HeroCard from '../components/HeroCard'
-import SpendingCard from '../components/SpendingCard'
+import MonthsOverview from '../components/MonthsOverview'
+import GroupsOverview from '../components/GroupsOverview'
+import MonthDialog from '../components/MonthDialog'
 import { safeToSpend } from '../insights'
 import { DashboardBodySkeleton } from '../components/DashboardSkeleton'
 import DueSoon from '@/features/recurring/components/DueSoon.jsx'
@@ -64,60 +54,13 @@ const Overview = () => {
     fetchBudgets()
   }, [fetchDashboardData, fetchBudgets, refreshKey])
 
-  // Prefer the server's whole-window aggregates; the 10-row transaction list is
-  // only a fallback (older API) and would under-count.
-  const expenseWindow = data?.last30DaysExpenses
-  const incomeWindow = data?.last30DaysIncome
-  const spendTrend = useMemo(
-    () =>
-      expenseWindow?.daily
-        ? fillDaily(expenseWindow.daily, 30)
-        : dailyTotals(expenseWindow?.transactions ?? [], 30),
-    [expenseWindow]
-  )
-  const incomeTrend = useMemo(
-    () =>
-      incomeWindow?.daily
-        ? fillDaily(incomeWindow.daily, 30)
-        : dailyTotals(incomeWindow?.transactions ?? [], 30),
-    [incomeWindow]
-  )
-  // Last 7 days of spending vs the 7 days before (null when there's no baseline).
-  const weekDelta = useMemo(() => {
-    const sumOf = (rows) => rows.reduce((t, r) => t + r.amount, 0)
-    const recent = sumOf(spendTrend.slice(-7))
-    const prior = sumOf(spendTrend.slice(-14, -7))
-    return prior > 0 ? Math.round(((recent - prior) / prior) * 100) : null
-  }, [spendTrend])
-  const topCategories = useMemo(
-    () =>
-      expenseWindow?.breakdown
-        ? withShare(expenseWindow.breakdown, expenseWindow.total)
-        : topBreakdown(expenseWindow?.transactions ?? [], 'category'),
-    [expenseWindow]
-  )
-  const recent = useMemo(
-    () =>
-      (data?.recentTransactions ?? []).slice(0, 6).map((t) => ({
-        id: t._id,
-        title: t.type === 'expense' ? t.category : t.source,
-        icon: t.icon,
-        date: t.date,
-        amount: t.amount,
-        type: t.type,
-      })),
-    [data]
-  )
-
   const balance = data?.totalBalance || 0
   const income = data?.totalIncome || 0
   const expense = data?.totalExpense || 0
-  const income30 =
-    incomeWindow?.total ?? incomeTrend.reduce((t, d) => t + d.amount, 0)
-  const expense30 =
-    expenseWindow?.total ?? spendTrend.reduce((t, d) => t + d.amount, 0)
-  const savedPct =
-    income > 0 ? Math.max(0, Math.round((balance / income) * 100)) : 0
+  const expense30 = data?.last30DaysExpenses?.total ?? 0
+  const months = data?.months ?? []
+  const groups = data?.groups ?? []
+  const [month, setMonth] = useState({ key: null, open: false })
 
   const safe = useMemo(() => safeToSpend(budgets), [budgets])
 
@@ -248,41 +191,38 @@ const Overview = () => {
 
           {!isNew && <DueSoon />}
 
-          {/* One grid for every screen: stacked on phones; on large screens balance
-              is full width, then trend and recent activity (8) beside a tall budgets column (4). */}
+          {/* One grid for every screen: stacked on phones (total, months, trips and
+              groups, budgets); on large screens the total is full width, then months
+              and groups (8) beside a tall budgets column (4). */}
           <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:gap-8">
             <div className="min-w-0 lg:col-span-12">
               <HeroCard
+                expense={expense}
+                income={income}
                 balance={balance}
-                income30={income30}
-                expense30={expense30}
                 safe={safe}
                 hidden={hidden}
                 hint={
                   hidden
                     ? 'Amounts are hidden. Tap the eye to show them.'
-                    : income > 0
-                      ? `You've kept ${savedPct}% of everything you've earned.`
-                      : 'Add your first income to see your balance grow.'
+                    : expense30 > 0
+                      ? `${formatINRWhole(expense30)} of it in the last 30 days.`
+                      : 'Nothing spent in the last 30 days.'
                 }
               />
             </div>
 
-            <div className="min-w-0 lg:col-span-8">
-              <SpendingCard
-                trend={spendTrend}
-                categories={topCategories}
-                total={expense30}
-                weekDelta={weekDelta}
-                hidden={hidden}
-              />
+            <div className="min-w-0 space-y-6 lg:col-span-8 lg:space-y-8">
+              {months.length > 0 && (
+                <MonthsOverview
+                  months={months}
+                  onOpen={(key) => setMonth({ key, open: true })}
+                />
+              )}
+              <GroupsOverview groups={groups} />
             </div>
 
-            {/* Spans two rows so it sits beside both the trend and the activity list. */}
-            <div
-              id="budgets"
-              className="scroll-mt-20 lg:col-span-4 lg:row-span-2"
-            >
+            <div id="budgets" className="scroll-mt-20 lg:col-span-4">
               <BudgetsCard
                 compact
                 className="lg:h-full"
@@ -290,38 +230,20 @@ const Overview = () => {
                 loading={budgetsLoading}
                 error={budgetsError}
                 onRetry={fetchBudgets}
-                suggestions={(expenseWindow?.breakdown ?? []).map(
+                suggestions={(data?.last30DaysExpenses?.breakdown ?? []).map(
                   (b) => b.name
                 )}
                 onSave={saveBudget}
                 onRemove={removeBudget}
               />
             </div>
-
-            <Card data-card className="overflow-hidden lg:col-span-8">
-              <CardHeader className="pb-3">
-                <div>
-                  <CardTitle>Recent activity</CardTitle>
-                  <CardDescription>Your latest transactions</CardDescription>
-                </div>
-                <Button asChild variant="ghost" size="sm">
-                  <Link to="/expense">
-                    View all <IconArrowRight aria-hidden="true" />
-                  </Link>
-                </Button>
-              </CardHeader>
-              <TransactionList
-                items={recent}
-                emptyTitle="No transactions yet"
-                emptyText="Record your first income or expense to get started."
-                emptyAction={
-                  <Button size="sm" onClick={() => openQuickAdd('expense')}>
-                    <IconPlus aria-hidden="true" /> Add transaction
-                  </Button>
-                }
-              />
-            </Card>
           </div>
+
+          <MonthDialog
+            month={month.key}
+            open={month.open}
+            onClose={() => setMonth((m) => ({ ...m, open: false }))}
+          />
         </>
       )}
       {photoOpen && <EditProfileDialog onClose={() => setPhotoOpen(false)} />}

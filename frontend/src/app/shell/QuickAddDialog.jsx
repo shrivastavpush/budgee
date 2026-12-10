@@ -23,6 +23,7 @@ const QuickAddDialog = ({
   onAddIncome,
   onAddExpense,
   initialData,
+  defaultGroupId,
 }) => {
   const editing = Boolean(initialData)
 
@@ -44,9 +45,15 @@ const QuickAddDialog = ({
 
         {!editing && (
           <QuickEntry
-            onAdd={(kind, payload) =>
-              kind === 'income' ? onAddIncome(payload) : onAddExpense(payload)
-            }
+            onAdd={(kind, payload) => {
+              // Typed entries have no group field: apply the page's group, if any.
+              const tagged = defaultGroupId
+                ? { groupId: defaultGroupId, ...payload }
+                : payload
+              return kind === 'income'
+                ? onAddIncome(tagged)
+                : onAddExpense(tagged)
+            }}
           />
         )}
 
@@ -71,6 +78,7 @@ const QuickAddDialog = ({
             <AddIncomeForm
               key={`income-${initialData?._id}`}
               initialData={initialData}
+              defaultGroupId={defaultGroupId}
               onAddIncome={onAddIncome}
             />
           )}
@@ -78,6 +86,7 @@ const QuickAddDialog = ({
             <AddExpenseForm
               key={`expense-${initialData?._id}`}
               initialData={initialData}
+              defaultGroupId={defaultGroupId}
               onAddExpense={onAddExpense}
             />
           )}

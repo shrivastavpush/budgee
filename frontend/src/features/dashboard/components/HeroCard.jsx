@@ -12,9 +12,9 @@ const Pill = ({ icon: Icon, label, children }) => (
   </div>
 )
 
-// The first thing on the dashboard: balance, the last 30 days at a glance and what is
-// safe to spend today. Solid accent colour, so the page has one clear focal point.
-const HeroCard = ({ balance, income30, expense30, safe, hidden, hint }) => (
+// The first thing on the dashboard: everything spent so far, what came in, what is
+// left, and what is safe to spend today. Solid accent colour: one clear focal point.
+const HeroCard = ({ expense, income, balance, safe, hidden, hint }) => (
   <Card
     data-card
     className="relative overflow-hidden border-0 bg-[linear-gradient(135deg,var(--accent),var(--accent-strong))] p-6 text-primary-foreground shadow-accent sm:p-8"
@@ -23,23 +23,23 @@ const HeroCard = ({ balance, income30, expense30, safe, hidden, hint }) => (
       aria-hidden="true"
       className="pointer-events-none absolute -top-24 -right-16 size-72 rounded-full bg-[radial-gradient(circle,color-mix(in_srgb,var(--on-accent)_22%,transparent),transparent_65%)]"
     />
-    {/* Phones: stacked. Large screens: balance on the left, 30-day figures on the right. */}
+    {/* Phones: stacked. Large screens: total on the left, the rest on the right. */}
     <div className="relative lg:grid lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:items-center lg:gap-12">
       <div>
-        <p className="text-sm font-medium opacity-80">Total balance</p>
+        <p className="text-sm font-medium opacity-80">Total expenses</p>
         <p className="mt-1 text-4xl font-semibold tracking-tight sm:text-5xl lg:text-6xl">
-          <Money value={balance} rollId="dashboard-balance" />
+          <Money value={expense} rollId="dashboard-expense" />
         </p>
         <p className="mt-2 text-sm opacity-80">{hint}</p>
       </div>
 
       <div className="mt-6 lg:mt-0">
         <div className="grid grid-cols-2 gap-3">
-          <Pill icon={IconTrendingUp} label="Income · 30 days">
-            <Money value={income30} plain />
+          <Pill icon={IconTrendingUp} label="Total income">
+            <Money value={income} plain />
           </Pill>
-          <Pill icon={IconTrendingDown} label="Spent · 30 days">
-            <Money value={expense30} plain />
+          <Pill icon={IconTrendingDown} label="Balance">
+            <Money value={balance} plain />
           </Pill>
         </div>
 

@@ -1,4 +1,10 @@
-import { IconDashboard, IconPayments, IconWallet, IconRepeat } from './icons'
+import {
+  IconDashboard,
+  IconPayments,
+  IconWallet,
+  IconRepeat,
+  IconTrip,
+} from './icons'
 
 export const NAV_ITEMS = [
   {
@@ -24,5 +30,11 @@ export const NAV_ITEMS = [
     label: 'Recurring',
     icon: IconRepeat,
     path: '/recurring',
+  },
+  {
+    id: '05',
+    label: 'Trips & groups',
+    icon: IconTrip,
+    path: '/groups',
   },
 ]

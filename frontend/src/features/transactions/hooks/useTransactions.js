@@ -148,6 +148,7 @@ export const useTransactions = ({
     amount: values.amount,
     date: values.date,
     ...(values.note !== undefined && { note: values.note }),
+    ...(values.groupId !== undefined && { groupId: values.groupId }),
   })
 
   // Optimistic: the row appears at once (and the dialog can close), the request
@@ -167,6 +168,7 @@ export const useTransactions = ({
         amount: Number(values.amount),
         date: values.date,
         ...(values.note && { note: values.note }),
+        ...(values.groupId && { groupId: values.groupId }),
         pending: true,
       },
     })
@@ -237,6 +239,9 @@ export const useTransactions = ({
               amount: Number(values.amount),
               date: values.date,
               ...(values.note !== undefined && { note: values.note }),
+              ...(values.groupId !== undefined && {
+                groupId: values.groupId ?? undefined,
+              }),
             }
           : t
       )

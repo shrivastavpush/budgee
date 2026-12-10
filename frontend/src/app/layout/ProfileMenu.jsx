@@ -4,6 +4,7 @@ import { notify } from '@/shared/utils/notify'
 import {
   IconLogout,
   IconSell,
+  IconTrip,
   IconSmartphone,
   IconSettings,
 } from '@/shared/utils/icons'
@@ -83,6 +84,9 @@ export const ProfileMenu = () => {
               <IconSmartphone aria-hidden="true" /> Install app
             </DropdownMenuItem>
           )}
+          <DropdownMenuItem onSelect={() => navigate('/groups')}>
+            <IconTrip aria-hidden="true" /> Trips &amp; groups
+          </DropdownMenuItem>
           <DropdownMenuItem onSelect={() => navigate('/categories')}>
             <IconSell aria-hidden="true" /> Categories
           </DropdownMenuItem>

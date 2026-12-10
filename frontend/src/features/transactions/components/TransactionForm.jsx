@@ -8,14 +8,18 @@ import { AMOUNT_TONE } from '@/shared/ui/tone.js'
 import { Input } from '@/shared/ui/primitives/input'
 import { TextField } from '@/shared/ui/primitives/text-field'
 import { Label } from '@/shared/ui/primitives/label'
-import { useCategoryNames } from '@/shared/store'
+import { Select } from '@/shared/ui/primitives/select'
+import { useCategoryNames, useGroupList } from '@/shared/store'
 import { localDate } from '@/shared/utils/dateRange'
 import { IconRepeat } from '@/shared/utils/icons'
+import QuickGroup from '@/features/groups/components/QuickGroup'
 
 // Focusing on phones opens the keyboard mid sheet-animation, which makes it jump.
 const isTouch =
   typeof window !== 'undefined' &&
   window.matchMedia('(pointer: coarse)').matches
+
+const NEW_GROUP = '__new__'
 
 const CONFIG = {
   income: {
@@ -44,11 +48,17 @@ const CONFIG = {
 // Local (not UTC) YYYY-MM-DD for <input type="date">.
 
 // One form for both income and expense, with the same field order for each.
-const TransactionForm = ({ kind, initialData, onSubmit }) => {
+const TransactionForm = ({
+  kind,
+  initialData,
+  onSubmit,
+  defaultGroupId = null,
+}) => {
   const cfg = CONFIG[kind]
   // The user's own categories once loaded; the starter picks until then.
   const saved = useCategoryNames(kind)
   const picks = saved.length ? saved.slice(0, 12) : cfg.suggestions
+  const groups = useGroupList()
   const [values, setValues] = useState(() => ({
     name: initialData?.[cfg.field] || '',
     amount: initialData?.amount ?? '',
@@ -56,8 +66,10 @@ const TransactionForm = ({ kind, initialData, onSubmit }) => {
       ? new Date(initialData.date).toISOString().split('T')[0]
       : localDate(),
     note: initialData?.note ?? '',
+    groupId: initialData ? (initialData.groupId ?? '') : (defaultGroupId ?? ''),
   }))
   const [submitting, setSubmitting] = useState(false)
+  const [creatingGroup, setCreatingGroup] = useState(false)
   const navigate = useNavigate()
   const set = (key, value) => setValues((v) => ({ ...v, [key]: value }))
 
@@ -70,6 +82,10 @@ const TransactionForm = ({ kind, initialData, onSubmit }) => {
         [cfg.field]: values.name,
         amount: values.amount,
         date: values.date,
+        // Tag with the chosen trip/group; when editing, '' removes an existing tag.
+        ...(values.groupId
+          ? { groupId: values.groupId }
+          : initialData?.groupId && { groupId: null }),
         // Editing always sends it, so emptying the field clears a saved note.
         ...((initialData || values.note.trim()) && {
           note: values.note.trim(),
@@ -127,6 +143,34 @@ const TransactionForm = ({ kind, initialData, onSubmit }) => {
           />
         </div>
       </div>
+
+      <Select
+        label="Trip or group (optional)"
+        id="tx-group"
+        value={creatingGroup ? NEW_GROUP : values.groupId}
+        onChange={(e) => {
+          const v = e.target.value
+          setCreatingGroup(v === NEW_GROUP)
+          if (v !== NEW_GROUP) set('groupId', v)
+        }}
+      >
+        <option value="">None</option>
+        {groups.map((g) => (
+          <option key={g.id} value={g.id}>
+            {g.name}
+          </option>
+        ))}
+        <option value={NEW_GROUP}>+ New trip or group…</option>
+      </Select>
+      {creatingGroup && (
+        <QuickGroup
+          onCancel={() => setCreatingGroup(false)}
+          onCreated={(id) => {
+            set('groupId', id)
+            setCreatingGroup(false)
+          }}
+        />
+      )}
 
       <TextField
         label="Note (optional)"

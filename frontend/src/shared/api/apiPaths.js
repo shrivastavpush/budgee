@@ -38,6 +38,14 @@ export const API_PATHS = {
   },
   DASHBOARD: {
     GET_DATA: '/api/v1/dashboard',
+    MONTH: '/api/v1/dashboard/month',
+  },
+  GROUP: {
+    LIST: '/api/v1/group',
+    CREATE: '/api/v1/group',
+    GET: (id) => `/api/v1/group/${id}`,
+    UPDATE: (id) => `/api/v1/group/${id}`,
+    DELETE: (id) => `/api/v1/group/${id}`,
   },
   INCOME: {
     ADD_INCOME: '/api/v1/income/add',

@@ -17,6 +17,12 @@ export {
   setDashboardCache,
   setListCache,
 } from './dashboardCache'
+export {
+  clearGroups,
+  refreshGroups,
+  setGroups,
+  useGroupList,
+} from './groupStore'
 export { newClientId, outbox } from './outbox'
 export { prefetchWhenIdle } from './prefetch'
 export { emitTx, onTx } from './txEvents'

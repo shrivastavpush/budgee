@@ -1,5 +1,9 @@
 import { useCallback, useMemo, useState } from 'react'
-import { clearCategories, clearDashboardCache } from '@/shared/store'
+import {
+  clearCategories,
+  clearDashboardCache,
+  clearGroups,
+} from '@/shared/store'
 import { UserContext } from './UserContextValue'
 
 const UserProvider = ({ children }) => {
@@ -8,6 +12,7 @@ const UserProvider = ({ children }) => {
   const updateUser = useCallback((userData) => {
     clearDashboardCache()
     clearCategories()
+    clearGroups()
     setUser(userData)
   }, [])
 
@@ -17,6 +22,7 @@ const UserProvider = ({ children }) => {
   const clearUser = useCallback(() => {
     clearDashboardCache()
     clearCategories()
+    clearGroups()
     setUser(null)
   }, [])
 

@@ -80,3 +80,21 @@ test('withShare uses the window total, not just the listed rows', () => {
     ]
   )
 })
+
+import { fillMonthDays, monthLabel } from './utils.js'
+
+test('monthLabel names the month; fillMonthDays covers every day', () => {
+  assert.equal(monthLabel('2026-02'), 'February 2026')
+  const days = fillMonthDays(
+    [
+      { date: '2026-02-03', amount: 40 },
+      { date: '2026-02-28', amount: 5 },
+    ],
+    '2026-02'
+  )
+  assert.equal(days.length, 28)
+  assert.deepEqual(days[2], { label: '3', amount: 40 })
+  assert.equal(days[27].amount, 5)
+  assert.equal(days[0].amount, 0)
+  assert.equal(fillMonthDays([], '2028-02').length, 29) // leap year
+})

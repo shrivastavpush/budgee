@@ -79,3 +79,24 @@ export const greeting = (date = new Date()) => {
   const h = date.getHours()
   return h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening'
 }
+
+// 'YYYY-MM' -> "December 2026" (month names only; no timezone involved).
+export const monthLabel = (key) => {
+  const [y, m] = key.split('-').map(Number)
+  return new Date(y, m - 1, 1).toLocaleDateString('en-IN', {
+    month: 'long',
+    year: 'numeric',
+  })
+}
+
+// Every day of a 'YYYY-MM' month from server rows [{ date: 'YYYY-MM-DD', amount }]:
+// [{ label: '1', amount }] with zero days filled in.
+export const fillMonthDays = (rows = [], key) => {
+  const [y, m] = key.split('-').map(Number)
+  const byDate = new Map(rows.map((r) => [r.date, r.amount]))
+  const days = new Date(y, m, 0).getDate()
+  return Array.from({ length: days }, (_, i) => ({
+    label: String(i + 1),
+    amount: byDate.get(`${key}-${String(i + 1).padStart(2, '0')}`) || 0,
+  }))
+}

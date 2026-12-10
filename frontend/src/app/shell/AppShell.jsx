@@ -95,10 +95,16 @@ const AppShell = () => {
     return () => document.removeEventListener('visibilitychange', onChange)
   }, [])
 
-  // No type given -> pick the one that matches the current page.
+  // No type given -> pick the one that matches the current page. On a trip or group's
+  // page (or when a group id is passed) new entries are tagged with it by default.
+  const [quickAddGroup, setQuickAddGroup] = useState(null)
   const openQuickAdd = useCallback(
-    (type) =>
-      setQuickAdd(type || (pathname === '/income' ? 'income' : 'expense')),
+    (type, groupId) => {
+      setQuickAddGroup(
+        groupId ?? pathname.match(/^\/groups\/([0-9a-f]{24})$/i)?.[1] ?? null
+      )
+      setQuickAdd(type || (pathname === '/income' ? 'income' : 'expense'))
+    },
     [pathname]
   )
 
@@ -170,6 +176,7 @@ const AppShell = () => {
 
         <QuickAddDialog
           type={quickAdd}
+          defaultGroupId={quickAddGroup}
           onTypeChange={setQuickAdd}
           onClose={() => setQuickAdd(null)}
           onAddIncome={handleAdd(addIncome)}

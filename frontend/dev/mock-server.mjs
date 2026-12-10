@@ -43,6 +43,60 @@ const incomes = [
   date: iso(d),
 }))
 
+// Trips and groups: income/expense rows point at them with groupId.
+const groups = [
+  {
+    id: 'g1',
+    name: 'Goa trip',
+    kind: 'trip',
+    icon: null,
+    color: 'cyan',
+    startDate: iso(11).slice(0, 10),
+    endDate: iso(6).slice(0, 10),
+    createdAt: iso(14),
+  },
+  {
+    id: 'g2',
+    name: 'Flat 4B',
+    kind: 'group',
+    icon: '🏠',
+    color: 'violet',
+    startDate: null,
+    endDate: null,
+    createdAt: iso(60),
+  },
+  {
+    id: 'g3',
+    name: "Asha's wedding",
+    kind: 'group',
+    icon: '💍',
+    color: 'rose',
+    startDate: null,
+    endDate: null,
+    createdAt: iso(45),
+  },
+]
+;[
+  ['expense', 'Stay', 9000, 9, 'g1'],
+  ['expense', 'Food', 2400, 8, 'g1'],
+  ['expense', 'Fuel', 1800, 10, 'g1'],
+  ['income', 'Refund', 1500, 7, 'g1'],
+  ['expense', 'Rent', 12000, 15, 'g2'],
+  ['expense', 'Groceries', 1800, 3, 'g2'],
+  ['expense', 'Gifts', 5000, 40, 'g3'],
+].forEach(([type, name, amount, d, groupId], i) => {
+  const list = type === 'income' ? incomes : expenses
+  list.push({
+    _id: `t${i}`,
+    type,
+    icon: null,
+    [type === 'income' ? 'source' : 'category']: name,
+    amount,
+    date: iso(d),
+    groupId,
+  })
+})
+
 // In-memory categories. Like the real API, the list is completed from the names in
 // use (plus a starter set the first time) whenever it is read.
 const categories = []
@@ -231,6 +285,7 @@ const collection = (name, list, label) => ({
             query.get('category').toLowerCase()) &&
         (min === null || t.amount >= min) &&
         (max === null || t.amount <= max) &&
+        (!query.get('groupId') || t.groupId === query.get('groupId')) &&
         (!from || new Date(t.date) >= from) &&
         (!to || new Date(t.date) <= to)
     )
@@ -267,6 +322,7 @@ const collection = (name, list, label) => ({
       [label]: body[label],
       amount: Number(body.amount),
       date: new Date(body.date).toISOString(),
+      ...(body.groupId && { groupId: body.groupId }),
     }
     list.push(item)
     return item
@@ -278,6 +334,84 @@ const collection = (name, list, label) => ({
     ].join('\n'),
   }),
 })
+
+const groupStats = (g) => {
+  const inc = incomes.filter((t) => t.groupId === g.id)
+  const exp = expenses.filter((t) => t.groupId === g.id)
+  const all = [...inc, ...exp].sort(byDate)
+  return {
+    ...g,
+    income: sum(inc),
+    expense: sum(exp),
+    net: sum(inc) - sum(exp),
+    count: all.length,
+    lastActivity: all[0]?.date ?? null,
+  }
+}
+const recentGroups = () =>
+  groups
+    .map(groupStats)
+    .sort((a, b) =>
+      (b.lastActivity ?? b.createdAt).localeCompare(
+        a.lastActivity ?? a.createdAt
+      )
+    )
+const breakdownOf = (list, label) => {
+  const by = {}
+  list.forEach((t) => {
+    const b = (by[t[label]] ||= {
+      name: t[label],
+      icon: null,
+      amount: 0,
+      count: 0,
+    })
+    b.amount += t.amount
+    b.count += 1
+  })
+  return Object.values(by)
+    .sort((a, b) => b.amount - a.amount)
+    .slice(0, 8)
+}
+const groupDetail = (g) => {
+  const s = groupStats(g)
+  return {
+    ...s,
+    expenseByCategory: breakdownOf(
+      expenses.filter((t) => t.groupId === g.id),
+      'category'
+    ),
+    incomeBySource: breakdownOf(
+      incomes.filter((t) => t.groupId === g.id),
+      'source'
+    ),
+  }
+}
+
+// Month totals from the rows themselves (UTC months; the real API uses the user's zone).
+const monthKey = (iso) => iso.slice(0, 7)
+const lastMonthKeys = (n) =>
+  Array.from({ length: n }, (_, i) => {
+    const d = new Date()
+    d.setUTCDate(1)
+    d.setUTCMonth(d.getUTCMonth() - i)
+    return d.toISOString().slice(0, 7)
+  })
+const monthSide = (list, label, key) => {
+  const rows = list.filter((t) => monthKey(t.date) === key)
+  const daily = {}
+  rows.forEach((t) => {
+    daily[dayKey(t.date)] = (daily[dayKey(t.date)] || 0) + t.amount
+  })
+  return {
+    total: sum(rows),
+    count: rows.length,
+    breakdown: breakdownOf(rows, label),
+    biggest: [...rows].sort((a, b) => b.amount - a.amount).slice(0, 3),
+    daily: Object.entries(daily)
+      .map(([date, amount]) => ({ date, amount }))
+      .sort((a, b) => (a.date < b.date ? -1 : 1)),
+  }
+}
 
 const routes = {
   'POST /api/v1/auth/dev-login': () => ({
@@ -364,7 +498,48 @@ const routes = {
       recentTransactions: [...incomes, ...expenses].sort(byDate).slice(0, 8),
       last30DaysExpenses: windowBlock(expenses, 'category', tz),
       last30DaysIncome: windowBlock(incomes, 'source', tz),
+      months: lastMonthKeys(3).map((month) => {
+        const inc = incomes.filter((t) => monthKey(t.date) === month)
+        const exp = expenses.filter((t) => monthKey(t.date) === month)
+        return {
+          month,
+          income: sum(inc),
+          expense: sum(exp),
+          net: sum(inc) - sum(exp),
+          count: inc.length + exp.length,
+        }
+      }),
+      groups: recentGroups().slice(0, 3),
     }
+  },
+  'GET /api/v1/dashboard/month': ({ query }) => {
+    const month = query.get('month')
+    if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(month || ''))
+      return { __status: 400, message: 'Choose a valid month' }
+    const income = monthSide(incomes, 'source', month)
+    const expense = monthSide(expenses, 'category', month)
+    return { month, income, expense, net: income.total - expense.total }
+  },
+  'GET /api/v1/group': () => ({ items: recentGroups() }),
+  'POST /api/v1/group': ({ body }) => {
+    const name = String(body.name || '').trim()
+    if (groups.some((g) => g.name.toLowerCase() === name.toLowerCase()))
+      return {
+        __status: 409,
+        message: `"${name}" already exists. Pick another name`,
+      }
+    const g = {
+      id: `g${seq++}`,
+      name,
+      kind: body.kind || 'trip',
+      icon: body.icon ?? null,
+      color: body.color ?? null,
+      startDate: body.startDate ?? null,
+      endDate: body.endDate ?? null,
+      createdAt: new Date().toISOString(),
+    }
+    groups.push(g)
+    return groupDetail(g)
   },
   ...collection('income', incomes, 'source'),
   ...collection('expense', expenses, 'category'),
@@ -535,17 +710,40 @@ const mutate = (method, url, body) => {
     budgets.splice(i, 1)
     return { status: 200, data: { message: 'ok' } }
   }
+  const gm = url.match(/^\/api\/v1\/group\/([^/]+)$/)
+  if (gm) {
+    const g = groups.find((x) => x.id === gm[1])
+    if (!g)
+      return {
+        status: 404,
+        data: { message: "We couldn't find that trip or group" },
+      }
+    if (method === 'DELETE') {
+      groups.splice(groups.indexOf(g), 1)
+      ;[...incomes, ...expenses].forEach((t) => {
+        if (t.groupId === g.id) delete t.groupId
+      })
+      return {
+        status: 200,
+        data: { message: 'Deleted. Its transactions were kept' },
+      }
+    }
+    if (method === 'PATCH') Object.assign(g, body)
+    return { status: 200, data: groupDetail(g) }
+  }
   const m = url.match(/^\/api\/v1\/(income|expense)\/([^/]+)$/)
   if (!m) return undefined
   const list = m[1] === 'income' ? incomes : expenses
   const i = list.findIndex((t) => t._id === m[2])
   if (i < 0) return { status: 404, data: { message: 'Not found' } }
   if (method === 'DELETE') list.splice(i, 1)
-  else
+  else {
     Object.assign(list[i], body, {
       amount: Number(body.amount),
       date: new Date(body.date).toISOString(),
     })
+    if (body.groupId === null) delete list[i].groupId
+  }
   return { status: 200, data: { message: 'ok' } }
 }
 

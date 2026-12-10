@@ -17,6 +17,7 @@ export const TITLES = {
   '/income': 'Income',
   '/expense': 'Expense',
   '/recurring': 'Recurring',
+  '/groups': 'Trips & groups',
   '/categories': 'Categories',
   '/settings': 'Settings',
 }
