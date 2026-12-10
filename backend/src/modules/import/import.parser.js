@@ -367,7 +367,7 @@ const parseTransactions = (
 
     // A narration becomes a short category plus the full text as the note.
     const label = text(cell(r, 'name'))
-    const name = textOnly ? categoryFromText(label) : tidyName(label)
+    const name = textOnly ? categoryFromText(label, type) : tidyName(label)
     const note = text(cell(r, 'note') || (textOnly ? label : '')).slice(
       0,
       MAX_NOTE

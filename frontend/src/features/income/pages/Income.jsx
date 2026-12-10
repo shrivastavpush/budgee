@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
+import { useRangeFromUrl } from '@/features/transactions/hooks/useRangeFromUrl'
 import { useShell } from '@/app/shell/ShellContext'
 import { useIncome } from '../hooks/useIncome'
 import QuickAddDialog from '@/app/shell/QuickAddDialog'
@@ -22,6 +23,8 @@ const IncomeView = () => {
     overview,
     fetchIncomeOverview,
   } = useIncome()
+
+  useRangeFromUrl(applyFilters)
 
   const [editing, setEditing] = useState(null)
 

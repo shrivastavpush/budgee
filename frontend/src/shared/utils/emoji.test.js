@@ -178,3 +178,12 @@ test('typo matching never turns unrelated or short words into something else', (
   assert.equal(emojiFor('Carpenter'), null)
   assert.equal(emojiFor('Tuesday'), null)
 })
+
+test('type keeps income meanings off expenses', () => {
+  assert.equal(emojiFor('Rent', 'income'), '🏘️')
+  assert.equal(emojiFor('Rent', 'expense'), '🏠')
+  assert.equal(emojiFor('Rent'), '🏠')
+  assert.equal(emojiFor('Salary', 'income'), '💼')
+  assert.equal(emojiFor('Salary', 'expense'), null)
+  assert.equal(emojiFor('Groceries', 'expense'), '🛒')
+})

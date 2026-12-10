@@ -200,7 +200,7 @@ const Categories = () => {
                       key={c.id}
                       className="flex items-center gap-3 px-5 py-3 transition-colors hover:bg-muted/50"
                     >
-                      <ItemIcon name={c.name} />
+                      <ItemIcon name={c.name} type={c.type} />
                       <div className="min-w-0 flex-1">
                         <p className="truncate text-sm font-medium">{c.name}</p>
                         <p className="text-xs text-muted-foreground">

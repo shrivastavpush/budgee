@@ -26,7 +26,14 @@ const CONFIG = {
     field: 'source',
     label: 'Source',
     placeholder: 'Salary, freelance, etc.',
-    suggestions: ['Salary', 'Freelance', 'Investments', 'Bonus', 'Gift'],
+    suggestions: [
+      'Salary',
+      'Freelance',
+      'Investments',
+      'Interest',
+      'Bonus',
+      'Gift',
+    ],
   },
   expense: {
     field: 'category',

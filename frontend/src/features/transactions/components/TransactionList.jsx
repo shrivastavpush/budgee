@@ -41,7 +41,7 @@ const Row = ({ item, onEdit, onDelete, entering, peek }) => {
     >
       {({ collapseThen }) => (
         <div className="group flex items-center gap-3 px-5 py-3 transition-colors hover:bg-muted/50">
-          <ItemIcon name={item.title} icon={item.icon} />
+          <ItemIcon name={item.title} icon={item.icon} type={item.type} />
 
           <div className="min-w-0 flex-1">
             <p className="truncate text-sm font-medium">{item.title}</p>

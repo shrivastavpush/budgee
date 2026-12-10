@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
+import { useRangeFromUrl } from '@/features/transactions/hooks/useRangeFromUrl'
 import { useShell } from '@/app/shell/ShellContext'
 import { useExpense } from '../hooks/useExpense'
 import QuickAddDialog from '@/app/shell/QuickAddDialog'
@@ -22,6 +23,8 @@ const ExpenseView = () => {
     overview,
     fetchExpenseOverview,
   } = useExpense()
+
+  useRangeFromUrl(applyFilters)
 
   const [editing, setEditing] = useState(null)
 

@@ -1,13 +1,15 @@
 import { useEffect, useState } from 'react'
+import { Link } from 'react-router-dom'
+import { Button } from '@/shared/ui/primitives/button'
+import { monthRange } from '@/shared/utils/dateRange'
 import { api, API_PATHS, errorMessage } from '@/shared/api'
 import { userTimeZone } from '@/shared/utils/dateRange'
 import { IconCalendar } from '@/shared/utils/icons'
-import { cn } from '@/shared/lib/utils'
 import BreakdownList from '@/shared/ui/BreakdownList'
-import Amount from '@/shared/ui/Amount'
+import BiggestList from '@/shared/ui/BiggestList'
 import ErrorState from '@/shared/ui/ErrorState'
-import ItemIcon from '@/shared/ui/ItemIcon'
-import Money from '@/shared/ui/Money'
+import { DetailSection, StatGrid } from '@/shared/ui/Summary'
+import { countLabel } from '@/shared/ui/summaryUtils'
 import TrendBars from '@/shared/charts/TrendBars'
 import { Skeleton } from '@/shared/ui/primitives/skeleton'
 import {
@@ -17,41 +19,20 @@ import {
 } from '@/shared/ui/primitives/dialog'
 import { fillMonthDays, monthLabel } from '../utils'
 
-const Stat = ({ label, tone, children }) => (
-  <div className="rounded-2xl bg-muted/60 px-3 py-3">
-    <p className="text-xs text-muted-foreground">{label}</p>
-    <p className={cn('mt-0.5 text-base font-semibold sm:text-lg', tone)}>
-      {children}
-    </p>
-  </div>
-)
-
-const Section = ({ title, children }) => (
-  <section className="mt-6">
-    <h3 className="mb-3 text-sm font-semibold">{title}</h3>
-    {children}
-  </section>
-)
-
 const Details = ({ data }) => {
   const { income, expense, net, month } = data
   const saved = income.total > 0 ? Math.round((net / income.total) * 100) : null
   const daily = fillMonthDays(expense.daily, month)
+  const { from, to } = monthRange(
+    Number(month.slice(0, 4)),
+    Number(month.slice(5, 7)) - 1
+  )
+  const range = `from=${from}&to=${to}`
   return (
     <>
-      <div className="grid grid-cols-3 gap-2 sm:gap-3">
-        <Stat label="Income" tone="text-[var(--income-color)]">
-          <Money value={income.total} plain />
-        </Stat>
-        <Stat label="Expenses" tone="text-[var(--expense-color)]">
-          <Money value={expense.total} plain />
-        </Stat>
-        <Stat label={net >= 0 ? 'Saved' : 'Overspent'}>
-          <Money value={Math.abs(net)} plain />
-        </Stat>
-      </div>
+      <StatGrid income={income.total} expense={expense.total} net={net} />
       <p className="mt-3 text-xs text-muted-foreground">
-        {income.count + expense.count} transactions
+        {countLabel(income.count + expense.count)}
         {saved !== null &&
           (saved >= 0
             ? ` · you kept ${saved}% of what came in`
@@ -59,40 +40,46 @@ const Details = ({ data }) => {
       </p>
 
       {expense.total > 0 && (
-        <Section title="Spending by day">
+        <DetailSection title="Spending by day">
           <TrendBars data={daily} color="var(--expense-color)" />
-        </Section>
+        </DetailSection>
       )}
       {expense.breakdown.length > 0 && (
-        <Section title="Where it went">
-          <BreakdownList rows={expense.breakdown} total={expense.total} />
-        </Section>
+        <DetailSection title="Where it went">
+          <BreakdownList
+            rows={expense.breakdown}
+            total={expense.total}
+            type="expense"
+          />
+        </DetailSection>
       )}
       {income.breakdown.length > 0 && (
-        <Section title="Where it came from">
-          <BreakdownList rows={income.breakdown} total={income.total} />
-        </Section>
+        <DetailSection title="Where it came from">
+          <BreakdownList
+            rows={income.breakdown}
+            total={income.total}
+            type="income"
+          />
+        </DetailSection>
       )}
       {expense.biggest.length > 0 && (
-        <Section title="Biggest expenses">
-          <ul className="divide-y divide-border">
-            {expense.biggest.map((t) => (
-              <li key={t._id} className="flex items-center gap-3 py-2.5">
-                <ItemIcon name={t.category} icon={t.icon} size="sm" />
-                <div className="min-w-0 flex-1">
-                  <p className="truncate text-sm font-medium">{t.category}</p>
-                  <p className="text-xs text-muted-foreground">
-                    {new Date(t.date).toLocaleDateString('en-IN', {
-                      day: 'numeric',
-                      month: 'short',
-                    })}
-                  </p>
-                </div>
-                <Amount type="expense" value={t.amount} />
-              </li>
-            ))}
-          </ul>
-        </Section>
+        <DetailSection title="Biggest expenses">
+          <BiggestList rows={expense.biggest} />
+        </DetailSection>
+      )}
+      {income.count + expense.count > 0 && (
+        <div className="mt-6 flex flex-wrap gap-2">
+          {expense.count > 0 && (
+            <Button asChild variant="outline" size="sm">
+              <Link to={`/expense?${range}`}>See expenses</Link>
+            </Button>
+          )}
+          {income.count > 0 && (
+            <Button asChild variant="outline" size="sm">
+              <Link to={`/income?${range}`}>See income</Link>
+            </Button>
+          )}
+        </div>
       )}
       {income.count + expense.count === 0 && (
         <p className="mt-6 text-sm text-muted-foreground">

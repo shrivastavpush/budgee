@@ -82,7 +82,12 @@ const Row = ({ item, onToggle, onEdit, onDelete, peek }) => {
           isTouch && 'cursor-pointer active:bg-muted/50'
         )}
       >
-        <ItemIcon name={item.name} icon={item.icon} muted={!item.active} />
+        <ItemIcon
+          name={item.name}
+          icon={item.icon}
+          type={item.type}
+          muted={!item.active}
+        />
 
         <div className="min-w-0 flex-1">
           <p

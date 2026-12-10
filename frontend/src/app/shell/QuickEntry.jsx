@@ -65,7 +65,7 @@ const QuickEntry = ({ onAdd }) => {
           {parsed.complete ? (
             <>
               <span className={cn(chip, 'text-foreground')}>
-                {emojiFor(parsed.name) ?? '•'} {parsed.name}
+                {emojiFor(parsed.name, type) ?? '•'} {parsed.name}
               </span>
               <span className={cn(chip, 'font-semibold text-foreground')}>
                 {formatINR(parsed.amount)}

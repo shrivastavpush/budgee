@@ -94,18 +94,38 @@ const breakdown = (Model, userId, groupId, field) =>
     }))
   )
 
+// The three largest expenses, shaped like the month view's `biggest`.
+const biggestExpenses = (userId, groupId) =>
+  Expense.find({ userId, groupId })
+    .sort({ amountCents: -1 })
+    .limit(3)
+    .select('category amountCents date icon')
+    .lean()
+    .then((rows) =>
+      rows.map((r) => ({
+        _id: r._id,
+        category: r.category,
+        icon: r.icon ?? null,
+        date: r.date,
+        amount: fromCents(r.amountCents),
+      }))
+    )
+
 // One group with its totals and where the money went / came from.
 const groupDetail = async (userId, group) => {
-  const [inc, exp, expenseByCategory, incomeBySource] = await Promise.all([
-    Income.aggregate(totalsPipeline(userId, [group._id])),
-    Expense.aggregate(totalsPipeline(userId, [group._id])),
-    breakdown(Expense, userId, group._id, 'category'),
-    breakdown(Income, userId, group._id, 'source'),
-  ])
+  const [inc, exp, expenseByCategory, incomeBySource, biggest] =
+    await Promise.all([
+      Income.aggregate(totalsPipeline(userId, [group._id])),
+      Expense.aggregate(totalsPipeline(userId, [group._id])),
+      breakdown(Expense, userId, group._id, 'category'),
+      breakdown(Income, userId, group._id, 'source'),
+      biggestExpenses(userId, group._id),
+    ])
   return {
     ...publicGroup(group, inc[0], exp[0]),
     expenseByCategory,
     incomeBySource,
+    biggest,
   }
 }
 

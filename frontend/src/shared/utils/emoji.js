@@ -11,12 +11,22 @@
 //
 // To teach it a new word: add it to the right `rule(...)` line below (lowercase).
 
-const rule = (emoji, ...keywords) => ({ emoji, keywords })
+// `income(...)` rules only apply to income sources; `rule(...)` rules to both types.
+// Same word, different meaning: income "Rent" is rental income, expense "Rent" a home.
+const rule = (emoji, ...keywords) => ({ emoji, keywords, scope: null })
+const income = (emoji, ...keywords) => ({ emoji, keywords, scope: 'income' })
+// Applies only when the caller says the name is an income source.
+const incomeOnly = (emoji, ...keywords) => ({
+  emoji,
+  keywords,
+  scope: 'income!',
+})
 
 const RULES = [
   // ---- Income: phrases that would otherwise hit an expense word come first
-  rule('🏘️', 'rent received', 'rental income', 'rent income', 'tenant'),
-  rule(
+  income('🏘️', 'rent received', 'rental income', 'rent income', 'tenant'),
+  incomeOnly('🏘️', 'rent', 'rental'),
+  income(
     '💼',
     'salary',
     'salaries',
@@ -28,7 +38,7 @@ const RULES = [
     'pay slip',
     'ctc'
   ),
-  rule(
+  income(
     '💻',
     'freelance',
     'freelancing',
@@ -41,7 +51,7 @@ const RULES = [
     'client payment',
     'project payment'
   ),
-  rule('🎉', 'bonus', 'incentive', 'commission', 'reward', 'award'),
+  income('🎉', 'bonus', 'incentive', 'commission', 'reward', 'award'),
   rule('🪙', 'gold', 'silver', 'sovereign gold bond', 'sgb', 'digital gold'),
   rule(
     '📈',
@@ -73,7 +83,7 @@ const RULES = [
     'saving',
     'savings'
   ),
-  rule(
+  income(
     '💰',
     'dividend',
     'profit',
@@ -91,7 +101,7 @@ const RULES = [
     'money back'
   ),
   rule('🤝', 'udhaar', 'udhar', 'borrowed', 'lent', 'paid back', 'loan repaid'),
-  rule('💵', 'pocket money', 'allowance', 'cash received', 'cash deposit'),
+  income('💵', 'pocket money', 'allowance', 'cash received', 'cash deposit'),
 
   // ---- Housing & bills
   rule('💍', 'jewellery', 'jewelry', 'ornament', 'diamond', 'necklace'),
@@ -631,8 +641,9 @@ const pattern = (keyword) =>
     .join('[\\s-]?')
 
 // `u` keeps accented letters ("café") working with the word-edge lookarounds.
-const COMPILED = RULES.map(({ emoji, keywords }) => [
+const COMPILED = RULES.map(({ emoji, keywords, scope }) => [
   emoji,
+  scope,
   new RegExp(
     `(?<![\\p{L}\\p{N}])(?:${keywords.map(pattern).join('|')})(?:es|s)?(?![\\p{L}\\p{N}])`,
     'iu'
@@ -663,17 +674,22 @@ const distance = (a, b, limit) => {
 
 // One-word keywords of 6+ letters are the typo vocabulary (short words would
 // collide: "salad" must never become "salary").
-const WORDS = RULES.flatMap(({ emoji, keywords }, order) =>
+const WORDS = RULES.flatMap(({ emoji, keywords, scope }, order) =>
   keywords
     .filter((k) => /^\p{L}{6,}$/u.test(k))
-    .map((word) => ({ word, emoji, order }))
+    .map((word) => ({ word, emoji, order, scope }))
 )
 
-const fuzzy = (text) => {
+// Does a rule apply to this type? No type given: everything but the typed-only rules.
+const applies = (scope, type) =>
+  !scope || (type ? scope.replace('!', '') === type : scope === 'income')
+
+const fuzzy = (text, type) => {
   let best = null
   for (const token of text.toLowerCase().match(/\p{L}{6,}/gu) ?? []) {
     const limit = token.length >= 9 ? 2 : 1
     for (const entry of WORDS) {
+      if (!applies(entry.scope, type)) continue
       const d = distance(token, entry.word, limit)
       if (d > limit) continue
       if (!best || d < best.d || (d === best.d && entry.order < best.order))
@@ -686,19 +702,22 @@ const fuzzy = (text) => {
 // Names repeat constantly (every row of "Groceries"), so remember the answers.
 const cache = new Map()
 
-const lookup = (text) => {
-  for (const [emoji, re] of COMPILED) {
-    if (re.test(text)) return emoji
+const lookup = (text, type) => {
+  for (const [emoji, scope, re] of COMPILED) {
+    if (applies(scope, type) && re.test(text)) return emoji
   }
-  return fuzzy(text)
+  return fuzzy(text, type)
 }
 
-export const emojiFor = (name) => {
+// `type` ('income' | 'expense') keeps income-only meanings (salary, rental income)
+// off expenses; omit it when the type isn't known.
+export const emojiFor = (name, type) => {
   const text = String(name ?? '').trim()
   if (!text) return null
-  if (!cache.has(text)) {
+  const key = `${type ?? ''}|${text}`
+  if (!cache.has(key)) {
     if (cache.size > 500) cache.clear()
-    cache.set(text, lookup(text))
+    cache.set(key, lookup(text, type))
   }
-  return cache.get(text)
+  return cache.get(key)
 }

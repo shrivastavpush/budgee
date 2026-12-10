@@ -16,8 +16,10 @@ import DeleteAlert from '@/shared/ui/DeleteAlert'
 import EmptyState from '@/shared/ui/EmptyState'
 import ErrorState from '@/shared/ui/ErrorState'
 import Modal from '@/shared/ui/Modal'
-import Money from '@/shared/ui/Money'
+import { StatGrid } from '@/shared/ui/Summary'
+import { countLabel } from '@/shared/ui/summaryUtils'
 import BreakdownList from '@/shared/ui/BreakdownList'
+import BiggestList from '@/shared/ui/BiggestList'
 import IconButton from '@/shared/ui/IconButton'
 import { Skeleton } from '@/shared/ui/primitives/skeleton'
 import { Button } from '@/shared/ui/primitives/button'
@@ -29,7 +31,6 @@ import {
   CardTitle,
 } from '@/shared/ui/primitives/card'
 import TransactionList from '@/features/transactions/components/TransactionList'
-import { cn } from '@/shared/lib/utils'
 import { useGroups } from '../hooks/useGroups'
 import { useGroupDetail } from '../hooks/useGroupDetail'
 import { groupSubtitle } from '../utils'
@@ -48,14 +49,7 @@ const PATHS = {
   },
 }
 
-const Stat = ({ label, tone, children }) => (
-  <div className="rounded-2xl bg-muted/60 px-4 py-3">
-    <p className="text-xs text-muted-foreground">{label}</p>
-    <p className={cn('mt-0.5 text-lg font-semibold', tone)}>{children}</p>
-  </div>
-)
-
-const Breakdown = ({ title, description, rows, total }) => (
+const Breakdown = ({ title, description, rows, total, type }) => (
   <Card data-card>
     <CardHeader className="pb-3">
       <div>
@@ -64,7 +58,7 @@ const Breakdown = ({ title, description, rows, total }) => (
       </div>
     </CardHeader>
     <CardContent>
-      <BreakdownList rows={rows} total={total} />
+      <BreakdownList rows={rows} total={total} type={type} />
     </CardContent>
   </Card>
 )
@@ -184,20 +178,16 @@ const GroupView = ({ id }) => {
           </div>
         </div>
 
-        <p className="mt-5 text-sm text-muted-foreground">Total spent</p>
-        <p className="text-4xl font-semibold tracking-tight sm:text-5xl">
-          <Money value={group.expense} rollId={`group-${group.id}`} />
-        </p>
-
-        <div className="mt-5 grid grid-cols-3 gap-3">
-          <Stat label="Money back" tone="text-[var(--income-color)]">
-            <Money value={group.income} plain />
-          </Stat>
-          <Stat label="Net">
-            <Money value={group.net} plain />
-          </Stat>
-          <Stat label="Entries">{group.count}</Stat>
+        <div className="mt-5">
+          <StatGrid
+            income={group.income}
+            expense={group.expense}
+            net={group.net}
+          />
         </div>
+        <p className="mt-3 text-xs text-muted-foreground">
+          {countLabel(group.count)}
+        </p>
 
         <div className="mt-5 grid grid-cols-2 gap-3 sm:flex">
           <Button onClick={() => openQuickAdd('expense', group.id)}>
@@ -240,14 +230,29 @@ const GroupView = ({ id }) => {
             <Breakdown
               title="Where it went"
               description="Spending by category"
+              type="expense"
               rows={group.expenseByCategory}
               total={group.expense}
             />
           )}
+          {group.biggest?.length > 0 && (
+            <Card data-card>
+              <CardHeader className="pb-3">
+                <div>
+                  <CardTitle>Biggest expenses</CardTitle>
+                  <CardDescription>The largest three</CardDescription>
+                </div>
+              </CardHeader>
+              <CardContent>
+                <BiggestList rows={group.biggest} />
+              </CardContent>
+            </Card>
+          )}
           {group.incomeBySource.length > 0 && (
             <Breakdown
-              title="Money back"
+              title="Where it came from"
               description="Income by source"
+              type="income"
               rows={group.incomeBySource}
               total={group.income}
             />

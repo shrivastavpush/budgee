@@ -1,0 +1,148 @@
+import { Link } from 'react-router-dom'
+import { Card } from '@/shared/ui/primitives/card'
+import Money from '@/shared/ui/Money'
+import { cn } from '@/shared/lib/utils'
+import { countLabel, isOver, netLabel, spentShare } from './summaryUtils'
+
+// Shared by the month and the trip/group views, so both read the same way:
+// Income, Expenses, then what was saved (or overspent).
+
+export const SpendBar = ({ totals }) => (
+  <div
+    aria-hidden="true"
+    className="h-1.5 overflow-hidden rounded-full bg-muted"
+  >
+    <div
+      className={cn(
+        'h-full rounded-full transition-[width] duration-500',
+        isOver(totals) ? 'bg-[var(--expense-color)]' : 'bg-primary'
+      )}
+      style={{ width: `${spentShare(totals)}%` }}
+    />
+  </div>
+)
+
+export const StatTile = ({ label, tone, children }) => (
+  <div className="rounded-2xl bg-muted/60 px-3 py-3 sm:px-4">
+    <p className="text-xs text-muted-foreground">{label}</p>
+    <p className={cn('mt-0.5 text-base font-semibold sm:text-lg', tone)}>
+      {children}
+    </p>
+  </div>
+)
+
+// The three tiles at the top of every detail view.
+export const StatGrid = ({ income, expense, net }) => (
+  <div className="grid grid-cols-3 gap-2 sm:gap-3">
+    <StatTile label="Income" tone="text-[var(--income-color)]">
+      <Money value={income} plain />
+    </StatTile>
+    <StatTile label="Expenses" tone="text-[var(--expense-color)]">
+      <Money value={expense} plain />
+    </StatTile>
+    <StatTile label={netLabel(net)}>
+      <Money value={Math.abs(net)} plain />
+    </StatTile>
+  </div>
+)
+
+// A titled block inside a detail view.
+export const DetailSection = ({ title, children }) => (
+  <section className="mt-6">
+    <h3 className="mb-3 text-sm font-semibold">{title}</h3>
+    {children}
+  </section>
+)
+
+// One month or one trip/group as a card: header (icon, title, subtitle, badge),
+// income and expense rows, the spend bar and a one-line outcome. Pass `to` to make it
+// a link or `onClick` to make it a button.
+export const SummaryCard = ({
+  icon,
+  title,
+  subtitle,
+  badge,
+  income,
+  expense,
+  net,
+  count,
+  to,
+  onClick,
+  label,
+  className,
+}) => {
+  const body = (
+    <>
+      <div className="flex items-center gap-3">
+        {icon}
+        <div className="min-w-0 flex-1">
+          <p className="truncate text-sm font-semibold">{title}</p>
+          {subtitle && (
+            <p className="truncate text-xs text-muted-foreground">{subtitle}</p>
+          )}
+        </div>
+        {badge && (
+          <span className="shrink-0 whitespace-nowrap rounded-full bg-accent-soft px-2 py-0.5 text-[0.6875rem] font-semibold text-primary-strong">
+            {badge}
+          </span>
+        )}
+      </div>
+
+      <dl className="mt-4 space-y-2 text-sm">
+        <div className="flex items-baseline justify-between gap-2">
+          <dt className="text-muted-foreground">Income</dt>
+          <dd className="font-semibold text-[var(--income-color)]">
+            <Money value={income} plain />
+          </dd>
+        </div>
+        <div className="flex items-baseline justify-between gap-2">
+          <dt className="text-muted-foreground">Expenses</dt>
+          <dd className="font-semibold text-[var(--expense-color)]">
+            <Money value={expense} plain />
+          </dd>
+        </div>
+      </dl>
+
+      <div className="mt-4">
+        <SpendBar totals={{ income, expense }} />
+      </div>
+      <p className="mt-2 text-xs text-muted-foreground">
+        {count === 0 ? (
+          'Nothing recorded'
+        ) : (
+          <>
+            {netLabel(net)} <Money value={Math.abs(net)} plain />
+            {' · '}
+            {countLabel(count)}
+          </>
+        )}
+      </p>
+    </>
+  )
+  const inner =
+    'block w-full rounded-[inherit] p-4 text-left outline-none sm:p-5'
+  return (
+    <Card
+      data-card
+      className={cn(
+        'transition-shadow hover:shadow-float focus-within:ring-[3px] focus-within:ring-ring/40',
+        className
+      )}
+    >
+      {to ? (
+        <Link to={to} className={inner}>
+          {body}
+        </Link>
+      ) : (
+        <button
+          type="button"
+          onClick={onClick}
+          aria-label={label}
+          className={cn(inner, 'cursor-pointer')}
+        >
+          {body}
+        </button>
+      )}
+    </Card>
+  )
+}

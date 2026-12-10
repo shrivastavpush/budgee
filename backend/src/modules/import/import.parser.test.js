@@ -125,3 +125,12 @@ test('asks for a column mapping when headers are not recognised, and honours one
   assert.equal(out.rows[0].amountCents, 25000)
   assert.equal(out.rows[0].name, 'Chai')
 })
+
+test('narration categories follow the row type', () => {
+  const { categoryFromText } = require('./import.categorize')
+  assert.equal(categoryFromText('Interest paid', 'income'), 'Interest')
+  assert.equal(categoryFromText('Salary Nov', 'income'), 'Salary')
+  assert.equal(categoryFromText('Salary Nov', 'expense'), 'Salary Nov')
+  assert.equal(categoryFromText('Rent march', 'income'), 'Rental income')
+  assert.equal(categoryFromText('Rent march', 'expense'), 'Rent')
+})
