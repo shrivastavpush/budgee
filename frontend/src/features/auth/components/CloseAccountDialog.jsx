@@ -6,6 +6,7 @@ import { IconDelete, IconLock } from '@/shared/utils/icons'
 import Modal from '@/shared/ui/Modal'
 import Input from '@/shared/ui/Input'
 import Button from '@/shared/ui/Button'
+import { RadioGroup, RadioGroupItem } from '@/shared/ui/primitives/radio-group'
 import { UserContext } from '../context/UserContextValue'
 import { useLogout } from '../hooks/useLogout'
 import GoogleButton from './GoogleButton'
@@ -84,18 +85,17 @@ const CloseAccountDialog = ({ onClose }) => {
     >
       {step === 'choose' ? (
         <div>
-          <div
-            role="radiogroup"
+          <RadioGroup
+            value={mode ?? ''}
+            onValueChange={setMode}
+            orientation="vertical"
             aria-label="Close account"
             className="space-y-3"
           >
             {CHOICES.map(({ mode: m, icon: Icon, title, text }) => (
-              <button
+              <RadioGroupItem
                 key={m}
-                type="button"
-                role="radio"
-                aria-checked={mode === m}
-                onClick={() => setMode(m)}
+                value={m}
                 className={cn(
                   'state-layer flex w-full cursor-pointer items-start gap-3 rounded-control border p-4 text-left outline-none focus-visible:ring-[3px] focus-visible:ring-ring/40',
                   mode === m
@@ -118,9 +118,9 @@ const CloseAccountDialog = ({ onClose }) => {
                     {text}
                   </span>
                 </span>
-              </button>
+              </RadioGroupItem>
             ))}
-          </div>
+          </RadioGroup>
           <div className="mt-6 grid grid-cols-2 gap-3">
             <Button variant="outline" onClick={onClose}>
               Cancel

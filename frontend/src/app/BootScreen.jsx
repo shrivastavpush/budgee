@@ -9,7 +9,7 @@ const BootScreen = () => (
     aria-label="Loading Budgee"
   >
     <img src="/boot-mascot.webp" alt="" width="128" height="128" />
-    <IconSpinner className="size-7 animate-spin text-[#62c893]" />
+    <IconSpinner className="size-7 animate-spin text-[var(--accent)]" />
   </div>
 )
 

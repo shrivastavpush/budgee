@@ -26,7 +26,11 @@ const Groups = () => {
     if (await create(values)) setCreating(false)
   }
   const newButton = (
-    <Button size="sm" className="shrink-0" onClick={() => setCreating(true)}>
+    <Button
+      size="sm"
+      className="w-full sm:w-auto"
+      onClick={() => setCreating(true)}
+    >
       <IconPlus aria-hidden="true" /> New trip or group
     </Button>
   )

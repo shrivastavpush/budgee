@@ -3,6 +3,7 @@ import { cn } from '@/shared/lib/utils'
 import Button from '@/shared/ui/Button'
 import SegmentedControl from '@/shared/ui/SegmentedControl'
 import { TextField } from '@/shared/ui/primitives/text-field'
+import { RadioGroup, RadioGroupItem } from '@/shared/ui/primitives/radio-group'
 import { IconCheck } from '@/shared/utils/icons'
 import { useDevice } from '@/app/device/DeviceContext'
 import { CATEGORY_COLORS, categoryTint } from '@/shared/utils/categoryStyle'
@@ -112,66 +113,62 @@ const GroupForm = ({ initial, onSubmit }) => {
 
       <div>
         <p className="mb-2 text-sm font-medium">Emoji</p>
-        <div
-          role="radiogroup"
+        <RadioGroup
+          value={values.icon ?? 'auto'}
+          onValueChange={(value) =>
+            set('icon', value === 'auto' ? null : value)
+          }
+          orientation="horizontal"
           aria-label="Emoji"
           className="flex flex-wrap gap-2"
         >
-          <button
-            type="button"
-            role="radio"
-            aria-checked={values.icon === null}
-            onClick={() => set('icon', null)}
+          <RadioGroupItem
+            value="auto"
             className={cn(
               optionClass(values.icon === null),
               'w-auto px-3 text-sm'
             )}
           >
             Auto
-          </button>
+          </RadioGroupItem>
           {EMOJIS.map((emoji) => (
-            <button
+            <RadioGroupItem
               key={emoji}
-              type="button"
-              role="radio"
-              aria-checked={values.icon === emoji}
+              value={emoji}
               aria-label={emoji}
-              onClick={() => set('icon', emoji)}
               className={optionClass(values.icon === emoji)}
             >
               {emoji}
-            </button>
+            </RadioGroupItem>
           ))}
-        </div>
+        </RadioGroup>
       </div>
 
       <div>
         <p className="mb-2 text-sm font-medium">Colour</p>
-        <div
-          role="radiogroup"
+        <RadioGroup
+          value={values.color ?? 'auto'}
+          onValueChange={(value) =>
+            set('color', value === 'auto' ? null : value)
+          }
+          orientation="horizontal"
           aria-label="Colour"
           className="flex flex-wrap gap-2"
         >
-          <button
-            type="button"
-            role="radio"
-            aria-checked={values.color === null}
-            onClick={() => set('color', null)}
+          <RadioGroupItem
+            value="auto"
             className={cn(
               optionClass(values.color === null),
               'w-auto px-3 text-sm'
             )}
           >
             Auto
-          </button>
+          </RadioGroupItem>
           {CATEGORY_COLORS.map(({ token }) => (
-            <button
+            <RadioGroupItem
               key={token}
-              type="button"
-              role="radio"
-              aria-checked={values.color === token}
+              value={token}
               aria-label={token}
-              onClick={() => set('color', token)}
               className={optionClass(values.color === token)}
             >
               <span
@@ -180,9 +177,9 @@ const GroupForm = ({ initial, onSubmit }) => {
               >
                 {values.color === token && <IconCheck aria-hidden="true" />}
               </span>
-            </button>
+            </RadioGroupItem>
           ))}
-        </div>
+        </RadioGroup>
       </div>
 
       <Button

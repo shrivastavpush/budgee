@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { cn } from '@/shared/lib/utils'
 import Button from '@/shared/ui/Button'
 import { TextField } from '@/shared/ui/primitives/text-field'
+import { RadioGroup, RadioGroupItem } from '@/shared/ui/primitives/radio-group'
 import { IconCheck } from '@/shared/utils/icons'
 import { useDevice } from '@/app/device/DeviceContext'
 import ItemIcon from '@/shared/ui/ItemIcon'
@@ -53,28 +54,24 @@ const CategoryForm = ({ initial, onSubmit }) => {
 
       <div>
         <p className="mb-2 text-sm font-medium">Colour</p>
-        <div
-          role="radiogroup"
+        <RadioGroup
+          value={color ?? 'auto'}
+          onValueChange={(value) => setColor(value === 'auto' ? null : value)}
+          orientation="horizontal"
           aria-label="Colour"
           className="flex flex-wrap gap-2"
         >
-          <button
-            type="button"
-            role="radio"
-            aria-checked={color === null}
-            onClick={() => setColor(null)}
+          <RadioGroupItem
+            value="auto"
             className={cn(optionClass(color === null), 'w-auto px-3 text-sm')}
           >
             Auto
-          </button>
+          </RadioGroupItem>
           {CATEGORY_COLORS.map(({ token }) => (
-            <button
+            <RadioGroupItem
               key={token}
-              type="button"
-              role="radio"
-              aria-checked={color === token}
+              value={token}
               aria-label={token}
-              onClick={() => setColor(token)}
               className={optionClass(color === token)}
             >
               <span
@@ -83,9 +80,9 @@ const CategoryForm = ({ initial, onSubmit }) => {
               >
                 {color === token && <IconCheck aria-hidden="true" />}
               </span>
-            </button>
+            </RadioGroupItem>
           ))}
-        </div>
+        </RadioGroup>
       </div>
 
       <Button type="submit" isLoading={saving} disabled={!name.trim()}>

@@ -7,6 +7,7 @@ import {
   IconLightMode,
 } from '@/shared/utils/icons.jsx'
 import { Button } from '@/shared/ui/primitives/button'
+import { RadioGroup, RadioGroupItem } from '@/shared/ui/primitives/radio-group'
 import {
   Dialog,
   DialogContent,
@@ -57,20 +58,19 @@ export const Appearance = () => {
       />
 
       <Label id="theme-accent-label">Accent colour</Label>
-      <div
-        role="radiogroup"
+      <RadioGroup
+        value={accent}
+        onValueChange={setAccent}
+        orientation="horizontal"
         aria-labelledby="theme-accent-label"
         className="grid grid-cols-3 gap-2"
       >
         {ACCENTS.map(({ value, label, color }) => {
           const selected = accent === value
           return (
-            <button
+            <RadioGroupItem
               key={value}
-              type="button"
-              role="radio"
-              aria-checked={selected}
-              onClick={() => setAccent(value)}
+              value={value}
               className={cn(
                 'flex min-h-12 cursor-pointer items-center gap-2.5 rounded-control border px-3 text-sm font-medium outline-none focus-visible:ring-[3px] focus-visible:ring-ring/40',
                 selected
@@ -86,10 +86,10 @@ export const Appearance = () => {
                 {selected && <IconCheck />}
               </span>
               <span className="truncate">{label}</span>
-            </button>
+            </RadioGroupItem>
           )
         })}
-      </div>
+      </RadioGroup>
     </div>
   )
 }

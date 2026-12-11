@@ -58,7 +58,7 @@
    Only the latin + latin-ext subsets ship: Roboto Flex for text, Inter for the ₹ sign. */
 
 @theme {
-  /* Shape scale: controls < cards < sheets (pills and avatars use rounded-full). */
+  /* Material 3 shape scale. Pills and avatars intentionally use rounded-full. */
   --radius-control: 0.75rem;
   --radius-tile: 1rem; /* icon tiles, inset panels, menus, tooltips */
   --radius-card: 1.5rem;
@@ -100,10 +100,15 @@
   --color-card: var(--surface);
   --color-card-foreground: var(--text-primary);
   --color-surface-low: var(--surface-low);
+  --color-surface-container: var(--surface-container);
+  --color-surface-container-high: var(--surface-container-high);
+  --color-surface-container-highest: var(--surface-container-highest);
   --color-muted: var(--surface-muted);
   --color-muted-foreground: var(--text-secondary);
   --color-subtle: var(--text-subtle);
   --color-border: var(--border);
+  --color-outline: var(--outline);
+  --color-outline-variant: var(--outline-variant);
   --color-input: var(--border);
   --color-ring: var(--accent);
   --color-primary: var(--accent);
@@ -112,39 +117,47 @@
   --color-accent-soft: var(--accent-soft);
   --color-destructive: var(--expense-color);
   --color-destructive-foreground: var(--on-destructive);
+  --color-success: var(--income-color);
+  --color-warning: var(--warn-color);
 }
 
 :root {
   color-scheme: light;
-  --elev-card: 0 1px 2px rgb(16 24 20 / 5%), 0 4px 16px rgb(16 24 20 / 4%);
+  --elev-card: 0 1px 2px rgb(28 30 38 / 4%), 0 4px 12px rgb(28 30 38 / 4%);
   --elev-float: var(--shadow-pop);
-  --elev-accent: 0 10px 24px -8px
-    color-mix(in srgb, var(--accent) 50%, transparent);
+  --elev-accent:
+    0 2px 6px color-mix(in srgb, var(--accent) 20%, transparent),
+    0 1px 2px rgb(28 30 38 / 8%);
   --on-accent: #fff;
   --on-destructive: #fff;
-  --page-bg: color-mix(in srgb, var(--accent) 4%, #f8faf8);
-  --surface: color-mix(in srgb, var(--accent) 1.5%, #ffffff);
-  --surface-muted: color-mix(in srgb, var(--accent) 7%, #f3f6f4);
-  --text-primary: #17231d;
-  --text-secondary: #5a6a60;
-  --text-subtle: #5a6a60;
-  --border: color-mix(in srgb, var(--accent) 9%, #e3e8e5);
+  --page-bg: #f6f7fb;
+  --surface: #fdfbff;
+  --surface-low: #f1f2f7;
+  --surface-muted: #e9eaf0;
+  --surface-container: #eeeff5;
+  --surface-container-high: #e8e9ef;
+  --surface-container-highest: #e2e3e9;
+  --surface-raised: #ffffff;
+  --text-primary: #191b20;
+  --text-secondary: #44464f;
+  --text-subtle: #747780;
+  --outline: #747780;
+  --outline-variant: #c4c6d0;
+  --border: color-mix(in srgb, var(--accent) 7%, #c4c6d0);
   --accent: #127b55;
   --accent-strong: #106b4a;
   --accent-soft: #e8f4ed;
   --accent-border: #b7dfc8;
   --income-color: #127b55;
-  --income-soft: #e8f5ed;
-  --expense-color: #c43d4c;
-  --warn-color: #946200;
-  --expense-soft: #fff0f1;
+  --income-soft: #e2f2e3;
+  --expense-color: #ba1a1a;
+  --warn-color: #7d5700;
+  --expense-soft: #ffdad6;
   --cat-s: 62%;
   --cat-l: 46%;
-  --surface-low: color-mix(in srgb, var(--accent) 3%, #fbfcfb);
-  --surface-raised: #ffffff;
-  --overlay: rgb(16 24 20 / 45%);
+  --overlay: rgb(25 27 32 / 42%);
   --shadow-pop:
-    0 24px 60px -12px rgb(16 24 20 / 28%), 0 0 0 1px rgb(16 24 20 / 4%);
+    0 16px 40px -12px rgb(25 27 32 / 22%), 0 0 0 1px rgb(25 27 32 / 5%);
 }
 
 :root[data-accent='blue'] {
@@ -206,34 +219,40 @@
 /* Dark: neutrals are tinted from the active accent so every accent looks coherent. */
 :root[data-theme='dark'] {
   color-scheme: dark;
-  --elev-card: 0 0 0 1px rgb(255 255 255 / 3%), 0 8px 24px rgb(0 0 0 / 45%);
-  --elev-accent: 0 10px 28px -8px
-    color-mix(in srgb, var(--accent) 40%, transparent);
+  --elev-card: 0 1px 2px rgb(0 0 0 / 24%), 0 4px 12px rgb(0 0 0 / 18%);
+  --elev-accent:
+    0 2px 8px color-mix(in srgb, var(--accent) 18%, transparent),
+    0 1px 2px rgb(0 0 0 / 22%);
   --on-accent: #0b1410;
   --on-destructive: #2b0d12;
-  --page-bg: #000;
-  --surface: color-mix(in srgb, var(--accent) 4%, #0a0b0a);
-  --surface-muted: color-mix(in srgb, var(--accent) 6%, #131514);
-  --text-primary: #eef2ef;
-  --text-secondary: #b4bdb7;
-  --text-subtle: #9aa59f;
-  --border: color-mix(in srgb, var(--accent) 10%, #1f2321);
+  --page-bg: #111318;
+  --surface: #191b20;
+  --surface-low: #191b20;
+  --surface-muted: #24262d;
+  --surface-container: #1d1f25;
+  --surface-container-high: #272a30;
+  --surface-container-highest: #32353b;
+  --text-primary: #e3e2e9;
+  --text-secondary: #c4c6d0;
+  --text-subtle: #8e9099;
+  --outline: #8e9099;
+  --outline-variant: #44474f;
+  --border: color-mix(in srgb, var(--accent) 8%, #44474f);
   --accent: #62c893;
   --accent-strong: #79d6a5;
-  --accent-soft: color-mix(in srgb, var(--accent) 16%, var(--surface));
-  --accent-border: color-mix(in srgb, var(--accent) 34%, var(--surface));
-  --income-color: #77d7a2;
-  --income-soft: color-mix(in srgb, #77d7a2 14%, var(--surface));
-  --expense-color: #ff909a;
-  --warn-color: #f0b64a;
-  --expense-soft: color-mix(in srgb, #ff909a 14%, var(--surface));
+  --accent-soft: color-mix(in srgb, var(--accent) 16%, #1d1f25);
+  --accent-border: color-mix(in srgb, var(--accent) 30%, #44474f);
+  --income-color: #7bdc8c;
+  --income-soft: color-mix(in srgb, #7bdc8c 16%, #1d1f25);
+  --expense-color: #ffb4ab;
+  --warn-color: #f6bf55;
+  --expense-soft: color-mix(in srgb, #ffb4ab 16%, #1d1f25);
   --cat-s: 68%;
   --cat-l: 64%;
-  --surface-low: color-mix(in srgb, var(--accent) 5%, #0d0f0e);
-  --surface-raised: color-mix(in srgb, var(--accent) 7%, #1b1f1d);
-  --overlay: rgb(0 0 0 / 62%);
+  --surface-raised: #2a2d34;
+  --overlay: rgb(0 0 0 / 58%);
   --shadow-pop:
-    0 24px 60px -12px rgb(0 0 0 / 65%), 0 0 0 1px rgb(255 255 255 / 6%);
+    0 16px 40px -12px rgb(0 0 0 / 48%), 0 0 0 1px rgb(255 255 255 / 6%);
 }
 
 :root[data-theme='dark'][data-accent='cyan'] {
@@ -343,6 +362,36 @@
   button,
   input {
     font: inherit;
+  }
+
+  :where(input, select, textarea, button, a, [role='button'], [role='switch']) {
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  :where(
+    button,
+    a,
+    [role='button'],
+    [role='tab'],
+    [role='radio'],
+    [role='switch']
+  ) {
+    cursor: pointer;
+  }
+
+  :where(
+    button,
+    input,
+    select,
+    textarea,
+    [role='button'],
+    [role='switch']
+  ):disabled {
+    cursor: not-allowed;
+  }
+
+  :where(svg) {
+    flex-shrink: 0;
   }
 }
 
@@ -810,22 +859,22 @@ input[type='date']::-webkit-calendar-picker-indicator {
 
 /* ---- Toasts (Sonner): inverse of the page theme, tinted by the accent ------ */
 :root {
-  --toast-bg: color-mix(in srgb, var(--accent) 12%, #0f1512);
-  --toast-fg: #f1f5f2;
-  --toast-muted: #aab5ae;
-  --toast-border: color-mix(in srgb, var(--accent) 38%, #0f1512);
+  --toast-bg: #303137;
+  --toast-fg: #f2f0f7;
+  --toast-muted: #c4c6d0;
+  --toast-border: #484a51;
   --toast-accent: color-mix(in oklab, var(--accent) 55%, white);
-  --toast-danger: #ff909a;
-  --toast-warn: #f0b64a;
+  --toast-danger: #ffb4ab;
+  --toast-warn: #f6bf55;
 }
 :root[data-theme='dark'] {
-  --toast-bg: color-mix(in srgb, var(--accent) 9%, #ffffff);
-  --toast-fg: #17231d;
-  --toast-muted: #4d5a53;
-  --toast-border: color-mix(in srgb, var(--accent) 30%, #ffffff);
-  --toast-accent: color-mix(in oklab, var(--accent) 60%, black);
-  --toast-danger: #c43d4c;
-  --toast-warn: #946200;
+  --toast-bg: #e3e2e9;
+  --toast-fg: #303137;
+  --toast-muted: #5e6069;
+  --toast-border: #c4c6d0;
+  --toast-accent: color-mix(in oklab, var(--accent) 58%, black);
+  --toast-danger: #ba1a1a;
+  --toast-warn: #7d5700;
 }
 .toaster[data-sonner-toaster][data-sonner-theme] {
   --normal-bg: var(--toast-bg);
