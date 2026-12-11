@@ -108,14 +108,15 @@ export default defineConfig({
             sizes: '540x960',
             type: 'image/png',
             form_factor: 'narrow',
-            label: 'Overview with balance, spending and recent activity',
+            label:
+              'Budgee dashboard with totals, budgets and monthly summaries',
           },
           {
             src: '/screenshots/desktop.png',
             sizes: '1280x720',
             type: 'image/png',
             form_factor: 'wide',
-            label: 'Budgee dashboard on desktop',
+            label: 'Budgee desktop dashboard with totals and budget progress',
           },
         ],
       },

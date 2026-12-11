@@ -22,7 +22,7 @@ import InstallButton from '@/shared/pwa/InstallButton'
 import ThemeControls from '@/features/theme/components/ThemeControls.jsx'
 import AuthModal from '@/features/auth/components/AuthModal.jsx'
 import {
-  CategoriesMock,
+  BudgetsMock,
   ExportMock,
   HeroMock,
   TransactionsMock,
@@ -43,8 +43,8 @@ const features = [
   },
   {
     title: 'See where your money actually goes',
-    text: 'A live balance overview, 30-day trends and top categories turn raw entries into patterns you can act on. Rename, recolour or merge categories anytime.',
-    Mock: CategoriesMock,
+    text: 'See all-time expenses, income and net balance at a glance, then review month-by-month summaries and category budgets. Rename, recolour or merge categories anytime.',
+    Mock: BudgetsMock,
   },
   {
     title: 'Your data stays portable',
@@ -92,7 +92,7 @@ const faqs = [
   },
   {
     q: 'What can I track?',
-    a: 'Income and expenses with your own categories, a live balance overview, 30-day trends, monthly budgets and recurring items.',
+    a: 'Income and expenses with your own categories, searchable transactions, month-by-month summaries, monthly budgets and recurring items. Dashboard totals show all-time recorded activity.',
   },
   {
     q: 'How is my data protected?',

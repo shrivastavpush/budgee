@@ -1,4 +1,12 @@
-import { useContext, useEffect, useMemo, useRef, useState } from 'react'
+import {
+  lazy,
+  Suspense,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react'
 import { useShell } from '@/app/shell/ShellContext'
 import { UserContext } from '@/features/auth/context/UserContextValue'
 import { Button } from '@/shared/ui/primitives/button'
@@ -8,7 +16,7 @@ import { Card } from '@/shared/ui/primitives/card'
 import PageHeader from '@/shared/ui/PageHeader'
 import ErrorState from '@/shared/ui/ErrorState'
 import { errorMessage } from '@/shared/api'
-import { IconUser, IconX } from '@/shared/utils/icons'
+import { IconPlus, IconUpload, IconUser, IconX } from '@/shared/utils/icons'
 import { formatINRWhole } from '@/shared/utils/helper'
 import { usePrivacy } from '@/shared/privacy/usePrivacy'
 import { useDashboard } from '../hooks/useDashboard'
@@ -17,11 +25,15 @@ import HeroCard from '../components/HeroCard'
 import MonthsOverview from '../components/MonthsOverview'
 import GroupsOverview from '../components/GroupsOverview'
 import MonthDialog from '../components/MonthDialog'
-import { safeToSpend } from '../insights'
+import { dailyBudgetRoom } from '../insights'
 import { DashboardBodySkeleton } from '../components/DashboardSkeleton'
 import DueSoon from '@/features/recurring/components/DueSoon.jsx'
 import BudgetsCard from '@/features/budget/components/BudgetsCard.jsx'
 import { useBudgets } from '@/features/budget/hooks/useBudgets.js'
+
+const ImportDialog = lazy(
+  () => import('@/features/settings/components/ImportDialog.jsx')
+)
 
 const Overview = () => {
   const { user } = useContext(UserContext)
@@ -35,6 +47,7 @@ const Overview = () => {
   } = useDashboard()
   const root = useRef(null)
   const [photoOpen, setPhotoOpen] = useState(false)
+  const [importOpen, setImportOpen] = useState(false)
   // Dismissed per account on this device; the Settings page always has the option.
   const dismissKey = `budgee-photo-prompt-${user?._id}`
   const [photoDismissed, setPhotoDismissed] = useState(() =>
@@ -62,43 +75,12 @@ const Overview = () => {
   const groups = data?.groups ?? []
   const [month, setMonth] = useState({ key: null, open: false })
 
-  const safe = useMemo(() => safeToSpend(budgets), [budgets])
+  const budgetRoom = useMemo(() => dailyBudgetRoom(budgets), [budgets])
 
-  // Nothing recorded yet: show the get-started steps instead of empty charts.
+  // No transactions yet: offer quick entry or import as the first action.
   const isNew = Boolean(data) && income === 0 && expense === 0
 
   const firstName = user?.fullName?.split(' ')[0]
-
-  const steps = [
-    {
-      title: 'Add an expense',
-      text: 'Try typing “coffee 120”.',
-      action: () => openQuickAdd('expense'),
-    },
-    {
-      title: 'Add income',
-      text: 'Salary, freelance, anything.',
-      action: () => openQuickAdd('income'),
-    },
-    {
-      title: 'Set a budget',
-      text: 'Get alerts before you overspend.',
-      action: () =>
-        document
-          .getElementById('budgets')
-          ?.scrollIntoView({ behavior: 'smooth' }),
-    },
-    // Signing up no longer asks for a photo; offer it here instead.
-    ...(user && !user.profileImageUrl
-      ? [
-          {
-            title: 'Add a photo',
-            text: 'Make Budgee yours.',
-            action: () => setPhotoOpen(true),
-          },
-        ]
-      : []),
-  ].map((step, i) => ({ ...step, n: i + 1 }))
 
   return (
     <div ref={root} className="space-y-6 lg:space-y-8">
@@ -126,37 +108,20 @@ const Overview = () => {
           {isNew && (
             <Card data-card className="p-5">
               <h2 className="text-lg font-semibold tracking-tight">
-                Let's get you started
+                Start with your transactions
               </h2>
               <p className="mt-1 text-sm text-muted-foreground">
-                {steps.length === 3 ? 'Three' : 'Four'} quick steps and this
-                page fills up with insights.
+                Add one now, or import a CSV or Excel file. You can review
+                imported rows before saving.
               </p>
-              <ol
-                className={`mt-4 grid gap-3 ${steps.length === 3 ? 'sm:grid-cols-3' : 'sm:grid-cols-2 lg:grid-cols-4'}`}
-              >
-                {steps.map((step) => (
-                  <li key={step.n}>
-                    <button
-                      type="button"
-                      onClick={step.action}
-                      className="flex h-full w-full cursor-pointer items-start gap-3 rounded-2xl border border-border bg-card p-4 text-left outline-none hover:border-accent-border hover:bg-accent-soft focus-visible:ring-[3px] focus-visible:ring-ring/40"
-                    >
-                      <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-primary text-sm font-semibold text-primary-foreground">
-                        {step.n}
-                      </span>
-                      <span>
-                        <span className="block text-sm font-semibold">
-                          {step.title}
-                        </span>
-                        <span className="mt-0.5 block text-xs text-muted-foreground">
-                          {step.text}
-                        </span>
-                      </span>
-                    </button>
-                  </li>
-                ))}
-              </ol>
+              <div className="mt-4 flex flex-col gap-2 sm:flex-row">
+                <Button onClick={() => openQuickAdd('expense')}>
+                  <IconPlus aria-hidden="true" /> Add a transaction
+                </Button>
+                <Button variant="outline" onClick={() => setImportOpen(true)}>
+                  <IconUpload aria-hidden="true" /> Import a statement
+                </Button>
+              </div>
             </Card>
           )}
 
@@ -200,13 +165,13 @@ const Overview = () => {
                 expense={expense}
                 income={income}
                 balance={balance}
-                safe={safe}
+                budgetRoom={budgetRoom}
                 hidden={hidden}
                 hint={
                   hidden
                     ? 'Amounts are hidden. Tap the eye to show them.'
                     : expense30 > 0
-                      ? `${formatINRWhole(expense30)} of it in the last 30 days.`
+                      ? `${formatINRWhole(expense30)} spent in the last 30 days.`
                       : 'Nothing spent in the last 30 days.'
                 }
               />
@@ -247,6 +212,11 @@ const Overview = () => {
         </>
       )}
       {photoOpen && <EditProfileDialog onClose={() => setPhotoOpen(false)} />}
+      {importOpen && (
+        <Suspense fallback={null}>
+          <ImportDialog onClose={() => setImportOpen(false)} />
+        </Suspense>
+      )}
     </div>
   )
 }

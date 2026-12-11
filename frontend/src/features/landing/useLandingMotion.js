@@ -82,14 +82,14 @@ export const useLandingMotion = (
         { duration: 600, stagger: 50, delay: 500 }
       )
 
-      // Balance counts up.
+      // The hero amount counts up.
       const count = el.querySelector('[data-count]')
       if (count) {
         const start = performance.now() + 500
         const tick = (now) => {
           const t = Math.min(Math.max((now - start) / 1600, 0), 1)
           count.textContent = Math.round(
-            84250 * (1 - (1 - t) ** 3)
+            35750 * (1 - (1 - t) ** 3)
           ).toLocaleString('en-IN')
           if (t < 1) raf = requestAnimationFrame(tick)
         }

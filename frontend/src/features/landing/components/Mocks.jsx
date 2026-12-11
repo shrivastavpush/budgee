@@ -1,10 +1,4 @@
-import {
-  IconDownload,
-  IconTrendingDown,
-  IconTrendingUp,
-} from '@/shared/utils/icons.jsx'
-
-const bars = [38, 62, 48, 78, 54, 88, 66, 100]
+import { IconDownload } from '@/shared/utils/icons.jsx'
 
 const Surface = ({ children, className = '' }) => (
   <div
@@ -15,43 +9,33 @@ const Surface = ({ children, className = '' }) => (
 )
 
 export const HeroMock = () => (
-  <Surface data-hero-mock className="w-full max-w-md">
-    <div className="flex items-center justify-between text-sm">
-      <span className="font-medium text-[var(--text-secondary)]">
-        Total balance
-      </span>
-      <span className="rounded-full bg-[var(--surface-muted)] px-2.5 py-0.5 text-xs font-medium text-[var(--text-secondary)]">
-        Last 30 days
-      </span>
-    </div>
-    <p className="mt-2 text-4xl font-semibold tracking-tight tabular-nums">
-      ₹<span data-count>84,250</span>
-    </p>
-    <div className="mt-5 grid grid-cols-2 gap-3 text-sm">
-      <div className="rounded-2xl bg-[var(--surface-muted)] p-3">
-        <p className="flex items-center gap-1.5 text-[var(--text-secondary)]">
-          <IconTrendingUp className="text-[var(--income-color)]" /> Income
+  <div
+    data-hero-mock
+    className="w-full max-w-md overflow-hidden rounded-card bg-[linear-gradient(135deg,var(--accent),var(--accent-strong))] p-6 text-primary-foreground shadow-accent"
+  >
+    <div className="lg:grid lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:items-center lg:gap-6">
+      <div>
+        <p className="text-sm font-medium opacity-80">All-time expenses</p>
+        <p className="mt-1 text-4xl font-semibold tracking-tight tabular-nums">
+          ₹<span data-count>35,750</span>
         </p>
-        <p className="mt-1 font-semibold tabular-nums">₹1,20,000</p>
-      </div>
-      <div className="rounded-2xl bg-[var(--surface-muted)] p-3">
-        <p className="flex items-center gap-1.5 text-[var(--text-secondary)]">
-          <IconTrendingDown className="text-[var(--expense-color)]" /> Expenses
+        <p className="mt-2 text-sm opacity-80">
+          ₹12,400 of it in the last 30 days.
         </p>
-        <p className="mt-1 font-semibold tabular-nums">₹35,750</p>
+      </div>
+
+      <div className="mt-5 grid grid-cols-2 gap-3 text-sm lg:mt-0">
+        <div className="rounded-2xl bg-[color-mix(in_srgb,var(--on-accent)_14%,transparent)] px-4 py-3">
+          <p className="text-xs font-medium opacity-80">All-time income</p>
+          <p className="mt-1 text-lg font-semibold tabular-nums">₹1,20,000</p>
+        </div>
+        <div className="rounded-2xl bg-[color-mix(in_srgb,var(--on-accent)_14%,transparent)] px-4 py-3">
+          <p className="text-xs font-medium opacity-80">All-time net balance</p>
+          <p className="mt-1 text-lg font-semibold tabular-nums">₹84,250</p>
+        </div>
       </div>
     </div>
-    <div className="mt-5 flex h-24 items-end gap-2">
-      {bars.map((h, i) => (
-        <div
-          key={i}
-          data-bar
-          className="flex-1 origin-bottom rounded-t-md bg-[var(--accent)]"
-          style={{ height: `${h}%`, opacity: i === bars.length - 1 ? 1 : 0.35 }}
-        />
-      ))}
-    </div>
-  </Surface>
+  </div>
 )
 
 const txns = [
@@ -86,30 +70,32 @@ export const TransactionsMock = () => (
   </Surface>
 )
 
-const cats = [
-  { name: 'Rent', pct: 50 },
-  { name: 'Food', pct: 26 },
-  { name: 'Travel', pct: 14 },
-  { name: 'Bills', pct: 10 },
+const budgets = [
+  { name: 'Groceries', amount: '₹3,200 of ₹5,000', pct: 64 },
+  { name: 'Food', amount: '₹4,260 of ₹6,000', pct: 71 },
+  { name: 'Travel', amount: '₹2,700 of ₹3,000', pct: 90 },
 ]
 
-export const CategoriesMock = () => (
+export const BudgetsMock = () => (
   <Surface>
-    <p className="text-sm font-semibold">Spending by category</p>
+    <p className="text-sm font-semibold">Monthly budgets</p>
     <div className="mt-4 space-y-4">
-      {cats.map((c) => (
-        <div key={c.name}>
-          <div className="mb-1.5 flex justify-between text-sm">
-            <span>{c.name}</span>
-            <span className="text-[var(--text-secondary)] tabular-nums">
-              {c.pct}%
+      {budgets.map((budget) => (
+        <div key={budget.name}>
+          <div className="flex items-center justify-between gap-3 text-sm">
+            <span className="font-medium">{budget.name}</span>
+            <span className="text-xs text-[var(--text-secondary)] tabular-nums">
+              {budget.amount}
             </span>
           </div>
-          <div className="h-2 overflow-hidden rounded-full bg-[var(--surface-muted)]">
+          <div className="mt-2 h-2 overflow-hidden rounded-full bg-[var(--surface-muted)]">
             <div
-              data-fill
-              className="h-full origin-left rounded-full bg-[var(--accent)]"
-              style={{ width: `${c.pct}%` }}
+              className={`h-full rounded-full ${
+                budget.pct >= 80
+                  ? 'bg-[var(--warn-color)]'
+                  : 'bg-[var(--accent)]'
+              }`}
+              style={{ width: `${budget.pct}%` }}
             />
           </div>
         </div>
