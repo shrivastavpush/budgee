@@ -111,6 +111,7 @@
   --color-primary-foreground: var(--on-accent);
   --color-accent-soft: var(--accent-soft);
   --color-destructive: var(--expense-color);
+  --color-destructive-foreground: var(--on-destructive);
 }
 
 :root {
@@ -120,6 +121,7 @@
   --elev-accent: 0 10px 24px -8px
     color-mix(in srgb, var(--accent) 50%, transparent);
   --on-accent: #fff;
+  --on-destructive: #fff;
   --page-bg: color-mix(in srgb, var(--accent) 4%, #f8faf8);
   --surface: color-mix(in srgb, var(--accent) 1.5%, #ffffff);
   --surface-muted: color-mix(in srgb, var(--accent) 7%, #f3f6f4);
@@ -208,6 +210,7 @@
   --elev-accent: 0 10px 28px -8px
     color-mix(in srgb, var(--accent) 40%, transparent);
   --on-accent: #0b1410;
+  --on-destructive: #2b0d12;
   --page-bg: #000;
   --surface: color-mix(in srgb, var(--accent) 4%, #0a0b0a);
   --surface-muted: color-mix(in srgb, var(--accent) 6%, #131514);

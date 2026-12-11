@@ -11,7 +11,7 @@ const buttonVariants = cva(
         // state-layer overlay, so no variant needs its own hover colour.
         default:
           'state-layer bg-primary text-primary-foreground hover:shadow-card active:shadow-none',
-        destructive: 'state-layer bg-destructive text-white',
+        destructive: 'state-layer bg-destructive text-destructive-foreground',
         outline: 'state-layer border border-border bg-card text-primary',
         secondary: 'state-layer bg-accent-soft text-primary-strong',
         elevated: 'state-layer bg-card text-primary shadow-card',

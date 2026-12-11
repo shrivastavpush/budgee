@@ -29,10 +29,7 @@ const QuickAddDialog = ({
 
   return (
     <Dialog open={Boolean(type)} onOpenChange={(open) => !open && onClose()}>
-      <DialogContent
-        className="max-h-[92vh] max-w-[28rem] overflow-y-auto"
-        onOpenAutoFocus={(e) => e.preventDefault()}
-      >
+      <DialogContent className="max-h-[92vh] max-w-[28rem] overflow-y-auto">
         <DialogHeader
           icon={type === 'income' ? IconWallet : IconPayments}
           title={editing ? `Edit ${type}` : 'New transaction'}

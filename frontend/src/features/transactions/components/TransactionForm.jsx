@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { cn } from '@/shared/lib/utils'
 import Button from '@/shared/ui/Button.jsx'
@@ -62,6 +62,7 @@ const TransactionForm = ({
   defaultGroupId = null,
 }) => {
   const cfg = CONFIG[kind]
+  const amountRef = useRef(null)
   // The user's own categories once loaded; the starter picks until then.
   const saved = useCategoryNames(kind)
   const picks = saved.length ? saved.slice(0, 12) : cfg.suggestions
@@ -79,6 +80,10 @@ const TransactionForm = ({
   const [creatingGroup, setCreatingGroup] = useState(false)
   const navigate = useNavigate()
   const set = (key, value) => setValues((v) => ({ ...v, [key]: value }))
+
+  useEffect(() => {
+    if (!isTouch) amountRef.current?.focus({ preventScroll: true })
+  }, [])
 
   const handleSubmit = async (e) => {
     e.preventDefault()
@@ -137,13 +142,13 @@ const TransactionForm = ({
             ₹
           </span>
           <Input
+            ref={amountRef}
             id="tx-amount"
             type="number"
             inputMode="decimal"
             step="0.01"
             min="0.01"
             placeholder="0.00"
-            autoFocus={!isTouch}
             value={values.amount}
             onChange={(e) => set('amount', e.target.value)}
             className="h-16 pl-10 text-3xl font-semibold tabular-nums"

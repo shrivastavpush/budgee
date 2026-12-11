@@ -111,10 +111,7 @@ const MonthDialog = ({ month, open, onClose }) => {
   const ready = state.month === month
   return (
     <Dialog open={open} onOpenChange={(next) => !next && onClose()}>
-      <DialogContent
-        className="max-h-[92vh] max-w-[34rem] overflow-y-auto"
-        onOpenAutoFocus={(e) => e.preventDefault()}
-      >
+      <DialogContent className="max-h-[92vh] max-w-[34rem] overflow-y-auto">
         <DialogHeader
           icon={IconCalendar}
           title={month ? monthLabel(month) : 'Month'}
