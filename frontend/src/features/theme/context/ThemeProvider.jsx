@@ -2,24 +2,14 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import { ThemeContext } from './ThemeContext'
 
 const MODES = ['light', 'dark', 'system']
-const ACCENTS = [
-  'emerald',
-  'cyan',
-  'blue',
-  'indigo',
-  'violet',
-  'rose',
-  'orange',
-  'amber',
-  'slate',
-]
+const ACCENTS = ['emerald', 'blue', 'violet', 'rose', 'amber', 'slate']
 
 const KEYS = {
   mode: 'budgee-theme-mode',
   accent: 'budgee-theme-accent',
 }
 
-const THEME_COLORS = { light: '#f6f7fb', dark: '#111318' }
+const THEME_COLORS = { light: '#f6f7fb', dark: '#000000' }
 
 const read = (key, valid, fallback) => {
   const value = localStorage.getItem(key)

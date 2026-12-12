@@ -12,7 +12,7 @@ try {
   r.dataset.accent = localStorage.getItem('budgee-theme-accent') || 'emerald'
   document
     .querySelector('meta[name="theme-color"]')
-    ?.setAttribute('content', theme === 'dark' ? '#111318' : '#f6f7fb')
+    ?.setAttribute('content', theme === 'dark' ? '#000000' : '#f6f7fb')
 } catch {
   // Storage unavailable: fall back to the CSS defaults.
 }

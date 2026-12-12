@@ -4,7 +4,7 @@ import Reveal from '@/shared/privacy/Reveal'
 import Money from '@/shared/ui/Money'
 
 const Pill = ({ icon: Icon, label, children }) => (
-  <div className="rounded-2xl bg-[color-mix(in_srgb,var(--on-accent)_14%,transparent)] px-4 py-3">
+  <div className="rounded-2xl bg-[var(--dashboard-hero-panel)] px-4 py-3">
     <p className="flex items-center gap-1.5 text-xs font-medium opacity-80">
       <Icon aria-hidden="true" /> {label}
     </p>
@@ -16,17 +16,17 @@ const Pill = ({ icon: Icon, label, children }) => (
 const HeroCard = ({ expense, income, balance, budgetRoom, hidden, hint }) => (
   <Card
     data-card
-    className="relative overflow-hidden border-0 bg-[linear-gradient(135deg,var(--accent),var(--accent-strong))] p-6 text-primary-foreground shadow-accent sm:p-8"
+    className="relative overflow-hidden border-0 [background:var(--dashboard-hero-bg)] p-6 text-[var(--dashboard-hero-fg)] [box-shadow:var(--dashboard-hero-shadow)] sm:p-8"
   >
     <div
       aria-hidden="true"
-      className="pointer-events-none absolute -top-24 -right-16 size-72 rounded-full bg-[radial-gradient(circle,color-mix(in_srgb,var(--on-accent)_22%,transparent),transparent_65%)]"
+      className="pointer-events-none absolute -top-24 -right-16 size-72 rounded-full [background:var(--dashboard-hero-orb)]"
     />
     {/* Phones: stacked. Large screens: total on the left, the rest on the right. */}
     <div className="relative lg:grid lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:items-center lg:gap-12">
       <div>
         <p className="text-sm font-medium opacity-80">All-time expenses</p>
-        <p className="mt-1 text-4xl font-semibold tracking-tight sm:text-5xl lg:text-6xl">
+        <p className="mt-1 text-4xl font-semibold tracking-tight text-[var(--dashboard-hero-highlight)] sm:text-5xl lg:text-6xl">
           <Money value={expense} rollId="dashboard-expense" />
         </p>
         <p className="mt-2 text-sm opacity-80">{hint}</p>
@@ -44,7 +44,7 @@ const HeroCard = ({ expense, income, balance, budgetRoom, hidden, hint }) => (
 
         {budgetRoom && (
           <Reveal show={!hidden}>
-            <div className="mt-4 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 border-t border-[color-mix(in_srgb,var(--on-accent)_22%,transparent)] pt-4">
+            <div className="mt-4 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 border-t border-[var(--dashboard-hero-divider)] pt-4">
               <p className="text-sm opacity-80">Daily budget pace</p>
               <p className="text-xl font-semibold">
                 <Money value={budgetRoom.perDay} plain />
@@ -58,10 +58,10 @@ const HeroCard = ({ expense, income, balance, budgetRoom, hidden, hint }) => (
                 aria-valuemin={0}
                 aria-valuemax={100}
                 aria-valuenow={Math.round(budgetRoom.used * 100)}
-                className="h-1.5 w-full basis-full overflow-hidden rounded-full bg-[color-mix(in_srgb,var(--on-accent)_22%,transparent)]"
+                className="h-1.5 w-full basis-full overflow-hidden rounded-full bg-[var(--dashboard-hero-track)]"
               >
                 <div
-                  className="h-full rounded-full bg-[var(--on-accent)] transition-[width] duration-500"
+                  className="h-full rounded-full bg-[var(--dashboard-hero-fill)] transition-[width] duration-500"
                   style={{ width: `${Math.round(budgetRoom.used * 100)}%` }}
                 />
               </div>
