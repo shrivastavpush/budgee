@@ -169,9 +169,9 @@
   --accent-strong: #106b4a;
   --accent-soft: #e8f4ed;
   --accent-border: #b7dfc8;
-  --income-color: #127b55;
+  --income-color: #0b7650;
   --income-soft: #e2f2e3;
-  --expense-color: #ba1a1a;
+  --expense-color: #bd2525;
   --warn-color: #7d5700;
   --expense-soft: #ffdad6;
   --cat-s: 62%;
@@ -231,7 +231,7 @@
     var(--surface-container)
   );
   --dashboard-hero-fg: var(--text-primary);
-  --dashboard-hero-highlight: var(--accent);
+  --dashboard-hero-highlight: var(--expense-color);
   --dashboard-hero-panel: var(--surface-container-high);
   --dashboard-hero-divider: var(--outline-variant);
   --dashboard-hero-track: var(--surface-container-highest);
@@ -259,11 +259,11 @@
   --accent-strong: #79d6a5;
   --accent-soft: color-mix(in srgb, var(--accent) 16%, #101216);
   --accent-border: color-mix(in srgb, var(--accent) 30%, #363941);
-  --income-color: #7bdc8c;
-  --income-soft: color-mix(in srgb, #7bdc8c 16%, #101216);
-  --expense-color: #ffb4ab;
+  --income-color: #4fe08c;
+  --income-soft: color-mix(in srgb, #4fe08c 16%, #101216);
+  --expense-color: #ff6b6b;
   --warn-color: #f6bf55;
-  --expense-soft: color-mix(in srgb, #ffb4ab 16%, #101216);
+  --expense-soft: color-mix(in srgb, #ff6b6b 16%, #101216);
   --cat-s: 68%;
   --cat-l: 64%;
   --surface-raised: #191b20;
@@ -546,18 +546,18 @@
 /* Type scale (Material 3 roles): use these instead of ad-hoc text sizes on headings.
    headline: page titles · title-lg: dialogs · title: card headers · label: captions */
 @utility type-headline {
-  font-size: 1.5rem;
-  line-height: 2rem;
+  font-size: 1.75rem;
+  line-height: 2.25rem;
   font-weight: 600;
   letter-spacing: -0.01em;
   @media (min-width: 40rem) {
-    font-size: 1.875rem;
-    line-height: 2.25rem;
+    font-size: 2rem;
+    line-height: 2.5rem;
   }
 }
 @utility type-title-lg {
-  font-size: 1.25rem;
-  line-height: 1.75rem;
+  font-size: 1.375rem;
+  line-height: 1.875rem;
   font-weight: 600;
   letter-spacing: -0.005em;
 }

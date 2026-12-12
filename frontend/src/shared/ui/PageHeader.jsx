@@ -6,7 +6,7 @@ const PageHeader = ({ title, description, actions }) => (
     <div>
       <h1 className="type-headline">{title}</h1>
       {description && (
-        <p className="mt-1 text-sm text-muted-foreground">{description}</p>
+        <p className="mt-1 text-base text-muted-foreground">{description}</p>
       )}
     </div>
     {actions && (

@@ -125,6 +125,60 @@ const Overview = () => {
             </Card>
           )}
 
+          {/* One grid for every screen: stacked on phones (total, months, trips and
+              groups, budgets); on large screens the total is full width, then months
+              and groups (8) beside a tall budgets column (4). */}
+          <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:gap-8">
+            <div className="min-w-0 lg:col-span-12">
+              <HeroCard
+                expense={expense}
+                income={income}
+                balance={balance}
+                budgetRoom={budgetRoom}
+                hidden={hidden}
+                hint={
+                  hidden
+                    ? 'Amounts are hidden. Tap the eye to show them.'
+                    : expense30 > 0
+                      ? `${formatINRWhole(expense30)} spent in the last 30 days.`
+                      : 'Nothing spent in the last 30 days.'
+                }
+              />
+            </div>
+
+            {!isNew && (
+              <div className="min-w-0 lg:col-span-12 [&:empty]:hidden">
+                <DueSoon />
+              </div>
+            )}
+
+            <div className="min-w-0 space-y-6 lg:col-span-8 lg:space-y-8">
+              {months.length > 0 && (
+                <MonthsOverview
+                  months={months}
+                  onOpen={(key) => setMonth({ key, open: true })}
+                />
+              )}
+              <GroupsOverview groups={groups} />
+            </div>
+
+            <div id="budgets" className="scroll-mt-20 lg:col-span-4">
+              <BudgetsCard
+                compact
+                className="lg:h-full"
+                budgets={budgets}
+                loading={budgetsLoading}
+                error={budgetsError}
+                onRetry={fetchBudgets}
+                suggestions={(data?.last30DaysExpenses?.breakdown ?? []).map(
+                  (b) => b.name
+                )}
+                onSave={saveBudget}
+                onRemove={removeBudget}
+              />
+            </div>
+          </div>
+
           {!isNew && user && !user.profileImageUrl && !photoDismissed && (
             <Card data-card className="flex items-center gap-3 p-4">
               <span
@@ -153,56 +207,6 @@ const Overview = () => {
               />
             </Card>
           )}
-
-          {!isNew && <DueSoon />}
-
-          {/* One grid for every screen: stacked on phones (total, months, trips and
-              groups, budgets); on large screens the total is full width, then months
-              and groups (8) beside a tall budgets column (4). */}
-          <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:gap-8">
-            <div className="min-w-0 lg:col-span-12">
-              <HeroCard
-                expense={expense}
-                income={income}
-                balance={balance}
-                budgetRoom={budgetRoom}
-                hidden={hidden}
-                hint={
-                  hidden
-                    ? 'Amounts are hidden. Tap the eye to show them.'
-                    : expense30 > 0
-                      ? `${formatINRWhole(expense30)} spent in the last 30 days.`
-                      : 'Nothing spent in the last 30 days.'
-                }
-              />
-            </div>
-
-            <div className="min-w-0 space-y-6 lg:col-span-8 lg:space-y-8">
-              {months.length > 0 && (
-                <MonthsOverview
-                  months={months}
-                  onOpen={(key) => setMonth({ key, open: true })}
-                />
-              )}
-              <GroupsOverview groups={groups} />
-            </div>
-
-            <div id="budgets" className="scroll-mt-20 lg:col-span-4">
-              <BudgetsCard
-                compact
-                className="lg:h-full"
-                budgets={budgets}
-                loading={budgetsLoading}
-                error={budgetsError}
-                onRetry={fetchBudgets}
-                suggestions={(data?.last30DaysExpenses?.breakdown ?? []).map(
-                  (b) => b.name
-                )}
-                onSave={saveBudget}
-                onRemove={removeBudget}
-              />
-            </div>
-          </div>
 
           <MonthDialog
             month={month.key}
