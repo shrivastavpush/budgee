@@ -38,12 +38,15 @@ export const useCategories = () => {
     return ok
   }
 
-  const create = (values) =>
-    run(
+  const create = (values) => {
+    const label = values.type === 'income' ? 'source' : 'category'
+    const title = `${label[0].toUpperCase()}${label.slice(1)}`
+    return run(
       () => api.post(API_PATHS.CATEGORY.CREATE, values),
-      'Category added',
-      "Couldn't add the category"
+      `${title} added`,
+      `Couldn't add the ${label}`
     )
+  }
 
   const update = (id, values, { renamed = false } = {}) =>
     run(

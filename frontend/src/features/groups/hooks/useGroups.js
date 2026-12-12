@@ -27,11 +27,11 @@ export const useGroups = () => {
     return ok ? (result ?? true) : false
   }
 
-  const create = (values) =>
+  const create = (values, { quietSuccess = false } = {}) =>
     run(
       () => api.post(API_PATHS.GROUP.CREATE, values),
-      'Created',
-      "Couldn't create it"
+      quietSuccess ? undefined : 'Created',
+      `Couldn't create the ${values.kind || 'trip or group'}`
     )
   const update = (id, values) =>
     run(
