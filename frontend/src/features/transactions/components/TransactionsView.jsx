@@ -129,7 +129,7 @@ const FilterBar = ({ filters, onFilters, kind }) => {
   return (
     <div className="flex flex-wrap items-center gap-2 px-5 pb-3">
       <SearchField
-        className="relative min-w-40 flex-1"
+        className="relative min-w-40 flex-1 basis-full sm:basis-auto"
         label={`Search ${NOUN[kind]}`}
         placeholder={`Search ${NOUN[kind]}…`}
         value={text}
@@ -141,7 +141,7 @@ const FilterBar = ({ filters, onFilters, kind }) => {
         <div
           inert={focused}
           className={cn(
-            'order-last w-full sm:order-none sm:w-40',
+            'order-last min-w-0 flex-1 sm:order-none sm:w-40 sm:flex-none',
             collapseWhenSearching(focused),
             // phones: this one sits on its own line, so it folds away vertically
             focused && 'max-sm:m-0 max-sm:h-0'
@@ -179,7 +179,11 @@ const FilterBar = ({ filters, onFilters, kind }) => {
 
       <div
         inert={focused}
-        className={cn('w-36 shrink-0', collapseWhenSearching(focused))}
+        className={cn(
+          'min-w-0 shrink-0 sm:w-36 sm:flex-none',
+          hasCategories ? 'flex-1' : 'w-full',
+          collapseWhenSearching(focused)
+        )}
       >
         <Select
           aria-label="Sort"
@@ -310,9 +314,9 @@ const TransactionsView = ({
           />
         </Card>
       ) : (
-        /* Phones: chart above the list. Large screens: summary on the left, list on the right. */
+        /* Phones: recent activity first. Large screens: summary beside the list. */
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-start lg:gap-8">
-          <div className="lg:sticky lg:top-24 lg:col-span-5">
+          <div className="order-2 lg:order-1 lg:sticky lg:top-24 lg:col-span-5">
             {initialLoad ? (
               <ChartCardSkeleton
                 title={chart.title}
@@ -352,7 +356,7 @@ const TransactionsView = ({
               </Card>
             )}
           </div>
-          <div className="min-w-0 lg:col-span-7">
+          <div className="order-1 min-w-0 lg:order-2 lg:col-span-7">
             {initialLoad ? (
               <ListCardSkeleton
                 filters
