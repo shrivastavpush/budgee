@@ -23,7 +23,7 @@ export const SpendBar = ({ totals }) => (
 )
 
 export const StatTile = ({ label, tone, children }) => (
-  <div className="rounded-2xl bg-muted/60 px-3 py-3 sm:px-4">
+  <div className="rounded-2xl bg-muted/60 px-3 py-3 @xl:px-4">
     <p className="text-xs text-muted-foreground">{label}</p>
     <p className={cn('mt-0.5 text-base font-semibold sm:text-lg', tone)}>
       {children}
@@ -33,16 +33,18 @@ export const StatTile = ({ label, tone, children }) => (
 
 // The three tiles at the top of every detail view.
 export const StatGrid = ({ income, expense, net }) => (
-  <div className="grid grid-cols-3 gap-2 sm:gap-3">
-    <StatTile label="Income" tone="text-[var(--income-color)]">
-      <Money value={income} plain />
-    </StatTile>
-    <StatTile label="Expenses" tone="text-[var(--expense-color)]">
-      <Money value={expense} plain />
-    </StatTile>
-    <StatTile label={netLabel(net)}>
-      <Money value={Math.abs(net)} plain />
-    </StatTile>
+  <div className="@container">
+    <div className="grid grid-cols-1 gap-2 @md:grid-cols-2 @xl:grid-cols-3 @xl:gap-3">
+      <StatTile label="Income" tone="text-[var(--income-color)]">
+        <Money value={income} plain />
+      </StatTile>
+      <StatTile label="Expenses" tone="text-[var(--expense-color)]">
+        <Money value={expense} plain />
+      </StatTile>
+      <StatTile label={netLabel(net)}>
+        <Money value={Math.abs(net)} plain />
+      </StatTile>
+    </div>
   </div>
 )
 

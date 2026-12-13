@@ -38,7 +38,7 @@ const SECTION_IDS = navLinks.map((l) => l.href)
 const features = [
   {
     title: 'Every transaction, one clear list',
-    text: 'Log income and expenses in seconds, or just type "coffee 120 yesterday". Search, filter by category or date, and swipe to edit or delete with Undo.',
+    text: 'Log income and expenses with category, date and group details. Search, filter by category or date, and swipe to edit or delete with Undo.',
     Mock: TransactionsMock,
   },
   {

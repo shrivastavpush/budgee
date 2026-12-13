@@ -17,7 +17,7 @@ const GroupsOverview = ({ groups }) => (
     </div>
 
     {groups.length ? (
-      <ul className="grid grid-cols-1 gap-3 sm:grid-cols-3 sm:gap-4">
+      <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3">
         {groups.map((group) => (
           <li key={group.id}>
             <GroupCard group={group} className="h-full" />

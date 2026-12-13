@@ -7,5 +7,5 @@ export const mainClass = (layout) =>
   layout === 'sidebar'
     ? 'mx-auto max-w-[84rem] px-8 pt-8 pb-16 xl:px-10'
     : layout === 'rail'
-      ? 'mx-auto max-w-3xl px-6 pt-6 pb-16'
+      ? 'mx-auto max-w-4xl px-6 pt-6 pb-16'
       : 'mx-auto max-w-3xl px-4 pt-5 pb-[calc(6.5rem+env(safe-area-inset-bottom))]'

@@ -3,17 +3,19 @@ import { Card } from '@/shared/ui/primitives/card'
 import Reveal from '@/shared/privacy/Reveal'
 import Money from '@/shared/ui/Money'
 
-const Pill = ({ icon: Icon, label, children }) => (
+const Pill = ({ icon: Icon, label, children, tone }) => (
   <div className="rounded-2xl bg-[var(--dashboard-hero-panel)] px-4 py-3">
     <p className="flex items-center gap-1.5 text-sm font-medium text-muted-foreground">
       <Icon aria-hidden="true" /> {label}
     </p>
-    <p className="mt-1 text-lg font-semibold sm:text-xl">{children}</p>
+    <p className={`mt-1 text-lg font-semibold sm:text-xl ${tone}`}>
+      {children}
+    </p>
   </div>
 )
 
-// The first thing on the dashboard: all-time totals and current budget room.
-const HeroCard = ({ expense, income, balance, budgetRoom, hidden, hint }) => (
+// The first thing on the dashboard: this month's spending and budget room.
+const HeroCard = ({ period, expense, income, net, budgetRoom, hidden }) => (
   <Card
     data-card
     className="relative overflow-hidden border-0 [background:var(--dashboard-hero-bg)] p-6 text-[var(--dashboard-hero-fg)] [box-shadow:var(--dashboard-hero-shadow)] sm:p-8"
@@ -22,23 +24,35 @@ const HeroCard = ({ expense, income, balance, budgetRoom, hidden, hint }) => (
       aria-hidden="true"
       className="pointer-events-none absolute -top-24 -right-16 size-72 rounded-full [background:var(--dashboard-hero-orb)]"
     />
-    {/* Phones: stacked. Large screens: total on the left, the rest on the right. */}
-    <div className="relative lg:grid lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:items-center lg:gap-12">
+    {/* Phones: stacked. Wider layouts: spending on the left, context on the right. */}
+    <div className="relative tablet-wide:grid tablet-wide:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] tablet-wide:items-center tablet-wide:gap-12">
       <div>
-        <p className="text-sm font-medium opacity-80">All-time expenses</p>
+        <p className="text-sm font-medium opacity-80">Spent this month</p>
         <p className="mt-1 text-4xl font-semibold tracking-tight text-[var(--dashboard-hero-highlight)] sm:text-5xl lg:text-6xl">
           <Money value={expense} rollId="dashboard-expense" />
         </p>
-        <p className="mt-2 text-sm opacity-80">{hint}</p>
+        <p className="mt-2 text-sm opacity-80">{period}</p>
       </div>
 
-      <div className="mt-6 lg:mt-0">
+      <div className="mt-6 tablet-wide:mt-0">
         <div className="grid grid-cols-2 gap-3">
-          <Pill icon={IconTrendingUp} label="All-time income">
+          <Pill
+            icon={IconTrendingUp}
+            label="Income"
+            tone="text-[var(--income-color)]"
+          >
             <Money value={income} plain />
           </Pill>
-          <Pill icon={IconTrendingDown} label="All-time net balance">
-            <Money value={balance} plain />
+          <Pill
+            icon={net >= 0 ? IconTrendingUp : IconTrendingDown}
+            label="Net"
+            tone={
+              net >= 0
+                ? 'text-[var(--income-color)]'
+                : 'text-[var(--expense-color)]'
+            }
+          >
+            <Money value={net} plain />
           </Pill>
         </div>
 

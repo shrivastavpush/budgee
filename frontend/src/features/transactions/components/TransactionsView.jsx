@@ -314,9 +314,9 @@ const TransactionsView = ({
           />
         </Card>
       ) : (
-        /* Phones: recent activity first. Large screens: summary beside the list. */
-        <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-start lg:gap-8">
-          <div className="order-2 lg:order-1 lg:sticky lg:top-24 lg:col-span-5">
+        /* Phones: recent activity first. Wide tablets and desktops: summary beside the list. */
+        <div className="grid grid-cols-1 gap-6 tablet-wide:grid-cols-12 tablet-wide:items-start tablet-wide:gap-8">
+          <div className="order-2 tablet-wide:order-1 tablet-wide:sticky tablet-wide:top-24 tablet-wide:col-span-5">
             {initialLoad ? (
               <ChartCardSkeleton
                 title={chart.title}
@@ -356,7 +356,7 @@ const TransactionsView = ({
               </Card>
             )}
           </div>
-          <div className="order-1 min-w-0 lg:order-2 lg:col-span-7">
+          <div className="order-1 min-w-0 tablet-wide:order-2 tablet-wide:col-span-7">
             {initialLoad ? (
               <ListCardSkeleton
                 filters

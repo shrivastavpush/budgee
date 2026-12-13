@@ -106,11 +106,11 @@ const Categories = () => {
       />
 
       {loading ? (
-        <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-start lg:gap-8">
-          <div className="lg:col-span-5">
+        <div className="grid grid-cols-1 gap-6 tablet-wide:grid-cols-12 tablet-wide:items-start tablet-wide:gap-8">
+          <div className="tablet-wide:col-span-5">
             <ChartCardSkeleton title="Overview" description="Your categories" />
           </div>
-          <div className="lg:col-span-7">
+          <div className="tablet-wide:col-span-7">
             <ListCardSkeleton title="Categories" description="A to Z" />
           </div>
         </div>
@@ -124,8 +124,8 @@ const Categories = () => {
         </Card>
       ) : (
         // Same shape as Transactions and Recurring: summary left, list right.
-        <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-start lg:gap-8">
-          <div className="lg:sticky lg:top-24 lg:col-span-5">
+        <div className="grid grid-cols-1 gap-6 tablet-wide:grid-cols-12 tablet-wide:items-start tablet-wide:gap-8">
+          <div className="tablet-wide:sticky tablet-wide:top-24 tablet-wide:col-span-5">
             <Card data-card>
               <CardHeader>
                 <div>
@@ -156,7 +156,7 @@ const Categories = () => {
             </Card>
           </div>
 
-          <div className="min-w-0 lg:col-span-7">
+          <div className="min-w-0 tablet-wide:col-span-7">
             <Card data-card className="overflow-hidden">
               <CardHeader className="pb-3">
                 <div>

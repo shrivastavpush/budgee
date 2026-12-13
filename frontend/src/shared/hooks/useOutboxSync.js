@@ -1,13 +1,15 @@
 import { useEffect } from 'react'
 import { notify } from '@/shared/utils/notify'
 import { api } from '@/shared/api'
-import { emitTx, invalidateDashboard, outbox } from '@/shared/store'
+import { emitTx, invalidateDashboard, onTx, outbox } from '@/shared/store'
 
 let flushing = false
 
 const flush = async () => {
-  if (flushing || !outbox.size()) return
+  const queued = outbox.size()
+  if (flushing || !queued || !navigator.onLine) return
   flushing = true
+  emitTx('outbox-sync-started', { count: queued })
   try {
     const kinds = new Set()
     const { sent, dropped } = await outbox.flush(async (entry) => {
@@ -31,6 +33,7 @@ const flush = async () => {
       )
   } finally {
     flushing = false
+    emitTx('outbox-sync-finished', { count: outbox.size() })
   }
 }
 
@@ -39,10 +42,12 @@ export const useOutboxSync = () => {
   useEffect(() => {
     const start = setTimeout(flush, 1500)
     const onVisible = () => document.visibilityState === 'visible' && flush()
+    const offQueued = onTx('queued', flush)
     window.addEventListener('online', flush)
     document.addEventListener('visibilitychange', onVisible)
     return () => {
       clearTimeout(start)
+      offQueued()
       window.removeEventListener('online', flush)
       document.removeEventListener('visibilitychange', onVisible)
     }

@@ -8,7 +8,7 @@ const MonthsOverview = ({ months, onOpen }) => (
     <h2 id="months-title" className="type-title-lg mb-3">
       Last 3 months
     </h2>
-    <ul className="grid grid-cols-1 gap-3 sm:grid-cols-3 sm:gap-4">
+    <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3">
       {months.map((month, i) => (
         <li key={month.month}>
           <SummaryCard

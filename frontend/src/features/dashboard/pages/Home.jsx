@@ -17,10 +17,9 @@ import PageHeader from '@/shared/ui/PageHeader'
 import ErrorState from '@/shared/ui/ErrorState'
 import { errorMessage } from '@/shared/api'
 import { IconPlus, IconUpload, IconUser, IconX } from '@/shared/utils/icons'
-import { formatINRWhole } from '@/shared/utils/helper'
 import { usePrivacy } from '@/shared/privacy/usePrivacy'
 import { useDashboard } from '../hooks/useDashboard'
-import { greeting } from '../utils'
+import { greeting, monthLabel } from '../utils'
 import HeroCard from '../components/HeroCard'
 import MonthsOverview from '../components/MonthsOverview'
 import GroupsOverview from '../components/GroupsOverview'
@@ -67,11 +66,12 @@ const Overview = () => {
     fetchBudgets()
   }, [fetchDashboardData, fetchBudgets, refreshKey])
 
-  const balance = data?.totalBalance || 0
   const income = data?.totalIncome || 0
   const expense = data?.totalExpense || 0
   const expense30 = data?.last30DaysExpenses?.total ?? 0
+  const income30 = data?.last30DaysIncome?.total ?? 0
   const months = data?.months ?? []
+  const currentMonth = months[0]
   const groups = data?.groups ?? []
   const [month, setMonth] = useState({ key: null, open: false })
 
@@ -125,34 +125,28 @@ const Overview = () => {
             </Card>
           )}
 
-          {/* One grid for every screen: stacked on phones (total, months, trips and
-              groups, budgets); on large screens the total is full width, then months
-              and groups (8) beside a tall budgets column (4). */}
-          <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:gap-8">
-            <div className="min-w-0 lg:col-span-12">
+          {/* Stack on phones and portrait tablets; use the rail's extra width in landscape. */}
+          <div className="grid grid-cols-1 gap-6 tablet-wide:grid-cols-12 tablet-wide:gap-8">
+            <div className="min-w-0 tablet-wide:col-span-12">
               <HeroCard
-                expense={expense}
-                income={income}
-                balance={balance}
+                period={
+                  currentMonth ? monthLabel(currentMonth.month) : 'Last 30 days'
+                }
+                expense={currentMonth?.expense ?? expense30}
+                income={currentMonth?.income ?? income30}
+                net={currentMonth?.net ?? income30 - expense30}
                 budgetRoom={budgetRoom}
                 hidden={hidden}
-                hint={
-                  hidden
-                    ? 'Amounts are hidden. Tap the eye to show them.'
-                    : expense30 > 0
-                      ? `${formatINRWhole(expense30)} spent in the last 30 days.`
-                      : 'Nothing spent in the last 30 days.'
-                }
               />
             </div>
 
             {!isNew && (
-              <div className="min-w-0 lg:col-span-12 [&:empty]:hidden">
+              <div className="min-w-0 tablet-wide:col-span-12 [&:empty]:hidden">
                 <DueSoon />
               </div>
             )}
 
-            <div className="min-w-0 space-y-6 lg:col-span-8 lg:space-y-8">
+            <div className="min-w-0 space-y-6 tablet-wide:col-span-8 lg:space-y-8">
               {months.length > 0 && (
                 <MonthsOverview
                   months={months}
@@ -162,10 +156,10 @@ const Overview = () => {
               <GroupsOverview groups={groups} />
             </div>
 
-            <div id="budgets" className="scroll-mt-20 lg:col-span-4">
+            <div id="budgets" className="scroll-mt-20 tablet-wide:col-span-4">
               <BudgetsCard
                 compact
-                className="lg:h-full"
+                className="tablet-wide:h-full"
                 budgets={budgets}
                 loading={budgetsLoading}
                 error={budgetsError}

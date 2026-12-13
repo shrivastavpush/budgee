@@ -3,13 +3,13 @@ import { Card } from '@/shared/ui/primitives/card'
 import { CardHeaderSkeleton } from '@/shared/ui/skeletons'
 
 export const DashboardBodySkeleton = () => (
-  <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:gap-8">
+  <div className="grid grid-cols-1 gap-6 tablet-wide:grid-cols-12 tablet-wide:gap-8">
     {/* Heights measured from the real hero card (phone / tablet / desktop). */}
-    <Skeleton className="h-[297px] rounded-card sm:h-[321px] lg:col-span-12 lg:h-[197px]" />
-    <div className="min-w-0 space-y-6 lg:col-span-8 lg:space-y-8">
+    <Skeleton className="h-[297px] rounded-card sm:h-[321px] tablet-wide:col-span-12 tablet-wide:h-[197px]" />
+    <div className="min-w-0 space-y-6 tablet-wide:col-span-8 lg:space-y-8">
       <section>
         <h2 className="type-title-lg mb-3">Last 3 months</h2>
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-3 sm:gap-4">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3">
           {[0, 1, 2].map((i) => (
             <Skeleton key={i} className="h-[11.5rem] rounded-card" />
           ))}
@@ -17,16 +17,16 @@ export const DashboardBodySkeleton = () => (
       </section>
       <section>
         <h2 className="type-title-lg mb-3">Trips &amp; groups</h2>
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-3 sm:gap-4">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3">
           {[0, 1, 2].map((i) => (
             <Skeleton key={i} className="h-[11rem] rounded-card" />
           ))}
         </div>
       </section>
     </div>
-    <Card className="lg:col-span-4">
+    <Card className="tablet-wide:col-span-4">
       <CardHeaderSkeleton title="Budgets" description="Monthly limits" />
-      <div className="grid gap-x-8 gap-y-5 p-5 sm:grid-cols-2 lg:grid-cols-1">
+      <div className="grid gap-x-8 gap-y-5 p-5 sm:grid-cols-2 tablet-wide:grid-cols-1">
         <Skeleton className="h-[5.25rem]" />
         <Skeleton className="h-[5.25rem]" />
         <Skeleton className="h-[5.25rem]" />

@@ -58,6 +58,8 @@
    Only the latin + latin-ext subsets ship: Roboto Flex for text, Inter for the ₹ sign. */
 
 @theme {
+  --breakpoint-tablet-wide: 55rem;
+
   /* Material 3 shape scale. Pills and avatars intentionally use rounded-full. */
   --radius-control: 0.75rem;
   --radius-tile: 1rem; /* icon tiles, inset panels, menus, tooltips */

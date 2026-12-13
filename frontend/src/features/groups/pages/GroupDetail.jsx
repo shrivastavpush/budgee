@@ -189,8 +189,8 @@ const GroupView = ({ id }) => {
         </div>
       </Card>
 
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-start lg:gap-8">
-        <div className="space-y-6 lg:col-span-5 lg:space-y-8">
+      <div className="grid grid-cols-1 gap-6 tablet-wide:grid-cols-12 tablet-wide:items-start tablet-wide:gap-8">
+        <div className="space-y-6 tablet-wide:col-span-5 lg:space-y-8">
           {group.expenseByCategory.length > 0 && (
             <Breakdown
               title="Where it went"
@@ -224,7 +224,10 @@ const GroupView = ({ id }) => {
           )}
         </div>
 
-        <Card data-card className="overflow-hidden lg:col-span-7 min-w-0">
+        <Card
+          data-card
+          className="min-w-0 overflow-hidden tablet-wide:col-span-7"
+        >
           <CardHeader className="pb-3">
             <div>
               <CardTitle>Transactions</CardTitle>

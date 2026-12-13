@@ -72,9 +72,8 @@ Budgee is a comprehensive personal finance management application designed to he
 - 🔁 **Recurring transactions**: schedule salary, rent or subscriptions (daily / weekly / monthly / yearly, optional end date); due items are added automatically, you can pause, edit or stop any rule; start in the past to add the entries since then, or turn any existing transaction into a rule with **Make recurring** in its edit dialog
 - 🔒 **App lock**: PIN (plus Face ID / fingerprint where the device supports it) when you come back to the app; the screen is covered in the app switcher
 - 📴 **Works offline for adding**: transactions added with no connection are kept on the device and sync automatically (duplicate-safe)
-- ✨ **Type to add**: "coffee 120 yesterday" or "salary 85k" fills in amount, date and type; swipe rows to edit or delete, with Undo
 - 😀 **Automatic icons**: each transaction gets an emoji derived from its name, with no picker and no extra library; categories use a colour chip
-- ➕ **Quick add**: one dialog for income and expenses (type switch, amount first, quick-pick categories and dates)
+- ➕ **Quick add**: one form for income and expenses, with category/source, amount, date and optional trip or group details
 - 🎨 **Material 3 design**: tonal surfaces, pill buttons, floating-label fields, filter chips, switches and Material icons; adaptive navigation (bottom tabs on phones, navigation rail on tablets, sidebar on desktop)
 - 🎨 **Theming**: light / dark / auto, "Midnight" dark style, nine accent colours; optional
 - 📲 **Installable**: install banner on supported browsers, plus an in-app install button

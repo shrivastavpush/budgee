@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { cn } from '@/shared/lib/utils'
 import Button from '@/shared/ui/Button.jsx'
@@ -9,19 +9,17 @@ import { notify } from '@/shared/utils/notify.js'
 import { Input } from '@/shared/ui/primitives/input'
 import { TextField } from '@/shared/ui/primitives/text-field'
 import { Label } from '@/shared/ui/primitives/label'
-import { Select } from '@/shared/ui/primitives/select'
 import { useCategoryNames, useGroupList } from '@/shared/store'
 import { useGroups } from '@/features/groups/hooks/useGroups'
 import { localDate } from '@/shared/utils/dateRange'
-import { IconCheck, IconRepeat } from '@/shared/utils/icons'
+import { IconRepeat } from '@/shared/utils/icons'
 import QuickGroup from '@/features/groups/components/QuickGroup'
+import { SearchableSelect } from '@/shared/ui/primitives/searchable-select'
 
 // Focusing on phones opens the keyboard mid sheet-animation, which makes it jump.
 const isTouch =
   typeof window !== 'undefined' &&
   window.matchMedia('(pointer: coarse)').matches
-
-const NEW_GROUP = '__new__'
 
 const CONFIG = {
   income: {
@@ -67,7 +65,6 @@ const TransactionForm = ({
 }) => {
   const cfg = CONFIG[kind]
   const amountRef = useRef(null)
-  const pickerId = useId()
   const saved = useCategoryNames(kind)
   const options = saved.length ? saved : cfg.suggestions
   const groups = useGroupList()
@@ -84,14 +81,8 @@ const TransactionForm = ({
   const [submitting, setSubmitting] = useState(false)
   const [creatingGroup, setCreatingGroup] = useState(false)
   const [newGroup, setNewGroup] = useState({ name: '', kind: 'trip' })
-  const [categoryOpen, setCategoryOpen] = useState(false)
-  const [activeCategory, setActiveCategory] = useState(-1)
   const navigate = useNavigate()
   const set = (key, value) => setValues((v) => ({ ...v, [key]: value }))
-  const matches = options.filter((option) =>
-    option.toLowerCase().includes(values.name.trim().toLowerCase())
-  )
-  const listboxId = `tx-options-${pickerId}`
 
   useEffect(() => {
     if (!isTouch) amountRef.current?.focus({ preventScroll: true })
@@ -152,126 +143,19 @@ const TransactionForm = ({
   return (
     <form onSubmit={handleSubmit} className="space-y-5">
       <div>
-        <div
-          className="relative"
-          onBlur={(e) => {
-            if (!e.currentTarget.contains(e.relatedTarget))
-              setCategoryOpen(false)
-          }}
-        >
-          <TextField
-            label={cfg.label}
-            id="tx-name"
-            type="text"
-            placeholder={cfg.placeholder}
-            value={values.name}
-            role="combobox"
-            aria-autocomplete="list"
-            aria-expanded={categoryOpen}
-            aria-controls={listboxId}
-            aria-activedescendant={
-              categoryOpen && matches[activeCategory]
-                ? `${listboxId}-option-${activeCategory}`
-                : undefined
-            }
-            onFocus={() => {
-              setCategoryOpen(true)
-              const selected = matches.findIndex(
-                (option) =>
-                  option.toLowerCase() === values.name.trim().toLowerCase()
-              )
-              setActiveCategory(
-                selected >= 0 ? selected : matches.length ? 0 : -1
-              )
-            }}
-            onChange={(e) => {
-              set('name', e.target.value)
-              setCategoryOpen(true)
-              setActiveCategory(0)
-            }}
-            onKeyDown={(e) => {
-              if (e.key === 'ArrowDown') {
-                e.preventDefault()
-                setCategoryOpen(true)
-                setActiveCategory((active) =>
-                  matches.length ? (active + 1) % matches.length : -1
-                )
-              } else if (e.key === 'ArrowUp') {
-                e.preventDefault()
-                setCategoryOpen(true)
-                setActiveCategory((active) =>
-                  matches.length
-                    ? active < 0
-                      ? matches.length - 1
-                      : (active - 1 + matches.length) % matches.length
-                    : -1
-                )
-              } else if (
-                e.key === 'Enter' &&
-                categoryOpen &&
-                matches[activeCategory]
-              ) {
-                e.preventDefault()
-                set('name', matches[activeCategory])
-                setCategoryOpen(false)
-              } else if (e.key === 'Escape' && categoryOpen) {
-                e.preventDefault()
-                e.stopPropagation()
-                setCategoryOpen(false)
-              }
-            }}
-          />
-
-          {categoryOpen && (
-            <div className="absolute inset-x-0 top-full z-50 mt-1 overflow-hidden rounded-control border border-border bg-card shadow-float">
-              <div
-                id={listboxId}
-                role="listbox"
-                aria-label={cfg.label}
-                className="max-h-52 overflow-y-auto p-1"
-              >
-                {matches.length ? (
-                  matches.map((option, index) => {
-                    const selected =
-                      values.name.toLowerCase() === option.toLowerCase()
-                    return (
-                      <div
-                        key={option}
-                        id={`${listboxId}-option-${index}`}
-                        role="option"
-                        aria-selected={selected}
-                        onPointerDown={(e) => e.preventDefault()}
-                        onClick={() => {
-                          set('name', option)
-                          setActiveCategory(index)
-                          setCategoryOpen(false)
-                        }}
-                        className={cn(
-                          'flex min-h-11 cursor-pointer items-center justify-between gap-3 rounded-control px-3 text-sm',
-                          activeCategory === index
-                            ? 'bg-accent-soft text-foreground'
-                            : 'text-foreground hover:bg-muted'
-                        )}
-                      >
-                        <span className="truncate">{option}</span>
-                        {selected && (
-                          <IconCheck
-                            aria-hidden="true"
-                            className="shrink-0 text-primary"
-                          />
-                        )}
-                      </div>
-                    )
-                  })
-                ) : (
-                  <p className="px-3 py-3 text-sm text-muted-foreground">
-                    No matching {cfg.plural}
-                  </p>
-                )}
-              </div>
-            </div>
-          )}
-        </div>
+        <SearchableSelect
+          label={cfg.label}
+          id="tx-name"
+          value={values.name}
+          options={options.map((option) => ({
+            value: option,
+            label: option,
+          }))}
+          onChange={(name) => set('name', name)}
+          placeholder={cfg.placeholder}
+          allowCustomValue
+          noResultsText={`No matching ${cfg.plural}`}
+        />
         {values.name.trim() &&
           !saved.some(
             (option) =>
@@ -311,42 +195,44 @@ const TransactionForm = ({
         </div>
       </div>
 
-      <Select
-        label="Trip or group (optional)"
-        id="tx-group"
-        value={creatingGroup ? NEW_GROUP : values.groupId}
-        onChange={(e) => {
-          const v = e.target.value
-          if (v === NEW_GROUP) {
+      <div className="space-y-5">
+        <SearchableSelect
+          label="Trip or group (optional)"
+          id="tx-group"
+          value={values.groupId}
+          options={[
+            { value: '', label: 'None' },
+            ...groups.map((group) => ({
+              value: String(group.id),
+              label: group.name,
+            })),
+          ]}
+          onChange={(groupId) => {
+            setCreatingGroup(false)
+            set('groupId', groupId)
+          }}
+          placeholder="Choose a trip or group"
+          noResultsText="No matching trips or groups"
+          addLabel="+ New trip or group…"
+          onAdd={() => {
             setCreatingGroup(true)
             setNewGroup({ name: '', kind: 'trip' })
-          } else {
-            setCreatingGroup(false)
-            set('groupId', v)
-          }
-        }}
-      >
-        <option value="">None</option>
-        {groups.map((g) => (
-          <option key={g.id} value={g.id}>
-            {g.name}
-          </option>
-        ))}
-        <option value={NEW_GROUP}>+ New trip or group…</option>
-      </Select>
-      {creatingGroup && (
-        <QuickGroup
-          name={newGroup.name}
-          kind={newGroup.kind}
-          onNameChange={(name) =>
-            setNewGroup((current) => ({ ...current, name }))
-          }
-          onKindChange={(kind) =>
-            setNewGroup((current) => ({ ...current, kind }))
-          }
-          onCancel={() => setCreatingGroup(false)}
+          }}
         />
-      )}
+        {creatingGroup && (
+          <QuickGroup
+            name={newGroup.name}
+            kind={newGroup.kind}
+            onNameChange={(name) =>
+              setNewGroup((current) => ({ ...current, name }))
+            }
+            onKindChange={(kind) =>
+              setNewGroup((current) => ({ ...current, kind }))
+            }
+            onCancel={() => setCreatingGroup(false)}
+          />
+        )}
+      </div>
 
       <TextField
         label="Note (optional)"
@@ -358,29 +244,27 @@ const TransactionForm = ({
         onChange={(e) => set('note', e.target.value)}
       />
 
-      <div>
-        <div className="flex items-center gap-2">
-          <TextField
-            label="Date"
-            id="tx-date"
-            type="date"
-            value={values.date}
-            onChange={(e) => set('date', e.target.value)}
-            className="flex-1"
-          />
-          <Chip
-            active={values.date === localDate()}
-            onClick={() => set('date', localDate())}
-          >
-            Today
-          </Chip>
-          <Chip
-            active={values.date === localDate(-1)}
-            onClick={() => set('date', localDate(-1))}
-          >
-            Yesterday
-          </Chip>
-        </div>
+      <div className="flex flex-wrap items-center gap-2">
+        <TextField
+          label="Date"
+          id="tx-date"
+          type="date"
+          value={values.date}
+          onChange={(e) => set('date', e.target.value)}
+          className="min-w-0 flex-1"
+        />
+        <Chip
+          active={values.date === localDate()}
+          onClick={() => set('date', localDate())}
+        >
+          Today
+        </Chip>
+        <Chip
+          active={values.date === localDate(-1)}
+          onClick={() => set('date', localDate(-1))}
+        >
+          Yesterday
+        </Chip>
       </div>
 
       <Button type="submit" isLoading={submitting}>
