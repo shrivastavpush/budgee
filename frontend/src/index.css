@@ -132,25 +132,33 @@
   --on-destructive: #fff;
   --dashboard-hero-bg: linear-gradient(
     135deg,
-    var(--accent),
-    var(--accent-strong)
+    color-mix(in srgb, var(--accent) 9%, var(--surface-raised)),
+    color-mix(in srgb, var(--accent) 17%, var(--surface-raised))
   );
-  --dashboard-hero-fg: var(--on-accent);
-  --dashboard-hero-highlight: var(--on-accent);
-  --dashboard-hero-panel: color-mix(in srgb, var(--on-accent) 14%, transparent);
-  --dashboard-hero-divider: color-mix(
+  --dashboard-hero-fg: var(--text-primary);
+  --dashboard-hero-highlight: var(--expense-color);
+  --dashboard-hero-panel: color-mix(
     in srgb,
-    var(--on-accent) 22%,
+    var(--surface-raised) 76%,
     transparent
   );
-  --dashboard-hero-track: color-mix(in srgb, var(--on-accent) 22%, transparent);
-  --dashboard-hero-fill: var(--on-accent);
+  --dashboard-hero-divider: color-mix(
+    in srgb,
+    var(--accent) 18%,
+    var(--border)
+  );
+  --dashboard-hero-track: color-mix(
+    in srgb,
+    var(--accent) 18%,
+    var(--surface-raised)
+  );
+  --dashboard-hero-fill: var(--accent);
   --dashboard-hero-orb: radial-gradient(
     circle,
-    color-mix(in srgb, var(--on-accent) 22%, transparent),
+    color-mix(in srgb, var(--accent) 18%, transparent),
     transparent 65%
   );
-  --dashboard-hero-shadow: var(--elev-accent);
+  --dashboard-hero-shadow: var(--elev-card);
   --page-bg: #f6f7fb;
   --surface: #fdfbff;
   --surface-low: #f1f2f7;

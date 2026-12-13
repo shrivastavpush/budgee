@@ -5,7 +5,7 @@ import Money from '@/shared/ui/Money'
 
 const Pill = ({ icon: Icon, label, children }) => (
   <div className="rounded-2xl bg-[var(--dashboard-hero-panel)] px-4 py-3">
-    <p className="flex items-center gap-1.5 text-xs font-medium opacity-80">
+    <p className="flex items-center gap-1.5 text-sm font-medium text-muted-foreground">
       <Icon aria-hidden="true" /> {label}
     </p>
     <p className="mt-1 text-lg font-semibold sm:text-xl">{children}</p>
@@ -61,16 +61,26 @@ const HeroCard = ({ expense, income, balance, budgetRoom, hidden, hint }) => (
                 className="h-1.5 w-full basis-full overflow-hidden rounded-full bg-[var(--dashboard-hero-track)]"
               >
                 <div
-                  className="h-full rounded-full bg-[var(--dashboard-hero-fill)] transition-[width] duration-500"
+                  className={`h-full rounded-full transition-[width] duration-500 ${
+                    budgetRoom.over
+                      ? 'bg-[var(--expense-color)]'
+                      : 'bg-[var(--dashboard-hero-fill)]'
+                  }`}
                   style={{ width: `${Math.round(budgetRoom.used * 100)}%` }}
                 />
               </div>
-              <p className="basis-full text-xs opacity-75">
+              <p
+                className={`basis-full text-sm ${
+                  budgetRoom.over
+                    ? 'font-medium text-[var(--expense-color)]'
+                    : 'text-muted-foreground'
+                }`}
+              >
                 <Money value={Math.abs(budgetRoom.left)} plain />{' '}
                 {budgetRoom.over ? 'over budget' : 'remaining'} across your set
                 category budgets this month
               </p>
-              <p className="basis-full text-xs opacity-70">
+              <p className="basis-full text-xs text-muted-foreground">
                 Estimate only; excludes unbudgeted spending and upcoming bills.
               </p>
             </div>
