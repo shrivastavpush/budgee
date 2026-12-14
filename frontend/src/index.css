@@ -140,7 +140,11 @@
   --dashboard-hero-divider: rgb(255 255 255 / 12%);
   --dashboard-hero-track: rgb(255 255 255 / 14%);
   --dashboard-hero-fill: #7ee0ad;
-  --dashboard-hero-orb: radial-gradient(circle, color-mix(in srgb, var(--accent) 55%, transparent), transparent 66%);
+  --dashboard-hero-orb: radial-gradient(
+    circle,
+    color-mix(in srgb, var(--accent) 55%, transparent),
+    transparent 66%
+  );
   --dashboard-hero-shadow: 0 24px 48px -20px rgb(22 19 15 / 55%);
   --page-bg: #f4f1ea;
   --surface: #fffdf8;
@@ -223,7 +227,11 @@
   --dashboard-hero-divider: rgb(255 255 255 / 12%);
   --dashboard-hero-track: rgb(255 255 255 / 14%);
   --dashboard-hero-fill: #7ee0ad;
-  --dashboard-hero-orb: radial-gradient(circle, color-mix(in srgb, var(--accent) 42%, transparent), transparent 66%);
+  --dashboard-hero-orb: radial-gradient(
+    circle,
+    color-mix(in srgb, var(--accent) 42%, transparent),
+    transparent 66%
+  );
   --dashboard-hero-shadow: 0 24px 48px -20px rgb(22 19 15 / 55%);
   --page-bg: #0b0a09;
   --surface: #151311;
