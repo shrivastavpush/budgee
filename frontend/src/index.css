@@ -1,13 +1,14 @@
 @import 'tailwindcss';
 
 /* Self-hosted fonts: no third-party requests, cached by the service worker.
-   Only latin + latin-ext ship: Roboto Flex for text, Inter for the ₹ sign. */
+   Only latin + latin-ext ship: Bricolage Grotesque for display (titles, amounts),
+   Inter for text and the ₹ sign. */
 @font-face {
-  font-family: 'Roboto Flex Variable';
+  font-family: 'Bricolage Grotesque Variable';
   font-style: normal;
   font-display: swap;
-  font-weight: 100 1000;
-  src: url('../node_modules/@fontsource-variable/roboto-flex/files/roboto-flex-latin-ext-wght-normal.woff2')
+  font-weight: 200 800;
+  src: url('../node_modules/@fontsource-variable/bricolage-grotesque/files/bricolage-grotesque-latin-ext-wght-normal.woff2')
     format('woff2-variations');
   unicode-range:
     U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304,
@@ -16,11 +17,11 @@
 }
 
 @font-face {
-  font-family: 'Roboto Flex Variable';
+  font-family: 'Bricolage Grotesque Variable';
   font-style: normal;
   font-display: swap;
-  font-weight: 100 1000;
-  src: url('../node_modules/@fontsource-variable/roboto-flex/files/roboto-flex-latin-wght-normal.woff2')
+  font-weight: 200 800;
+  src: url('../node_modules/@fontsource-variable/bricolage-grotesque/files/bricolage-grotesque-latin-wght-normal.woff2')
     format('woff2-variations');
   unicode-range:
     U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC,
@@ -54,18 +55,17 @@
     U+2215, U+FEFF, U+FFFD;
 }
 
-/* Self-hosted fonts (no third-party requests; cached by the service worker).
-   Only the latin + latin-ext subsets ship: Roboto Flex for text, Inter for the ₹ sign. */
-
 @theme {
   --breakpoint-tablet-wide: 55rem;
 
-  /* Material 3 shape scale. Pills and avatars intentionally use rounded-full. */
-  --radius-control: 0.75rem;
-  --radius-tile: 1rem; /* icon tiles, inset panels, menus, tooltips */
-  --radius-card: 1.5rem;
-  --radius-sheet: 1.75rem;
-  --font-family: 'Roboto Flex Variable', 'Roboto', sans-serif;
+  /* Shape scale: generous, Pinterest-soft corners. Pills and avatars use rounded-full. */
+  --radius-control: 1rem;
+  --radius-tile: 1.25rem; /* icon tiles, inset panels, menus, tooltips */
+  --radius-card: 1.75rem;
+  --radius-sheet: 2rem;
+  --font-family: 'Inter Variable', 'Inter', system-ui, sans-serif;
+  --font-display:
+    'Bricolage Grotesque Variable', 'Inter Variable', system-ui, sans-serif;
   --color-primary: var(--accent);
   --animate-accordion-down: accordion-down 0.3s ease-out;
   --animate-accordion-up: accordion-up 0.3s ease-out;
@@ -125,70 +125,55 @@
 
 :root {
   color-scheme: light;
-  --elev-card: 0 1px 2px rgb(28 30 38 / 4%), 0 4px 12px rgb(28 30 38 / 4%);
+  --elev-card:
+    0 1px 1px rgb(60 40 10 / 4%), 0 10px 28px -10px rgb(60 40 10 / 10%);
   --elev-float: var(--shadow-pop);
   --elev-accent:
-    0 2px 6px color-mix(in srgb, var(--accent) 20%, transparent),
-    0 1px 2px rgb(28 30 38 / 8%);
+    0 8px 20px -6px color-mix(in srgb, var(--accent) 45%, transparent),
+    0 1px 2px rgb(60 40 10 / 10%);
   --on-accent: #fff;
   --on-destructive: #fff;
-  --dashboard-hero-bg: linear-gradient(
-    135deg,
-    color-mix(in srgb, var(--accent) 9%, var(--surface-raised)),
-    color-mix(in srgb, var(--accent) 17%, var(--surface-raised))
-  );
-  --dashboard-hero-fg: var(--text-primary);
-  --dashboard-hero-highlight: var(--expense-color);
-  --dashboard-hero-panel: color-mix(
-    in srgb,
-    var(--surface-raised) 76%,
-    transparent
-  );
-  --dashboard-hero-divider: color-mix(
-    in srgb,
-    var(--accent) 18%,
-    var(--border)
-  );
-  --dashboard-hero-track: color-mix(
-    in srgb,
-    var(--accent) 18%,
-    var(--surface-raised)
-  );
-  --dashboard-hero-fill: var(--accent);
+  --dashboard-hero-bg: linear-gradient(145deg, #1d1a15 0%, #2b2519 100%);
+  --dashboard-hero-fg: #f6f2eb;
+  --dashboard-hero-highlight: #ffb3a6;
+  --dashboard-hero-panel: rgb(255 255 255 / 9%);
+  --dashboard-hero-divider: rgb(255 255 255 / 12%);
+  --dashboard-hero-track: rgb(255 255 255 / 14%);
+  --dashboard-hero-fill: #7ee0ad;
   --dashboard-hero-orb: radial-gradient(
     circle,
-    color-mix(in srgb, var(--accent) 18%, transparent),
-    transparent 65%
+    color-mix(in srgb, var(--accent) 55%, transparent),
+    transparent 66%
   );
-  --dashboard-hero-shadow: var(--elev-card);
-  --page-bg: #f6f7fb;
-  --surface: #fdfbff;
-  --surface-low: #f1f2f7;
-  --surface-muted: #e9eaf0;
-  --surface-container: #eeeff5;
-  --surface-container-high: #e8e9ef;
-  --surface-container-highest: #e2e3e9;
+  --dashboard-hero-shadow: 0 24px 48px -20px rgb(22 19 15 / 55%);
+  --page-bg: #f4f1ea;
+  --surface: #fffdf8;
+  --surface-low: #efebe2;
+  --surface-muted: #e9e4d9;
+  --surface-container: #f0ece3;
+  --surface-container-high: #e9e4d9;
+  --surface-container-highest: #e1dbcd;
   --surface-raised: #ffffff;
-  --text-primary: #191b20;
-  --text-secondary: #44464f;
-  --text-subtle: #747780;
-  --outline: #747780;
-  --outline-variant: #c4c6d0;
-  --border: color-mix(in srgb, var(--accent) 7%, #c4c6d0);
-  --accent: #127b55;
-  --accent-strong: #106b4a;
-  --accent-soft: #e8f4ed;
-  --accent-border: #b7dfc8;
-  --income-color: #0b7650;
+  --text-primary: #16130f;
+  --text-secondary: #4a463d;
+  --text-subtle: #766f62;
+  --outline: #766f62;
+  --outline-variant: #d8d1c1;
+  --border: color-mix(in srgb, var(--accent) 5%, #e2dccd);
+  --accent: #0b8457;
+  --accent-strong: #096c47;
+  --accent-soft: #dff3e6;
+  --accent-border: #b4dfc4;
+  --income-color: #0b7a50;
   --income-soft: #e2f2e3;
-  --expense-color: #bd2525;
+  --expense-color: #c8302a;
   --warn-color: #7d5700;
   --expense-soft: #ffdad6;
-  --cat-s: 62%;
-  --cat-l: 46%;
-  --overlay: rgb(25 27 32 / 42%);
+  --cat-s: 70%;
+  --cat-l: 50%;
+  --overlay: rgb(22 19 15 / 45%);
   --shadow-pop:
-    0 16px 40px -12px rgb(25 27 32 / 22%), 0 0 0 1px rgb(25 27 32 / 5%);
+    0 24px 56px -16px rgb(60 40 10 / 28%), 0 0 0 1px rgb(60 40 10 / 6%);
 }
 
 :root[data-accent='blue'] {
@@ -229,54 +214,50 @@
 /* Dark: near-black surfaces keep AMOLED pixels off; accents stay vivid. */
 :root[data-theme='dark'] {
   color-scheme: dark;
-  --elev-card: 0 1px 2px rgb(0 0 0 / 60%), 0 4px 12px rgb(0 0 0 / 36%);
+  --elev-card: 0 1px 1px rgb(0 0 0 / 50%), 0 12px 28px -10px rgb(0 0 0 / 60%);
   --elev-accent:
     0 2px 8px color-mix(in srgb, var(--accent) 18%, transparent),
     0 1px 2px rgb(0 0 0 / 22%);
   --on-accent: #0b1410;
   --on-destructive: #2b0d12;
-  --dashboard-hero-bg: linear-gradient(
-    135deg,
-    var(--surface),
-    var(--surface-container)
-  );
-  --dashboard-hero-fg: var(--text-primary);
-  --dashboard-hero-highlight: var(--expense-color);
-  --dashboard-hero-panel: var(--surface-container-high);
-  --dashboard-hero-divider: var(--outline-variant);
-  --dashboard-hero-track: var(--surface-container-highest);
-  --dashboard-hero-fill: var(--accent);
+  --dashboard-hero-bg: linear-gradient(145deg, #1f1c18 0%, #2a2620 100%);
+  --dashboard-hero-fg: #f6f2eb;
+  --dashboard-hero-highlight: #ffb3a6;
+  --dashboard-hero-panel: rgb(255 255 255 / 9%);
+  --dashboard-hero-divider: rgb(255 255 255 / 12%);
+  --dashboard-hero-track: rgb(255 255 255 / 14%);
+  --dashboard-hero-fill: #7ee0ad;
   --dashboard-hero-orb: radial-gradient(
     circle,
-    color-mix(in srgb, var(--accent) 24%, transparent),
-    transparent 65%
+    color-mix(in srgb, var(--accent) 42%, transparent),
+    transparent 66%
   );
-  --dashboard-hero-shadow: var(--elev-card);
-  --page-bg: #000000;
-  --surface: #090a0d;
-  --surface-low: #0c0d10;
-  --surface-muted: #121419;
-  --surface-container: #101216;
-  --surface-container-high: #191b20;
-  --surface-container-highest: #24272d;
-  --text-primary: #f2f0f7;
-  --text-secondary: #c4c6d0;
-  --text-subtle: #a0a2ab;
-  --outline: #8e9099;
-  --outline-variant: #363941;
-  --border: color-mix(in srgb, var(--accent) 8%, #363941);
+  --dashboard-hero-shadow: 0 24px 48px -20px rgb(22 19 15 / 55%);
+  --page-bg: #0b0a09;
+  --surface: #151311;
+  --surface-low: #110f0e;
+  --surface-muted: #1d1a17;
+  --surface-container: #191714;
+  --surface-container-high: #211e1b;
+  --surface-container-highest: #2b2824;
+  --text-primary: #f6f2eb;
+  --text-secondary: #d0cabe;
+  --text-subtle: #a0998c;
+  --outline: #8f887c;
+  --outline-variant: #38342d;
+  --border: color-mix(in srgb, var(--accent) 7%, #2d2a25);
   --accent: #62c893;
   --accent-strong: #79d6a5;
-  --accent-soft: color-mix(in srgb, var(--accent) 16%, #101216);
-  --accent-border: color-mix(in srgb, var(--accent) 30%, #363941);
+  --accent-soft: color-mix(in srgb, var(--accent) 16%, #151311);
+  --accent-border: color-mix(in srgb, var(--accent) 30%, #38342d);
   --income-color: #4fe08c;
-  --income-soft: color-mix(in srgb, #4fe08c 16%, #101216);
+  --income-soft: color-mix(in srgb, #4fe08c 16%, #151311);
   --expense-color: #ff6b6b;
   --warn-color: #f6bf55;
-  --expense-soft: color-mix(in srgb, #ff6b6b 16%, #101216);
+  --expense-soft: color-mix(in srgb, #ff6b6b 16%, #151311);
   --cat-s: 68%;
   --cat-l: 64%;
-  --surface-raised: #191b20;
+  --surface-raised: #1d1a17;
   --overlay: rgb(0 0 0 / 58%);
   --shadow-pop:
     0 16px 40px -12px rgb(0 0 0 / 82%), 0 0 0 1px rgb(255 255 255 / 7%);
@@ -351,7 +332,7 @@
     }
   }
 
-  /* Roboto has no ₹ glyph; Inter's matches the weight and sits on the baseline. */
+  /* Bricolage has no ₹ glyph; Inter's matches the weight and sits on the baseline. */
   .rupee {
     font-family: 'Inter Variable', 'Inter', var(--font-family);
   }
@@ -555,33 +536,46 @@
 
 /* Type scale (Material 3 roles): use these instead of ad-hoc text sizes on headings.
    headline: page titles · title-lg: dialogs · title: card headers · label: captions */
-@utility type-headline {
-  font-size: 1.75rem;
-  line-height: 2.25rem;
-  font-weight: 600;
-  letter-spacing: -0.01em;
+@utility type-display {
+  font-family: var(--font-display);
+  font-size: 2.5rem;
+  line-height: 1;
+  font-weight: 700;
+  letter-spacing: -0.04em;
   @media (min-width: 40rem) {
-    font-size: 2rem;
-    line-height: 2.5rem;
+    font-size: 3.25rem;
+  }
+}
+@utility type-headline {
+  font-family: var(--font-display);
+  font-size: 2rem;
+  line-height: 2.25rem;
+  font-weight: 700;
+  letter-spacing: -0.035em;
+  @media (min-width: 40rem) {
+    font-size: 2.5rem;
+    line-height: 2.75rem;
   }
 }
 @utility type-title-lg {
-  font-size: 1.375rem;
+  font-family: var(--font-display);
+  font-size: 1.5rem;
   line-height: 1.875rem;
-  font-weight: 600;
-  letter-spacing: -0.005em;
+  font-weight: 650;
+  letter-spacing: -0.025em;
 }
 @utility type-title {
-  font-size: 1rem;
+  font-family: var(--font-display);
+  font-size: 1.0625rem;
   line-height: 1.5rem;
-  font-weight: 600;
-  letter-spacing: -0.005em;
+  font-weight: 650;
+  letter-spacing: -0.015em;
 }
 @utility type-label {
   font-size: 0.75rem;
   line-height: 1rem;
-  font-weight: 500;
-  letter-spacing: 0.02em;
+  font-weight: 600;
+  letter-spacing: 0.01em;
 }
 
 /* Selecting a chip/option (colour, accent, ...) gives a small spring "pop". */
@@ -614,8 +608,12 @@
 /* Cards that act as links/buttons lift slightly on hover (pointer devices only). */
 @media (hover: hover) {
   [data-card]:is(a, button, [role='button']):hover {
-    transform: translateY(-2px);
+    transform: translateY(-3px);
   }
+}
+/* Pressable cards squish a little, then spring back (transition has the overshoot). */
+[data-card]:is(a, button, [role='button']):active {
+  transform: scale(0.985);
 }
 
 /* Dialogs, sheets and menus: fade/scale in and out via Radix data-state. */
@@ -708,6 +706,15 @@
 /* Lists: rows ease in one after another (first 8 only, so long lists stay instant). */
 [data-row] {
   animation: content-in var(--dur-slow) var(--ease-out) both;
+}
+[data-row] {
+  animation-name: row-in;
+}
+@keyframes row-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
 }
 [data-row]:nth-child(2) {
   animation-delay: 30ms;
@@ -844,7 +851,7 @@ input[type='date']::-webkit-calendar-picker-indicator {
 @keyframes vt-in {
   from {
     opacity: 0;
-    transform: translateY(6px);
+    transform: translateY(14px) scale(0.99);
   }
 }
 @keyframes vt-out {
@@ -856,7 +863,7 @@ input[type='date']::-webkit-calendar-picker-indicator {
   animation: vt-out 120ms ease-in both;
 }
 ::view-transition-new(root) {
-  animation: vt-in 240ms var(--ease-out) 60ms both;
+  animation: vt-in 420ms var(--spring-settle) 40ms both;
 }
 ::view-transition-group(dock),
 ::view-transition-group(topbar) {
@@ -871,19 +878,19 @@ input[type='date']::-webkit-calendar-picker-indicator {
 
 /* ---- Toasts (Sonner): inverse of the page theme, tinted by the accent ------ */
 :root {
-  --toast-bg: #303137;
-  --toast-fg: #f2f0f7;
-  --toast-muted: #c4c6d0;
-  --toast-border: #484a51;
+  --toast-bg: #1f1c17;
+  --toast-fg: #f5f1ea;
+  --toast-muted: #cfc9bd;
+  --toast-border: #3a362f;
   --toast-accent: color-mix(in oklab, var(--accent) 55%, white);
   --toast-danger: #ffb4ab;
   --toast-warn: #f6bf55;
 }
 :root[data-theme='dark'] {
-  --toast-bg: #e3e2e9;
-  --toast-fg: #303137;
-  --toast-muted: #5e6069;
-  --toast-border: #c4c6d0;
+  --toast-bg: #f1ece1;
+  --toast-fg: #1f1c17;
+  --toast-muted: #5b564b;
+  --toast-border: #d8d1c1;
   --toast-accent: color-mix(in oklab, var(--accent) 58%, black);
   --toast-danger: #ba1a1a;
   --toast-warn: #7d5700;
@@ -892,7 +899,7 @@ input[type='date']::-webkit-calendar-picker-indicator {
   --normal-bg: var(--toast-bg);
   --normal-text: var(--toast-fg);
   --normal-border: var(--toast-border);
-  --border-radius: 1rem;
+  --border-radius: 1.5rem;
   font-family: var(--font-family);
 }
 [data-sonner-toast].budgee-toast {

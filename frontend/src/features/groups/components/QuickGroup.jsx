@@ -8,7 +8,7 @@ const KINDS = [
 ]
 
 const QuickGroup = ({ name, kind, onNameChange, onKindChange, onCancel }) => (
-  <div className="space-y-3 rounded-control border border-border p-3">
+  <div className="space-y-3 rounded-control bg-surface-container p-3">
     <TextField
       label="New trip or group"
       id="quick-group-name"

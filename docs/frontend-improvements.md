@@ -36,6 +36,13 @@ Layering: `shared/` never imports `features/`; `app/` wires features together.
 - Email fields in the login and signup forms are `type="text"` (the browser's built-in email validation was blocking login). The app's own `validateEmail` still runs, and the email is trimmed before validation and sending.
 - `useUserAuth`: only a 401 logs out and redirects. Network or server errors keep the session and show a toast. Previously they redirected to `/login`, where the public-route guard sent the user straight back, producing a redirect loop.
 
+### UI redesign (branch `redesign/ui-revamp`)
+- Tokens in `src/index.css`: warm paper / warm ink palette, 16-32px radii, soft shadows; the dashboard hero is always a dark "ink" card (`--dashboard-hero-*`).
+- Type: Bricolage Grotesque (`font-display`, `type-*` utilities, money figures) + Inter for text and the rupee sign.
+- Shell: floating sidebar panel (desktop), floating pill dock with a round add button (phones), ink-filled active states.
+- Icons: Lucide through `shared/utils/icons.jsx` (names unchanged); spinner and GitHub stay as raw paths.
+- Charts: round-capped donut, pill bars, dashed grid, ink tooltip.
+
 ### Money and INR
 
 - `shared/utils/helper.js`: `formatINR` (`Intl` en-IN, ₹, always 2 decimals, lakh/crore grouping) replaces `addThousandSeparator`. `formatINRCompact` gives axis labels (₹1.5K, ₹2.3L, ₹1.2Cr).

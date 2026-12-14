@@ -17,7 +17,7 @@ const Tab = ({ item, onNavigate }) => {
       onClick={onNavigate(path)}
       className={({ isActive }) =>
         cn(
-          'relative flex min-h-14 flex-col items-center justify-center gap-0.5 rounded-control text-xs font-medium outline-none focus-visible:ring-[3px] focus-visible:ring-ring/40',
+          'relative flex min-h-14 flex-col items-center justify-center gap-0.5 rounded-full text-[0.6875rem] font-medium outline-none focus-visible:ring-[3px] focus-visible:ring-ring/40',
           isActive ? 'font-semibold text-foreground' : 'text-muted-foreground'
         )
       }
@@ -27,14 +27,11 @@ const Tab = ({ item, onNavigate }) => {
           {/* M3 active indicator: a tonal pill behind the icon. */}
           <span
             className={cn(
-              'flex h-8 w-14 max-w-full items-center justify-center rounded-full transition-colors duration-200',
-              isActive ? 'bg-accent-soft' : 'bg-transparent'
+              'flex h-8 w-12 max-w-full items-center justify-center rounded-full transition-colors duration-200',
+              isActive ? 'bg-foreground text-background' : 'bg-transparent'
             )}
           >
-            <Icon
-              aria-hidden="true"
-              className={cn('text-[1.375rem]', isActive && 'text-primary')}
-            />
+            <Icon aria-hidden="true" className={cn('text-[1.375rem]')} />
           </span>
           {label}
         </>
@@ -96,10 +93,10 @@ const TabBar = () => {
     <nav
       aria-label="Main navigation"
       style={{ viewTransitionName: 'tabbar' }}
-      className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-surface-low pb-[env(safe-area-inset-bottom)]"
+      className="fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-40 mx-auto max-w-md rounded-full border border-border/60 bg-surface/95 shadow-float backdrop-blur-xl"
       {...swipe}
     >
-      <div className="mx-auto grid max-w-lg touch-none grid-cols-5 items-end px-2 pt-1">
+      <div className="grid touch-none grid-cols-5 items-center px-2 py-1.5">
         <Tab item={a} onNavigate={onNavigate} />
         <Tab item={b} onNavigate={onNavigate} />
         <div className="relative flex justify-center">
@@ -108,7 +105,7 @@ const TabBar = () => {
               data-fab-menu
               role="menu"
               aria-label="Add"
-              className="absolute bottom-[4.75rem] flex origin-bottom flex-col gap-2"
+              className="absolute bottom-[5rem] flex origin-bottom flex-col gap-2"
               style={{ animation: 'menu-in 360ms var(--spring-soft) both' }}
             >
               {[
@@ -150,7 +147,7 @@ const TabBar = () => {
               haptic('light')
               openQuickAdd()
             }}
-            className="-mt-5 mb-2 flex size-14 translate-y-0 cursor-pointer items-center justify-center rounded-2xl bg-primary text-2xl text-primary-foreground shadow-accent outline-none select-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
+            className="flex size-14 cursor-pointer items-center justify-center rounded-full bg-primary text-2xl text-primary-foreground shadow-accent outline-none select-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
           >
             <IconPlus
               aria-hidden="true"

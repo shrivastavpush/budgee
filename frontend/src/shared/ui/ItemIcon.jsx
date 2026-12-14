@@ -9,7 +9,7 @@ const hueOf = (text = '') =>
 
 const SIZES = {
   sm: 'size-6 rounded-control text-sm',
-  md: 'size-10 rounded-control text-xl',
+  md: 'size-11 rounded-[1.1rem] text-xl',
 }
 
 // Icon chip for a transaction, budget or recurring rule. Nobody picks it:

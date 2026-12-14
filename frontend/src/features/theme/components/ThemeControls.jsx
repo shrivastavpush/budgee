@@ -24,7 +24,7 @@ const MODES = [
 ]
 
 const ACCENTS = [
-  { value: 'emerald', label: 'Emerald', color: '#127b55' },
+  { value: 'emerald', label: 'Emerald', color: '#0b8457' },
   { value: 'blue', label: 'Ocean', color: '#2967d1' },
   { value: 'violet', label: 'Violet', color: '#7850d2' },
   { value: 'rose', label: 'Rose', color: '#ce2c53' },

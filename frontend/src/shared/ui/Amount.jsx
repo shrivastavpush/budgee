@@ -7,7 +7,7 @@ import { AMOUNT_TONE } from './tone'
 const Amount = ({ type, value, muted = false, className }) => (
   <span
     className={cn(
-      'shrink-0 text-sm font-semibold',
+      'shrink-0 font-display text-base font-bold tracking-tight',
       muted ? 'text-muted-foreground' : AMOUNT_TONE[type],
       className
     )}

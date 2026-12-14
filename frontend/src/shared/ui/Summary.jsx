@@ -10,7 +10,7 @@ import { countLabel, isOver, netLabel, spentShare } from './summaryUtils'
 export const SpendBar = ({ totals }) => (
   <div
     aria-hidden="true"
-    className="h-1.5 overflow-hidden rounded-full bg-muted"
+    className="h-2 overflow-hidden rounded-full bg-surface-container-high"
   >
     <div
       className={cn(
@@ -23,9 +23,14 @@ export const SpendBar = ({ totals }) => (
 )
 
 export const StatTile = ({ label, tone, children }) => (
-  <div className="rounded-2xl bg-muted/60 px-3 py-3 @xl:px-4">
+  <div className="rounded-[1.25rem] bg-surface-container px-4 py-3.5 @xl:px-5">
     <p className="text-xs text-muted-foreground">{label}</p>
-    <p className={cn('mt-0.5 text-base font-semibold sm:text-lg', tone)}>
+    <p
+      className={cn(
+        'mt-0.5 font-display text-lg font-bold tracking-tight sm:text-xl',
+        tone
+      )}
+    >
       {children}
     </p>
   </div>
@@ -51,7 +56,7 @@ export const StatGrid = ({ income, expense, net }) => (
 // A titled block inside a detail view.
 export const DetailSection = ({ title, children }) => (
   <section className="mt-6">
-    <h3 className="mb-3 text-sm font-semibold">{title}</h3>
+    <h3 className="type-title mb-3">{title}</h3>
     {children}
   </section>
 )
@@ -78,13 +83,13 @@ export const SummaryCard = ({
       <div className="flex items-center gap-3">
         {icon}
         <div className="min-w-0 flex-1">
-          <p className="truncate text-sm font-semibold">{title}</p>
+          <p className="type-title truncate">{title}</p>
           {subtitle && (
             <p className="truncate text-xs text-muted-foreground">{subtitle}</p>
           )}
         </div>
         {badge && (
-          <span className="shrink-0 whitespace-nowrap rounded-full bg-accent-soft px-2 py-0.5 text-[0.6875rem] font-semibold text-primary-strong">
+          <span className="shrink-0 whitespace-nowrap rounded-full bg-accent-soft px-2.5 py-1 text-[0.6875rem] font-semibold text-primary-strong">
             {badge}
           </span>
         )}
@@ -93,13 +98,13 @@ export const SummaryCard = ({
       <dl className="mt-4 space-y-2 text-sm">
         <div className="flex items-baseline justify-between gap-2">
           <dt className="text-muted-foreground">Income</dt>
-          <dd className="font-semibold text-[var(--income-color)]">
+          <dd className="font-display font-bold text-[var(--income-color)]">
             <Money value={income} plain />
           </dd>
         </div>
         <div className="flex items-baseline justify-between gap-2">
           <dt className="text-muted-foreground">Expenses</dt>
-          <dd className="font-semibold text-[var(--expense-color)]">
+          <dd className="font-display font-bold text-[var(--expense-color)]">
             <Money value={expense} plain />
           </dd>
         </div>
@@ -122,12 +127,12 @@ export const SummaryCard = ({
     </>
   )
   const inner =
-    'block w-full rounded-[inherit] p-4 text-left outline-none sm:p-5'
+    'block w-full rounded-[inherit] p-5 text-left outline-none sm:p-6'
   return (
     <Card
       data-card
       className={cn(
-        'transition-shadow hover:shadow-float focus-within:ring-[3px] focus-within:ring-ring/40',
+        'transition-[box-shadow,transform] duration-300 hover:shadow-float focus-within:ring-[3px] focus-within:ring-ring/40',
         className
       )}
     >

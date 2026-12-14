@@ -4,7 +4,7 @@ const Card = ({ className, ...props }) => (
   <div
     data-slot="card"
     className={cn(
-      'min-w-0 rounded-card border border-border/60 bg-card text-card-foreground shadow-card',
+      'min-w-0 rounded-card border border-border/50 bg-card text-card-foreground shadow-card',
       className
     )}
     {...props}
@@ -17,7 +17,7 @@ const CardHeader = ({ className, ...props }) => (
     className={cn(
       // The text block is never shorter than a button, so a header with an action
       // (or without one yet, while loading) is the same height.
-      'flex items-start justify-between gap-3 p-5 pb-0 [&>div:first-child]:min-h-11',
+      'flex items-start justify-between gap-3 p-6 pb-0 [&>div:first-child]:min-h-11',
       className
     )}
     {...props}
@@ -41,7 +41,7 @@ const CardDescription = ({ className, ...props }) => (
 )
 
 const CardContent = ({ className, ...props }) => (
-  <div data-slot="card-content" className={cn('p-5', className)} {...props} />
+  <div data-slot="card-content" className={cn('p-6', className)} {...props} />
 )
 
 export { Card, CardHeader, CardTitle, CardDescription, CardContent }

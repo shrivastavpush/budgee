@@ -15,7 +15,11 @@ const Money = ({ value, className, plain = false, rollId }) => {
 
   return (
     <span
-      className={cn('inline-flex items-baseline whitespace-nowrap', className)}
+      className={cn(
+        'inline-flex items-baseline whitespace-nowrap',
+        !plain && 'font-display',
+        className
+      )}
     >
       <span className="rupee mr-[0.12em] text-[0.8em] font-semibold opacity-75">
         ₹

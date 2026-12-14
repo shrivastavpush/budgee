@@ -7,7 +7,7 @@ const SwitchRow = ({ title, description, checked, onCheckedChange }) => {
   return (
     <div
       onClick={() => onCheckedChange(!checked)}
-      className="flex min-h-14 w-full cursor-pointer items-center justify-between gap-4 rounded-control border border-border px-4 py-2 text-left"
+      className="flex min-h-14 w-full cursor-pointer items-center justify-between gap-4 rounded-control bg-surface-container px-4 py-2 text-left"
     >
       <span>
         <span id={id} className="block text-sm font-medium">

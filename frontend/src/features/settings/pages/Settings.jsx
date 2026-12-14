@@ -55,7 +55,7 @@ const ActionRow = ({ icon: Icon, title, description, onClick, to }) => {
     </>
   )
   const cls =
-    'state-layer flex min-h-14 w-full cursor-pointer items-center justify-between gap-4 rounded-control border border-border px-4 py-2 text-left outline-none focus-visible:ring-[3px] focus-visible:ring-ring/40'
+    'state-layer flex min-h-14 w-full cursor-pointer items-center justify-between gap-4 rounded-control bg-surface-container px-4 py-2 text-left outline-none focus-visible:ring-[3px] focus-visible:ring-ring/40'
   return to ? (
     <Link to={to} className={cls}>
       {body}
