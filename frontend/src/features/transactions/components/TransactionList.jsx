@@ -40,11 +40,13 @@ const Row = ({ item, onEdit, onDelete, entering, peek }) => {
       }
     >
       {({ collapseThen }) => (
-        <div className="group flex items-center gap-3 px-5 py-3 transition-colors hover:bg-muted/50">
+        <div className="group flex items-center gap-3 px-5 py-3.5 transition-colors hover:bg-surface-container/70">
           <ItemIcon name={item.title} icon={item.icon} type={item.type} />
 
           <div className="min-w-0 flex-1">
-            <p className="truncate text-sm font-medium">{item.title}</p>
+            <p className="truncate text-[0.9375rem] font-semibold">
+              {item.title}
+            </p>
             <p className="truncate text-xs text-muted-foreground">
               {item.pending
                 ? item.queued
@@ -133,7 +135,7 @@ const TransactionList = ({
           Swipe right to edit, left to delete.
         </SwipeHint>
       )}
-      <ul className="divide-y divide-border">
+      <ul className="divide-y divide-border/60">
         {items.map((item, index) => (
           <Row
             key={item.id}

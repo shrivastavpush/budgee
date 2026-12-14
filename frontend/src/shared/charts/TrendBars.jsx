@@ -7,7 +7,7 @@ import ChartEmpty from './ChartEmpty'
 import { CHART_HEIGHT } from './chartConfig'
 
 const MARGIN = { top: 10, right: 4, bottom: 24, left: 56 }
-const MAX_BAR = 28
+const MAX_BAR = 18
 const Y_TICKS = 4
 
 // Round the axis maximum up to a "nice" number so ticks read 25K / 50K / 75K...
@@ -150,7 +150,10 @@ const TrendBars = ({
                   x2={width - MARGIN.right}
                   y1={y(t)}
                   y2={y(t)}
-                  stroke="var(--border)"
+                  stroke="var(--outline-variant)"
+                  strokeDasharray="2 6"
+                  strokeLinecap="round"
+                  opacity="0.7"
                 />
                 <text
                   x={MARGIN.left - 8}
@@ -171,8 +174,8 @@ const TrendBars = ({
                 y={MARGIN.top}
                 width={slot}
                 height={innerH}
-                rx="8"
-                fill="var(--surface-muted)"
+                rx="14"
+                fill="var(--surface-container-high)"
               />
             )}
 
@@ -185,13 +188,14 @@ const TrendBars = ({
               return (
                 <path
                   key={i}
-                  d={barPath(x, MARGIN.top + innerH - h, barW, h, 6)}
+                  d={barPath(x, MARGIN.top + innerH - h, barW, h, barW / 2)}
                   fill={color}
+                  opacity={shown === null || shown === i ? 1 : 0.4}
                   style={{
                     transformBox: 'fill-box',
                     transformOrigin: 'bottom',
                     transform: `scaleY(${ready ? 1 : 0})`,
-                    transition: `transform 720ms var(--spring-settle) ${i * 14}ms`,
+                    transition: `transform 720ms var(--spring-settle) ${i * 14}ms, opacity 160ms`,
                   }}
                 />
               )
@@ -222,14 +226,14 @@ const TrendBars = ({
         {active && (
           <div
             role="status"
-            className="pointer-events-none absolute z-10 -translate-x-1/2 rounded-2xl border border-border/60 bg-card px-3 py-2 text-xs shadow-float"
+            className="pointer-events-none absolute z-10 -translate-x-1/2 rounded-[1.1rem] bg-foreground px-3.5 py-2.5 text-background text-xs shadow-float"
             style={{
               left: Math.min(Math.max(tipX, 50), Math.max(width - 50, 50)),
               top: Math.max(y(active.amount) - 56, 0),
             }}
           >
-            <p className="text-muted-foreground">{active.label}</p>
-            <p className="mt-0.5 text-sm font-semibold text-foreground">
+            <p className="opacity-70">{active.label}</p>
+            <p className="mt-0.5 font-display text-sm font-bold">
               <Money value={active.amount} plain />
             </p>
           </div>

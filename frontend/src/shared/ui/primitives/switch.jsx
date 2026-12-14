@@ -14,7 +14,9 @@ const Switch = ({ checked, onCheckedChange, onClick, className, ...props }) => (
     }}
     className={cn(
       'group relative box-border h-8 w-[3.25rem] shrink-0 cursor-pointer rounded-full border-2 outline-none transition-colors duration-200 focus-visible:ring-[3px] focus-visible:ring-ring/40',
-      checked ? 'border-primary bg-primary' : 'border-subtle bg-muted',
+      checked
+        ? 'border-primary bg-primary'
+        : 'border-surface-container-highest bg-surface-container-highest',
       className
     )}
     {...props}
@@ -24,8 +26,8 @@ const Switch = ({ checked, onCheckedChange, onClick, className, ...props }) => (
       className={cn(
         'absolute top-[0.1875rem] left-[0.1875rem] flex size-6 items-center justify-center rounded-full text-sm shadow-card transition-[translate,scale,background-color] duration-300 ease-[var(--spring-soft)]',
         checked
-          ? 'translate-x-5 scale-100 bg-primary-foreground text-primary group-active:scale-[1.15]'
-          : 'translate-x-0 scale-[0.667] bg-subtle text-transparent group-active:scale-[0.85]'
+          ? 'translate-x-5 scale-100 bg-white text-primary group-active:scale-[1.15]'
+          : 'translate-x-0 scale-100 bg-white text-transparent group-active:scale-[1.15]'
       )}
     >
       <IconCheck />

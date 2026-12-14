@@ -73,7 +73,7 @@ const DialogOverlay = ({ className, ...props }) => (
   <DialogPrimitive.Overlay
     data-slot="dialog-overlay"
     className={cn(
-      'fixed inset-0 z-50 bg-[var(--overlay)] backdrop-blur-[2px]',
+      'fixed inset-0 z-50 bg-[var(--overlay)] backdrop-blur-sm',
       className
     )}
     {...props}
@@ -182,7 +182,7 @@ const DialogContent = ({
             sheetRef.current?.focus({ preventScroll: true })
           }}
           className={cn(
-            'pointer-events-auto relative w-full max-w-[28rem] rounded-t-sheet border border-border bg-[var(--surface-raised)] p-6 pt-8 pb-[calc(1.5rem+env(safe-area-inset-bottom))] text-foreground shadow-float outline-none sm:my-auto sm:rounded-sheet sm:p-8',
+            'pointer-events-auto relative w-full max-w-[28rem] rounded-t-sheet border border-border/40 bg-[var(--surface-raised)] p-6 pt-9 pb-[calc(1.5rem+env(safe-area-inset-bottom))] text-foreground shadow-float outline-none sm:my-auto sm:rounded-sheet sm:p-9',
             className
           )}
           {...props}
@@ -194,7 +194,7 @@ const DialogContent = ({
             className="absolute inset-x-0 top-0 flex h-9 touch-none items-start justify-center pt-2.5 sm:hidden"
             {...handlers}
           >
-            <span className="h-1 w-10 rounded-full bg-border" />
+            <span className="h-1.5 w-12 rounded-full bg-outline-variant" />
           </div>
           {children}
           {/* Always rendered (hidden when showClose is off) so a swipe can close the sheet. */}
@@ -203,7 +203,7 @@ const DialogContent = ({
             aria-label="Close"
             tabIndex={showClose ? 0 : -1}
             className={cn(
-              'absolute top-4 right-4 cursor-pointer rounded-full p-2 text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none',
+              'absolute top-4 right-4 cursor-pointer rounded-full bg-surface-container-high p-2 text-muted-foreground hover:bg-surface-container-highest hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none',
               !showClose && 'sr-only'
             )}
           >
@@ -221,7 +221,7 @@ const DialogHeader = ({ icon: Icon, title, description, hideDescription }) => (
     {Icon && (
       <span
         aria-hidden="true"
-        className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-accent-soft text-xl text-primary"
+        className="flex size-12 shrink-0 items-center justify-center rounded-full bg-accent-soft text-xl text-primary"
       >
         <Icon />
       </span>
