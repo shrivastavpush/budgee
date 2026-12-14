@@ -35,10 +35,10 @@ const TopBar = () => {
         window.scrollTo({ top: 0, behavior: 'smooth' })
       }}
       className={cn(
-        'sticky top-0 z-30 border-b pt-[env(safe-area-inset-top)] transition-[background-color,box-shadow,border-color] duration-200 lg:backdrop-blur-md',
+        'sticky top-0 z-30 pt-[env(safe-area-inset-top)] transition-[background-color,box-shadow] duration-300 backdrop-blur-xl',
         scrolled
-          ? 'border-transparent bg-[color-mix(in_srgb,var(--accent)_7%,var(--page-bg))]/95 shadow-card'
-          : 'border-border bg-background/95 lg:bg-background/85'
+          ? 'bg-background/80 shadow-[0_1px_0_var(--border)]'
+          : 'bg-background/0'
       )}
     >
       <div
@@ -55,12 +55,12 @@ const TopBar = () => {
           <div className="flex min-h-11 items-center gap-2">
             <img src={Logo} alt="" className="size-7 object-contain" />
             {/* The installed app has no browser title, so it names the page here. */}
-            <span className="font-semibold tracking-tight">
+            <span className="font-display text-lg font-bold tracking-tight">
               {isPwa && title ? title : 'Budgee'}
             </span>
           </div>
         ) : (
-          <span className="text-sm font-medium text-muted-foreground">
+          <span className="font-display text-lg font-semibold tracking-tight">
             {title}
           </span>
         )}

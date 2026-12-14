@@ -16,7 +16,7 @@ const Sidebar = () => {
   return (
     <aside
       aria-label="Sidebar"
-      className="fixed inset-y-0 left-0 z-30 flex w-60 flex-col border-r border-border bg-surface-low px-4 py-5"
+      className="fixed top-3 bottom-3 left-3 z-30 flex w-[14.25rem] flex-col rounded-[2rem] border border-border/50 bg-surface px-4 py-5 shadow-card"
     >
       <Link
         to="/dashboard"
@@ -24,13 +24,12 @@ const Sidebar = () => {
         className="flex items-center gap-2.5 rounded-full px-2 py-1.5 outline-none focus-visible:ring-[3px] focus-visible:ring-ring/40"
       >
         <img src={Logo} alt="" className="size-8 object-contain" />
-        <span className="text-lg font-semibold tracking-tight">Budgee</span>
+        <span className="font-display text-xl font-bold tracking-tight">
+          Budgee
+        </span>
       </Link>
 
-      <Button
-        className="mt-6 h-14 rounded-2xl text-base shadow-accent"
-        onClick={() => openQuickAdd()}
-      >
+      <Button className="mt-7 h-14 text-base" onClick={() => openQuickAdd()}>
         <IconPlus aria-hidden="true" /> Add transaction
       </Button>
 
@@ -43,9 +42,9 @@ const Sidebar = () => {
             onClick={tabClick(path)}
             className={({ isActive }) =>
               cn(
-                'flex min-h-11 items-center gap-3 rounded-full px-3 text-sm font-medium outline-none focus-visible:ring-[3px] focus-visible:ring-ring/40',
+                'flex min-h-12 items-center gap-3 rounded-full px-4 text-[0.9375rem] font-medium outline-none focus-visible:ring-[3px] focus-visible:ring-ring/40',
                 isActive
-                  ? 'bg-accent-soft font-semibold text-primary'
+                  ? 'bg-foreground font-semibold text-background'
                   : 'text-muted-foreground hover:bg-muted hover:text-foreground'
               )
             }
