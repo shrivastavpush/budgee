@@ -2,7 +2,7 @@ import { IconDownload } from '@/shared/utils/icons.jsx'
 
 const Surface = ({ children, className = '' }) => (
   <div
-    className={`rounded-card border border-border/60 bg-[var(--surface)] p-5 shadow-card ${className}`}
+    className={`rounded-card bg-[var(--surface)] p-6 shadow-card ${className}`}
   >
     {children}
   </div>
@@ -11,12 +11,12 @@ const Surface = ({ children, className = '' }) => (
 export const HeroMock = () => (
   <div
     data-hero-mock
-    className="w-full max-w-md overflow-hidden rounded-card bg-[linear-gradient(135deg,var(--accent),var(--accent-strong))] p-6 text-primary-foreground shadow-accent"
+    className="w-full max-w-md overflow-hidden rounded-card [background:var(--dashboard-hero-bg)] p-7 text-[var(--dashboard-hero-fg)] [box-shadow:var(--dashboard-hero-shadow)]"
   >
-    <div className="lg:grid lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:items-center lg:gap-6">
+    <div>
       <div>
         <p className="text-sm font-medium opacity-80">All-time expenses</p>
-        <p className="mt-1 text-4xl font-semibold tracking-tight tabular-nums">
+        <p className="mt-1 font-display text-5xl font-bold tracking-[-0.04em] text-[var(--dashboard-hero-highlight)] tabular-nums">
           ₹<span data-count>35,750</span>
         </p>
         <p className="mt-2 text-sm opacity-80">
@@ -24,14 +24,18 @@ export const HeroMock = () => (
         </p>
       </div>
 
-      <div className="mt-5 grid grid-cols-2 gap-3 text-sm lg:mt-0">
-        <div className="rounded-2xl bg-[color-mix(in_srgb,var(--on-accent)_14%,transparent)] px-4 py-3">
+      <div className="mt-5 grid grid-cols-2 gap-3 text-sm">
+        <div className="rounded-[1.25rem] bg-[var(--dashboard-hero-panel)] px-4 py-3">
           <p className="text-xs font-medium opacity-80">All-time income</p>
-          <p className="mt-1 text-lg font-semibold tabular-nums">₹1,20,000</p>
+          <p className="mt-1 font-display text-lg font-bold text-[#7ee0ad] tabular-nums">
+            ₹1,20,000
+          </p>
         </div>
-        <div className="rounded-2xl bg-[color-mix(in_srgb,var(--on-accent)_14%,transparent)] px-4 py-3">
+        <div className="rounded-[1.25rem] bg-[var(--dashboard-hero-panel)] px-4 py-3">
           <p className="text-xs font-medium opacity-80">All-time net balance</p>
-          <p className="mt-1 text-lg font-semibold tabular-nums">₹84,250</p>
+          <p className="mt-1 font-display text-lg font-bold text-[#7ee0ad] tabular-nums">
+            ₹84,250
+          </p>
         </div>
       </div>
     </div>

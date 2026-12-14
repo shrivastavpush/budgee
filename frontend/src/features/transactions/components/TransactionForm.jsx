@@ -190,7 +190,7 @@ const TransactionForm = ({
             placeholder="0.00"
             value={values.amount}
             onChange={(e) => set('amount', e.target.value)}
-            className="h-16 pl-10 text-3xl font-semibold tabular-nums"
+            className="h-20 pl-11 font-display text-4xl sm:text-4xl font-bold tracking-tight tabular-nums"
           />
         </div>
       </div>

@@ -39,7 +39,7 @@ const PinPad = ({ length = 4, onComplete, disabled, extra }) => {
   })
 
   const key =
-    'flex size-[4.5rem] cursor-pointer items-center justify-center rounded-3xl bg-muted text-2xl font-medium text-foreground outline-none select-none transition-[border-radius,background-color,transform] duration-200 active:rounded-full active:bg-accent-soft focus-visible:ring-[3px] focus-visible:ring-ring/40 disabled:opacity-40'
+    'flex size-[4.5rem] cursor-pointer items-center justify-center rounded-full bg-surface-container-high font-display text-3xl font-semibold text-foreground outline-none select-none transition-[background-color,color,transform] duration-150 active:scale-90 active:bg-foreground active:text-background focus-visible:ring-[3px] focus-visible:ring-ring/40 disabled:opacity-40'
 
   return (
     <div className="flex flex-col items-center">
@@ -52,16 +52,16 @@ const PinPad = ({ length = 4, onComplete, disabled, extra }) => {
           <span
             key={i}
             className={cn(
-              'size-3.5 rounded-full border-2 transition-[background-color,border-color,transform] duration-200 ease-[var(--spring-soft)]',
+              'size-4 rounded-full border-2 transition-[background-color,border-color,transform] duration-200 ease-[var(--spring-soft)]',
               i < value.length
                 ? 'scale-125 border-primary bg-primary'
-                : 'border-border bg-transparent'
+                : 'border-outline-variant bg-transparent'
             )}
           />
         ))}
       </div>
 
-      <div className="mt-8 grid grid-cols-3 gap-x-4 gap-y-3">
+      <div className="mt-8 grid grid-cols-3 gap-x-5 gap-y-4">
         {KEYS.map((d) => (
           <button
             key={d}

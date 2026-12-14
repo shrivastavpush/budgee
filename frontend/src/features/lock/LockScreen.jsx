@@ -77,11 +77,9 @@ const LockScreen = ({ onUnlock }) => {
       <img
         src="/favicon/android-chrome-192x192.png"
         alt=""
-        className="size-20 rounded-3xl shadow-float"
+        className="size-24 rounded-[2rem] shadow-float"
       />
-      <h1 className="mt-5 text-2xl font-semibold tracking-tight">
-        Budgee is locked
-      </h1>
+      <h1 className="type-title-lg mt-5">Budgee is locked</h1>
       <p
         aria-live="polite"
         className={cn(
@@ -106,7 +104,7 @@ const LockScreen = ({ onUnlock }) => {
               type="button"
               aria-label="Unlock with biometrics"
               onClick={tryBiometrics}
-              className="flex size-[4.5rem] cursor-pointer items-center justify-center rounded-3xl bg-accent-soft text-3xl text-primary outline-none transition-[border-radius] duration-200 active:rounded-full focus-visible:ring-[3px] focus-visible:ring-ring/40"
+              className="flex size-[4.5rem] cursor-pointer items-center justify-center rounded-full bg-accent-soft text-3xl text-primary outline-none transition-transform duration-150 active:scale-90 focus-visible:ring-[3px] focus-visible:ring-ring/40"
             >
               <IconFingerprint aria-hidden="true" />
             </button>

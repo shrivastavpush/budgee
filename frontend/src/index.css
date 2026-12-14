@@ -600,8 +600,12 @@
 /* Cards that act as links/buttons lift slightly on hover (pointer devices only). */
 @media (hover: hover) {
   [data-card]:is(a, button, [role='button']):hover {
-    transform: translateY(-2px);
+    transform: translateY(-3px);
   }
+}
+/* Pressable cards squish a little, then spring back (transition has the overshoot). */
+[data-card]:is(a, button, [role='button']):active {
+  transform: scale(0.985);
 }
 
 /* Dialogs, sheets and menus: fade/scale in and out via Radix data-state. */
@@ -694,6 +698,15 @@
 /* Lists: rows ease in one after another (first 8 only, so long lists stay instant). */
 [data-row] {
   animation: content-in var(--dur-slow) var(--ease-out) both;
+}
+[data-row] {
+  animation-name: row-in;
+}
+@keyframes row-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
 }
 [data-row]:nth-child(2) {
   animation-delay: 30ms;
@@ -830,7 +843,7 @@ input[type='date']::-webkit-calendar-picker-indicator {
 @keyframes vt-in {
   from {
     opacity: 0;
-    transform: translateY(6px);
+    transform: translateY(14px) scale(0.99);
   }
 }
 @keyframes vt-out {
@@ -842,7 +855,7 @@ input[type='date']::-webkit-calendar-picker-indicator {
   animation: vt-out 120ms ease-in both;
 }
 ::view-transition-new(root) {
-  animation: vt-in 240ms var(--ease-out) 60ms both;
+  animation: vt-in 420ms var(--spring-settle) 40ms both;
 }
 ::view-transition-group(dock),
 ::view-transition-group(topbar) {
@@ -878,7 +891,7 @@ input[type='date']::-webkit-calendar-picker-indicator {
   --normal-bg: var(--toast-bg);
   --normal-text: var(--toast-fg);
   --normal-border: var(--toast-border);
-  --border-radius: 1rem;
+  --border-radius: 1.5rem;
   font-family: var(--font-family);
 }
 [data-sonner-toast].budgee-toast {

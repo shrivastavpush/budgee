@@ -149,11 +149,13 @@ const Landing = () => {
       ref={root}
       className="min-h-dvh overflow-x-hidden bg-[var(--page-bg)] text-[var(--text-primary)]"
     >
-      <header className="sticky top-0 z-40 border-b border-border/60 bg-[color-mix(in_srgb,var(--page-bg)_88%,transparent)] backdrop-blur">
+      <header className="sticky top-0 z-40 bg-[color-mix(in_srgb,var(--page-bg)_80%,transparent)] backdrop-blur-xl">
         <div className="mx-auto flex h-14 max-w-6xl items-center gap-6 px-4 sm:px-6">
           <Link to="/" className="flex items-center gap-2">
             <img src={Logo} alt="" className="h-7 w-7 object-contain" />
-            <span className="font-semibold tracking-tight">Budgee</span>
+            <span className="font-display text-lg font-bold tracking-tight">
+              Budgee
+            </span>
           </Link>
           <nav className="hidden items-center gap-1 md:flex">
             {navLinks.map((l) => (
@@ -225,9 +227,9 @@ const Landing = () => {
               <Badge variant="accent" className="mb-5 px-3 py-1 text-sm">
                 Free · Installable · Works offline
               </Badge>
-              <h1 className="text-4xl font-semibold leading-[1.1] tracking-tight sm:text-5xl lg:text-6xl">
+              <h1 className="font-display text-5xl leading-[0.95] font-bold tracking-[-0.045em] sm:text-7xl lg:text-7xl xl:text-8xl">
                 <span className="block">Know where</span>
-                <span className="block">your money goes.</span>
+                <span className="block text-primary">your money goes.</span>
               </h1>
               <div data-hero-sub>
                 <p className="mt-5 max-w-lg text-base leading-7 text-[var(--text-secondary)] sm:text-lg">
@@ -247,7 +249,12 @@ const Landing = () => {
                 </p>
               </div>
             </div>
-            <div className="flex lg:justify-end">
+            <div className="relative flex lg:justify-end">
+              <img
+                src={Logo}
+                alt=""
+                className="absolute -top-14 -right-2 z-10 size-28 rotate-6 object-contain drop-shadow-xl sm:size-32"
+              />
               <HeroMock />
             </div>
           </div>
@@ -256,10 +263,10 @@ const Landing = () => {
         <section id="features" data-reveal className="scroll-mt-20">
           <div className="mx-auto max-w-6xl space-y-20 px-4 py-10 sm:px-6">
             <div data-item className="max-w-xl">
-              <p className="text-sm font-medium text-[var(--accent)]">
+              <p className="text-sm font-semibold tracking-wide text-[var(--accent)] uppercase">
                 Features
               </p>
-              <h2 className="mt-2 text-3xl font-semibold tracking-tight sm:text-4xl">
+              <h2 className="type-headline mt-2 sm:text-5xl">
                 Everything you need to stay in control.
               </h2>
             </div>
@@ -270,9 +277,7 @@ const Landing = () => {
                 className="grid items-center gap-10 md:grid-cols-2"
               >
                 <div className={i % 2 ? 'md:order-2' : undefined}>
-                  <h3 className="text-xl font-semibold tracking-tight sm:text-2xl">
-                    {title}
-                  </h3>
+                  <h3 className="type-title-lg sm:text-3xl">{title}</h3>
                   <p className="mt-3 max-w-md leading-7 text-[var(--text-secondary)]">
                     {text}
                   </p>
@@ -285,10 +290,10 @@ const Landing = () => {
             <div data-item className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
               {highlights.map(({ Icon, title, text }) => (
                 <Card key={title} className="p-5">
-                  <span className="flex size-11 items-center justify-center rounded-2xl bg-accent-soft text-xl text-primary">
+                  <span className="flex size-12 items-center justify-center rounded-full bg-accent-soft text-xl text-primary">
                     <Icon aria-hidden="true" />
                   </span>
-                  <h3 className="mt-4 font-semibold tracking-tight">{title}</h3>
+                  <h3 className="type-title mt-4">{title}</h3>
                   <p className="mt-1.5 text-sm text-[var(--text-secondary)]">
                     {text}
                   </p>
@@ -301,13 +306,10 @@ const Landing = () => {
         <section
           id="how"
           data-reveal
-          className="scroll-mt-20 bg-[var(--surface-muted)]"
+          className="scroll-mt-20 bg-[var(--surface-container)]"
         >
           <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
-            <h2
-              data-item
-              className="text-3xl font-semibold tracking-tight sm:text-4xl"
-            >
+            <h2 data-item className="type-headline sm:text-5xl">
               Up and running in three steps
             </h2>
             <ol className="mt-10 grid gap-4 md:grid-cols-3">
@@ -315,14 +317,12 @@ const Landing = () => {
                 <li
                   key={s.title}
                   data-item
-                  className="rounded-card border border-border/60 bg-[var(--surface)] p-5 shadow-card"
+                  className="rounded-card bg-[var(--surface)] p-6 shadow-card"
                 >
-                  <span className="flex size-9 items-center justify-center rounded-full bg-accent-soft text-sm font-semibold text-primary tabular-nums">
+                  <span className="flex size-10 items-center justify-center rounded-full bg-foreground font-display text-base font-bold text-background tabular-nums">
                     {i + 1}
                   </span>
-                  <h3 className="mt-3 font-semibold tracking-tight">
-                    {s.title}
-                  </h3>
+                  <h3 className="type-title mt-4">{s.title}</h3>
                   <p className="mt-1.5 text-sm text-[var(--text-secondary)]">
                     {s.text}
                   </p>
@@ -337,10 +337,7 @@ const Landing = () => {
           data-reveal
           className="mx-auto max-w-3xl scroll-mt-20 px-4 py-10 sm:px-6"
         >
-          <h2
-            data-item
-            className="text-3xl font-semibold tracking-tight sm:text-4xl"
-          >
+          <h2 data-item className="type-headline sm:text-5xl">
             Questions, answered.
           </h2>
           <FaqList faqs={faqs} />
