@@ -61,8 +61,8 @@ const HeroCard = ({
             icon={IconTrendingUp}
             label="Income"
             series={hidden ? null : incomeSeries}
-            spark="#7ee0ad"
-            tone="text-[#7ee0ad]"
+            spark="var(--hero-gain)"
+            tone="text-[var(--hero-gain)]"
           >
             <Money value={income} plain />
           </Pill>
@@ -70,8 +70,10 @@ const HeroCard = ({
             icon={net >= 0 ? IconTrendingUp : IconTrendingDown}
             label="Net"
             series={hidden ? null : netSeries}
-            spark={net >= 0 ? '#7ee0ad' : '#ffb3a6'}
-            tone={net >= 0 ? 'text-[#7ee0ad]' : 'text-[#ffb3a6]'}
+            spark={net >= 0 ? 'var(--hero-gain)' : 'var(--hero-loss)'}
+            tone={
+              net >= 0 ? 'text-[var(--hero-gain)]' : 'text-[var(--hero-loss)]'
+            }
           >
             <Money value={net} plain />
           </Pill>
@@ -98,7 +100,7 @@ const HeroCard = ({
                 <div
                   className={`h-full rounded-full transition-[width] duration-500 ${
                     budgetRoom.over
-                      ? 'bg-[#ffb3a6]'
+                      ? 'bg-[var(--hero-loss)]'
                       : 'bg-[var(--dashboard-hero-fill)]'
                   }`}
                   style={{ width: `${Math.round(budgetRoom.used * 100)}%` }}
@@ -106,7 +108,9 @@ const HeroCard = ({
               </div>
               <p
                 className={`basis-full text-sm ${
-                  budgetRoom.over ? 'font-medium text-[#ffb3a6]' : 'opacity-75'
+                  budgetRoom.over
+                    ? 'font-medium text-[var(--hero-loss)]'
+                    : 'opacity-75'
                 }`}
               >
                 <Money value={Math.abs(budgetRoom.left)} plain />{' '}

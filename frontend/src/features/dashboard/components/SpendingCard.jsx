@@ -33,12 +33,16 @@ const SpendingCard = ({ trend, categories, total, weekDelta, hidden }) => {
   // Top categories, with the rest folded into "Other" so the ring adds up to the total.
   // A colour the user chose for the category wins over the automatic one.
   const { byType } = useCategoryState()
-  const shown = categories.map((c) => ({
-    ...c,
-    color:
-      categoryTint(byType.get(`expense|${c.name.toLowerCase()}`)?.color) ??
-      undefined,
-  }))
+  // A repeated colour (two categories given the same one) falls back to the palette.
+  const used = new Set()
+  const shown = categories.map((c) => {
+    const tint = categoryTint(
+      byType.get(`expense|${c.name.toLowerCase()}`)?.color
+    )
+    const color = tint && !used.has(tint) ? tint : undefined
+    if (color) used.add(color)
+    return { ...c, color }
+  })
   const rest = total - shown.reduce((t, c) => t + c.amount, 0)
   if (rest > total * 0.005)
     shown.push({

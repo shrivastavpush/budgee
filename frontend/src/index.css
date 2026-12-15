@@ -125,6 +125,9 @@
 
 :root {
   color-scheme: light;
+  /* Figures on the dark hero card (same in both themes). */
+  --hero-gain: #7ee0ad;
+  --hero-loss: #ffb3a6;
   --elev-card:
     0 1px 1px rgb(60 40 10 / 4%), 0 10px 28px -10px rgb(60 40 10 / 10%);
   --elev-float: var(--shadow-pop);
@@ -135,11 +138,11 @@
   --on-destructive: #fff;
   --dashboard-hero-bg: linear-gradient(145deg, #1d1a15 0%, #2b2519 100%);
   --dashboard-hero-fg: #f6f2eb;
-  --dashboard-hero-highlight: #ffb3a6;
+  --dashboard-hero-highlight: var(--hero-loss);
   --dashboard-hero-panel: rgb(255 255 255 / 9%);
   --dashboard-hero-divider: rgb(255 255 255 / 12%);
   --dashboard-hero-track: rgb(255 255 255 / 14%);
-  --dashboard-hero-fill: #7ee0ad;
+  --dashboard-hero-fill: var(--hero-gain);
   --dashboard-hero-orb: radial-gradient(
     circle,
     color-mix(in srgb, var(--accent) 55%, transparent),
@@ -222,11 +225,11 @@
   --on-destructive: #2b0d12;
   --dashboard-hero-bg: linear-gradient(145deg, #1f1c18 0%, #2a2620 100%);
   --dashboard-hero-fg: #f6f2eb;
-  --dashboard-hero-highlight: #ffb3a6;
+  --dashboard-hero-highlight: var(--hero-loss);
   --dashboard-hero-panel: rgb(255 255 255 / 9%);
   --dashboard-hero-divider: rgb(255 255 255 / 12%);
   --dashboard-hero-track: rgb(255 255 255 / 14%);
-  --dashboard-hero-fill: #7ee0ad;
+  --dashboard-hero-fill: var(--hero-gain);
   --dashboard-hero-orb: radial-gradient(
     circle,
     color-mix(in srgb, var(--accent) 42%, transparent),

@@ -27,13 +27,13 @@ export const HeroMock = () => (
       <div className="mt-5 grid grid-cols-2 gap-3 text-sm">
         <div className="rounded-[1.25rem] bg-[var(--dashboard-hero-panel)] px-4 py-3">
           <p className="text-xs font-medium opacity-80">All-time income</p>
-          <p className="mt-1 font-display text-lg font-bold text-[#7ee0ad] tabular-nums">
+          <p className="mt-1 font-display text-lg font-bold text-[var(--hero-gain)] tabular-nums">
             ₹1,20,000
           </p>
         </div>
         <div className="rounded-[1.25rem] bg-[var(--dashboard-hero-panel)] px-4 py-3">
           <p className="text-xs font-medium opacity-80">All-time net balance</p>
-          <p className="mt-1 font-display text-lg font-bold text-[#7ee0ad] tabular-nums">
+          <p className="mt-1 font-display text-lg font-bold text-[var(--hero-gain)] tabular-nums">
             ₹84,250
           </p>
         </div>
