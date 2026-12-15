@@ -22,6 +22,8 @@ import { useDashboard } from '../hooks/useDashboard'
 import { greeting, monthLabel } from '../utils'
 import HeroCard from '../components/HeroCard'
 import MonthsOverview from '../components/MonthsOverview'
+import SpendingCard from '../components/SpendingCard'
+import { prepareOverviewData } from '@/shared/utils/helper'
 import GroupsOverview from '../components/GroupsOverview'
 import MonthDialog from '../components/MonthDialog'
 import { dailyBudgetRoom } from '../insights'
@@ -76,6 +78,30 @@ const Overview = () => {
   const [month, setMonth] = useState({ key: null, open: false })
 
   const budgetRoom = useMemo(() => dailyBudgetRoom(budgets), [budgets])
+
+  // The last 30 days as chart points and a category split, from data already loaded.
+  const spending = useMemo(() => {
+    const block = data?.last30DaysExpenses
+    if (!block?.total) return null
+    const trend = prepareOverviewData(
+      (block.daily ?? []).map((d) => ({ date: d.date, amount: d.amount }))
+    ).map(({ month, amount }) => ({
+      label: month.replace(/-\d{4}$/, '').replace('-', ' '),
+      amount,
+    }))
+    const week = trend.slice(-7).reduce((t, d) => t + d.amount, 0)
+    const before = trend.slice(-14, -7).reduce((t, d) => t + d.amount, 0)
+    const categories = (block.breakdown ?? [])
+      .slice(0, 5)
+      .map((b) => ({ ...b, pct: (b.amount / block.total) * 100 }))
+    return {
+      trend,
+      categories,
+      total: block.total,
+      weekDelta:
+        before > 0 ? Math.round(((week - before) / before) * 100) : null,
+    }
+  }, [data])
 
   // No transactions yet: offer quick entry or import as the first action.
   const isNew = Boolean(data) && income === 0 && expense === 0
@@ -147,6 +173,7 @@ const Overview = () => {
             )}
 
             <div className="min-w-0 space-y-6 tablet-wide:col-span-8 lg:space-y-8">
+              {spending && <SpendingCard {...spending} hidden={hidden} />}
               {months.length > 0 && (
                 <MonthsOverview
                   months={months}

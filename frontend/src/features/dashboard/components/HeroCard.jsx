@@ -22,10 +22,7 @@ const HeroCard = ({ period, expense, income, net, budgetRoom, hidden }) => (
     data-card
     className="relative overflow-hidden border-0 [background:var(--dashboard-hero-bg)] p-7 text-[var(--dashboard-hero-fg)] [box-shadow:var(--dashboard-hero-shadow)] sm:p-10"
   >
-    <div
-      aria-hidden="true"
-      className="pointer-events-none absolute -top-24 -right-16 size-96 rounded-full [background:var(--dashboard-hero-orb)]"
-    />
+    <div aria-hidden="true" className="hero-mesh" />
     {/* Phones: stacked. Wider layouts: spending on the left, context on the right. */}
     <div className="relative tablet-wide:grid tablet-wide:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] tablet-wide:items-center tablet-wide:gap-12">
       <div>

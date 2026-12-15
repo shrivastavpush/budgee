@@ -137,7 +137,7 @@ export const SummaryCard = ({
       )}
     >
       {to ? (
-        <Link to={to} className={inner}>
+        <Link to={to} viewTransition className={inner}>
           {body}
         </Link>
       ) : (

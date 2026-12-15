@@ -1,11 +1,7 @@
 import { cn } from '@/shared/lib/utils'
 import { emojiFor } from '@/shared/utils/emoji'
 import { useCategoryLook } from '@/shared/store'
-import { categoryTint } from '@/shared/utils/categoryStyle'
-
-// Stable, pleasant colour per name for the initial-letter fallback.
-const hueOf = (text = '') =>
-  [...text].reduce((h, c) => (h * 31 + c.charCodeAt(0)) % 360, 7)
+import { hueOf, useItemColor } from '@/shared/utils/itemColor'
 
 const SIZES = {
   sm: 'size-6 rounded-control text-sm',
@@ -26,10 +22,10 @@ const ItemIcon = ({
 }) => {
   // A category the user styled (colour, emoji) wins over the derived look.
   const look = useCategoryLook(name, type)
-  const tint = categoryTint(look?.color)
-  const tintStyle = tint
-    ? { background: `color-mix(in srgb, ${tint} 20%, var(--surface))` }
-    : undefined
+  const tint = useItemColor(name, type)
+  const tintStyle = {
+    background: `color-mix(in srgb, ${tint} 22%, var(--surface))`,
+  }
   const base = cn(
     'flex shrink-0 items-center justify-center',
     SIZES[size],
@@ -39,7 +35,7 @@ const ItemIcon = ({
 
   if (icon) {
     return (
-      <span className={cn(base, 'bg-muted')}>
+      <span className={cn(base)} style={tintStyle}>
         <img
           src={icon}
           alt=""
@@ -54,7 +50,7 @@ const ItemIcon = ({
     return (
       <span
         aria-hidden="true"
-        className={cn(base, 'bg-muted leading-none')}
+        className={cn(base, 'leading-none')}
         style={tintStyle}
       >
         {emoji}

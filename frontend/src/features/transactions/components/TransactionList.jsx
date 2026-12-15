@@ -9,11 +9,13 @@ import SwipeRow from '@/shared/ui/SwipeRow.jsx'
 import IconButton from '@/shared/ui/IconButton.jsx'
 import Amount from '@/shared/ui/Amount.jsx'
 import SwipeHint from '@/shared/ui/SwipeHint.jsx'
+import { useItemColor } from '@/shared/utils/itemColor'
 
 // One transaction. Touch: swipe right to edit, left to delete (see SwipeRow).
 // Desktop: hover buttons.
 const Row = ({ item, onEdit, onDelete, entering, peek }) => {
   const interactive = Boolean(onEdit || onDelete) && !item.pending
+  const tint = useItemColor(item.title, item.type)
 
   return (
     <SwipeRow
@@ -40,7 +42,10 @@ const Row = ({ item, onEdit, onDelete, entering, peek }) => {
       }
     >
       {({ collapseThen }) => (
-        <div className="group flex items-center gap-3 px-5 py-3.5 transition-colors hover:bg-surface-container/70">
+        <div
+          className="group flex items-center gap-3 px-5 py-3.5 transition-colors hover:bg-[color-mix(in_srgb,var(--tint)_9%,transparent)]"
+          style={{ '--tint': tint }}
+        >
           <ItemIcon name={item.title} icon={item.icon} type={item.type} />
 
           <div className="min-w-0 flex-1">

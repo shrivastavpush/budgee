@@ -1118,3 +1118,78 @@ html {
     animation: none;
   }
 }
+
+/* Dashboard hero: three soft colour blobs drift slowly behind the figures (transform
+   only, so it stays on the GPU). Colours come from the accent and two fixed warm tones. */
+.hero-mesh {
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: inherit;
+}
+.hero-mesh::before,
+.hero-mesh::after {
+  content: '';
+  position: absolute;
+  border-radius: 9999px;
+  filter: blur(48px);
+  opacity: 0.55;
+  will-change: transform;
+}
+.hero-mesh::before {
+  top: -35%;
+  right: -10%;
+  width: 24rem;
+  height: 24rem;
+  background: radial-gradient(
+    circle,
+    color-mix(in srgb, var(--accent) 80%, white),
+    transparent 68%
+  );
+  animation: mesh-a 16s ease-in-out infinite alternate;
+}
+.hero-mesh::after {
+  bottom: -45%;
+  left: 15%;
+  width: 22rem;
+  height: 22rem;
+  background: radial-gradient(circle, #ff8a6b, transparent 68%);
+  opacity: 0.32;
+  animation: mesh-b 20s ease-in-out infinite alternate;
+}
+@keyframes mesh-a {
+  to {
+    transform: translate(-5rem, 4rem) scale(1.15);
+  }
+}
+@keyframes mesh-b {
+  to {
+    transform: translate(6rem, -3rem) scale(1.2);
+  }
+}
+:root[data-motion='reduced'] .hero-mesh::before,
+:root[data-motion='reduced'] .hero-mesh::after,
+:root[data-motion='lite'] .hero-mesh::before,
+:root[data-motion='lite'] .hero-mesh::after {
+  animation: none;
+}
+
+/* Mascot on empty states: a slow bob and tilt. */
+@keyframes empty-float {
+  50% {
+    transform: translateY(-6px) rotate(3deg);
+  }
+}
+.empty-float {
+  animation: empty-float 4.5s ease-in-out infinite;
+}
+:root[data-motion='reduced'] .empty-float,
+:root[data-motion='lite'] .empty-float {
+  animation: none;
+}
+
+/* Shared-element morphs (trip tile card -> detail) get a springy ride. */
+::view-transition-group(*) {
+  animation-timing-function: var(--ease-out);
+}

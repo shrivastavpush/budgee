@@ -22,11 +22,13 @@ const GroupIcon = ({ group, size = 'md', className }) => {
         SIZES[size],
         className
       )}
-      style={
-        tint
-          ? { background: `color-mix(in srgb, ${tint} 22%, var(--surface))` }
-          : undefined
-      }
+      style={{
+        ...(tint && {
+          background: `color-mix(in srgb, ${tint} 22%, var(--surface))`,
+        }),
+        // Same name on the card and the detail header: the tile morphs between pages.
+        viewTransitionName: group.id ? `group-${group.id}` : undefined,
+      }}
     >
       {emoji}
     </span>
