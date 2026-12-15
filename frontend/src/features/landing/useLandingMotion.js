@@ -1,5 +1,6 @@
 import { useLayoutEffect } from 'react'
 import { prefersReducedMotion } from '@/shared/motion'
+import { LOCALE } from '@/shared/utils/locale.js'
 
 const EASE = 'cubic-bezier(0.22, 1, 0.36, 1)' // ease-out with a soft landing
 
@@ -90,7 +91,7 @@ export const useLandingMotion = (
           const t = Math.min(Math.max((now - start) / 1600, 0), 1)
           count.textContent = Math.round(
             35750 * (1 - (1 - t) ** 3)
-          ).toLocaleString('en-IN')
+          ).toLocaleString(LOCALE)
           if (t < 1) raf = requestAnimationFrame(tick)
         }
         let raf = requestAnimationFrame(tick)

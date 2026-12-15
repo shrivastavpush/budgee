@@ -31,6 +31,7 @@ import { DashboardBodySkeleton } from '../components/DashboardSkeleton'
 import DueSoon from '@/features/recurring/components/DueSoon.jsx'
 import BudgetsCard from '@/features/budget/components/BudgetsCard.jsx'
 import { useBudgets } from '@/features/budget/hooks/useBudgets.js'
+import { LOCALE } from '@/shared/utils/locale.js'
 
 const ImportDialog = lazy(
   () => import('@/features/settings/components/ImportDialog.jsx')
@@ -127,7 +128,7 @@ const Overview = () => {
     <div ref={root} className="space-y-6 lg:space-y-8">
       <PageHeader
         title={`${greeting()}${firstName ? `, ${firstName}` : ''}`}
-        description={new Date().toLocaleDateString('en-IN', {
+        description={new Date().toLocaleDateString(LOCALE, {
           weekday: 'long',
           day: 'numeric',
           month: 'long',

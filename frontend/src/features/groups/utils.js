@@ -1,7 +1,8 @@
+import { LOCALE } from '../../shared/utils/locale.js'
 // Pure helpers for trips and groups (no app imports, so they are unit-tested).
 
 const short = (d) =>
-  new Date(d).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })
+  new Date(d).toLocaleDateString(LOCALE, { day: 'numeric', month: 'short' })
 
 // "12 Mar – 18 Mar", "12 Mar" (one day), "From 12 Mar", "Until 18 Mar" or ''.
 export const formatRange = (start, end) => {

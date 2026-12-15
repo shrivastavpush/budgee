@@ -1,3 +1,4 @@
+import { LOCALE } from './locale.js'
 const MONTHS = [
   'Jan',
   'Feb',
@@ -30,7 +31,7 @@ export const getInitials = (name) => {
 }
 
 // INR formatting: lakh/crore grouping (en-IN), always 2 decimals, e.g. ₹12,34,567.50
-const inrFormatter = new Intl.NumberFormat('en-IN', {
+const inrFormatter = new Intl.NumberFormat(LOCALE, {
   style: 'currency',
   currency: 'INR',
   minimumFractionDigits: 2,
@@ -57,7 +58,7 @@ export const formatINRParts = (amount) => {
 
 // Whole rupees for sentences ("₹1,200 left"): no decimals.
 export const formatINRWhole = (amount) =>
-  `₹${Math.round(Number(amount) || 0).toLocaleString('en-IN')}`
+  `₹${Math.round(Number(amount) || 0).toLocaleString(LOCALE)}`
 
 // Compact axis labels in the Indian system: 1.5K, 2.3L (lakh), 1.2Cr (crore).
 export const formatINRCompact = (amount) => {
