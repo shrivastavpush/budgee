@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { IconPlus, IconGoal, IconDelete, IconEdit } from '@/shared/utils/icons'
 import { cn } from '@/shared/lib/utils'
+import { celebrate } from '@/shared/motion'
 import Money from '@/shared/ui/Money'
 import Modal from '@/shared/ui/Modal'
 import Private from '@/shared/privacy/Private'
@@ -95,7 +96,11 @@ const BudgetsCard = ({
   )
 
   const save = async (values) => {
-    if (await onSave(values)) setDialog(null)
+    const isNew = !dialog?.budget
+    if (await onSave(values)) {
+      setDialog(null)
+      if (isNew) celebrate() // a first small win: budget set
+    }
   }
 
   return (
