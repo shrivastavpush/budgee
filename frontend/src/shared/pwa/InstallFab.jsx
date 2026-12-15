@@ -45,9 +45,9 @@ const InstallFab = () => {
 
   return (
     <div
-      className={`fixed right-4 z-30 flex items-center rounded-full bg-primary text-primary-foreground shadow-float ${
+      className={`fixed right-4 z-30 flex items-center rounded-full bg-foreground text-background shadow-float ${
         layout === 'tabs'
-          ? 'bottom-[calc(5.5rem+env(safe-area-inset-bottom))]'
+          ? 'bottom-[calc(6.25rem+env(safe-area-inset-bottom))]'
           : 'bottom-6 sm:right-6'
       }`}
     >

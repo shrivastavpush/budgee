@@ -77,6 +77,21 @@ const Overview = () => {
   const groups = data?.groups ?? []
   const [month, setMonth] = useState({ key: null, open: false })
 
+  // 30-day shapes for the hero tiles: income per day, and net (income - spending) per day.
+  const series = useMemo(() => {
+    const inc = new Map(
+      (data?.last30DaysIncome?.daily ?? []).map((d) => [d.date, d.amount])
+    )
+    const exp = new Map(
+      (data?.last30DaysExpenses?.daily ?? []).map((d) => [d.date, d.amount])
+    )
+    const days = [...new Set([...inc.keys(), ...exp.keys()])].sort()
+    return {
+      income: days.map((d) => inc.get(d) ?? 0),
+      net: days.map((d) => (inc.get(d) ?? 0) - (exp.get(d) ?? 0)),
+    }
+  }, [data])
+
   const budgetRoom = useMemo(() => dailyBudgetRoom(budgets), [budgets])
 
   // The last 30 days as chart points and a category split, from data already loaded.
@@ -163,6 +178,8 @@ const Overview = () => {
                 net={currentMonth?.net ?? income30 - expense30}
                 budgetRoom={budgetRoom}
                 hidden={hidden}
+                incomeSeries={series.income}
+                netSeries={series.net}
               />
             </div>
 

@@ -46,7 +46,14 @@ export const StatGrid = ({ income, expense, net }) => (
       <StatTile label="Expenses" tone="text-[var(--expense-color)]">
         <Money value={expense} plain />
       </StatTile>
-      <StatTile label={netLabel(net)}>
+      <StatTile
+        label={netLabel(net)}
+        tone={
+          net >= 0
+            ? 'text-[var(--income-color)]'
+            : 'text-[var(--expense-color)]'
+        }
+      >
         <Money value={Math.abs(net)} plain />
       </StatTile>
     </div>

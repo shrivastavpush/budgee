@@ -9,7 +9,10 @@ const Accordion = (props) => (
 const AccordionItem = ({ className, ...props }) => (
   <AccordionPrimitive.Item
     data-slot="accordion-item"
-    className={cn('rounded-card border border-border/60 bg-card', className)}
+    className={cn(
+      'rounded-card bg-card shadow-card transition-colors duration-300 data-[state=open]:bg-accent-soft',
+      className
+    )}
     {...props}
   />
 )
@@ -19,7 +22,7 @@ const AccordionTrigger = ({ className, children, ...props }) => (
     <AccordionPrimitive.Trigger
       data-slot="accordion-trigger"
       className={cn(
-        'group flex flex-1 cursor-pointer items-center justify-between gap-4 rounded-card px-5 py-4 text-left font-semibold outline-none focus-visible:ring-[3px] focus-visible:ring-ring/40',
+        'group flex flex-1 cursor-pointer items-center justify-between gap-4 rounded-card px-6 py-5 text-left font-display text-lg font-semibold tracking-tight outline-none focus-visible:ring-[3px] focus-visible:ring-ring/40',
         className
       )}
       {...props}
@@ -27,7 +30,7 @@ const AccordionTrigger = ({ className, children, ...props }) => (
       {children}
       <IconPlus
         aria-hidden="true"
-        className="shrink-0 text-xl text-primary transition-transform duration-300 group-data-[state=open]:rotate-45"
+        className="size-9 shrink-0 rounded-full bg-foreground p-2 text-background transition-transform duration-300 ease-[var(--spring-soft)] group-data-[state=open]:rotate-45"
       />
     </AccordionPrimitive.Trigger>
   </AccordionPrimitive.Header>
@@ -41,7 +44,7 @@ const AccordionContent = ({ className, children, ...props }) => (
   >
     <div
       className={cn(
-        'px-5 pb-5 text-sm leading-6 text-muted-foreground',
+        'px-6 pb-6 text-[0.9375rem] leading-7 text-foreground/80',
         className
       )}
     >

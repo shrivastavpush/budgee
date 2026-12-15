@@ -2,14 +2,22 @@ import { IconTrendingDown, IconTrendingUp } from '@/shared/utils/icons'
 import { Card } from '@/shared/ui/primitives/card'
 import Reveal from '@/shared/privacy/Reveal'
 import Money from '@/shared/ui/Money'
+import Sparkline from '@/shared/charts/Sparkline'
 
-const Pill = ({ icon: Icon, label, children, tone }) => (
-  <div className="rounded-[1.25rem] bg-[var(--dashboard-hero-panel)] px-4 py-3.5 backdrop-blur-sm">
+const Pill = ({ icon: Icon, label, children, tone, series, spark }) => (
+  <div className="relative overflow-hidden rounded-[1.25rem] bg-[var(--dashboard-hero-panel)] px-4 py-3.5 backdrop-blur-sm">
     <p className="flex items-center gap-1.5 text-sm font-medium opacity-70">
       <Icon aria-hidden="true" /> {label}
     </p>
+    {series && (
+      <Sparkline
+        values={series}
+        color={spark}
+        className="pointer-events-none absolute inset-x-0 bottom-0 h-8 w-full opacity-70"
+      />
+    )}
     <p
-      className={`mt-1 font-display text-xl font-bold tracking-tight sm:text-2xl ${tone}`}
+      className={`relative mt-1 font-display text-xl font-bold tracking-tight sm:text-2xl ${tone}`}
     >
       {children}
     </p>
@@ -17,12 +25,22 @@ const Pill = ({ icon: Icon, label, children, tone }) => (
 )
 
 // The first thing on the dashboard: this month's spending and budget room.
-const HeroCard = ({ period, expense, income, net, budgetRoom, hidden }) => (
+const HeroCard = ({
+  period,
+  expense,
+  income,
+  net,
+  budgetRoom,
+  hidden,
+  incomeSeries,
+  netSeries,
+}) => (
   <Card
     data-card
     className="relative overflow-hidden border-0 [background:var(--dashboard-hero-bg)] p-7 text-[var(--dashboard-hero-fg)] [box-shadow:var(--dashboard-hero-shadow)] sm:p-10"
   >
     <div aria-hidden="true" className="hero-mesh" />
+    <div aria-hidden="true" className="hero-grain" />
     {/* Phones: stacked. Wider layouts: spending on the left, context on the right. */}
     <div className="relative tablet-wide:grid tablet-wide:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] tablet-wide:items-center tablet-wide:gap-12">
       <div>
@@ -39,12 +57,20 @@ const HeroCard = ({ period, expense, income, net, budgetRoom, hidden }) => (
 
       <div className="mt-6 tablet-wide:mt-0">
         <div className="grid grid-cols-2 gap-3">
-          <Pill icon={IconTrendingUp} label="Income" tone="text-[#7ee0ad]">
+          <Pill
+            icon={IconTrendingUp}
+            label="Income"
+            series={hidden ? null : incomeSeries}
+            spark="#7ee0ad"
+            tone="text-[#7ee0ad]"
+          >
             <Money value={income} plain />
           </Pill>
           <Pill
             icon={net >= 0 ? IconTrendingUp : IconTrendingDown}
             label="Net"
+            series={hidden ? null : netSeries}
+            spark={net >= 0 ? '#7ee0ad' : '#ffb3a6'}
             tone={net >= 0 ? 'text-[#7ee0ad]' : 'text-[#ffb3a6]'}
           >
             <Money value={net} plain />
