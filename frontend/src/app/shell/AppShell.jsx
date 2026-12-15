@@ -33,6 +33,7 @@ import QuickAddDialog from './QuickAddDialog'
 import { ShellContext } from './ShellContext'
 import { useStandaloneBackStack } from './useTabNavigation'
 import { useShortcuts } from './useShortcuts'
+import { useRouteA11y } from './useRouteA11y'
 import { contentPad, mainClass } from './shellLayout'
 import { usePullToRefresh } from './usePullToRefresh'
 
@@ -68,6 +69,7 @@ const AppShell = () => {
     setRefreshKey((k) => k + 1)
   })
   const { pathname } = useLocation()
+  useRouteA11y(pathname)
 
   // Every page opens at the top (tabs keep one scroll position otherwise).
   useLayoutEffect(() => {
