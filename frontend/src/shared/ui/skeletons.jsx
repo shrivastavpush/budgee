@@ -119,3 +119,37 @@ export const ChartCardSkeleton = ({
     </CardContent>
   </Card>
 )
+
+// A whole card as a placeholder: the real card surface (same radius, shadow and padding)
+// holding a few shimmer lines, so when data arrives only the inside of the card changes.
+// Pass `className` for the measured height.
+export const CardSkeleton = ({ lines = 3, className, children }) => (
+  <Card data-card className={className} aria-hidden="true">
+    <div className="space-y-3 p-6">
+      {children ??
+        Array.from({ length: lines }, (_, i) => (
+          <Skeleton
+            key={i}
+            className={
+              i === 0 ? 'h-5 w-32' : i % 2 ? 'h-4 w-full' : 'h-4 w-2/3'
+            }
+          />
+        ))}
+    </div>
+  </Card>
+)
+
+// The dashboard hero while loading: the same dark ink card, with faint light bars.
+export const HeroSkeleton = ({ className }) => (
+  <Card
+    data-card
+    aria-hidden="true"
+    className={`border-0 [background:var(--dashboard-hero-bg)] p-7 [box-shadow:var(--dashboard-hero-shadow)] sm:p-10 ${className ?? ''}`}
+  >
+    <div className="space-y-4">
+      <div className="h-4 w-40 rounded-full bg-white/10" />
+      <div className="h-14 w-72 max-w-full rounded-2xl bg-white/10" />
+      <div className="h-8 w-36 rounded-full bg-white/10" />
+    </div>
+  </Card>
+)

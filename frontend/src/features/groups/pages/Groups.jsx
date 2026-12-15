@@ -6,7 +6,7 @@ import EmptyState from '@/shared/ui/EmptyState'
 import ErrorState from '@/shared/ui/ErrorState'
 import Modal from '@/shared/ui/Modal'
 import PageHeader from '@/shared/ui/PageHeader'
-import { Skeleton } from '@/shared/ui/primitives/skeleton'
+import { CardSkeleton } from '@/shared/ui/skeletons'
 import { Button } from '@/shared/ui/primitives/button'
 import { Card } from '@/shared/ui/primitives/card'
 import { useGroups } from '../hooks/useGroups'
@@ -46,7 +46,10 @@ const Groups = () => {
       {loading ? (
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {[0, 1, 2].map((i) => (
-            <Skeleton key={i} className="h-44 rounded-card" />
+            <CardSkeleton
+              key={i}
+              className="h-[195px] sm:h-[203px] lg:h-[219px]"
+            />
           ))}
         </div>
       ) : error && items.length === 0 ? (

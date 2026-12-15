@@ -17,6 +17,7 @@ import BreakdownList from '@/shared/ui/BreakdownList'
 import BiggestList from '@/shared/ui/BiggestList'
 import IconButton from '@/shared/ui/IconButton'
 import { Skeleton } from '@/shared/ui/primitives/skeleton'
+import { CardSkeleton } from '@/shared/ui/skeletons'
 import { Button } from '@/shared/ui/primitives/button'
 import {
   Card,
@@ -119,8 +120,8 @@ const GroupView = ({ id }) => {
     return (
       <div className="space-y-6">
         <Skeleton className="h-8 w-40" />
-        <Skeleton className="h-48 rounded-card" />
-        <Skeleton className="h-64 rounded-card" />
+        <CardSkeleton className="h-[420px]" />
+        <CardSkeleton className="h-64" />
       </div>
     )
   }

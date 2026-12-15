@@ -1,6 +1,10 @@
 import { Skeleton } from '@/shared/ui/primitives/skeleton'
 import { Card } from '@/shared/ui/primitives/card'
-import { CardHeaderSkeleton } from '@/shared/ui/skeletons'
+import {
+  CardHeaderSkeleton,
+  CardSkeleton,
+  HeroSkeleton,
+} from '@/shared/ui/skeletons'
 
 export const DashboardBodySkeleton = () => (
   <div className="grid grid-cols-1 gap-6 tablet-wide:grid-cols-12 tablet-wide:gap-8">
