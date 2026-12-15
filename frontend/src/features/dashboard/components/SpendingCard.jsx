@@ -10,7 +10,6 @@ import {
 } from '@/shared/ui/primitives/card'
 import SegmentedControl from '@/shared/ui/SegmentedControl'
 import Money from '@/shared/ui/Money'
-import Reveal from '@/shared/privacy/Reveal'
 import { MASKED_SHARE } from '@/shared/privacy/PrivacyMask'
 import TrendArea from '@/shared/charts/TrendArea'
 import ChartEmpty from '@/shared/charts/ChartEmpty'
@@ -60,11 +59,15 @@ const SpendingCard = ({ trend, categories, total, weekDelta, hidden }) => {
           <CardDescription className="flex min-h-5 flex-wrap items-center gap-2">
             Last 30 days
             {weekDelta !== null && (
-              <Reveal show={!hidden} axis="x">
-                <Badge variant={weekDelta > 0 ? 'expense' : 'income'}>
-                  {weekDelta > 0 ? '↑' : '↓'} {Math.abs(weekDelta)}% this week
-                </Badge>
-              </Reveal>
+              <Badge
+                variant={
+                  hidden ? 'default' : weekDelta > 0 ? 'expense' : 'income'
+                }
+              >
+                {hidden
+                  ? `${MASKED_SHARE} this week`
+                  : `${weekDelta > 0 ? '↑' : '↓'} ${Math.abs(weekDelta)}% this week`}
+              </Badge>
             )}
           </CardDescription>
         </div>

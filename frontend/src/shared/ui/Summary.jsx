@@ -140,10 +140,11 @@ export const SummaryCard = ({
           'Nothing recorded'
         ) : (
           <>
-            {hidden ? 'Net' : netLabel(net)}{' '}
-            <Money value={Math.abs(net)} plain />
-            {' · '}
-            {countLabel(count)}
+            <span className="block">
+              {hidden ? 'Net' : netLabel(net)}{' '}
+              <Money value={Math.abs(net)} plain />
+            </span>
+            <span className="block">{countLabel(count)}</span>
           </>
         )}
       </p>
