@@ -24,7 +24,7 @@ import {
   CardTitle,
 } from '@/shared/ui/primitives/card'
 import { Select } from '@/shared/ui/primitives/select'
-import TrendBars from '@/shared/charts/TrendBars'
+import TrendArea from '@/shared/charts/TrendArea'
 import ErrorState from '@/shared/ui/ErrorState.jsx'
 import PageHeader from '@/shared/ui/PageHeader.jsx'
 import SegmentedControl from '@/shared/ui/SegmentedControl.jsx'
@@ -351,7 +351,7 @@ const TransactionsView = ({
                   </div>
                 </CardHeader>
                 <CardContent>
-                  <TrendBars data={chartData} color={chart.color} />
+                  <TrendArea data={chartData} color={chart.color} />
                 </CardContent>
               </Card>
             )}

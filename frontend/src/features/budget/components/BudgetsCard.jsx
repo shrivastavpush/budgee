@@ -17,18 +17,29 @@ import {
   CardTitle,
 } from '@/shared/ui/primitives/card'
 import ItemIcon from '@/shared/ui/ItemIcon'
+import { useItemColor } from '@/shared/utils/itemColor'
 import IconButton from '@/shared/ui/IconButton'
 import BudgetForm from './BudgetForm'
 
 const DEFAULT_SUGGESTIONS = ['Food', 'Groceries', 'Rent', 'Travel', 'Bills']
 
-// Bar colour by how much of the budget is used.
+// Bar colour by how much of the budget is used; under 80% it wears the category's colour.
 const tone = (ratio) =>
   ratio > 1
     ? 'bg-[var(--expense-color)]'
     : ratio >= 0.8
       ? 'bg-[var(--warn-color)]'
-      : 'bg-primary'
+      : 'bg-[var(--cat)]'
+
+const BudgetBar = ({ category, ratio }) => {
+  const color = useItemColor(category, 'expense')
+  return (
+    <div
+      className={`h-full rounded-full transition-[width] duration-500 ${tone(ratio)}`}
+      style={{ width: `${Math.min(ratio * 100, 100)}%`, '--cat': color }}
+    />
+  )
+}
 
 const monthLabel = () =>
   new Date().toLocaleDateString('en-IN', { month: 'long', year: 'numeric' })
@@ -149,10 +160,7 @@ const BudgetsCard = ({
                   aria-valuenow={Math.min(Math.round(ratio * 100), 100)}
                   aria-label={`${b.category} budget used`}
                 >
-                  <div
-                    className={`h-full rounded-full transition-[width] duration-500 ${tone(ratio)}`}
-                    style={{ width: `${Math.min(ratio * 100, 100)}%` }}
-                  />
+                  <BudgetBar category={b.category} ratio={ratio} />
                 </Private>
                 <p
                   className={`mt-1.5 text-xs font-medium ${

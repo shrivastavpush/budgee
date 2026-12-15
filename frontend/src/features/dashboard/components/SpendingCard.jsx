@@ -12,7 +12,7 @@ import SegmentedControl from '@/shared/ui/SegmentedControl'
 import Money from '@/shared/ui/Money'
 import Reveal from '@/shared/privacy/Reveal'
 import { cn } from '@/shared/lib/utils'
-import TrendBars from '@/shared/charts/TrendBars'
+import TrendArea from '@/shared/charts/TrendArea'
 import ChartEmpty from '@/shared/charts/ChartEmpty'
 import { CHART_HEIGHT } from '@/shared/charts/chartConfig'
 import Donut from '@/shared/charts/Donut'
@@ -82,7 +82,7 @@ const SpendingCard = ({ trend, categories, total, weekDelta, hidden }) => {
         />
 
         {view === 'daily' ? (
-          <TrendBars data={trend} color="var(--expense-color)" />
+          <TrendArea data={trend} color="var(--expense-color)" />
         ) : shown.length === 0 ? (
           <ChartEmpty>No spending in the last 30 days</ChartEmpty>
         ) : (
