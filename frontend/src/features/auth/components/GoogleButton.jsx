@@ -73,7 +73,7 @@ const GoogleButton = ({ onCode }) => {
             if (cancelled) return
             if (!response.code) {
               setStatus('ready')
-              notify.error('Google sign-in was not completed. Please try again')
+              notify.error("Google sign-in wasn't completed. Please try again")
               return
             }
             setStatus('busy')
@@ -89,7 +89,7 @@ const GoogleButton = ({ onCode }) => {
             if (cancelled) return
             setStatus('ready')
             if (error?.type !== 'popup_closed') {
-              notify.error('Google sign-in popup could not be opened')
+              notify.error("Google sign-in popup couldn't be opened")
             }
           },
         })

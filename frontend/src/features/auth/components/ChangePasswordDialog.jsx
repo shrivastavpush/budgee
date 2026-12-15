@@ -49,7 +49,7 @@ const ChangePasswordDialog = ({ onClose }) => {
           newPassword: next,
         }),
       {
-        success: 'Password changed. Other devices were signed out.',
+        success: 'Password changed. Other devices were signed out',
         failure: "Couldn't change your password",
       }
     )

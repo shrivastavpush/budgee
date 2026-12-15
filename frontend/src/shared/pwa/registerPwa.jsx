@@ -27,7 +27,7 @@ export const registerPwa = () => {
       })
     },
     onOfflineReady() {
-      notify.success('Budgee is ready to open offline.', { id: 'pwa-offline' })
+      notify.success('Budgee is ready to open offline', { id: 'pwa-offline' })
     },
   })
 }

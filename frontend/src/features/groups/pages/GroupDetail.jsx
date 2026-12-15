@@ -79,7 +79,10 @@ const GroupView = ({ id }) => {
     const kind = kindOf(editing)
     const { ok } = await act(
       () => api.patch(PATHS[kind].update(editing._id), values),
-      { success: 'Updated', failure: "Couldn't update it" }
+      {
+        success: 'Transaction updated',
+        failure: "Couldn't update the transaction",
+      }
     )
     if (ok) {
       invalidateDashboard()
@@ -93,8 +96,8 @@ const GroupView = ({ id }) => {
     const { ok } = await act(
       () => api.delete(PATHS[kind].remove(deleting.id)),
       {
-        success: 'Deleted',
-        failure: "Couldn't delete it",
+        success: 'Transaction deleted',
+        failure: "Couldn't delete the transaction",
       }
     )
     if (ok) {
