@@ -109,7 +109,7 @@ const GroupView = ({ id }) => {
       <Card data-card>
         <EmptyState
           icon={IconTrip}
-          title="That trip or group is gone"
+          title="We can't find that trip or group"
           text="It may have been deleted."
           action={<BackLink to="/groups">Trips &amp; groups</BackLink>}
         />
@@ -246,7 +246,7 @@ const GroupView = ({ id }) => {
               setDeleting(data.items.find((i) => i.id === itemId))
             }
             emptyTitle="Nothing tagged yet"
-            emptyText="Add an expense or income here, or pick this trip when you add one anywhere."
+            emptyText="Add an expense or income here, or pick this trip whenever you add one."
           />
         </Card>
       </div>

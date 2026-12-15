@@ -19,6 +19,8 @@ import {
 import Button from '@/shared/ui/Button.jsx'
 import { Button as LinkButton } from '@/shared/ui/primitives/button'
 import { Toaster } from '@/shared/ui/primitives/sonner'
+import EmptyState from '@/shared/ui/EmptyState'
+import { IconSearch } from '@/shared/utils/icons'
 import BootScreen from './BootScreen'
 import ErrorBoundary from './ErrorBoundary'
 import { ThemeProvider } from '@/features/theme/context/ThemeProvider.jsx'
@@ -88,17 +90,19 @@ const PublicRoute = ({ children }) => {
 }
 
 const NotFound = () => (
-  <div className="flex min-h-dvh flex-col items-center justify-center gap-3 px-4 text-center">
-    <p className="text-sm font-semibold text-primary">404</p>
-    <h1 className="text-2xl font-semibold tracking-tight">Page not found</h1>
-    <p className="text-sm text-muted-foreground">
-      The page may have moved, or the link is wrong.
-    </p>
-    <LinkButton asChild size="sm">
-      <Link to={hasToken() ? '/dashboard' : '/'}>
-        {hasToken() ? 'Back to dashboard' : 'Back to home'}
-      </Link>
-    </LinkButton>
+  <div className="flex min-h-dvh items-center justify-center px-4">
+    <EmptyState
+      icon={IconSearch}
+      title="We can't find that page"
+      text="The link may be broken, or the page has moved."
+      action={
+        <LinkButton asChild size="sm">
+          <Link to={hasToken() ? '/dashboard' : '/'}>
+            {hasToken() ? 'Back to dashboard' : 'Back to home'}
+          </Link>
+        </LinkButton>
+      }
+    />
   </div>
 )
 
@@ -148,9 +152,7 @@ const SessionBootstrap = ({ children }) => {
     return (
       <div className="flex min-h-dvh items-center justify-center px-5">
         <div className="w-full max-w-sm rounded-3xl border border-border/60 bg-card p-6 text-center shadow-card">
-          <h1 className="text-lg font-semibold">
-            Couldn’t restore your session
-          </h1>
+          <h1 className="type-title-lg">Couldn’t restore your session</h1>
           <p className="mt-2 mb-5 text-sm text-muted-foreground">
             {navigator.onLine
               ? 'The server may be waking up. Your sign-in hasn’t been cleared; try again in a moment.'

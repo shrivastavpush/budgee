@@ -65,7 +65,7 @@ const Groups = () => {
           <EmptyState
             icon={IconTrip}
             title="No trips or groups yet"
-            text="Create one, then tag income and expenses with it to see what the whole thing cost."
+            text="Planning a trip, a flat or an event? Create a group, tag spending to it, and see what the whole thing cost."
             action={newButton}
           />
         </Card>

@@ -1,12 +1,31 @@
 import Logo from '@/shared/assets/Budgee.webp'
+import { cn } from '@/shared/lib/utils'
 
-// Empty lists: the mascot bobbing on a soft blob, with the section's icon as a badge.
-const EmptyState = ({ icon: Icon, title, text, action }) => (
-  <div className="flex flex-col items-center gap-1 px-6 py-12 text-center">
-    <div className="relative mb-4 size-28">
+// The one "nothing here" / "something is off" view: the mascot on a tilted blob with a
+// badge for the section's icon. `tone="danger"` is the same layout in warning colours
+// (errors, offline), so empty, no-match and failed states all read as one family.
+// `compact` is for small spots (inside a dialog).
+const EmptyState = ({
+  icon: Icon,
+  title,
+  text,
+  action,
+  tone = 'default',
+  compact = false,
+}) => (
+  <div
+    className={cn(
+      'flex flex-col items-center gap-1 px-6 text-center',
+      compact ? 'py-6' : 'py-12'
+    )}
+  >
+    <div className={cn('relative mb-4', compact ? 'size-20' : 'size-28')}>
       <span
         aria-hidden="true"
-        className="absolute inset-0 rounded-[2.25rem] bg-accent-soft"
+        className={cn(
+          'absolute inset-0 rounded-[2.25rem]',
+          tone === 'danger' ? 'bg-[var(--expense-soft)]' : 'bg-accent-soft'
+        )}
         style={{ rotate: '-8deg' }}
       />
       <img
@@ -17,7 +36,13 @@ const EmptyState = ({ icon: Icon, title, text, action }) => (
       {Icon && (
         <span
           aria-hidden="true"
-          className="absolute -right-2 -bottom-2 flex size-10 items-center justify-center rounded-full bg-foreground text-lg text-background shadow-float"
+          className={cn(
+            'absolute -right-2 -bottom-2 flex items-center justify-center rounded-full shadow-float',
+            compact ? 'size-8 text-base' : 'size-10 text-lg',
+            tone === 'danger'
+              ? 'bg-[var(--expense-color)] text-[var(--on-destructive)]'
+              : 'bg-foreground text-background'
+          )}
         >
           <Icon />
         </span>

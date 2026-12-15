@@ -7,6 +7,7 @@ import { IconCalendar } from '@/shared/utils/icons'
 import BreakdownList from '@/shared/ui/BreakdownList'
 import BiggestList from '@/shared/ui/BiggestList'
 import ErrorState from '@/shared/ui/ErrorState'
+import EmptyState from '@/shared/ui/EmptyState'
 import { DetailSection, StatGrid } from '@/shared/ui/Summary'
 import { countLabel } from '@/shared/ui/summaryUtils'
 import TrendBars from '@/shared/charts/TrendBars'
@@ -81,9 +82,12 @@ const Details = ({ data }) => {
         </div>
       )}
       {income.count + expense.count === 0 && (
-        <p className="mt-6 text-sm text-muted-foreground">
-          Nothing was recorded in {monthLabel(month)}.
-        </p>
+        <EmptyState
+          compact
+          icon={IconCalendar}
+          title="A quiet month"
+          text={`Nothing was recorded in ${monthLabel(month)}.`}
+        />
       )}
     </>
   )

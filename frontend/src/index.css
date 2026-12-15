@@ -1250,3 +1250,12 @@ html {
     var(--surface-container-highest) 7px 14px
   );
 }
+
+/* The big headline figure of a summary card (net, balance, count). */
+@utility type-figure {
+  font-family: var(--font-display);
+  font-size: 2.25rem;
+  line-height: 2.5rem;
+  font-weight: 700;
+  letter-spacing: -0.04em;
+}

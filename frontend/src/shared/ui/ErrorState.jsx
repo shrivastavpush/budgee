@@ -1,27 +1,28 @@
 import { IconRefresh, IconWarning } from '@/shared/utils/icons'
 import { Button } from '@/shared/ui/primitives/button'
+import EmptyState from './EmptyState'
 
-// The one "this failed to load" screen, the counterpart of EmptyState (no data)
-// and the skeletons (loading). Always offers a retry.
+// The one "this failed to load" view, the counterpart of EmptyState (no data) and the
+// skeletons (loading): same layout, warning colours, and always a way to retry.
 const ErrorState = ({
-  title = "Couldn't load this",
-  text = 'Check your connection and try again.',
+  title = "We couldn't load this",
+  text = 'Something got in the way. Check your connection and try again.',
   onRetry,
 }) => (
-  <div
-    role="alert"
-    className="flex flex-col items-center gap-1 px-6 py-12 text-center"
-  >
-    <span className="mb-2 flex size-12 items-center justify-center rounded-full bg-[var(--expense-soft)] text-xl text-[var(--expense-color)]">
-      <IconWarning aria-hidden="true" />
-    </span>
-    <p className="text-sm font-semibold">{title}</p>
-    <p className="max-w-xs text-sm text-muted-foreground">{text}</p>
-    {onRetry && (
-      <Button size="sm" variant="outline" className="mt-4" onClick={onRetry}>
-        <IconRefresh aria-hidden="true" /> Try again
-      </Button>
-    )}
+  <div role="alert">
+    <EmptyState
+      tone="danger"
+      icon={IconWarning}
+      title={title}
+      text={text}
+      action={
+        onRetry && (
+          <Button size="sm" variant="outline" onClick={onRetry}>
+            <IconRefresh aria-hidden="true" /> Try again
+          </Button>
+        )
+      }
+    />
   </div>
 )
 

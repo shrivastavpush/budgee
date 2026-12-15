@@ -148,9 +148,7 @@ const Overview = () => {
         <>
           {isNew && (
             <Card data-card className="p-5">
-              <h2 className="text-lg font-semibold tracking-tight">
-                Start with your transactions
-              </h2>
+              <h2 className="type-title-lg">Start with your transactions</h2>
               <p className="mt-1 text-sm text-muted-foreground">
                 Add one now, or import a CSV or Excel file. You can review
                 imported rows before saving.

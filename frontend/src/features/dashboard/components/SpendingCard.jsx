@@ -88,7 +88,9 @@ const SpendingCard = ({ trend, categories, total, weekDelta, hidden }) => {
         {view === 'daily' ? (
           <TrendArea data={trend} color="var(--expense-color)" />
         ) : shown.length === 0 ? (
-          <ChartEmpty>No spending in the last 30 days</ChartEmpty>
+          <ChartEmpty hint="Spending shows up here as you add expenses.">
+            No spending in the last 30 days
+          </ChartEmpty>
         ) : (
           <div
             className="flex flex-col items-center justify-center gap-6 sm:flex-row sm:gap-8"
@@ -96,7 +98,7 @@ const SpendingCard = ({ trend, categories, total, weekDelta, hidden }) => {
           >
             <Donut data={shown} activeIndex={active} onActive={setActive}>
               <span className="text-xs text-muted-foreground">Spent</span>
-              <span className="text-lg font-semibold">
+              <span className="font-display text-lg font-bold">
                 <Money value={total} plain />
               </span>
             </Donut>
