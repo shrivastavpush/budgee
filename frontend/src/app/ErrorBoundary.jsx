@@ -3,14 +3,16 @@ import { useLocation } from 'react-router-dom'
 import { IconWarning } from '@/shared/utils/icons'
 import { Button } from '@/shared/ui/primitives/button'
 import EmptyState from '@/shared/ui/EmptyState'
-
-const CHUNK_ERROR =
-  /dynamically imported module|Loading chunk|Importing a module script failed/i
-const RELOAD_FLAG = 'budgee-chunk-reload'
+import {
+  isStaleBuildError,
+  markAppHealthy,
+  recoverFromStaleBuild,
+  refreshApp,
+} from '@/shared/pwa/refreshApp'
 
 // Catches render errors so one broken screen doesn't blank the whole app.
-// A stale tab after a new deploy fails to load old chunks; we reload once to
-// pick up the new version before showing the error screen.
+// A stale tab or installed app after a new deploy fails to load old files; we refresh
+// (dropping the old service worker's cache) once before showing the error screen.
 class Boundary extends Component {
   state = { error: null }
 
@@ -20,12 +22,11 @@ class Boundary extends Component {
 
   componentDidCatch(error) {
     console.error('Unhandled UI error:', error)
-    if (CHUNK_ERROR.test(String(error?.message))) {
-      if (!sessionStorage.getItem(RELOAD_FLAG)) {
-        sessionStorage.setItem(RELOAD_FLAG, '1')
-        window.location.reload()
-      }
-    }
+    if (isStaleBuildError(error)) recoverFromStaleBuild()
+  }
+
+  componentDidMount() {
+    markAppHealthy()
   }
 
   componentDidUpdate(prev) {
@@ -45,7 +46,7 @@ class Boundary extends Component {
           text="This screen hit an unexpected error. Reloading usually fixes it; your data is safe."
           action={
             <div className="flex gap-2">
-              <Button size="sm" onClick={() => window.location.reload()}>
+              <Button size="sm" onClick={refreshApp}>
                 Reload
               </Button>
               <Button asChild size="sm" variant="outline">
