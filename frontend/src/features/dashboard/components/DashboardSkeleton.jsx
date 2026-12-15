@@ -5,13 +5,17 @@ import { CardHeaderSkeleton } from '@/shared/ui/skeletons'
 export const DashboardBodySkeleton = () => (
   <div className="grid grid-cols-1 gap-6 tablet-wide:grid-cols-12 tablet-wide:gap-8">
     {/* Heights measured from the real hero card (phone / tablet / desktop). */}
-    <Skeleton className="h-[297px] rounded-card sm:h-[321px] tablet-wide:col-span-12 tablet-wide:h-[197px]" />
+    <Skeleton className="h-[437px] rounded-card sm:h-[441px] tablet-wide:col-span-12 tablet-wide:h-[303px]" />
     <div className="min-w-0 space-y-6 tablet-wide:col-span-8 lg:space-y-8">
+      <Skeleton className="h-[431px] rounded-card" />
       <section>
         <h2 className="type-title-lg mb-3">Last 3 months</h2>
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3">
           {[0, 1, 2].map((i) => (
-            <Skeleton key={i} className="h-[11.5rem] rounded-card" />
+            <Skeleton
+              key={i}
+              className="h-[180px] rounded-card sm:h-[188px] lg:h-[204px]"
+            />
           ))}
         </div>
       </section>
@@ -19,7 +23,10 @@ export const DashboardBodySkeleton = () => (
         <h2 className="type-title-lg mb-3">Trips &amp; groups</h2>
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3">
           {[0, 1, 2].map((i) => (
-            <Skeleton key={i} className="h-[11rem] rounded-card" />
+            <Skeleton
+              key={i}
+              className="h-[195px] rounded-card sm:h-[203px] lg:h-[219px]"
+            />
           ))}
         </div>
       </section>
