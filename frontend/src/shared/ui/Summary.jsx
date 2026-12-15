@@ -2,25 +2,34 @@ import { Link } from 'react-router-dom'
 import { Card } from '@/shared/ui/primitives/card'
 import Money from '@/shared/ui/Money'
 import { cn } from '@/shared/lib/utils'
+import { usePrivacy } from '@/shared/privacy/usePrivacy'
+import { MaskedFill } from '@/shared/privacy/PrivacyMask'
 import { countLabel, isOver, netLabel, spentShare } from './summaryUtils'
 
 // Shared by the month and the trip/group views, so both read the same way:
 // Income, Expenses, then what was saved (or overspent).
 
-export const SpendBar = ({ totals }) => (
-  <div
-    aria-hidden="true"
-    className="h-2 overflow-hidden rounded-full bg-surface-container-high"
-  >
+export const SpendBar = ({ totals }) => {
+  const { hidden } = usePrivacy()
+  return (
     <div
-      className={cn(
-        'h-full rounded-full transition-[width] duration-500',
-        isOver(totals) ? 'bg-[var(--expense-color)]' : 'bg-primary'
+      aria-hidden="true"
+      className="h-2 overflow-hidden rounded-full bg-surface-container-high"
+    >
+      {hidden ? (
+        <MaskedFill />
+      ) : (
+        <div
+          className={cn(
+            'h-full rounded-full transition-[width] duration-500',
+            isOver(totals) ? 'bg-[var(--expense-color)]' : 'bg-primary'
+          )}
+          style={{ width: `${spentShare(totals)}%` }}
+        />
       )}
-      style={{ width: `${spentShare(totals)}%` }}
-    />
-  </div>
-)
+    </div>
+  )
+}
 
 export const StatTile = ({ label, tone, children }) => (
   <div className="rounded-[1.25rem] bg-surface-container px-4 py-3.5 @xl:px-5">
@@ -37,28 +46,33 @@ export const StatTile = ({ label, tone, children }) => (
 )
 
 // The three tiles at the top of every detail view.
-export const StatGrid = ({ income, expense, net }) => (
-  <div className="@container">
-    <div className="grid grid-cols-1 gap-2 @md:grid-cols-2 @xl:grid-cols-3 @xl:gap-3">
-      <StatTile label="Income" tone="text-[var(--income-color)]">
-        <Money value={income} plain />
-      </StatTile>
-      <StatTile label="Expenses" tone="text-[var(--expense-color)]">
-        <Money value={expense} plain />
-      </StatTile>
-      <StatTile
-        label={netLabel(net)}
-        tone={
-          net >= 0
-            ? 'text-[var(--income-color)]'
-            : 'text-[var(--expense-color)]'
-        }
-      >
-        <Money value={Math.abs(net)} plain />
-      </StatTile>
+export const StatGrid = ({ income, expense, net }) => {
+  const { hidden } = usePrivacy()
+  return (
+    <div className="@container">
+      <div className="grid grid-cols-1 gap-2 @md:grid-cols-2 @xl:grid-cols-3 @xl:gap-3">
+        <StatTile label="Income" tone="text-[var(--income-color)]">
+          <Money value={income} plain />
+        </StatTile>
+        <StatTile label="Expenses" tone="text-[var(--expense-color)]">
+          <Money value={expense} plain />
+        </StatTile>
+        <StatTile
+          label={hidden ? 'Net' : netLabel(net)}
+          tone={
+            hidden
+              ? undefined
+              : net >= 0
+                ? 'text-[var(--income-color)]'
+                : 'text-[var(--expense-color)]'
+          }
+        >
+          <Money value={Math.abs(net)} plain />
+        </StatTile>
+      </div>
     </div>
-  </div>
-)
+  )
+}
 
 // A titled block inside a detail view.
 export const DetailSection = ({ title, children }) => (
@@ -85,6 +99,7 @@ export const SummaryCard = ({
   label,
   className,
 }) => {
+  const { hidden } = usePrivacy()
   const body = (
     <>
       <div className="flex items-center gap-3">
@@ -125,7 +140,8 @@ export const SummaryCard = ({
           'Nothing recorded'
         ) : (
           <>
-            {netLabel(net)} <Money value={Math.abs(net)} plain />
+            {hidden ? 'Net' : netLabel(net)}{' '}
+            <Money value={Math.abs(net)} plain />
             {' · '}
             {countLabel(count)}
           </>

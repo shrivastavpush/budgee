@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { haptic } from '@/shared/motion'
 import { usePrivacy } from '@/shared/privacy/usePrivacy'
-import Private from '@/shared/privacy/Private'
+import { ChartMask } from '@/shared/privacy/PrivacyMask'
 import Money from '@/shared/ui/Money'
 import ChartEmpty from './ChartEmpty'
 import { CHART_HEIGHT } from './chartConfig'
@@ -31,7 +31,7 @@ const TrendBars = ({
   color = 'var(--accent)',
   height = CHART_HEIGHT,
 }) => {
-  const { moneyCompact } = usePrivacy()
+  const { moneyCompact, hidden } = usePrivacy()
   // Callback ref (state): the chart wrapper only exists once there is data, so
   // the observer must attach whenever the element appears, not just on mount.
   const [wrap, setWrap] = useState(null)
@@ -74,6 +74,7 @@ const TrendBars = ({
     return { innerW, innerH, max, slot, barW, every }
   }, [width, height, data])
 
+  if (hidden) return <ChartMask height={height} />
   if (!data.length) {
     return <ChartEmpty height={height}>No data to chart yet</ChartEmpty>
   }
@@ -117,7 +118,7 @@ const TrendBars = ({
   }
 
   return (
-    <Private>
+    <>
       <div
         ref={setWrap}
         tabIndex={0}
@@ -239,7 +240,7 @@ const TrendBars = ({
           </div>
         )}
       </div>
-    </Private>
+    </>
   )
 }
 

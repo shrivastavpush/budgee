@@ -11,7 +11,7 @@ import {
 import SegmentedControl from '@/shared/ui/SegmentedControl'
 import Money from '@/shared/ui/Money'
 import Reveal from '@/shared/privacy/Reveal'
-import { cn } from '@/shared/lib/utils'
+import { MASKED_SHARE } from '@/shared/privacy/PrivacyMask'
 import TrendArea from '@/shared/charts/TrendArea'
 import ChartEmpty from '@/shared/charts/ChartEmpty'
 import { CHART_HEIGHT } from '@/shared/charts/chartConfig'
@@ -115,9 +115,7 @@ const SpendingCard = ({ trend, categories, total, weekDelta, hidden }) => {
                   />
                   <span className="min-w-0 flex-1 truncate">{c.name}</span>
                   <span className="text-xs text-muted-foreground">
-                    <span className={cn('inline-block', hidden && 'opacity-0')}>
-                      {Math.round(c.pct)}%
-                    </span>
+                    {hidden ? MASKED_SHARE : `${Math.round(c.pct)}%`}
                   </span>
                   <span className="w-24 text-right font-medium">
                     <Money value={c.amount} plain />

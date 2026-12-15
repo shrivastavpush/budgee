@@ -17,7 +17,11 @@ const PrivacyToggle = () => {
       aria-pressed={hidden}
       title={label}
       onClick={toggle}
-      className={hidden ? 'text-primary' : 'text-muted-foreground'}
+      className={
+        hidden
+          ? 'border-transparent bg-foreground text-background'
+          : 'text-muted-foreground'
+      }
     >
       <Icon aria-hidden="true" />
     </Button>
