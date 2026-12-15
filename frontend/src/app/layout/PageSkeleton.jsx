@@ -1,6 +1,6 @@
 import { useLocation } from 'react-router-dom'
 import { Skeleton } from '@/shared/ui/primitives/skeleton'
-import { StatCardSkeleton } from '@/shared/ui/skeletons'
+import { CardSkeleton, StatCardSkeleton } from '@/shared/ui/skeletons'
 import { DashboardPageSkeleton } from '@/features/dashboard/components/DashboardSkeleton'
 
 const PageSkeleton = () => {
@@ -20,9 +20,9 @@ const PageSkeleton = () => {
             <StatCardSkeleton />
           </div>
         </div>
-        <Skeleton className="h-80 lg:col-span-2" />
+        <CardSkeleton className="h-80 lg:col-span-2" />
       </div>
-      <Skeleton className="h-72" />
+      <CardSkeleton className="h-72" />
     </div>
   )
 }

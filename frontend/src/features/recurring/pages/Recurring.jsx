@@ -245,6 +245,7 @@ const Recurring = () => {
           </div>
           <div className="tablet-wide:col-span-7">
             <ListCardSkeleton
+              rows={7}
               filters
               title="All recurring"
               description="Soonest first"
