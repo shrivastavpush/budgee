@@ -26,7 +26,18 @@ const Money = ({ value, className, plain = false, rollId }) => {
       </span>
       {hidden ? (
         // Asterisks sit high in most fonts; nudge them to the middle of the digits.
-        <span className="relative top-[0.2em] tracking-[0.08em]">****</span>
+        <>
+          <span className="relative top-[0.2em] tracking-[0.08em]">****</span>
+          {/* Zero-width stand-in for the paise, so the line box matches the real figure. */}
+          {!plain && (
+            <span
+              aria-hidden="true"
+              className="w-0 overflow-hidden text-[0.62em] font-medium"
+            >
+              .00
+            </span>
+          )}
+        </>
       ) : (
         <>
           <span>

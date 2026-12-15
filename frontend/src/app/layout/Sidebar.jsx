@@ -16,7 +16,7 @@ const Sidebar = () => {
   return (
     <aside
       aria-label="Sidebar"
-      className="fixed top-3 bottom-3 left-3 z-30 flex w-[14.25rem] flex-col rounded-[2rem] border border-border/50 bg-surface px-4 py-5 shadow-card"
+      className="fixed top-3 bottom-3 left-3 z-30 flex w-[14.25rem] flex-col rounded-sheet border border-border/50 bg-surface px-4 py-5 shadow-card"
     >
       <Link
         to="/dashboard"

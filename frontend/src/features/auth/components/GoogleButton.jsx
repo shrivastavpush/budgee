@@ -73,7 +73,7 @@ const GoogleButton = ({ onCode }) => {
             if (cancelled) return
             if (!response.code) {
               setStatus('ready')
-              notify.error('Google sign-in was not completed. Please try again')
+              notify.error("Google sign-in wasn't completed. Please try again")
               return
             }
             setStatus('busy')
@@ -89,7 +89,7 @@ const GoogleButton = ({ onCode }) => {
             if (cancelled) return
             setStatus('ready')
             if (error?.type !== 'popup_closed') {
-              notify.error('Google sign-in popup could not be opened')
+              notify.error("Google sign-in popup couldn't be opened")
             }
           },
         })
@@ -131,7 +131,7 @@ const GoogleButton = ({ onCode }) => {
         disabled={status !== 'ready'}
         aria-busy={status === 'loading' || status === 'busy'}
         onClick={handleClick}
-        className="h-11 gap-2.5 rounded-xl border-border bg-background text-foreground hover:bg-muted"
+        className="h-11 gap-2.5 rounded-control border-border bg-background text-foreground hover:bg-muted"
       >
         {status === 'busy' || status === 'loading' ? (
           <IconSpinner aria-hidden="true" className="animate-spin" />

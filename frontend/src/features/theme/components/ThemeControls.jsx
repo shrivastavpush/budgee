@@ -69,7 +69,7 @@ export const Appearance = () => {
               key={value}
               value={value}
               className={cn(
-                'flex min-h-12 cursor-pointer items-center gap-2.5 rounded-control border px-3 text-sm font-medium outline-none focus-visible:ring-[3px] focus-visible:ring-ring/40',
+                'flex min-h-12 cursor-pointer items-center gap-2 rounded-control border px-2.5 text-sm font-medium outline-none focus-visible:ring-[3px] focus-visible:ring-ring/40',
                 selected
                   ? 'border-primary bg-accent-soft text-foreground'
                   : 'border-border text-muted-foreground'

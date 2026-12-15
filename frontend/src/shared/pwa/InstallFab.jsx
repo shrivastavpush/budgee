@@ -37,7 +37,7 @@ const InstallFab = () => {
     if (canInstall) {
       if ((await install()) === 'accepted') setHidden(true)
     } else {
-      notify.neutral("In Safari, tap Share, then 'Add to Home Screen'.", {
+      notify.neutral("In Safari, tap Share, then 'Add to Home Screen'", {
         duration: 6000,
       })
     }

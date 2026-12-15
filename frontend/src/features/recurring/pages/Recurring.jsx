@@ -329,7 +329,7 @@ const Recurring = () => {
                 <SearchField
                   className="relative min-w-40 flex-1"
                   label="Search recurring"
-                  placeholder="Search recurring…"
+                  placeholder="Search…"
                   value={query}
                   onChange={setQuery}
                   onFocusChange={setSearching}

@@ -28,15 +28,12 @@ export const DashboardBodySkeleton = () => {
         />
       )}
       <div className="min-w-0 space-y-6 tablet-wide:col-span-8 lg:space-y-8">
-        <CardSkeleton className="h-[431px]" />
+        <CardSkeleton className="h-[430px]" />
         <section>
           <h2 className="type-title-lg mb-3">Last 3 months</h2>
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3">
             {[0, 1, 2].map((i) => (
-              <CardSkeleton
-                key={i}
-                className="h-[180px] sm:h-[188px] lg:h-[204px]"
-              />
+              <CardSkeleton key={i} className="h-[196px] sm:h-[204px]" />
             ))}
           </div>
         </section>
@@ -44,10 +41,7 @@ export const DashboardBodySkeleton = () => {
           <h2 className="type-title-lg mb-3">Trips &amp; groups</h2>
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3">
             {[0, 1, 2].map((i) => (
-              <CardSkeleton
-                key={i}
-                className="h-[195px] sm:h-[203px] lg:h-[219px]"
-              />
+              <CardSkeleton key={i} className="h-[211px] sm:h-[219px]" />
             ))}
           </div>
         </section>

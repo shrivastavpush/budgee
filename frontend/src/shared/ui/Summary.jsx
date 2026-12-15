@@ -32,7 +32,7 @@ export const SpendBar = ({ totals }) => {
 }
 
 export const StatTile = ({ label, tone, children }) => (
-  <div className="rounded-[1.25rem] bg-surface-container px-4 py-3.5 @xl:px-5">
+  <div className="rounded-tile bg-surface-container px-4 py-3.5 @xl:px-5">
     <p className="text-xs text-muted-foreground">{label}</p>
     <p
       className={cn(
@@ -140,10 +140,11 @@ export const SummaryCard = ({
           'Nothing recorded'
         ) : (
           <>
-            {hidden ? 'Net' : netLabel(net)}{' '}
-            <Money value={Math.abs(net)} plain />
-            {' · '}
-            {countLabel(count)}
+            <span className="block">
+              {hidden ? 'Net' : netLabel(net)}{' '}
+              <Money value={Math.abs(net)} plain />
+            </span>
+            <span className="block">{countLabel(count)}</span>
           </>
         )}
       </p>

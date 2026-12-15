@@ -5,7 +5,7 @@ import { hueOf, useItemColor } from '@/shared/utils/itemColor'
 
 const SIZES = {
   sm: 'size-6 rounded-control text-sm',
-  md: 'size-11 rounded-[1.1rem] text-xl',
+  md: 'size-11 rounded-tile text-xl',
 }
 
 // Icon chip for a transaction, budget or recurring rule. Nobody picks it:

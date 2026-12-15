@@ -219,7 +219,7 @@ export const useTransactions = ({
           // No connection: keep it on this device and send it when we're back.
           outbox.add({ id: clientId, kind, url: paths.add, payload })
           emitTx('queued', { kind, id: tempId })
-          notify.info('Saved on this device. It will sync when you are online.')
+          notify.info("Saved on this device. It will sync when you're online")
           return
         }
         console.error(`Error while adding ${kind}`, error)

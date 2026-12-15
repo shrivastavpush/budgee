@@ -207,7 +207,9 @@ const BudgetsCard = ({
                     }`}
                   >
                     {hidden ? (
-                      <Money value={left} plain />
+                      <>
+                        <Money value={left} plain /> left
+                      </>
                     ) : ratio > 1 ? (
                       <>
                         <Money value={-left} plain /> over

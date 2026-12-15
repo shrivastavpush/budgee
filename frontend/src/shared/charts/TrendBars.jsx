@@ -234,7 +234,7 @@ const TrendBars = ({
         {active && (
           <div
             role="status"
-            className="pointer-events-none absolute z-10 -translate-x-1/2 rounded-[1.1rem] bg-foreground px-3.5 py-2.5 text-background text-xs shadow-float"
+            className="pointer-events-none absolute z-10 -translate-x-1/2 rounded-tile bg-foreground px-3.5 py-2.5 text-background text-xs shadow-float"
             style={{
               left: Math.min(Math.max(tipX, 50), Math.max(width - 50, 50)),
               top: Math.max(y(active.amount) - 56, 0),

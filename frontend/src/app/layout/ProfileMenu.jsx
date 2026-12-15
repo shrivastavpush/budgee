@@ -33,7 +33,7 @@ export const ProfileMenu = () => {
     if (canInstall) {
       await install()
     } else {
-      notify.neutral("In Safari, tap Share, then 'Add to Home Screen'.", {
+      notify.neutral("In Safari, tap Share, then 'Add to Home Screen'", {
         duration: 6000,
       })
     }

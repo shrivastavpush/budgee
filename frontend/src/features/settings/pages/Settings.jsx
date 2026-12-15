@@ -153,7 +153,7 @@ const Settings = () => {
           <Section title="Privacy and security">
             <SwitchRow
               title="Hide amounts"
-              description="Blur every amount until you reveal them."
+              description="Mask every amount until you reveal them."
               checked={hidden}
               onCheckedChange={toggle}
             />

@@ -42,8 +42,8 @@ export const useGroups = () => {
   const remove = (id) =>
     run(
       () => api.delete(API_PATHS.GROUP.DELETE(id)),
-      'Deleted. Its transactions were kept',
-      "Couldn't delete it"
+      'Trip deleted. Its transactions were kept',
+      "Couldn't delete the trip or group"
     )
 
   return {
