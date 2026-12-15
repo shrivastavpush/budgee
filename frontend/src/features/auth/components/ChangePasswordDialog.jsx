@@ -14,15 +14,33 @@ const ChangePasswordDialog = ({ onClose }) => {
   const [next, setNext] = useState('')
   const [confirm, setConfirm] = useState('')
   const [busy, setBusy] = useState(false)
+  const [problem, setProblem] = useState(null) // { field, message }
+
+  const problemFor = () => {
+    if (!current)
+      return { field: 'current', message: 'Enter your current password' }
+    if (next.length < MIN_LENGTH)
+      return {
+        field: 'next',
+        message: `New password must be at least ${MIN_LENGTH} characters`,
+      }
+    if (next !== confirm)
+      return { field: 'confirm', message: "The new passwords don't match" }
+    return null
+  }
+  const errorOf = (field) => (problem?.field === field ? problem.message : null)
+  const edit =
+    (field, set) =>
+    ({ target }) => {
+      set(target.value)
+      if (problem?.field === field) setProblem(null)
+    }
 
   const submit = async (e) => {
     e.preventDefault()
-    if (!current) return notify.error('Enter your current password')
-    if (next.length < MIN_LENGTH)
-      return notify.error(
-        `New password must be at least ${MIN_LENGTH} characters`
-      )
-    if (next !== confirm) return notify.error("The new passwords don't match")
+    const found = problemFor()
+    setProblem(found)
+    if (found) return e.currentTarget.elements[found.field]?.focus()
     setBusy(true)
     const { ok, data } = await act(
       () =>
@@ -55,21 +73,27 @@ const ChangePasswordDialog = ({ onClose }) => {
           label="Current password"
           type="password"
           value={current}
-          onChange={({ target }) => setCurrent(target.value)}
+          name="current"
+          onChange={edit('current', setCurrent)}
+          error={errorOf('current')}
           autoComplete="current-password"
         />
         <Input
           label="New password"
           type="password"
           value={next}
-          onChange={({ target }) => setNext(target.value)}
+          name="next"
+          onChange={edit('next', setNext)}
+          error={errorOf('next')}
           autoComplete="new-password"
         />
         <Input
           label="Confirm new password"
           type="password"
           value={confirm}
-          onChange={({ target }) => setConfirm(target.value)}
+          name="confirm"
+          onChange={edit('confirm', setConfirm)}
+          error={errorOf('confirm')}
           autoComplete="new-password"
         />
         <Button type="submit" isLoading={busy}>
