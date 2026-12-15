@@ -605,8 +605,10 @@ const routes = {
   },
   // Income and expenses together, like GET /transaction/get on the real API.
   'GET /api/v1/transaction/get': (ctx) => {
-    const type = ctx.query.get('type') || 'all'
-    const kinds = type === 'all' ? ['expense', 'income'] : [type]
+    // Only the two known kinds: the query value never picks a handler by name.
+    const type = ctx.query.get('type')
+    const kinds =
+      type === 'income' || type === 'expense' ? [type] : ['expense', 'income']
     const tagged = kinds.flatMap((k) => {
       const label = k === 'income' ? 'source' : 'category'
       const ownQuery = new URLSearchParams(ctx.query)
@@ -934,7 +936,7 @@ export const startMockServer = (port = 8787) =>
             })
           )
         }
-        const handler = routes[path]
+        const handler = Object.hasOwn(routes, path) ? routes[path] : undefined
         let result
         if (handler) {
           const data = handler({ query: u.searchParams, body })
