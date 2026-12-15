@@ -126,6 +126,13 @@
 :root {
   color-scheme: light;
   /* Figures on the dark hero card (same in both themes). */
+  /* Section moods for the page wash (AppShell WASH map). */
+  --wash-coral: #ff8a6b;
+  --wash-green: #2fbf7f;
+  --wash-blue: #4f9cff;
+  --wash-violet: #a47bff;
+  --wash-amber: #ffb020;
+  --wash-slate: #8794a8;
   --hero-gain: #7ee0ad;
   --hero-loss: #ffb3a6;
   --elev-card:

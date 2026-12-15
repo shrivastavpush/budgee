@@ -83,7 +83,8 @@ const ProfilePhotoSelector = ({ image, setImage }) => {
 
           <button
             type="button"
-            className="w-8 h-8 flex items-center justify-center bg-primary rounded-full text-primary-foreground absolute cursor-pointer -bottom-1 -right-1"
+            aria-label="Upload profile photo"
+            className="w-8 h-8 before:absolute before:-inset-2 flex items-center justify-center bg-primary rounded-full text-primary-foreground absolute cursor-pointer -bottom-1 -right-1"
             onClick={onChooseFile}
           >
             <IconUpload />
@@ -102,7 +103,8 @@ const ProfilePhotoSelector = ({ image, setImage }) => {
 
           <button
             type="button"
-            className="w-8 h-8 flex items-center justify-center bg-destructive rounded-full text-white absolute cursor-pointer -bottom-1 -right-1"
+            aria-label="Remove profile photo"
+            className="w-8 h-8 before:absolute before:-inset-2 flex items-center justify-center bg-destructive rounded-full text-white absolute cursor-pointer -bottom-1 -right-1"
             onClick={handleRemoveImage}
           >
             <IconDelete />

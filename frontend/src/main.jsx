@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client'
 import './index.css'
 import App from '@/app/App.jsx'
 import { installHaptics, installMotion } from '@/shared/motion'
+import { installTelemetry } from '@/shared/utils/telemetry'
 import { registerPwa } from '@/shared/pwa/registerPwa.jsx'
 import '@/shared/pwa/usePwaInstall.js' // capture beforeinstallprompt early
 import { recoverFromStaleBuild } from '@/shared/pwa/refreshApp'
@@ -16,6 +17,8 @@ window.addEventListener('vite:preloadError', (e) => {
 installMotion() // before render: the first frame already obeys the motion setting
 registerPwa()
 installHaptics()
+
+installTelemetry()
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>

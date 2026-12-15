@@ -1,5 +1,6 @@
 import Amount from '@/shared/ui/Amount'
 import ItemIcon from '@/shared/ui/ItemIcon'
+import { LOCALE } from '@/shared/utils/locale.js'
 
 // The largest expenses of a month or a trip/group. rows: [{ _id, category, icon, date, amount }]
 const BiggestList = ({ rows }) => (
@@ -10,7 +11,7 @@ const BiggestList = ({ rows }) => (
         <div className="min-w-0 flex-1">
           <p className="truncate text-sm font-medium">{t.category}</p>
           <p className="text-xs text-muted-foreground">
-            {new Date(t.date).toLocaleDateString('en-IN', {
+            {new Date(t.date).toLocaleDateString(LOCALE, {
               day: 'numeric',
               month: 'short',
             })}

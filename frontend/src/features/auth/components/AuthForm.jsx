@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import { notify } from '@/shared/utils/notify'
 import Input from '@/shared/ui/Input'
 import Button from '@/shared/ui/Button'
-import { validateEmail } from '@/shared/utils/helper'
+import { validateAuth } from '../validateAuth'
 import { api, API_PATHS, setToken } from '@/shared/api'
 import GoogleButton from './GoogleButton'
 import { UserContext } from '../context/UserContextValue'
@@ -22,15 +22,17 @@ const AuthForm = ({ mode }) => {
   const { updateUser } = useContext(UserContext)
   const navigate = useNavigate()
 
-  const validate = () => {
-    if (signup && !fullName.trim()) return 'Please enter your name'
-    if (!validateEmail(email.trim()))
-      return 'Please enter a valid email address'
-    if (signup && password.length < 8)
-      return 'Password must be at least 8 characters'
-    if (!password) return 'Please enter your password'
-    return null
-  }
+  const [problem, setProblem] = useState(null) // { field, message } of the first invalid field
+
+  const validate = () => validateAuth({ signup, fullName, email, password })
+  const fieldError = (field) =>
+    problem?.field === field ? problem.message : null
+  const edit =
+    (field, set) =>
+    ({ target }) => {
+      set(target.value)
+      if (problem?.field === field) setProblem(null)
+    }
 
   // Same landing for every way of signing in.
   const startSession = (data, message) => {
@@ -64,8 +66,13 @@ const AuthForm = ({ mode }) => {
 
   const handleSubmit = async (e) => {
     e.preventDefault()
-    const problem = validate()
-    if (problem) return notify.error(problem)
+    const found = validate()
+    if (found) {
+      setProblem({ field: found[0], message: found[1] })
+      // Move focus to the offending field so keyboard and screen-reader users land on it.
+      return e.currentTarget.elements[found[0]]?.focus()
+    }
+    setProblem(null)
 
     setIsLoading(true)
     try {
@@ -97,7 +104,9 @@ const AuthForm = ({ mode }) => {
         {signup && (
           <Input
             value={fullName}
-            onChange={({ target }) => setFullName(target.value)}
+            name="fullName"
+            onChange={edit('fullName', setFullName)}
+            error={fieldError('fullName')}
             label="Full Name"
             placeholder="Enter your name"
             type="text"
@@ -106,7 +115,9 @@ const AuthForm = ({ mode }) => {
         )}
         <Input
           value={email}
-          onChange={({ target }) => setEmail(target.value)}
+          name="email"
+          onChange={edit('email', setEmail)}
+          error={fieldError('email')}
           label="Email Address"
           placeholder="email@example.com"
           type="text"
@@ -118,7 +129,9 @@ const AuthForm = ({ mode }) => {
         />
         <Input
           value={password}
-          onChange={({ target }) => setPassword(target.value)}
+          name="password"
+          onChange={edit('password', setPassword)}
+          error={fieldError('password')}
           label="Password"
           placeholder="Min 8 Characters"
           type="password"

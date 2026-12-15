@@ -31,9 +31,10 @@ import PageHeader from '@/shared/ui/PageHeader.jsx'
 import SegmentedControl from '@/shared/ui/SegmentedControl.jsx'
 import { StatGrid } from '@/shared/ui/Summary'
 import TransactionList from './TransactionList'
+import { LOCALE } from '@/shared/utils/locale.js'
 
 const monthLabel = ({ y, m }) =>
-  new Date(y, m, 1).toLocaleDateString('en-IN', {
+  new Date(y, m, 1).toLocaleDateString(LOCALE, {
     month: 'short',
     year: 'numeric',
   })

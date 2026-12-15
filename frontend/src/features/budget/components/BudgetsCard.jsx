@@ -22,6 +22,7 @@ import ItemIcon from '@/shared/ui/ItemIcon'
 import { useItemColor } from '@/shared/utils/itemColor'
 import IconButton from '@/shared/ui/IconButton'
 import BudgetForm from './BudgetForm'
+import { LOCALE } from '@/shared/utils/locale.js'
 
 const DEFAULT_SUGGESTIONS = ['Food', 'Groceries', 'Rent', 'Travel', 'Bills']
 
@@ -77,7 +78,7 @@ const BudgetRing = ({ category, ratio }) => {
 }
 
 const monthLabel = () =>
-  new Date().toLocaleDateString('en-IN', { month: 'long', year: 'numeric' })
+  new Date().toLocaleDateString(LOCALE, { month: 'long', year: 'numeric' })
 
 const BudgetsCard = ({
   compact = false,

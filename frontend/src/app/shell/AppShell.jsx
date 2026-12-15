@@ -33,6 +33,7 @@ import QuickAddDialog from './QuickAddDialog'
 import { ShellContext } from './ShellContext'
 import { useStandaloneBackStack } from './useTabNavigation'
 import { useShortcuts } from './useShortcuts'
+import { useRouteA11y } from './useRouteA11y'
 import { contentPad, mainClass } from './shellLayout'
 import { usePullToRefresh } from './usePullToRefresh'
 
@@ -44,13 +45,13 @@ const STALE_AFTER_MS = 3 * 60 * 1000
 // A faint colour at the top of each section, so every page has its own mood.
 const WASH = {
   '/dashboard': 'var(--accent)',
-  '/transactions': '#ff8a6b',
-  '/expense': '#ff8a6b',
-  '/income': '#2fbf7f',
-  '/groups': '#4f9cff',
-  '/recurring': '#a47bff',
-  '/categories': '#ffb020',
-  '/settings': '#8794a8',
+  '/transactions': 'var(--wash-coral)',
+  '/expense': 'var(--wash-coral)',
+  '/income': 'var(--wash-green)',
+  '/groups': 'var(--wash-blue)',
+  '/recurring': 'var(--wash-violet)',
+  '/categories': 'var(--wash-amber)',
+  '/settings': 'var(--wash-slate)',
 }
 const washFor = (path) =>
   WASH[path] ??
@@ -68,6 +69,7 @@ const AppShell = () => {
     setRefreshKey((k) => k + 1)
   })
   const { pathname } = useLocation()
+  useRouteA11y(pathname)
 
   // Every page opens at the top (tabs keep one scroll position otherwise).
   useLayoutEffect(() => {

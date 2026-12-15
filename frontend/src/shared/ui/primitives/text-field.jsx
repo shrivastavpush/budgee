@@ -15,6 +15,7 @@ const TextField = ({
   placeholder,
   className,
   inputClassName,
+  error, // message shown under the field; marks it invalid for assistive tech
   children, // trailing control (e.g. password toggle), positioned inside the field
   ...props
 }) => {
@@ -27,6 +28,8 @@ const TextField = ({
       <input
         id={fieldId}
         type={type}
+        aria-invalid={error ? true : undefined}
+        aria-describedby={error ? `${fieldId}-error` : undefined}
         data-slot="input"
         placeholder={placeholder ?? ' '}
         className={cn(
@@ -51,6 +54,15 @@ const TextField = ({
         {label}
       </label>
       {children}
+      {error && (
+        <p
+          id={`${fieldId}-error`}
+          role="alert"
+          className="mt-1.5 px-1 text-xs font-medium text-destructive"
+        >
+          {error}
+        </p>
+      )}
     </div>
   )
 }

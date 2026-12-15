@@ -8,6 +8,7 @@ import Modal from '@/shared/ui/Modal'
 import Button from '@/shared/ui/Button'
 import Money from '@/shared/ui/Money'
 import SegmentedControl from '@/shared/ui/SegmentedControl'
+import { LOCALE } from '@/shared/utils/locale.js'
 
 const TYPES = [
   { value: 'expense', label: 'Expense' },
@@ -15,7 +16,7 @@ const TYPES = [
 ]
 
 const day = (ymd) =>
-  new Date(`${ymd}T00:00:00Z`).toLocaleDateString('en-IN', {
+  new Date(`${ymd}T00:00:00Z`).toLocaleDateString(LOCALE, {
     day: 'numeric',
     month: 'short',
     year: 'numeric',
