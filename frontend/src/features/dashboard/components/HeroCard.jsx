@@ -67,7 +67,7 @@ const HeroCard = ({
             <Money value={income} plain />
           </Pill>
           <Pill
-            icon={net >= 0 ? IconTrendingUp : IconTrendingDown}
+            icon={hidden || net >= 0 ? IconTrendingUp : IconTrendingDown}
             label="Net"
             series={hidden ? null : netSeries}
             spark={net >= 0 ? 'var(--hero-gain)' : 'var(--hero-loss)'}

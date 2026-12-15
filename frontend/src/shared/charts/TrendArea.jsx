@@ -1,7 +1,7 @@
 import { useEffect, useId, useMemo, useState } from 'react'
 import { haptic } from '@/shared/motion'
 import { usePrivacy } from '@/shared/privacy/usePrivacy'
-import Private from '@/shared/privacy/Private'
+import { ChartMask } from '@/shared/privacy/PrivacyMask'
 import Money from '@/shared/ui/Money'
 import ChartEmpty from './ChartEmpty'
 import { CHART_HEIGHT } from './chartConfig'
@@ -43,7 +43,7 @@ const TrendArea = ({
   color = 'var(--accent)',
   height = CHART_HEIGHT,
 }) => {
-  const { moneyCompact } = usePrivacy()
+  const { moneyCompact, hidden } = usePrivacy()
   const gid = useId()
   const [wrap, setWrap] = useState(null)
   const [width, setWidth] = useState(0)
@@ -85,6 +85,7 @@ const TrendArea = ({
     return { innerH, max, step, pts, every }
   }, [width, height, data])
 
+  if (hidden) return <ChartMask height={height} />
   if (!data.length) {
     return <ChartEmpty height={height}>No data to chart yet</ChartEmpty>
   }
@@ -126,7 +127,7 @@ const TrendArea = ({
   }
 
   return (
-    <Private>
+    <>
       <div
         ref={setWrap}
         tabIndex={0}
@@ -263,7 +264,7 @@ const TrendArea = ({
           </div>
         )}
       </div>
-    </Private>
+    </>
   )
 }
 

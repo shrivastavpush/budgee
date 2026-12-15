@@ -2,9 +2,10 @@ import { useState } from 'react'
 import { IconPlus, IconGoal, IconDelete, IconEdit } from '@/shared/utils/icons'
 import { cn } from '@/shared/lib/utils'
 import { celebrate } from '@/shared/motion'
+import { usePrivacy } from '@/shared/privacy/usePrivacy'
+import { MASKED_SHARE } from '@/shared/privacy/PrivacyMask'
 import Money from '@/shared/ui/Money'
 import Modal from '@/shared/ui/Modal'
-import Private from '@/shared/privacy/Private'
 import EmptyState from '@/shared/ui/EmptyState'
 import { useCategoryNames } from '@/shared/store'
 import ErrorState from '@/shared/ui/ErrorState'
@@ -27,6 +28,7 @@ const DEFAULT_SUGGESTIONS = ['Food', 'Groceries', 'Rent', 'Travel', 'Bills']
 // Radial progress: the category's colour while there is room, warning/over colours after.
 const BudgetRing = ({ category, ratio }) => {
   const color = useItemColor(category, 'expense')
+  const { hidden } = usePrivacy()
   const R = 19
   const C = 2 * Math.PI * R
   const stroke =
@@ -36,12 +38,14 @@ const BudgetRing = ({ category, ratio }) => {
         ? 'var(--warn-color)'
         : color
   return (
-    <Private
+    <div
       className="relative size-14 shrink-0"
       role="progressbar"
       aria-valuemin={0}
       aria-valuemax={100}
-      aria-valuenow={Math.min(Math.round(ratio * 100), 100)}
+      aria-valuenow={
+        hidden ? undefined : Math.min(Math.round(ratio * 100), 100)
+      }
       aria-label={`${category} budget used`}
     >
       <svg viewBox="0 0 48 48" className="size-full -rotate-90">
@@ -58,17 +62,17 @@ const BudgetRing = ({ category, ratio }) => {
           cy="24"
           r={R}
           fill="none"
-          stroke={stroke}
+          stroke={hidden ? 'var(--outline-variant)' : stroke}
           strokeWidth="6"
           strokeLinecap="round"
-          strokeDasharray={`${Math.min(ratio, 1) * C} ${C}`}
+          strokeDasharray={hidden ? '3 7' : `${Math.min(ratio, 1) * C} ${C}`}
           style={{ transition: 'stroke-dasharray 700ms var(--spring-settle)' }}
         />
       </svg>
       <span className="absolute inset-0 flex items-center justify-center font-display text-xs font-bold">
-        {Math.round(ratio * 100)}%
+        {hidden ? MASKED_SHARE : `${Math.round(ratio * 100)}%`}
       </span>
-    </Private>
+    </div>
   )
 }
 
@@ -86,6 +90,7 @@ const BudgetsCard = ({
   onSave,
   onRemove,
 }) => {
+  const { hidden } = usePrivacy()
   const [dialog, setDialog] = useState(null) // null | { budget? }
   // Your own categories first, then what you spend in, then a few common ones.
   const categories = useCategoryNames('expense')
@@ -191,14 +196,18 @@ const BudgetsCard = ({
                   </p>
                   <p
                     className={`mt-0.5 text-xs font-semibold ${
-                      ratio > 1
-                        ? 'text-[var(--expense-color)]'
-                        : ratio >= 0.8
-                          ? 'text-[var(--warn-color)]'
-                          : 'text-muted-foreground'
+                      hidden
+                        ? 'text-muted-foreground'
+                        : ratio > 1
+                          ? 'text-[var(--expense-color)]'
+                          : ratio >= 0.8
+                            ? 'text-[var(--warn-color)]'
+                            : 'text-muted-foreground'
                     }`}
                   >
-                    {ratio > 1 ? (
+                    {hidden ? (
+                      <Money value={left} plain />
+                    ) : ratio > 1 ? (
                       <>
                         <Money value={-left} plain /> over
                       </>

@@ -1,9 +1,12 @@
 import { useItemColor } from '@/shared/utils/itemColor'
+import { usePrivacy } from '@/shared/privacy/usePrivacy'
+import { MASKED_SHARE, MaskedFill } from '@/shared/privacy/PrivacyMask'
 import Money from './Money'
 import ItemIcon from './ItemIcon'
 
 const Row = ({ row, share, type }) => {
   const color = useItemColor(row.name, type)
+  const { hidden } = usePrivacy()
   return (
     <li>
       <div className="flex items-center gap-2.5">
@@ -11,16 +14,22 @@ const Row = ({ row, share, type }) => {
         <span className="min-w-0 flex-1 truncate text-sm font-medium">
           {row.name}
         </span>
-        <span className="text-xs text-muted-foreground">{share}%</span>
+        <span className="text-xs text-muted-foreground">
+          {hidden ? MASKED_SHARE : `${share}%`}
+        </span>
         <span className="font-display text-sm font-bold">
           <Money value={row.amount} plain />
         </span>
       </div>
       <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-surface-container-high">
-        <div
-          className="h-full rounded-full"
-          style={{ width: `${share}%`, background: color }}
-        />
+        {hidden ? (
+          <MaskedFill />
+        ) : (
+          <div
+            className="h-full rounded-full"
+            style={{ width: `${share}%`, background: color }}
+          />
+        )}
       </div>
     </li>
   )

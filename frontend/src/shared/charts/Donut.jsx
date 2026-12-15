@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import Private from '@/shared/privacy/Private'
+import { usePrivacy } from '@/shared/privacy/usePrivacy'
 import { categoryColor } from './categoryColor'
 
 const R = 46
@@ -15,6 +15,7 @@ const Donut = ({
   size = 176,
   children,
 }) => {
+  const { hidden } = usePrivacy()
   const [ready, setReady] = useState(false)
   useEffect(() => {
     const id = requestAnimationFrame(() => setReady(true))
@@ -37,7 +38,7 @@ const Donut = ({
 
   return (
     <div className="relative shrink-0" style={{ width: size, height: size }}>
-      <Private>
+      <>
         <svg
           viewBox="0 0 120 120"
           width={size}
@@ -51,33 +52,39 @@ const Donut = ({
             cy="60"
             r={R}
             fill="none"
-            stroke="var(--surface-container-high)"
+            stroke={
+              hidden
+                ? 'var(--outline-variant)'
+                : 'var(--surface-container-high)'
+            }
+            strokeDasharray={hidden ? '3 7' : undefined}
             strokeWidth={SW}
           />
-          {slices.map((s) => (
-            <circle
-              key={s.name}
-              cx="60"
-              cy="60"
-              r={R}
-              fill="none"
-              stroke={s.color ?? categoryColor(s.i, s.other)}
-              strokeWidth={activeIndex === s.i ? SW + 3 : SW}
-              strokeLinecap="round"
-              strokeDasharray={`${ready ? s.len : 0} ${C}`}
-              strokeDashoffset={s.offset}
-              opacity={activeIndex === null || activeIndex === s.i ? 1 : 0.35}
-              onPointerEnter={() => onActive?.(s.i)}
-              onPointerLeave={() => onActive?.(null)}
-              style={{
-                transition:
-                  'stroke-dasharray 900ms var(--spring-settle), stroke-width 220ms var(--spring-soft), opacity 160ms',
-                cursor: 'pointer',
-              }}
-            />
-          ))}
+          {!hidden &&
+            slices.map((s) => (
+              <circle
+                key={s.name}
+                cx="60"
+                cy="60"
+                r={R}
+                fill="none"
+                stroke={s.color ?? categoryColor(s.i, s.other)}
+                strokeWidth={activeIndex === s.i ? SW + 3 : SW}
+                strokeLinecap="round"
+                strokeDasharray={`${ready ? s.len : 0} ${C}`}
+                strokeDashoffset={s.offset}
+                opacity={activeIndex === null || activeIndex === s.i ? 1 : 0.35}
+                onPointerEnter={() => onActive?.(s.i)}
+                onPointerLeave={() => onActive?.(null)}
+                style={{
+                  transition:
+                    'stroke-dasharray 900ms var(--spring-settle), stroke-width 220ms var(--spring-soft), opacity 160ms',
+                  cursor: 'pointer',
+                }}
+              />
+            ))}
         </svg>
-      </Private>
+      </>
       <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center text-center">
         {children}
       </div>
