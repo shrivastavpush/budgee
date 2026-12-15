@@ -41,6 +41,21 @@ const STALE_AFTER_MS = 3 * 60 * 1000
 // Persistent layout route: navigation, top bar and the quick-add dialog stay mounted
 // across page changes; only the page swaps. What surrounds the page depends on the
 // device: a sidebar on large screens, a bottom tab bar on phones and the installed app.
+// A faint colour at the top of each section, so every page has its own mood.
+const WASH = {
+  '/dashboard': 'var(--accent)',
+  '/transactions': '#ff8a6b',
+  '/expense': '#ff8a6b',
+  '/income': '#2fbf7f',
+  '/groups': '#4f9cff',
+  '/recurring': '#a47bff',
+  '/categories': '#ffb020',
+  '/settings': '#8794a8',
+}
+const washFor = (path) =>
+  WASH[path] ??
+  (path.startsWith('/groups') ? WASH['/groups'] : WASH['/dashboard'])
+
 const AppShell = () => {
   useUserAuth()
   const { user } = useContext(UserContext)
@@ -138,6 +153,11 @@ const AppShell = () => {
         >
           Skip to content
         </a>
+        <div
+          aria-hidden="true"
+          className="page-wash"
+          style={{ '--wash': washFor(pathname) }}
+        />
         {isPwa && <PullIndicator pull={pull} refreshing={refreshing} />}
         {sidebar && <Sidebar />}
         {rail && <Rail />}
