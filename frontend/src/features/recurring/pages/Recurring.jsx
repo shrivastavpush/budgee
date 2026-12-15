@@ -26,6 +26,7 @@ import { useDevice } from '@/app/device/DeviceContext'
 import PageHeader from '@/shared/ui/PageHeader'
 import { Button } from '@/shared/ui/primitives/button'
 import { ListCardSkeleton, SummaryCardSkeleton } from '@/shared/ui/skeletons'
+import { NO_MATCH } from '@/shared/ui/copy'
 import SearchField from '@/shared/ui/SearchField'
 import { collapseWhenSearching } from '@/shared/ui/searchCollapse'
 import { Select } from '@/shared/ui/primitives/select'
@@ -264,8 +265,8 @@ const Recurring = () => {
         <Card data-card>
           <EmptyState
             icon={IconRepeat}
-            title="Nothing scheduled yet"
-            text="Add your salary, rent or a subscription once and Budgee records it every time it's due."
+            title="Nothing repeating yet"
+            text="Add your salary, rent or a subscription once, and Budgee records it for you every time it's due."
             action={
               <Button size="sm" onClick={() => setDialog({})}>
                 <IconPlus aria-hidden="true" /> New recurring
@@ -283,7 +284,7 @@ const Recurring = () => {
                   <CardDescription>
                     Net per month, from active rules
                   </CardDescription>
-                  <p className="mt-1 text-3xl font-semibold tracking-tight">
+                  <p className="type-figure mt-1">
                     <Money value={net} rollId="recurring-net" />
                   </p>
                 </div>
@@ -357,8 +358,8 @@ const Recurring = () => {
               {visible.length === 0 ? (
                 <EmptyState
                   icon={IconRepeat}
-                  title="No matches"
-                  text="Nothing fits those filters. Try loosening them."
+                  title={NO_MATCH.title}
+                  text={NO_MATCH.text}
                 />
               ) : (
                 <>

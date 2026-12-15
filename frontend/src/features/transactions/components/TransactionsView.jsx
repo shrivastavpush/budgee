@@ -16,6 +16,7 @@ import { prepareOverviewData } from '@/shared/utils/helper'
 import Money from '@/shared/ui/Money.jsx'
 import { Button } from '@/shared/ui/primitives/button'
 import { ChartCardSkeleton, ListCardSkeleton } from '@/shared/ui/skeletons'
+import { NO_MATCH } from '@/shared/ui/copy'
 import {
   Card,
   CardContent,
@@ -204,16 +205,16 @@ const FilterBar = ({ filters, onFilters, kind }) => {
 
 const EMPTY = {
   all: {
-    title: 'No transactions yet',
-    text: 'Use Add to record your first expense or income.',
+    title: 'Your money story starts here',
+    text: 'Add your first expense or income and it shows up here.',
   },
   expense: {
     title: 'No expenses yet',
-    text: 'Use Add to record your first expense.',
+    text: 'Add one and Budgee starts showing where your money goes.',
   },
   income: {
     title: 'No income yet',
-    text: 'Use Add to record your first income.',
+    text: 'Add your salary, or any money coming in.',
   },
 }
 
@@ -344,7 +345,7 @@ const TransactionsView = ({
                         </div>
                       )
                     ) : (
-                      <p className="mt-1 text-3xl font-semibold tracking-tight">
+                      <p className="type-figure mt-1">
                         <Money value={total} rollId={`${kind}-total`} />
                       </p>
                     )}
@@ -396,13 +397,9 @@ const TransactionsView = ({
                   onEdit={onEdit}
                   onDelete={onDelete}
                   emptyTitle={
-                    activeCount > 0 ? 'No matches' : EMPTY[kind].title
+                    activeCount > 0 ? NO_MATCH.title : EMPTY[kind].title
                   }
-                  emptyText={
-                    activeCount > 0
-                      ? 'Nothing fits those filters. Try loosening them.'
-                      : EMPTY[kind].text
-                  }
+                  emptyText={activeCount > 0 ? NO_MATCH.text : EMPTY[kind].text}
                   emptyAction={
                     activeCount > 0 ? (
                       <Button size="sm" variant="outline" onClick={clearAll}>

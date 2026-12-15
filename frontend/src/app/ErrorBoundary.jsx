@@ -41,9 +41,10 @@ class Boundary extends Component {
     return (
       <div className="flex min-h-dvh items-center justify-center bg-background px-4 text-foreground">
         <EmptyState
+          tone="danger"
           icon={IconWarning}
-          title="Something went wrong"
-          text="This screen hit an unexpected error. Reloading usually fixes it; your data is safe."
+          title="Oops, that wasn't meant to happen"
+          text="This screen hit an unexpected error. Reloading usually fixes it, and your data is safe."
           action={
             <div className="flex gap-2">
               <Button size="sm" onClick={refreshApp}>

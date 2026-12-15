@@ -87,7 +87,14 @@ const TrendArea = ({
 
   if (hidden) return <ChartMask height={height} />
   if (!data.length) {
-    return <ChartEmpty height={height}>No data to chart yet</ChartEmpty>
+    return (
+      <ChartEmpty
+        height={height}
+        hint="Add a few transactions and the trend shows up here."
+      >
+        Not enough to chart yet
+      </ChartEmpty>
+    )
   }
 
   const { innerH, max, step, pts, every } = L

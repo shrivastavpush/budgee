@@ -19,6 +19,7 @@ import PageHeader from '@/shared/ui/PageHeader'
 import SegmentedControl from '@/shared/ui/SegmentedControl'
 import SearchField from '@/shared/ui/SearchField'
 import { ChartCardSkeleton, ListCardSkeleton } from '@/shared/ui/skeletons'
+import { NO_MATCH } from '@/shared/ui/copy'
 import { Button } from '@/shared/ui/primitives/button'
 import {
   Card,
@@ -138,9 +139,7 @@ const Categories = () => {
                       ? 'Expense categories'
                       : 'Income sources'}
                   </CardDescription>
-                  <p className="mt-1 text-3xl font-semibold tracking-tight">
-                    {ofType.length}
-                  </p>
+                  <p className="type-figure mt-1">{ofType.length}</p>
                 </div>
               </CardHeader>
               <CardContent className="space-y-3">
@@ -183,7 +182,7 @@ const Categories = () => {
                 <EmptyState
                   icon={IconSell}
                   title="No categories yet"
-                  text="Add one here, or just type a new name when you add a transaction."
+                  text="They appear as you add transactions, or create your own right here."
                   action={
                     <Button
                       size="sm"
@@ -196,8 +195,8 @@ const Categories = () => {
               ) : shown.length === 0 ? (
                 <EmptyState
                   icon={IconSell}
-                  title="No matches"
-                  text="Nothing fits that search."
+                  title={NO_MATCH.title}
+                  text={NO_MATCH.text}
                 />
               ) : (
                 <ul className="divide-y divide-border">
