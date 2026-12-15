@@ -37,6 +37,7 @@ const CloseAccountDialog = ({ onClose }) => {
   const [password, setPassword] = useState('')
   const [typed, setTyped] = useState('')
   const [busy, setBusy] = useState(false)
+  const [problem, setProblem] = useState(null) // { field, message }
   const permanent = mode === 'delete'
   const logout = useLogout(
     permanent
@@ -45,8 +46,10 @@ const CloseAccountDialog = ({ onClose }) => {
   )
 
   const send = async (proof) => {
-    if (permanent && typed.trim() !== PHRASE)
-      return notify.error(`Type ${PHRASE} to confirm`)
+    if (permanent && typed.trim() !== PHRASE) {
+      setProblem({ field: 'typed', message: `Type ${PHRASE} to confirm` })
+      return document.getElementById('close-typed')?.focus()
+    }
     setBusy(true)
     try {
       await api.post(
@@ -65,7 +68,10 @@ const CloseAccountDialog = ({ onClose }) => {
 
   const submit = (e) => {
     e.preventDefault()
-    if (!password) return notify.error('Enter your password')
+    if (!password) {
+      setProblem({ field: 'password', message: 'Enter your password' })
+      return document.getElementById('close-password')?.focus()
+    }
     send({ password })
   }
 
@@ -140,7 +146,12 @@ const CloseAccountDialog = ({ onClose }) => {
             <Input
               label={`Type ${PHRASE} to confirm`}
               value={typed}
-              onChange={({ target }) => setTyped(target.value)}
+              id="close-typed"
+              error={problem?.field === 'typed' ? problem.message : null}
+              onChange={({ target }) => {
+                setTyped(target.value)
+                setProblem(null)
+              }}
               autoComplete="off"
               autoCapitalize="characters"
               spellCheck={false}
@@ -150,7 +161,12 @@ const CloseAccountDialog = ({ onClose }) => {
             label="Password"
             type="password"
             value={password}
-            onChange={({ target }) => setPassword(target.value)}
+            id="close-password"
+            error={problem?.field === 'password' ? problem.message : null}
+            onChange={({ target }) => {
+              setPassword(target.value)
+              setProblem(null)
+            }}
             autoComplete="current-password"
           />
           <div className="grid grid-cols-2 gap-3">
