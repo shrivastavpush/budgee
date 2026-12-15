@@ -111,7 +111,11 @@ const Categories = () => {
             <ChartCardSkeleton title="Overview" description="Your categories" />
           </div>
           <div className="tablet-wide:col-span-7">
-            <ListCardSkeleton title="Categories" description="A to Z" />
+            <ListCardSkeleton
+              rows={10}
+              title="Categories"
+              description="A to Z"
+            />
           </div>
         </div>
       ) : error && items.length === 0 ? (

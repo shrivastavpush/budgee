@@ -40,10 +40,10 @@ export const CardHeaderSkeleton = ({
 )
 
 export const RowsSkeleton = ({ rows = 5 }) => (
-  <ul className="divide-y divide-border">
+  <ul className="divide-y divide-border/60">
     {Array.from({ length: rows }, (_, i) => (
-      <li key={i} className="flex items-center gap-3 px-5 py-3">
-        <Skeleton className="size-10 shrink-0 rounded-control" />
+      <li key={i} className="flex items-center gap-3 px-5 py-3.5">
+        <Skeleton className="size-11 shrink-0 rounded-[1.1rem]" />
         <div className="min-w-0 flex-1 space-y-1">
           <Skeleton className="h-4 w-32" />
           <Skeleton className="h-3 w-20" />
@@ -123,8 +123,8 @@ export const ChartCardSkeleton = ({
 // A whole card as a placeholder: the real card surface (same radius, shadow and padding)
 // holding a few shimmer lines, so when data arrives only the inside of the card changes.
 // Pass `className` for the measured height.
-export const CardSkeleton = ({ lines = 3, className, children }) => (
-  <Card data-card className={className} aria-hidden="true">
+export const CardSkeleton = ({ lines = 3, className, style, children }) => (
+  <Card data-card className={className} style={style} aria-hidden="true">
     <div className="space-y-3 p-6">
       {children ??
         Array.from({ length: lines }, (_, i) => (
@@ -146,7 +146,7 @@ export const HeroSkeleton = ({ className }) => (
     aria-hidden="true"
     className={`border-0 [background:var(--dashboard-hero-bg)] p-7 [box-shadow:var(--dashboard-hero-shadow)] sm:p-10 ${className ?? ''}`}
   >
-    <div className="space-y-4">
+    <div className="animate-pulse space-y-4">
       <div className="h-4 w-40 rounded-full bg-white/10" />
       <div className="h-14 w-72 max-w-full rounded-2xl bg-white/10" />
       <div className="h-8 w-36 rounded-full bg-white/10" />

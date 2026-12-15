@@ -33,7 +33,7 @@ const CardTitle = ({ className, ...props }) => (
 )
 
 const CardDescription = ({ className, ...props }) => (
-  <p
+  <div
     data-slot="card-description"
     className={cn('mt-1 text-sm leading-5 text-muted-foreground', className)}
     {...props}

@@ -359,6 +359,7 @@ const TransactionsView = ({
           <div className="order-1 min-w-0 tablet-wide:order-2 tablet-wide:col-span-7">
             {initialLoad ? (
               <ListCardSkeleton
+                rows={10}
                 filters
                 category={hasCategories}
                 title={`All ${NOUN[kind]}`}

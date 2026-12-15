@@ -7,6 +7,9 @@ import Money from '@/shared/ui/Money'
 import { Card } from '@/shared/ui/primitives/card'
 import { useRecurring } from '../hooks/useRecurring'
 
+// How many rows the card showed last time, so the dashboard skeleton can reserve its space.
+export const DUE_HINT_KEY = 'budgee-due-hint'
+
 const WINDOW_DAYS = 3
 const MAX_SHOWN = 3
 
@@ -14,7 +17,7 @@ const MAX_SHOWN = 3
 // so a rent or subscription charge is never a surprise. Hidden when nothing is due.
 const DueSoon = () => {
   const { refreshKey } = useShell()
-  const { items, fetchItems } = useRecurring()
+  const { items, loading, fetchItems } = useRecurring()
 
   useEffect(() => {
     fetchItems()
@@ -30,6 +33,18 @@ const DueSoon = () => {
       )
       .sort((a, b) => new Date(a.nextRunAt) - new Date(b.nextRunAt))
   }, [items, now])
+
+  useEffect(() => {
+    if (loading) return
+    try {
+      localStorage.setItem(
+        DUE_HINT_KEY,
+        String(Math.min(due.length, MAX_SHOWN))
+      )
+    } catch {
+      /* storage unavailable: the skeleton just won't reserve the space */
+    }
+  }, [loading, due.length])
 
   if (due.length === 0) return null
   return (
