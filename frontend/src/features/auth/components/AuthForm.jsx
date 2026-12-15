@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import { notify } from '@/shared/utils/notify'
 import Input from '@/shared/ui/Input'
 import Button from '@/shared/ui/Button'
-import { validateEmail } from '@/shared/utils/helper'
+import { validateAuth } from '../validateAuth'
 import { api, API_PATHS, setToken } from '@/shared/api'
 import GoogleButton from './GoogleButton'
 import { UserContext } from '../context/UserContextValue'
@@ -24,17 +24,7 @@ const AuthForm = ({ mode }) => {
 
   const [problem, setProblem] = useState(null) // { field, message } of the first invalid field
 
-  // Returns the first problem as [field, message], or null.
-  const validate = () => {
-    if (signup && !fullName.trim())
-      return ['fullName', 'Please enter your name']
-    if (!validateEmail(email.trim()))
-      return ['email', 'Please enter a valid email address']
-    if (!password) return ['password', 'Please enter your password']
-    if (signup && password.length < 8)
-      return ['password', 'Password must be at least 8 characters']
-    return null
-  }
+  const validate = () => validateAuth({ signup, fullName, email, password })
   const fieldError = (field) =>
     problem?.field === field ? problem.message : null
   const edit =
