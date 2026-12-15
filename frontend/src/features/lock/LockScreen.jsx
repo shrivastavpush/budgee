@@ -77,7 +77,7 @@ const LockScreen = ({ onUnlock }) => {
       <img
         src="/favicon/android-chrome-192x192.png"
         alt=""
-        className="size-24 rounded-[2rem] shadow-float"
+        className="size-24 rounded-sheet shadow-float"
       />
       <h1 className="type-title-lg mt-5">Budgee is locked</h1>
       <p

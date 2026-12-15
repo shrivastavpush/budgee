@@ -131,9 +131,9 @@ const MonthDialog = ({ month, open, onClose }) => {
             />
           ) : (
             <div className="space-y-3" aria-busy="true">
-              <Skeleton className="h-16 rounded-2xl" />
-              <Skeleton className="h-40 rounded-2xl" />
-              <Skeleton className="h-24 rounded-2xl" />
+              <Skeleton className="h-16 rounded-control" />
+              <Skeleton className="h-40 rounded-control" />
+              <Skeleton className="h-24 rounded-control" />
             </div>
           )}
         </div>

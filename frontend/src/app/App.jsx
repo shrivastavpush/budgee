@@ -151,7 +151,7 @@ const SessionBootstrap = ({ children }) => {
   if (restoreError) {
     return (
       <div className="flex min-h-dvh items-center justify-center px-5">
-        <div className="w-full max-w-sm rounded-3xl border border-border/60 bg-card p-6 text-center shadow-card">
+        <div className="w-full max-w-sm rounded-card border border-border/60 bg-card p-6 text-center shadow-card">
           <h1 className="type-title-lg">Couldn’t restore your session</h1>
           <p className="mt-2 mb-5 text-sm text-muted-foreground">
             {navigator.onLine

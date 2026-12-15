@@ -5,7 +5,7 @@ import Money from '@/shared/ui/Money'
 import Sparkline from '@/shared/charts/Sparkline'
 
 const Pill = ({ icon: Icon, label, children, tone, series, spark }) => (
-  <div className="relative overflow-hidden rounded-[1.25rem] bg-[var(--dashboard-hero-panel)] px-4 py-3.5 backdrop-blur-sm">
+  <div className="relative overflow-hidden rounded-tile bg-[var(--dashboard-hero-panel)] px-4 py-3.5 backdrop-blur-sm">
     <p className="flex items-center gap-1.5 text-sm font-medium opacity-70">
       <Icon aria-hidden="true" /> {label}
     </p>

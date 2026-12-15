@@ -131,7 +131,7 @@ const GoogleButton = ({ onCode }) => {
         disabled={status !== 'ready'}
         aria-busy={status === 'loading' || status === 'busy'}
         onClick={handleClick}
-        className="h-11 gap-2.5 rounded-xl border-border bg-background text-foreground hover:bg-muted"
+        className="h-11 gap-2.5 rounded-control border-border bg-background text-foreground hover:bg-muted"
       >
         {status === 'busy' || status === 'loading' ? (
           <IconSpinner aria-hidden="true" className="animate-spin" />

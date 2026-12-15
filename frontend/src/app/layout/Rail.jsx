@@ -24,7 +24,7 @@ const Rail = () => {
         type="button"
         aria-label="Add transaction"
         onClick={() => openQuickAdd()}
-        className="flex size-14 cursor-pointer items-center justify-center rounded-2xl bg-primary text-2xl text-primary-foreground shadow-accent outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
+        className="flex size-14 cursor-pointer items-center justify-center rounded-control bg-primary text-2xl text-primary-foreground shadow-accent outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
       >
         <IconPlus aria-hidden="true" />
       </button>
