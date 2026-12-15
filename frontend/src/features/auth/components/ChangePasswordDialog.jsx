@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { api, API_PATHS, setToken } from '@/shared/api'
-import { act, notify } from '@/shared/utils/notify'
+import { act } from '@/shared/utils/notify'
 import { IconLock } from '@/shared/utils/icons'
 import Modal from '@/shared/ui/Modal'
 import Input from '@/shared/ui/Input'
