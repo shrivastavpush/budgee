@@ -1,5 +1,6 @@
 import { Component } from 'react'
 import { useLocation } from 'react-router-dom'
+import { reportError } from '@/shared/utils/telemetry'
 import { IconWarning } from '@/shared/utils/icons'
 import { Button } from '@/shared/ui/primitives/button'
 import EmptyState from '@/shared/ui/EmptyState'
@@ -22,6 +23,7 @@ class Boundary extends Component {
 
   componentDidCatch(error) {
     console.error('Unhandled UI error:', error)
+    reportError(error)
     if (isStaleBuildError(error)) recoverFromStaleBuild()
   }
 
