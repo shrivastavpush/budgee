@@ -24,20 +24,18 @@ import {
   CardHeader,
   CardTitle,
 } from '@/shared/ui/primitives/card'
-import { Select } from '@/shared/ui/primitives/select'
+import { SearchableSelect } from '@/shared/ui/primitives/searchable-select'
 import TrendArea from '@/shared/charts/TrendArea'
 import ErrorState from '@/shared/ui/ErrorState.jsx'
 import PageHeader from '@/shared/ui/PageHeader.jsx'
 import SegmentedControl from '@/shared/ui/SegmentedControl.jsx'
 import { StatGrid } from '@/shared/ui/Summary'
 import TransactionList from './TransactionList'
-import { LOCALE } from '@/shared/utils/locale.js'
+import { SPLIT, STACK } from '@/shared/ui/layoutStyle'
+import { formatDate } from '@/shared/utils/dateFormat.js'
+import CardHeading from '@/shared/ui/CardHeading'
 
-const monthLabel = ({ y, m }) =>
-  new Date(y, m, 1).toLocaleDateString(LOCALE, {
-    month: 'short',
-    year: 'numeric',
-  })
+const monthLabel = ({ y, m }) => formatDate(new Date(y, m, 1), 'monthShort')
 
 // "Last 30 days" <-> this month <-> earlier months, one tap at a time.
 const MonthStepper = ({ filters, onChange }) => {
@@ -149,33 +147,26 @@ const FilterBar = ({ filters, onFilters, kind }) => {
             focused && 'max-sm:m-0 max-sm:h-0'
           )}
         >
-          <Select
+          <SearchableSelect
             aria-label="Category"
             size="sm"
             value={filters.category || ''}
-            onChange={(e) => onFilters({ category: e.target.value })}
-          >
-            <option value="">
-              {kind === 'income' ? 'All sources' : 'All categories'}
-            </option>
-            {groups.map((g) =>
-              g.label ? (
-                <optgroup key={g.label} label={g.label}>
-                  {g.names.map((name) => (
-                    <option key={name} value={name}>
-                      {name}
-                    </option>
-                  ))}
-                </optgroup>
-              ) : (
-                g.names.map((name) => (
-                  <option key={name} value={name}>
-                    {name}
-                  </option>
-                ))
-              )
-            )}
-          </Select>
+            options={[
+              {
+                value: '',
+                label: kind === 'income' ? 'All sources' : 'All categories',
+              },
+              ...groups.flatMap((g) =>
+                g.names.map((name) => ({
+                  value: name,
+                  label: name,
+                  group: g.label,
+                }))
+              ),
+            ]}
+            onChange={(category) => onFilters({ category })}
+            noResultsText="No matching categories"
+          />
         </div>
       )}
 
@@ -187,18 +178,14 @@ const FilterBar = ({ filters, onFilters, kind }) => {
           collapseWhenSearching(focused)
         )}
       >
-        <Select
+        <SearchableSelect
           aria-label="Sort"
           size="sm"
+          searchable={false}
           value={filters.sort || 'newest'}
-          onChange={(e) => onFilters({ sort: e.target.value })}
-        >
-          {SORTS.map((s) => (
-            <option key={s.value} value={s.value}>
-              {s.label}
-            </option>
-          ))}
-        </Select>
+          options={SORTS}
+          onChange={(sort) => onFilters({ sort })}
+        />
       </div>
     </div>
   )
@@ -281,7 +268,7 @@ const TransactionsView = ({
   const chart = CHART[kind]
 
   return (
-    <div className="space-y-6 lg:space-y-8">
+    <div className={STACK}>
       <PageHeader
         title="Transactions"
         description="Everything you earn and spend, in one place."
@@ -317,7 +304,7 @@ const TransactionsView = ({
         </Card>
       ) : (
         /* Phones: recent activity first. Wide tablets and desktops: summary beside the list. */
-        <div className="grid grid-cols-1 gap-6 tablet-wide:grid-cols-12 tablet-wide:items-start tablet-wide:gap-8">
+        <div className={SPLIT}>
           <div className="order-2 tablet-wide:order-1 tablet-wide:sticky tablet-wide:top-24 tablet-wide:col-span-5">
             {initialLoad ? (
               <ChartCardSkeleton
@@ -369,24 +356,22 @@ const TransactionsView = ({
               />
             ) : (
               <Card data-card className="overflow-hidden">
-                <CardHeader className="pb-3">
-                  <div>
-                    <CardTitle>All {NOUN[kind]}</CardTitle>
-                    <CardDescription>
-                      {activeCount > 0 && summary ? (
-                        <>
-                          {pagination?.total ?? items.length} matching ·{' '}
-                          <Money value={summary.totalAmount} plain />
-                          {kind === 'all' && ' net'}
-                        </>
-                      ) : (
-                        (SORTS.find(
-                          (s) => s.value === (filters.sort || 'newest')
-                        )?.label ?? 'Newest first')
-                      )}
-                    </CardDescription>
-                  </div>
-                </CardHeader>
+                <CardHeading
+                  flush
+                  title={`All ${NOUN[kind]}`}
+                  description={
+                    activeCount > 0 && summary ? (
+                      <>
+                        {pagination?.total ?? items.length} matching ·{' '}
+                        <Money value={summary.totalAmount} plain />
+                        {kind === 'all' && ' net'}
+                      </>
+                    ) : (
+                      (SORTS.find((s) => s.value === (filters.sort || 'newest'))
+                        ?.label ?? 'Newest first')
+                    )
+                  }
+                />
                 <FilterBar
                   key={`filters-${clearCount}`}
                   filters={filters}

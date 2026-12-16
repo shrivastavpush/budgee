@@ -6,6 +6,8 @@ import { formatTransactionDate } from '@/shared/utils/helper'
 import Money from '@/shared/ui/Money'
 import { Card } from '@/shared/ui/primitives/card'
 import { useRecurring } from '../hooks/useRecurring'
+import IconTile from '@/shared/ui/IconTile'
+import { storage } from '@/shared/utils/safeStorage.js'
 
 // How many rows the card showed last time, so the dashboard skeleton can reserve its space.
 export const DUE_HINT_KEY = 'budgee-due-hint'
@@ -37,10 +39,7 @@ const DueSoon = () => {
   useEffect(() => {
     if (loading) return
     try {
-      localStorage.setItem(
-        DUE_HINT_KEY,
-        String(Math.min(due.length, MAX_SHOWN))
-      )
+      storage.set(DUE_HINT_KEY, String(Math.min(due.length, MAX_SHOWN)))
     } catch {
       /* storage unavailable: the skeleton just won't reserve the space */
     }
@@ -50,12 +49,7 @@ const DueSoon = () => {
   return (
     <Card data-card className="p-4">
       <div className="flex items-center gap-3">
-        <span
-          aria-hidden="true"
-          className="flex size-10 shrink-0 items-center justify-center rounded-full bg-accent-soft text-xl text-primary"
-        >
-          <IconRepeat />
-        </span>
+        <IconTile icon={IconRepeat} />
         <p className="min-w-0 flex-1 text-sm font-semibold">
           Coming up
           <span className="block text-xs font-normal text-muted-foreground">

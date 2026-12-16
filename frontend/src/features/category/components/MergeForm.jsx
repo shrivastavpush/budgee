@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import Button from '@/shared/ui/Button'
-import { Select } from '@/shared/ui/primitives/select'
+import { SearchableSelect } from '@/shared/ui/primitives/searchable-select'
 
 // Pick the category that absorbs this one. Same type only (the API enforces it too).
 const MergeForm = ({ source, options, onSubmit }) => {
@@ -25,19 +25,15 @@ const MergeForm = ({ source, options, onSubmit }) => {
         category you pick, and “{source.name}” is removed. This can't be undone.
       </p>
       <div>
-        <Select
+        <SearchableSelect
           label="Merge into"
           id="merge-into"
           value={into}
-          onChange={(e) => setInto(e.target.value)}
-        >
-          <option value="">Choose a category…</option>
-          {options.map((c) => (
-            <option key={c.id} value={c.id}>
-              {c.name}
-            </option>
-          ))}
-        </Select>
+          options={options.map((c) => ({ value: String(c.id), label: c.name }))}
+          onChange={setInto}
+          placeholder="Choose a category"
+          noResultsText="No matching categories"
+        />
       </div>
       <Button type="submit" isLoading={saving} disabled={!into}>
         Merge

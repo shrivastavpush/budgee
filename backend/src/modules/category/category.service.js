@@ -14,7 +14,7 @@ const TYPES = {
   expense: { Model: Expense, field: 'category', hasBudgets: true },
 }
 
-const keyOf = (name) => name.trim().toLowerCase()
+const { keyOf } = require('../../utils/nameKey')
 
 // Case-insensitive exact match on a transaction's name field.
 const exactName = (name) => ({

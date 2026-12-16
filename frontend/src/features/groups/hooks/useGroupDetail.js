@@ -8,7 +8,7 @@ const PAGE = 100
 // One trip or group: its totals plus every tagged income and expense (newest first).
 export const useGroupDetail = (id) => {
   const [missing, setMissing] = useState(false)
-  const { data, loading, error, reload } = useLoader({
+  const { data, setData, loading, error, reload } = useLoader({
     initialData: null,
     failure: "Couldn't load this trip or group",
     load: async () => {
@@ -37,5 +37,15 @@ export const useGroupDetail = (id) => {
     },
   })
   const refresh = useCallback(() => reload(), [reload])
-  return { data, loading, error, missing, refresh }
+  // Hide a deleted row at once (Undo or a failure reloads it).
+  const hideItem = (itemId) =>
+    setData(
+      (d) =>
+        d && {
+          ...d,
+          items: d.items.filter((i) => i.id !== itemId),
+          total: Math.max(0, d.total - 1),
+        }
+    )
+  return { data, loading, error, missing, refresh, hideItem }
 }

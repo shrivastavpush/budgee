@@ -8,6 +8,7 @@ import ItemIcon from '@/shared/ui/ItemIcon.jsx'
 import SwipeRow from '@/shared/ui/SwipeRow.jsx'
 import IconButton from '@/shared/ui/IconButton.jsx'
 import Amount from '@/shared/ui/Amount.jsx'
+import { ROW, ROW_SUB, ROW_TITLE } from '@/shared/ui/rowStyle'
 import SwipeHint from '@/shared/ui/SwipeHint.jsx'
 import { useItemColor } from '@/shared/utils/itemColor'
 
@@ -43,16 +44,14 @@ const Row = ({ item, onEdit, onDelete, entering, peek }) => {
     >
       {({ collapseThen }) => (
         <div
-          className="group flex items-center gap-3 px-5 py-3.5 transition-colors hover:bg-[color-mix(in_srgb,var(--tint)_9%,transparent)]"
+          className={`group ${ROW} hover:bg-[color-mix(in_srgb,var(--tint)_9%,transparent)]`}
           style={{ '--tint': tint }}
         >
           <ItemIcon name={item.title} icon={item.icon} type={item.type} />
 
           <div className="min-w-0 flex-1">
-            <p className="truncate text-[0.9375rem] font-semibold">
-              {item.title}
-            </p>
-            <p className="truncate text-xs text-muted-foreground">
+            <p className={ROW_TITLE}>{item.title}</p>
+            <p className={ROW_SUB}>
               {item.pending
                 ? item.queued
                   ? 'Waiting for connection…'

@@ -7,7 +7,7 @@ import {
   DialogHeader,
 } from '@/shared/ui/primitives/dialog'
 import { Button } from '@/shared/ui/primitives/button'
-import { Select } from '@/shared/ui/primitives/select'
+import { SearchableSelect } from '@/shared/ui/primitives/searchable-select'
 import SwitchRow from '@/shared/ui/SwitchRow'
 import PinPad from './PinPad'
 import { useLock } from './LockContext'
@@ -104,21 +104,17 @@ const LockSettings = ({ open, onClose }) => {
           {step === 'main' && enabled && (
             <div className="space-y-5">
               <div>
-                <Select
+                <SearchableSelect
                   label="Lock the app"
                   id="lock-timeout"
+                  searchable={false}
                   value={config?.timeoutMs ?? 60_000}
-                  onChange={(e) => {
-                    setTimeoutMs(Number(e.target.value))
+                  options={TIMEOUTS}
+                  onChange={(v) => {
+                    setTimeoutMs(Number(v))
                     refresh()
                   }}
-                >
-                  {TIMEOUTS.map((t) => (
-                    <option key={t.value} value={t.value}>
-                      {t.label}
-                    </option>
-                  ))}
-                </Select>
+                />
               </div>
 
               {bioSupported && (

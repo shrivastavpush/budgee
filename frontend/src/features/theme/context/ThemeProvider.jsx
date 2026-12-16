@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { ThemeContext } from './ThemeContext'
+import { storage } from '@/shared/utils/safeStorage.js'
 
 const MODES = ['light', 'dark', 'system']
 const ACCENTS = ['emerald', 'blue', 'violet', 'rose', 'amber', 'slate']
@@ -12,7 +13,7 @@ const KEYS = {
 const THEME_COLORS = { light: '#f4f1ea', dark: '#0b0a09' }
 
 const read = (key, valid, fallback) => {
-  const value = localStorage.getItem(key)
+  const value = storage.get(key)
   return valid.includes(value) ? value : fallback
 }
 
@@ -52,8 +53,8 @@ export const ThemeProvider = ({ children }) => {
   // Apply + persist
   useEffect(() => {
     applyToDom(mode, accent)
-    localStorage.setItem(KEYS.mode, mode)
-    localStorage.setItem(KEYS.accent, accent)
+    storage.set(KEYS.mode, mode)
+    storage.set(KEYS.accent, accent)
   }, [mode, accent, systemDark])
 
   // Sync across tabs

@@ -6,6 +6,7 @@ import { useCategoryState } from '@/shared/store'
 import { useTransactions } from '../hooks/useTransactions'
 import { useRangeFromUrl } from '../hooks/useRangeFromUrl'
 import TransactionsView from '../components/TransactionsView'
+import { toRow } from '../rows'
 
 const paths = {
   list: API_PATHS.TRANSACTION.LIST,
@@ -49,22 +50,7 @@ const Transactions = () => {
     fetchOverview()
   }, [fetchDetails, fetchOverview, refreshKey])
 
-  const items = useMemo(
-    () =>
-      rows.map((t) => ({
-        id: t._id,
-        title: t.name ?? t.category ?? t.source,
-        icon: t.icon,
-        date: t.date,
-        note: t.note,
-        amount: t.amount,
-        type: kindOf(t),
-        pending: t.pending,
-        queued: t.queued,
-        raw: t,
-      })),
-    [rows]
-  )
+  const items = useMemo(() => rows.map((t) => toRow(t, kindOf(t))), [rows])
 
   // Changing the type drops a chosen category that doesn't exist for it.
   const onFilters = (patch) => {

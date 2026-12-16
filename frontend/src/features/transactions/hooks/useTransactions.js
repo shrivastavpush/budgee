@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { notify } from '@/shared/utils/notify.js'
-import { haptic } from '@/shared/motion'
 import {
   emitTx,
   getListCache,
@@ -14,9 +13,9 @@ import {
 import { api, API_PATHS, downloadFile } from '@/shared/api'
 import { amountProblem } from '@/shared/utils/validation.js'
 import { userTimeZone } from '@/shared/utils/dateRange'
+import { capital, deleteWithUndo } from '../actions'
 
 const PAGE_SIZE = 20
-const UNDO_MS = 5000
 
 // What differs between the two kinds of row. The combined list (kind 'all') holds
 // both, so each row's own kind decides which endpoints and name field it uses.
@@ -42,7 +41,6 @@ const PARTS = {
 }
 const typeOfRow = (row) =>
   row.type ?? ('category' in row ? 'expense' : 'income')
-const capital = (text) => text[0].toUpperCase() + text.slice(1)
 
 // Filters that narrow the list (the type switch and sort don't hide rows by themselves).
 const narrowing = (filters) =>
@@ -321,31 +319,14 @@ export const useTransactions = ({
     const removePath = (kind === 'all' ? PARTS[rowKind] : { paths }).paths
       .remove
     setItems((prev) => prev.filter((t) => t._id !== id))
-    let undone = false
-    const timer = setTimeout(async () => {
-      if (undone) return
-      try {
-        await api.delete(removePath(id))
-        invalidateDashboard()
+    deleteWithUndo({
+      path: removePath(id),
+      kind: rowKind,
+      onDeleted: () => {
         fetchDetails()
         fetchOverview()
-      } catch (error) {
-        console.error(`Error while deleting ${rowKind}`, error)
-        notify.error(error, `Couldn't delete ${rowKind}. It has been restored.`)
-        fetchDetails()
-      }
-    }, UNDO_MS)
-    notify.neutral(`${capital(rowKind)} deleted`, {
-      duration: UNDO_MS,
-      action: {
-        label: 'Undo',
-        onClick: () => {
-          haptic('success')
-          undone = true
-          clearTimeout(timer)
-          fetchDetails()
-        },
       },
+      onRestore: fetchDetails,
     })
     return true
   }

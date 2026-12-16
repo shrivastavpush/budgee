@@ -6,10 +6,12 @@ import {
   CardSkeleton,
   HeroSkeleton,
 } from '@/shared/ui/skeletons'
+import { STACK } from '@/shared/ui/layoutStyle'
+import { storage } from '@/shared/utils/safeStorage.js'
 
 const dueHint = () => {
   try {
-    return Number(localStorage.getItem(DUE_HINT_KEY)) || 0
+    return Number(storage.get(DUE_HINT_KEY)) || 0
   } catch {
     return 0
   }
@@ -60,7 +62,7 @@ export const DashboardBodySkeleton = () => {
 
 // Full-page version (greeting + body) for the route-level Suspense fallback.
 export const DashboardPageSkeleton = () => (
-  <div className="space-y-6 lg:space-y-8">
+  <div className={STACK}>
     <header>
       <Skeleton className="h-5 w-40" />
       <Skeleton className="mt-1 h-8 w-64 sm:h-9" />

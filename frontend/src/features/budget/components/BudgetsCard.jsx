@@ -12,17 +12,13 @@ import ErrorState from '@/shared/ui/ErrorState'
 import { errorMessage } from '@/shared/api'
 import { Button } from '@/shared/ui/primitives/button'
 import { Skeleton } from '@/shared/ui/primitives/skeleton'
-import {
-  Card,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from '@/shared/ui/primitives/card'
+import { Card } from '@/shared/ui/primitives/card'
 import ItemIcon from '@/shared/ui/ItemIcon'
 import { useItemColor } from '@/shared/utils/itemColor'
 import IconButton from '@/shared/ui/IconButton'
 import BudgetForm from './BudgetForm'
-import { LOCALE } from '@/shared/utils/locale.js'
+import { formatDate } from '@/shared/utils/dateFormat.js'
+import CardHeading from '@/shared/ui/CardHeading'
 
 const DEFAULT_SUGGESTIONS = ['Food', 'Groceries', 'Rent', 'Travel', 'Bills']
 
@@ -77,8 +73,7 @@ const BudgetRing = ({ category, ratio }) => {
   )
 }
 
-const monthLabel = () =>
-  new Date().toLocaleDateString(LOCALE, { month: 'long', year: 'numeric' })
+const monthLabel = () => formatDate(new Date(), 'month')
 
 const BudgetsCard = ({
   compact = false,
@@ -111,22 +106,22 @@ const BudgetsCard = ({
 
   return (
     <Card data-card className={className}>
-      <CardHeader>
-        <div>
-          <CardTitle>Budgets</CardTitle>
-          <CardDescription>Monthly limits · {monthLabel()}</CardDescription>
-        </div>
-        {budgets.length > 0 && (
-          <Button
-            size="sm"
-            variant="outline"
-            className="shrink-0"
-            onClick={() => setDialog({})}
-          >
-            <IconPlus aria-hidden="true" /> {compact ? 'Add' : 'Add budget'}
-          </Button>
-        )}
-      </CardHeader>
+      <CardHeading
+        title="Budgets"
+        description={`Monthly limits · ${monthLabel()}`}
+        action={
+          budgets.length > 0 && (
+            <Button
+              size="sm"
+              variant="outline"
+              className="shrink-0"
+              onClick={() => setDialog({})}
+            >
+              <IconPlus aria-hidden="true" /> {compact ? 'Add' : 'Add budget'}
+            </Button>
+          )
+        }
+      />
 
       {loading ? (
         <div

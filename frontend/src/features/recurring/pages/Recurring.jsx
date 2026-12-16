@@ -11,6 +11,7 @@ import {
   IconEdit,
 } from '@/shared/utils/icons'
 import { formatTransactionDate } from '@/shared/utils/helper'
+import { ROW, ROW_SUB, ROW_TITLE } from '@/shared/ui/rowStyle'
 import Money from '@/shared/ui/Money'
 import Modal from '@/shared/ui/Modal'
 import DeleteAlert from '@/shared/ui/DeleteAlert'
@@ -30,17 +31,18 @@ import { ListCardSkeleton, SummaryCardSkeleton } from '@/shared/ui/skeletons'
 import { NO_MATCH } from '@/shared/ui/copy'
 import SearchField from '@/shared/ui/SearchField'
 import { collapseWhenSearching } from '@/shared/ui/searchCollapse'
-import { Select } from '@/shared/ui/primitives/select'
+import { SearchableSelect } from '@/shared/ui/primitives/searchable-select'
 import {
   Card,
   CardContent,
   CardDescription,
   CardHeader,
-  CardTitle,
 } from '@/shared/ui/primitives/card'
 import { cn } from '@/shared/lib/utils'
 import { useRecurring } from '../hooks/useRecurring'
 import RecurringForm from '../components/RecurringForm'
+import { SPLIT, SPLIT_MAIN, SPLIT_SIDE, STACK } from '@/shared/ui/layoutStyle'
+import CardHeading from '@/shared/ui/CardHeading'
 
 const FREQ_LABEL = {
   daily: 'Daily',
@@ -80,7 +82,7 @@ const Row = ({ item, onToggle, onEdit, onDelete, peek }) => {
       <div
         onClick={isTouch ? () => onEdit(item) : undefined}
         className={cn(
-          'group flex items-center gap-3 px-5 py-3 transition-colors hover:bg-muted/50',
+          `group ${ROW} hover:bg-muted/50`,
           isTouch && 'cursor-pointer active:bg-muted/50'
         )}
       >
@@ -92,17 +94,12 @@ const Row = ({ item, onToggle, onEdit, onDelete, peek }) => {
         />
 
         <div className="min-w-0 flex-1">
-          <p
-            className={cn(
-              'truncate text-sm font-medium',
-              !item.active && 'text-muted-foreground'
-            )}
-          >
+          <p className={cn(ROW_TITLE, !item.active && 'text-muted-foreground')}>
             {item.name}
           </p>
           {/* Same two-line shape as a transaction row; the amount's sign and colour
               already say income or expense. */}
-          <p className="truncate text-xs text-muted-foreground">
+          <p className={ROW_SUB}>
             {FREQ_LABEL[item.frequency]} ·{' '}
             {item.active ? (
               `Next ${formatTransactionDate(item.nextRunAt, 'recent')}`
@@ -226,7 +223,7 @@ const Recurring = () => {
   const net = monthly.income - monthly.expense
 
   return (
-    <div className="space-y-6 lg:space-y-8">
+    <div className={STACK}>
       <PageHeader
         title="Recurring"
         description="Salary, rent and subscriptions, added for you on schedule."
@@ -242,11 +239,11 @@ const Recurring = () => {
       />
 
       {loading ? (
-        <div className="grid grid-cols-1 gap-6 tablet-wide:grid-cols-12 tablet-wide:items-start tablet-wide:gap-8">
-          <div className="tablet-wide:col-span-5">
+        <div className={SPLIT}>
+          <div className={SPLIT_SIDE}>
             <SummaryCardSkeleton description="Net per month, from active rules" />
           </div>
-          <div className="tablet-wide:col-span-7">
+          <div className={SPLIT_MAIN}>
             <ListCardSkeleton
               rows={7}
               filters
@@ -278,7 +275,7 @@ const Recurring = () => {
         </Card>
       ) : (
         // Same shape as Income and Expense: summary on the left, list on the right.
-        <div className="grid grid-cols-1 gap-6 tablet-wide:grid-cols-12 tablet-wide:items-start tablet-wide:gap-8">
+        <div className={SPLIT}>
           <div className="tablet-wide:sticky tablet-wide:top-24 tablet-wide:col-span-5">
             <Card data-card>
               <CardHeader>
@@ -319,14 +316,13 @@ const Recurring = () => {
 
           <div className="min-w-0 tablet-wide:col-span-7">
             <Card data-card className="overflow-hidden">
-              <CardHeader className="pb-3">
-                <div>
-                  <CardTitle>All recurring</CardTitle>
-                  <CardDescription>
-                    {filtering ? `${visible.length} matching` : 'Soonest first'}
-                  </CardDescription>
-                </div>
-              </CardHeader>
+              <CardHeading
+                flush
+                title="All recurring"
+                description={
+                  filtering ? `${visible.length} matching` : 'Soonest first'
+                }
+              />
               <div className="flex flex-wrap items-center gap-2 px-5 pb-3">
                 <SearchField
                   className="relative min-w-40 flex-1"
@@ -343,17 +339,19 @@ const Recurring = () => {
                     collapseWhenSearching(searching)
                   )}
                 >
-                  <Select
+                  <SearchableSelect
                     aria-label="Filter"
                     size="sm"
+                    searchable={false}
                     value={view}
-                    onChange={(e) => setView(e.target.value)}
-                  >
-                    <option value="all">All</option>
-                    <option value="income">Income</option>
-                    <option value="expense">Expenses</option>
-                    <option value="paused">Paused</option>
-                  </Select>
+                    options={[
+                      { value: 'all', label: 'All' },
+                      { value: 'income', label: 'Income' },
+                      { value: 'expense', label: 'Expenses' },
+                      { value: 'paused', label: 'Paused' },
+                    ]}
+                    onChange={setView}
+                  />
                 </div>
               </div>
 

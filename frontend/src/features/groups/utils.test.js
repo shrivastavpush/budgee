@@ -36,7 +36,13 @@ test('income and expense rows merge newest first', () => {
   const merged = mergeTransactions(
     [
       { _id: 'e1', category: 'Food', amount: 5, date: '2026-03-10' },
-      { _id: 'e2', category: 'Stay', amount: 9, date: '2026-03-14' },
+      {
+        _id: 'e2',
+        category: 'Stay',
+        amount: 9,
+        date: '2026-03-14',
+        note: 'Hotel',
+      },
     ],
     [{ _id: 'i1', source: 'Refund', amount: 2, date: '2026-03-12' }]
   )
@@ -49,4 +55,5 @@ test('income and expense rows merge newest first', () => {
     ]
   )
   assert.equal(merged[0].raw._id, 'e2')
+  assert.equal(merged[0].note, 'Hotel') // notes show in a trip's list too
 })

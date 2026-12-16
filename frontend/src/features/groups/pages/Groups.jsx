@@ -13,6 +13,7 @@ import { Card } from '@/shared/ui/primitives/card'
 import { useGroups } from '../hooks/useGroups'
 import GroupCard from '../components/GroupCard'
 import GroupForm from '../components/GroupForm'
+import { STACK } from '@/shared/ui/layoutStyle'
 
 const Groups = () => {
   const { refreshKey } = useShell()
@@ -38,7 +39,7 @@ const Groups = () => {
   )
 
   return (
-    <div className="space-y-6 lg:space-y-8">
+    <div className={STACK}>
       <PageHeader
         title="Trips & groups"
         description="Everything for a trip, a flat or an event, in one place."

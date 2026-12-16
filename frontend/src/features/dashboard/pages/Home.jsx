@@ -31,7 +31,10 @@ import { DashboardBodySkeleton } from '../components/DashboardSkeleton'
 import DueSoon from '@/features/recurring/components/DueSoon.jsx'
 import BudgetsCard from '@/features/budget/components/BudgetsCard.jsx'
 import { useBudgets } from '@/features/budget/hooks/useBudgets.js'
-import { LOCALE } from '@/shared/utils/locale.js'
+import { STACK } from '@/shared/ui/layoutStyle'
+import { formatDate } from '@/shared/utils/dateFormat.js'
+import IconTile from '@/shared/ui/IconTile'
+import { storage } from '@/shared/utils/safeStorage.js'
 
 const ImportDialog = lazy(
   () => import('@/features/settings/components/ImportDialog.jsx')
@@ -53,7 +56,7 @@ const Overview = () => {
   // Dismissed per account on this device; the Settings page always has the option.
   const dismissKey = `budgee-photo-prompt-${user?._id}`
   const [photoDismissed, setPhotoDismissed] = useState(() =>
-    Boolean(localStorage.getItem(dismissKey))
+    Boolean(storage.get(dismissKey))
   )
   const {
     budgets,
@@ -125,14 +128,10 @@ const Overview = () => {
   const firstName = user?.fullName?.split(' ')[0]
 
   return (
-    <div ref={root} className="space-y-6 lg:space-y-8">
+    <div ref={root} className={STACK}>
       <PageHeader
         title={`${greeting()}${firstName ? `, ${firstName}` : ''}`}
-        description={new Date().toLocaleDateString(LOCALE, {
-          weekday: 'long',
-          day: 'numeric',
-          month: 'long',
-        })}
+        description={formatDate(new Date(), 'today')}
       />
 
       {loading && !data ? (
@@ -218,12 +217,7 @@ const Overview = () => {
 
           {!isNew && user && !user.profileImageUrl && !photoDismissed && (
             <Card data-card className="flex items-center gap-3 p-4">
-              <span
-                aria-hidden="true"
-                className="flex size-10 shrink-0 items-center justify-center rounded-full bg-accent-soft text-xl text-primary"
-              >
-                <IconUser />
-              </span>
+              <IconTile icon={IconUser} />
               <p className="min-w-0 flex-1 text-sm">
                 <span className="font-semibold">Add a profile photo</span>
                 <span className="block text-xs text-muted-foreground">
@@ -238,7 +232,7 @@ const Overview = () => {
                 size="sm"
                 label="Dismiss"
                 onClick={() => {
-                  localStorage.setItem(dismissKey, '1')
+                  storage.set(dismissKey, '1')
                   setPhotoDismissed(true)
                 }}
               />

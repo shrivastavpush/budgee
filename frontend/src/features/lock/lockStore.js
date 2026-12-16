@@ -1,4 +1,5 @@
 import { checkPin, makePinRecord } from './pin.js'
+import { storage } from '../../shared/utils/safeStorage.js'
 
 const KEY = 'budgee-lock'
 const COOLDOWN_KEY = 'budgee-lock-cooldown'
@@ -16,15 +17,13 @@ const random = (n) => crypto.getRandomValues(new Uint8Array(n))
 
 export const readConfig = () => {
   try {
-    return JSON.parse(localStorage.getItem(KEY))
+    return JSON.parse(storage.get(KEY))
   } catch {
     return null
   }
 }
 const writeConfig = (config) =>
-  config
-    ? localStorage.setItem(KEY, JSON.stringify(config))
-    : localStorage.removeItem(KEY)
+  config ? storage.set(KEY, JSON.stringify(config)) : storage.remove(KEY)
 
 export const savePin = async (pin) => {
   const current = readConfig()
@@ -39,16 +38,15 @@ export const setTimeoutMs = (timeoutMs) =>
   writeConfig({ ...readConfig(), timeoutMs })
 export const clearLock = () => {
   writeConfig(null)
-  localStorage.removeItem(COOLDOWN_KEY)
+  storage.remove(COOLDOWN_KEY)
 }
 export const verifyPin = (pin) => checkPin(pin, readConfig()?.pin)
 
 // Cooldown after too many wrong PINs (survives a reload).
-export const getCooldownUntil = () =>
-  Number(localStorage.getItem(COOLDOWN_KEY)) || 0
+export const getCooldownUntil = () => Number(storage.get(COOLDOWN_KEY)) || 0
 export const startCooldown = () =>
-  localStorage.setItem(COOLDOWN_KEY, String(Date.now() + COOLDOWN_MS))
-export const endCooldown = () => localStorage.removeItem(COOLDOWN_KEY)
+  storage.set(COOLDOWN_KEY, String(Date.now() + COOLDOWN_MS))
+export const endCooldown = () => storage.remove(COOLDOWN_KEY)
 
 // ---- Biometrics (Face ID / Touch ID / fingerprint) via the platform authenticator.
 // The credential only proves "the device owner is here"; nothing is sent anywhere.
@@ -108,13 +106,12 @@ const ACTIVE_KEY = 'budgee-lock-active'
 const SESSION_KEY = 'budgee-lock-ok'
 const RELOAD_GRACE_MS = 10_000
 
-export const markActive = () =>
-  localStorage.setItem(ACTIVE_KEY, String(Date.now()))
+export const markActive = () => storage.set(ACTIVE_KEY, String(Date.now()))
 export const markUnlocked = () => sessionStorage.setItem(SESSION_KEY, '1')
 
 export const shouldStartLocked = (config = readConfig(), now = Date.now()) => {
   if (!config?.pin) return false
   if (!sessionStorage.getItem(SESSION_KEY)) return true // fresh launch
-  const away = now - (Number(localStorage.getItem(ACTIVE_KEY)) || 0)
+  const away = now - (Number(storage.get(ACTIVE_KEY)) || 0)
   return away >= Math.max(config.timeoutMs ?? 60_000, RELOAD_GRACE_MS)
 }

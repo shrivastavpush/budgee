@@ -19,19 +19,17 @@ import IconButton from '@/shared/ui/IconButton'
 import { Skeleton } from '@/shared/ui/primitives/skeleton'
 import { CardSkeleton } from '@/shared/ui/skeletons'
 import { Button } from '@/shared/ui/primitives/button'
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from '@/shared/ui/primitives/card'
+import { Card, CardContent } from '@/shared/ui/primitives/card'
 import TransactionList from '@/features/transactions/components/TransactionList'
+import { capital, deleteWithUndo } from '@/features/transactions/actions'
 import { useGroups } from '../hooks/useGroups'
 import { useGroupDetail } from '../hooks/useGroupDetail'
 import { groupSubtitle } from '../utils'
 import GroupForm from '../components/GroupForm'
 import GroupIcon from '../components/GroupIcon'
+import { SPLIT, STACK } from '@/shared/ui/layoutStyle'
+import { pluralize } from '@/shared/utils/plural.js'
+import CardHeading from '@/shared/ui/CardHeading'
 
 const kindOf = (raw) => ('category' in raw ? 'expense' : 'income')
 const PATHS = {
@@ -47,12 +45,7 @@ const PATHS = {
 
 const Breakdown = ({ title, description, rows, total, type }) => (
   <Card data-card>
-    <CardHeader className="pb-3">
-      <div>
-        <CardTitle>{title}</CardTitle>
-        <CardDescription>{description}</CardDescription>
-      </div>
-    </CardHeader>
+    <CardHeading flush title={title} description={description} />
     <CardContent>
       <BreakdownList rows={rows} total={total} type={type} />
     </CardContent>
@@ -62,11 +55,11 @@ const Breakdown = ({ title, description, rows, total, type }) => (
 const GroupView = ({ id }) => {
   const navigate = useNavigate()
   const { openQuickAdd, refreshKey } = useShell()
-  const { data, loading, error, missing, refresh } = useGroupDetail(id)
+  const { data, loading, error, missing, refresh, hideItem } =
+    useGroupDetail(id)
   const { update, remove } = useGroups()
   const [dialog, setDialog] = useState(null) // 'edit' | 'delete'
   const [editing, setEditing] = useState(null) // a transaction row
-  const [deleting, setDeleting] = useState(null) // a transaction item
 
   useEffect(() => {
     refresh()
@@ -80,7 +73,7 @@ const GroupView = ({ id }) => {
     const { ok } = await act(
       () => api.patch(PATHS[kind].update(editing._id), values),
       {
-        success: 'Transaction updated',
+        success: `${capital(kind)} updated`,
         failure: "Couldn't update the transaction",
       }
     )
@@ -91,20 +84,17 @@ const GroupView = ({ id }) => {
     }
     return ok
   }
-  const deleteTransaction = async () => {
-    const kind = deleting.type
-    const { ok } = await act(
-      () => api.delete(PATHS[kind].remove(deleting.id)),
-      {
-        success: 'Transaction deleted',
-        failure: "Couldn't delete the transaction",
-      }
-    )
-    if (ok) {
-      invalidateDashboard()
-      setDeleting(null)
-      refresh()
-    }
+  // Same as the Transactions tab: the row goes now, with an Undo.
+  const deleteTransaction = (itemId) => {
+    const item = data.items.find((i) => i.id === itemId)
+    hideItem(itemId)
+    invalidateDashboard()
+    deleteWithUndo({
+      path: PATHS[item.type].remove(itemId),
+      kind: item.type,
+      onDeleted: refresh,
+      onRestore: refresh,
+    })
   }
 
   if (missing) {
@@ -142,7 +132,7 @@ const GroupView = ({ id }) => {
   if (!group) return null
 
   return (
-    <div className="space-y-6 lg:space-y-8">
+    <div className={STACK}>
       <BackLink to="/groups">Trips &amp; groups</BackLink>
 
       <Card data-card className="p-5 sm:p-6">
@@ -193,7 +183,7 @@ const GroupView = ({ id }) => {
         </div>
       </Card>
 
-      <div className="grid grid-cols-1 gap-6 tablet-wide:grid-cols-12 tablet-wide:items-start tablet-wide:gap-8">
+      <div className={SPLIT}>
         <div className="space-y-6 tablet-wide:col-span-5 lg:space-y-8">
           {group.expenseByCategory.length > 0 && (
             <Breakdown
@@ -206,12 +196,11 @@ const GroupView = ({ id }) => {
           )}
           {group.biggest?.length > 0 && (
             <Card data-card>
-              <CardHeader className="pb-3">
-                <div>
-                  <CardTitle>Biggest expenses</CardTitle>
-                  <CardDescription>The largest three</CardDescription>
-                </div>
-              </CardHeader>
+              <CardHeading
+                flush
+                title="Biggest expenses"
+                description="The largest three"
+              />
               <CardContent>
                 <BiggestList rows={group.biggest} />
               </CardContent>
@@ -232,22 +221,19 @@ const GroupView = ({ id }) => {
           data-card
           className="min-w-0 overflow-hidden tablet-wide:col-span-7"
         >
-          <CardHeader className="pb-3">
-            <div>
-              <CardTitle>Transactions</CardTitle>
-              <CardDescription>
-                {data.total > data.items.length
-                  ? `Latest ${data.items.length} of ${data.total}`
-                  : `Everything tagged to this ${group.kind}`}
-              </CardDescription>
-            </div>
-          </CardHeader>
+          <CardHeading
+            flush
+            title="Transactions"
+            description={
+              data.total > data.items.length
+                ? `Latest ${data.items.length} of ${data.total}`
+                : `Everything tagged to this ${group.kind}`
+            }
+          />
           <TransactionList
             items={data.items}
             onEdit={setEditing}
-            onDelete={(itemId) =>
-              setDeleting(data.items.find((i) => i.id === itemId))
-            }
+            onDelete={deleteTransaction}
             emptyTitle="Nothing tagged yet"
             emptyText="Add an expense or income here, or pick this trip whenever you add one."
           />
@@ -280,24 +266,12 @@ const GroupView = ({ id }) => {
         title={`Delete ${group.kind}`}
       >
         <DeleteAlert
-          message={`Delete "${group.name}"? Its ${group.count} ${group.count === 1 ? 'entry stays' : 'entries stay'} in your income and expenses, just no longer tagged.`}
+          name={group.name}
+          consequence={`Its ${pluralize(group.count, 'entry', 'entries')} ${group.count === 1 ? 'stays' : 'stay'} in your income and expenses, just no longer tagged.`}
           onCancel={() => setDialog(null)}
           onDelete={async () => {
             if (await remove(group.id)) navigate('/groups', { replace: true })
           }}
-        />
-      </Modal>
-
-      <Modal
-        isOpen={deleting !== null}
-        onClose={() => setDeleting(null)}
-        icon={IconDelete}
-        title="Delete transaction"
-      >
-        <DeleteAlert
-          message={`Delete "${deleting?.title}"? This can't be undone.`}
-          onCancel={() => setDeleting(null)}
-          onDelete={deleteTransaction}
         />
       </Modal>
 

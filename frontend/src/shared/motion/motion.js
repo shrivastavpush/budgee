@@ -1,3 +1,5 @@
+import { storage } from '../utils/safeStorage.js'
+
 // One place that decides how much the app moves.
 //
 //   full     springs and rubber-band physics at the device's frame rate (60 fps and up)
@@ -20,7 +22,7 @@ const osReduced = () =>
 
 export const getMotionPref = () => {
   try {
-    const value = localStorage.getItem(KEY)
+    const value = storage.get(KEY)
     return MOTION_PREFS.includes(value) ? value : 'system'
   } catch {
     return 'system'
@@ -38,7 +40,7 @@ const apply = () => {
 
 export const setMotionPref = (pref) => {
   try {
-    localStorage.setItem(KEY, pref)
+    storage.set(KEY, pref)
   } catch {
     /* private mode: the choice lasts until reload */
   }

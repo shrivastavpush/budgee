@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { formatINR, formatINRCompact } from '@/shared/utils/helper.js'
 import { PrivacyContext } from './PrivacyContext'
+import { storage } from '@/shared/utils/safeStorage.js'
 
 const STORAGE_KEY = 'budgee-hide-amounts'
 // Fixed width on purpose: the mask must not hint at how large the amount is.
@@ -8,7 +9,7 @@ const MASK = '₹ ****'
 
 const readStored = () => {
   try {
-    return localStorage.getItem(STORAGE_KEY) === 'true'
+    return storage.get(STORAGE_KEY) === 'true'
   } catch {
     return false
   }
@@ -21,7 +22,7 @@ export const PrivacyProvider = ({ children }) => {
 
   useEffect(() => {
     try {
-      localStorage.setItem(STORAGE_KEY, String(hidden))
+      storage.set(STORAGE_KEY, String(hidden))
     } catch {
       // Storage unavailable: the choice just won't persist.
     }

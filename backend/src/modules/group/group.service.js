@@ -6,7 +6,7 @@ const { toObjectId } = require('../../utils/objectId')
 
 const BREAKDOWN_LIMIT = 8
 
-const keyOf = (name) => name.trim().toLowerCase()
+const { keyOf } = require('../../utils/nameKey')
 
 // Does this group exist and belong to the user? (Transactions may only be tagged
 // with the caller's own groups.)
@@ -99,7 +99,7 @@ const biggestExpenses = (userId, groupId) =>
   Expense.find({ userId, groupId })
     .sort({ amountCents: -1 })
     .limit(3)
-    .select('category amountCents date icon')
+    .select('category amountCents date icon note')
     .lean()
     .then((rows) =>
       rows.map((r) => ({
@@ -107,6 +107,7 @@ const biggestExpenses = (userId, groupId) =>
         category: r.category,
         icon: r.icon ?? null,
         date: r.date,
+        note: r.note ?? null,
         amount: fromCents(r.amountCents),
       }))
     )

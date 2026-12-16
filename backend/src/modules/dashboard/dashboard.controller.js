@@ -73,6 +73,7 @@ const incomeFields = {
   amount: { $divide: ['$amountCents', 100] },
   date: 1,
   icon: 1,
+  note: 1,
 }
 
 const expenseFields = {
@@ -81,6 +82,7 @@ const expenseFields = {
   amount: { $divide: ['$amountCents', 100] },
   date: 1,
   icon: 1,
+  note: 1,
 }
 
 // One aggregation per collection (several facets) instead of one per number.

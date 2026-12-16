@@ -25,13 +25,9 @@ import PageHeader from '@/shared/ui/PageHeader'
 import SwitchRow from '@/shared/ui/SwitchRow'
 import CharAvatar from '@/shared/ui/cards/CharAvatar'
 import { Button } from '@/shared/ui/primitives/button'
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from '@/shared/ui/primitives/card'
+import { Card, CardContent } from '@/shared/ui/primitives/card'
+import { STACK } from '@/shared/ui/layoutStyle'
+import CardHeading from '@/shared/ui/CardHeading'
 
 // Loaded only when opened (it carries the PIN pad and the biometric code).
 const LockSettings = lazy(() => import('@/features/lock/LockSettings'))
@@ -69,12 +65,7 @@ const ActionRow = ({ icon: Icon, title, description, onClick, to }) => {
 
 const Section = ({ title, description, children }) => (
   <Card data-card>
-    <CardHeader>
-      <div>
-        <CardTitle>{title}</CardTitle>
-        {description && <CardDescription>{description}</CardDescription>}
-      </div>
-    </CardHeader>
+    <CardHeading title={title} description={description} />
     <CardContent className="space-y-3">{children}</CardContent>
   </Card>
 )
@@ -95,14 +86,14 @@ const Settings = () => {
   }
 
   return (
-    <div className="space-y-6 lg:space-y-8">
+    <div className={STACK}>
       <PageHeader
         title="Settings"
         description="Your account, look and feel, and data."
       />
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2 lg:items-start lg:gap-8">
-        <div className="space-y-6 lg:space-y-8">
+        <div className={STACK}>
           <Card data-card>
             <CardContent className="flex items-center gap-4 pt-6">
               {user?.profileImageUrl ? (
@@ -149,7 +140,7 @@ const Settings = () => {
           </Section>
         </div>
 
-        <div className="space-y-6 lg:space-y-8">
+        <div className={STACK}>
           <Section title="Privacy and security">
             <SwitchRow
               title="Hide amounts"

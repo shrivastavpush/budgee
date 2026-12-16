@@ -1,3 +1,5 @@
+import { pluralize } from '../utils/plural.js'
+
 // Pure helpers behind the month and trip/group summaries.
 
 // "How much of what came in went out": fills with spending, capped at full.
@@ -13,5 +15,4 @@ export const isOver = ({ income, expense }) =>
 
 export const netLabel = (net) => (net >= 0 ? 'Saved' : 'Overspent')
 
-export const countLabel = (n) =>
-  `${n} ${n === 1 ? 'transaction' : 'transactions'}`
+export const countLabel = (n) => pluralize(n, 'transaction')

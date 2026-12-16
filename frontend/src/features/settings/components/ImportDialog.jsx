@@ -7,21 +7,17 @@ import { IconUpload } from '@/shared/utils/icons'
 import Modal from '@/shared/ui/Modal'
 import Button from '@/shared/ui/Button'
 import Money from '@/shared/ui/Money'
+import { SearchableSelect } from '@/shared/ui/primitives/searchable-select'
 import SegmentedControl from '@/shared/ui/SegmentedControl'
-import { LOCALE } from '@/shared/utils/locale.js'
+import { formatDate } from '@/shared/utils/dateFormat.js'
+import { pluralize } from '@/shared/utils/plural.js'
 
 const TYPES = [
   { value: 'expense', label: 'Expense' },
   { value: 'income', label: 'Income' },
 ]
 
-const day = (ymd) =>
-  new Date(`${ymd}T00:00:00Z`).toLocaleDateString(LOCALE, {
-    day: 'numeric',
-    month: 'short',
-    year: 'numeric',
-    timeZone: 'UTC',
-  })
+const day = (ymd) => formatDate(`${ymd}T00:00:00Z`, 'full', { timeZone: 'UTC' })
 
 const ROW_CAP = 200
 
@@ -163,7 +159,7 @@ const ImportDialog = ({ onClose }) => {
       const first = p.skipped[0]
       notices.push([
         'warn',
-        `${p.skippedCount} row${p.skippedCount === 1 ? '' : 's'} will be left out because ${p.skippedCount === 1 ? 'it' : 'they'} can't be read (row ${first.line}: ${first.reason.toLowerCase()}).`,
+        `${pluralize(p.skippedCount, 'row')} will be left out because ${p.skippedCount === 1 ? 'it' : 'they'} can't be read (row ${first.line}: ${first.reason.toLowerCase()}).`,
       ])
     }
     if (p.toImport === 0 && p.duplicates)
@@ -231,31 +227,34 @@ const ImportDialog = ({ onClose }) => {
               ['note', 'Note', false],
               ['type', 'Income / expense', false],
             ].map(([field, label, required]) => (
-              <label key={field} className="flex items-center gap-3 text-sm">
+              <div key={field} className="flex items-center gap-3 text-sm">
                 <span className="w-40 shrink-0 text-muted-foreground">
                   {label}
                   {required && ' *'}
                 </span>
-                <select
-                  value={mapping[field] ?? ''}
-                  onChange={(e) =>
+                <SearchableSelect
+                  size="sm"
+                  aria-label={label}
+                  className="min-w-0 flex-1"
+                  searchable={false}
+                  value={String(mapping[field] ?? '')}
+                  options={[
+                    { value: '', label: required ? 'Choose…' : 'None' },
+                    ...needsMap.headers.map((h, i) => ({
+                      value: String(i),
+                      label: h || `Column ${i + 1}`,
+                    })),
+                  ]}
+                  onChange={(v) =>
                     setMapping((m) => {
                       const next = { ...m }
-                      if (e.target.value === '') delete next[field]
-                      else next[field] = Number(e.target.value)
+                      if (v === '') delete next[field]
+                      else next[field] = Number(v)
                       return next
                     })
                   }
-                  className="min-w-0 flex-1 rounded-control bg-card px-2 py-2"
-                >
-                  <option value="">{required ? 'Choose…' : 'None'}</option>
-                  {needsMap.headers.map((h, i) => (
-                    <option key={i} value={i}>
-                      {h}
-                    </option>
-                  ))}
-                </select>
-              </label>
+                />
+              </div>
             ))}
             <Button
               type="button"
@@ -419,7 +418,7 @@ const ImportDialog = ({ onClose }) => {
           onClick={commit}
         >
           {live.count
-            ? `Import ${live.count} transaction${live.count === 1 ? '' : 's'}`
+            ? `Import ${pluralize(live.count, 'transaction')}`
             : 'Import'}
         </Button>
         <p className="text-center text-xs text-muted-foreground">

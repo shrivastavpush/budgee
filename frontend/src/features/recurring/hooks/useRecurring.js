@@ -3,14 +3,13 @@ import { api, API_PATHS } from '@/shared/api'
 import { invalidateDashboard } from '@/shared/store'
 import { act, notify } from '@/shared/utils/notify.js'
 import { useLoader } from '@/shared/hooks/useLoader.js'
+import { pluralize } from '@/shared/utils/plural.js'
 
 // Tell the user when the API created transactions that came due while away.
 const announce = (created) => {
   if (created > 0) {
     invalidateDashboard()
-    notify.success(
-      `Added ${created} scheduled transaction${created === 1 ? '' : 's'}`
-    )
+    notify.success(`Added ${pluralize(created, 'scheduled transaction')}`)
   }
 }
 

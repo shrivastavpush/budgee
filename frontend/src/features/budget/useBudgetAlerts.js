@@ -6,12 +6,13 @@ import { haptic } from '@/shared/motion'
 import { onTx } from '@/shared/store'
 import { evaluateAlerts } from './alerts'
 import { userTimeZone } from '@/shared/utils/dateRange'
+import { storage } from '@/shared/utils/safeStorage.js'
 
 const KEY = 'budgee-budget-alerts'
 
 const read = () => {
   try {
-    return JSON.parse(localStorage.getItem(KEY)) ?? {}
+    return JSON.parse(storage.get(KEY)) ?? {}
   } catch {
     return {}
   }
@@ -30,7 +31,7 @@ const check = async () => {
       read(),
       monthKey
     )
-    localStorage.setItem(KEY, JSON.stringify(next))
+    storage.set(KEY, JSON.stringify(next))
     if (!alerts.length) return
 
     haptic('warning')

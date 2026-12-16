@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from 'react'
+import { storage } from './safeStorage.js'
 
 // One-time tips: shown until the person dismisses them or does the thing they teach.
 const storageKey = (name) => `budgee-hint-${name}`
@@ -6,7 +7,7 @@ const listeners = new Set()
 
 const seen = (name) => {
   try {
-    return localStorage.getItem(storageKey(name)) === '1'
+    return storage.get(storageKey(name)) === '1'
   } catch {
     return true // storage blocked: never nag
   }
@@ -15,7 +16,7 @@ const seen = (name) => {
 export const dismissHint = (name) => {
   if (seen(name)) return
   try {
-    localStorage.setItem(storageKey(name), '1')
+    storage.set(storageKey(name), '1')
   } catch {
     /* storage blocked */
   }

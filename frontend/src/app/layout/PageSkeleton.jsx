@@ -2,12 +2,13 @@ import { useLocation } from 'react-router-dom'
 import { Skeleton } from '@/shared/ui/primitives/skeleton'
 import { CardSkeleton, StatCardSkeleton } from '@/shared/ui/skeletons'
 import { DashboardPageSkeleton } from '@/features/dashboard/components/DashboardSkeleton'
+import { STACK } from '@/shared/ui/layoutStyle'
 
 const PageSkeleton = () => {
   const { pathname } = useLocation()
   if (pathname === '/dashboard') return <DashboardPageSkeleton />
   return (
-    <div className="space-y-6 lg:space-y-8" aria-hidden="true">
+    <div className={STACK} aria-hidden="true">
       <div className="space-y-2">
         <Skeleton className="h-8 w-40 sm:h-9" />
         <Skeleton className="h-5 w-72 max-w-full" />

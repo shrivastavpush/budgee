@@ -3,6 +3,7 @@ import { Dialog as DialogPrimitive } from 'radix-ui'
 import { animateSpring, haptic, rubberBand, SPRINGS } from '@/shared/motion'
 import { IconX } from '@/shared/utils/icons'
 import { cn } from '@/shared/lib/utils'
+import IconTile from '@/shared/ui/IconTile'
 
 // Back button (and the Android back gesture) closes an open dialog instead of leaving the
 // page: opening pushes one history entry, Back pops it and closes. If the dialog is closed
@@ -218,14 +219,7 @@ const DialogContent = ({
 // Shared modal header: accent icon badge + title + description.
 const DialogHeader = ({ icon: Icon, title, description, hideDescription }) => (
   <div className="flex items-start gap-3 pr-8">
-    {Icon && (
-      <span
-        aria-hidden="true"
-        className="flex size-12 shrink-0 items-center justify-center rounded-full bg-accent-soft text-xl text-primary"
-      >
-        <Icon />
-      </span>
-    )}
+    {Icon && <IconTile icon={Icon} size="lg" />}
     <div className="min-w-0">
       <DialogTitle>{title}</DialogTitle>
       <DialogDescription className={hideDescription ? 'sr-only' : 'mt-0.5'}>

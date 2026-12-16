@@ -7,6 +7,7 @@ import {
   normalizeLevel,
   scalePattern,
 } from './hapticPatterns.js'
+import { storage } from '../utils/safeStorage.js'
 
 // Haptic feedback. Android/Chrome: Vibration API, scaled by the user's strength.
 // iOS 18+ (Safari and installed PWAs): toggling a hidden `switch` checkbox fires the
@@ -17,14 +18,14 @@ const MIN_GAP_MS = 40 // collapses double triggers (e.g. button + its handler)
 
 export const getHapticLevel = () => {
   try {
-    return normalizeLevel(localStorage.getItem(KEY))
+    return normalizeLevel(storage.get(KEY))
   } catch {
     return 'medium'
   }
 }
 export const setHapticLevel = (level) => {
   try {
-    localStorage.setItem(KEY, level)
+    storage.set(KEY, level)
   } catch {
     /* private mode */
   }

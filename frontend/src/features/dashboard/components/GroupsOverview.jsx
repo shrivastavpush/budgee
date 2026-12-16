@@ -3,6 +3,7 @@ import { IconPlus, IconTrip } from '@/shared/utils/icons'
 import { SectionLink } from '@/shared/ui/NavLinks'
 import { Card } from '@/shared/ui/primitives/card'
 import GroupCard from '@/features/groups/components/GroupCard'
+import IconTile from '@/shared/ui/IconTile'
 
 // Up to three recent trips or groups with what each cost; a prompt when there are none.
 const GroupsOverview = ({ groups }) => (
@@ -30,12 +31,7 @@ const GroupsOverview = ({ groups }) => (
           to="/groups"
           className="flex items-center gap-4 rounded-[inherit] p-5 outline-none focus-visible:ring-[3px] focus-visible:ring-ring/40"
         >
-          <span
-            aria-hidden="true"
-            className="flex size-12 shrink-0 items-center justify-center rounded-card bg-accent-soft text-2xl text-primary"
-          >
-            <IconTrip />
-          </span>
+          <IconTile icon={IconTrip} size="xl" shape="card" />
           <span className="min-w-0 flex-1">
             <span className="block text-sm font-semibold">
               Planning a trip or sharing a flat?

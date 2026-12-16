@@ -3,13 +3,14 @@ import { IconSmartphone, IconX } from '@/shared/utils/icons'
 import { notify } from '@/shared/utils/notify'
 import { useDevice } from '@/app/device/DeviceContext'
 import { usePwaInstall } from './usePwaInstall'
+import { storage } from '@/shared/utils/safeStorage.js'
 
 const KEY = 'budgee:install-prompt'
 const COOLDOWN_MS = 14 * 24 * 60 * 60 * 1000 // hidden for 2 weeks after dismissing
 
 const recentlyDismissed = () => {
   try {
-    return Date.now() - Number(localStorage.getItem(KEY) || 0) < COOLDOWN_MS
+    return Date.now() - Number(storage.get(KEY) || 0) < COOLDOWN_MS
   } catch {
     return false
   }
@@ -26,7 +27,7 @@ const InstallFab = () => {
 
   const dismiss = () => {
     try {
-      localStorage.setItem(KEY, String(Date.now()))
+      storage.set(KEY, String(Date.now()))
     } catch {
       /* storage unavailable: it reappears next visit */
     }

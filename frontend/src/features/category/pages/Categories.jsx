@@ -17,6 +17,7 @@ import IconButton from '@/shared/ui/IconButton'
 import ItemIcon from '@/shared/ui/ItemIcon'
 import Modal from '@/shared/ui/Modal'
 import PageHeader from '@/shared/ui/PageHeader'
+import { ROW, ROW_SUB, ROW_TITLE } from '@/shared/ui/rowStyle'
 import SegmentedControl from '@/shared/ui/SegmentedControl'
 import SearchField from '@/shared/ui/SearchField'
 import { ChartCardSkeleton, ListCardSkeleton } from '@/shared/ui/skeletons'
@@ -27,11 +28,13 @@ import {
   CardContent,
   CardDescription,
   CardHeader,
-  CardTitle,
 } from '@/shared/ui/primitives/card'
 import { useCategories } from '../hooks/useCategories'
 import CategoryForm from '../components/CategoryForm'
 import MergeForm from '../components/MergeForm'
+import { SPLIT, SPLIT_MAIN, SPLIT_SIDE, STACK } from '@/shared/ui/layoutStyle'
+import { pluralize } from '@/shared/utils/plural.js'
+import CardHeading from '@/shared/ui/CardHeading'
 
 const TYPES = [
   { value: 'expense', label: 'Expense' },
@@ -83,7 +86,7 @@ const Categories = () => {
   }
 
   return (
-    <div className="space-y-6 lg:space-y-8">
+    <div className={STACK}>
       <BackLink to="/settings">Settings</BackLink>
       <PageHeader
         title="Categories"
@@ -109,11 +112,11 @@ const Categories = () => {
       />
 
       {loading ? (
-        <div className="grid grid-cols-1 gap-6 tablet-wide:grid-cols-12 tablet-wide:items-start tablet-wide:gap-8">
-          <div className="tablet-wide:col-span-5">
+        <div className={SPLIT}>
+          <div className={SPLIT_SIDE}>
             <ChartCardSkeleton title="Overview" description="Your categories" />
           </div>
-          <div className="tablet-wide:col-span-7">
+          <div className={SPLIT_MAIN}>
             <ListCardSkeleton
               rows={10}
               title="Categories"
@@ -131,7 +134,7 @@ const Categories = () => {
         </Card>
       ) : (
         // Same shape as Transactions and Recurring: summary left, list right.
-        <div className="grid grid-cols-1 gap-6 tablet-wide:grid-cols-12 tablet-wide:items-start tablet-wide:gap-8">
+        <div className={SPLIT}>
           <div className="tablet-wide:sticky tablet-wide:top-24 tablet-wide:col-span-5">
             <Card data-card>
               <CardHeader>
@@ -163,14 +166,13 @@ const Categories = () => {
 
           <div className="min-w-0 tablet-wide:col-span-7">
             <Card data-card className="overflow-hidden">
-              <CardHeader className="pb-3">
-                <div>
-                  <CardTitle>All categories</CardTitle>
-                  <CardDescription>
-                    {query.trim() ? `${shown.length} matching` : 'A to Z'}
-                  </CardDescription>
-                </div>
-              </CardHeader>
+              <CardHeading
+                flush
+                title="All categories"
+                description={
+                  query.trim() ? `${shown.length} matching` : 'A to Z'
+                }
+              />
               <div className="flex flex-wrap items-center gap-2 px-5 pb-3">
                 <SearchField
                   className="relative min-w-40 flex-1"
@@ -203,17 +205,14 @@ const Categories = () => {
               ) : (
                 <ul className="divide-y divide-border">
                   {shown.map((c) => (
-                    <li
-                      key={c.id}
-                      className="flex items-center gap-3 px-5 py-3 transition-colors hover:bg-muted/50"
-                    >
+                    <li key={c.id} className={`${ROW} hover:bg-muted/50`}>
                       <ItemIcon name={c.name} type={c.type} />
                       <div className="min-w-0 flex-1">
-                        <p className="truncate text-sm font-medium">{c.name}</p>
-                        <p className="text-xs text-muted-foreground">
+                        <p className={ROW_TITLE}>{c.name}</p>
+                        <p className={ROW_SUB}>
                           {c.count === 0
                             ? 'Not used yet'
-                            : `${c.count} transaction${c.count === 1 ? '' : 's'}`}
+                            : pluralize(c.count, 'transaction')}
                         </p>
                       </div>
                       <div className="flex items-center">
@@ -295,7 +294,8 @@ const Categories = () => {
       >
         {dialog?.kind === 'delete' && (
           <DeleteAlert
-            message={`Delete "${dialog.item.name}"? You can add it again any time.`}
+            name={dialog.item.name}
+            consequence="You can add it again any time."
             onDelete={async () => {
               if (await remove(dialog.item.id)) close()
             }}

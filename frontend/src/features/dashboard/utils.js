@@ -1,4 +1,4 @@
-import { LOCALE } from '../../shared/utils/locale.js'
+import { formatDate } from '../../shared/utils/dateFormat.js'
 // Pure helpers that turn raw transaction lists into chart / breakdown data.
 
 const dayKey = (d) => {
@@ -22,7 +22,7 @@ export const dailyTotals = (transactions = [], days = 30) => {
       today.getDate() - i
     )
     out.push({
-      label: d.toLocaleDateString(LOCALE, { day: 'numeric', month: 'short' }),
+      label: formatDate(d, 'short'),
       amount: totals.get(dayKey(d)) || 0,
     })
   }
@@ -44,7 +44,7 @@ export const fillDaily = (rows = [], days = 30) => {
       today.getDate() - i
     )
     out.push({
-      label: d.toLocaleDateString(LOCALE, { day: 'numeric', month: 'short' }),
+      label: formatDate(d, 'short'),
       amount: byDate.get(localKey(d)) || 0,
     })
   }
@@ -84,10 +84,7 @@ export const greeting = (date = new Date()) => {
 // 'YYYY-MM' -> "December 2026" (month names only; no timezone involved).
 export const monthLabel = (key) => {
   const [y, m] = key.split('-').map(Number)
-  return new Date(y, m - 1, 1).toLocaleDateString(LOCALE, {
-    month: 'long',
-    year: 'numeric',
-  })
+  return formatDate(new Date(y, m - 1, 1), 'month')
 }
 
 // Every day of a 'YYYY-MM' month from server rows [{ date: 'YYYY-MM-DD', amount }]:

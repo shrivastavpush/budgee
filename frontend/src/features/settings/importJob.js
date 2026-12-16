@@ -1,6 +1,7 @@
 import { toast } from 'sonner'
 import { api, API_PATHS, errorMessage } from '@/shared/api'
 import { clearDashboardCache, emitTx } from '@/shared/store'
+import { pluralize } from '@/shared/utils/plural.js'
 
 const TOAST_ID = 'import-job'
 let running = false
@@ -30,7 +31,7 @@ const undoImport = async (batchId) => {
   }
 }
 
-const plural = (n) => `${n} transaction${n === 1 ? '' : 's'}`
+const plural = (n) => pluralize(n, 'transaction')
 
 // Saves an import in the background: it lives here, not in the dialog, so closing the
 // dialog or moving to another page doesn't stop it. One live toast reports each stage
