@@ -6,7 +6,7 @@ export {
   installHaptics,
   setHapticLevel,
 } from './haptics'
-export { installMotion, motionLevel, prefersReducedMotion } from './motion'
+export { installMotion, prefersReducedMotion } from './motion'
 export { celebrate } from './celebrate'
 export { SPRINGS, animateSpring, resist, rubberBand } from './spring'
 export { useMotionPref } from './useMotionPref'

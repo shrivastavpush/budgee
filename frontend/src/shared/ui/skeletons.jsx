@@ -7,6 +7,7 @@ import {
   CardHeader,
   CardTitle,
 } from '@/shared/ui/primitives/card'
+import { FILTER_BAR } from '@/shared/ui/layoutStyle'
 
 // Loading placeholders that reuse the real cards, grids, paddings and row
 // heights, so nothing moves when the data arrives. Titles are real text; only
@@ -39,7 +40,7 @@ export const CardHeaderSkeleton = ({
   </CardHeader>
 )
 
-export const RowsSkeleton = ({ rows = 5 }) => (
+const RowsSkeleton = ({ rows = 5 }) => (
   <ul className="divide-y divide-border/60">
     {Array.from({ length: rows }, (_, i) => (
       <li key={i} className="flex items-center gap-3 px-5 py-3.5">
@@ -57,7 +58,7 @@ export const RowsSkeleton = ({ rows = 5 }) => (
 // Same wrapping as the real search + sort (+ category) row, so the list starts at
 // the same height before and after loading. `category` mirrors the real condition.
 const FilterBarSkeleton = ({ category = false }) => (
-  <div className="flex flex-wrap items-center gap-2 px-5 pb-3">
+  <div className={FILTER_BAR}>
     <Skeleton className="h-10 min-w-40 flex-1" />
     <Skeleton className="h-10 w-36 shrink-0" />
     {category && (

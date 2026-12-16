@@ -9,7 +9,7 @@ import { countLabel, isOver, netLabel, spentShare } from './summaryUtils'
 // Shared by the month and the trip/group views, so both read the same way:
 // Income, Expenses, then what was saved (or overspent).
 
-export const SpendBar = ({ totals }) => {
+const SpendBar = ({ totals }) => {
   const { hidden } = usePrivacy()
   return (
     <div
@@ -31,7 +31,7 @@ export const SpendBar = ({ totals }) => {
   )
 }
 
-export const StatTile = ({ label, tone, children }) => (
+const StatTile = ({ label, tone, children }) => (
   <div className="rounded-tile bg-surface-container px-4 py-3.5 @xl:px-5">
     <p className="text-xs text-muted-foreground">{label}</p>
     <p

@@ -152,153 +152,142 @@ const learn = async (userId, rows) => {
 
 // POST /import?mode=preview|commit&type=expense|income  (multipart `file`, `edits`)
 // Stateless: the client sends the same file for the preview and the commit.
-exports.importTransactions = async (req, res, next) => {
-  try {
-    const userId = toObjectId(req.user?.id)
-    if (!userId) return sendError(res, 401, MESSAGES.signIn)
-    const buffer = req.file?.buffer
-    if (!buffer?.length) return sendError(res, 400, 'Choose a file to import')
-    const isXlsx = /\.xlsx$/i.test(req.file.originalname)
-    if (isXlsx ? !isZip(buffer) : looksBinary(buffer)) {
-      return sendError(res, 400, "That file isn't a valid CSV or XLSX")
-    }
-
-    let edits = {}
-    if (req.body?.edits) {
-      try {
-        edits = editsSchema.parse(JSON.parse(req.body.edits))
-      } catch {
-        return sendError(res, 400, "Your changes couldn't be read. Try again")
-      }
-    }
-
-    let mapping
-    if (req.body?.mapping) {
-      try {
-        mapping = mappingSchema.parse(JSON.parse(req.body.mapping))
-      } catch {
-        return sendError(res, 400, "Those columns couldn't be read. Try again")
-      }
-    }
-
-    const { mode, type } = req.valid.query
-    const parsed = parseTransactions(buffer, { defaultType: type, mapping })
-    if (parsed.needsMapping) {
-      return res.status(400).json({
-        message: parsed.error,
-        code: 'NEEDS_MAPPING',
-        needsMapping: parsed.needsMapping,
-      })
-    }
-    if (parsed.error) return sendError(res, 400, parsed.error)
-    const { skipped, columns, split, dateOrder, signed, ambiguousDates } =
-      parsed
-    if (!parsed.rows.length) {
-      return sendError(
-        res,
-        400,
-        'None of the rows could be read. Check the date and amount columns'
-      )
-    }
-
-    const commit = mode === 'commit'
-    await applyMappings(userId, parsed.rows)
-    const rows = applyEdits(parsed.rows, edits)
-    const aligned = await alignNames(userId, rows, commit)
-    for (const r of rows) {
-      r.name = aligned.get(`${r.type}|${keyOf(r.name)}`).name
-    }
-    await markExistingDuplicates(userId, rows)
-    const fresh = rows.filter((r) => !r.duplicate)
-
-    let batchId = null
-    if (commit && fresh.length) {
-      batchId = crypto.randomUUID()
-      for (const t of Object.keys(TYPES)) {
-        const { Model, field } = TYPES[t]
-        const docs = fresh
-          .filter((r) => r.type === t)
-          .map((r) => ({
-            userId,
-            [field]: r.name,
-            amountCents: r.amountCents,
-            date: r.date,
-            importBatch: batchId,
-            ...(r.note && { note: r.note }),
-          }))
-        if (docs.length) await Model.insertMany(docs, { ordered: false })
-      }
-      await learn(userId, fresh)
-    }
-
-    const times = fresh.map((r) => r.date.getTime())
-    const newCategories = [
-      ...new Set(
-        [...aligned.values()].filter((a) => a.fresh).map((a) => a.name)
-      ),
-    ]
-    res.status(commit ? 201 : 200).json({
-      committed: commit,
-      batchId,
-      imported: commit ? fresh.length : 0,
-      toImport: fresh.length,
-      duplicates: rows.length - fresh.length,
-      skippedCount: skipped.length,
-      skipped,
-      income: totals(fresh, 'income'),
-      expense: totals(fresh, 'expense'),
-      range: times.length
-        ? {
-            from: ymd(new Date(Math.min(...times))),
-            to: ymd(new Date(Math.max(...times))),
-          }
-        : null,
-      newCategories: newCategories.slice(0, 30),
-      columns,
-      split,
-      defaultType: type,
-      assumed: fresh.filter((r) => r.guessed).length,
-      signed,
-      dateOrder: ambiguousDates ? dateOrder : null,
-      // Everything that would be added, so the preview can be reviewed and edited.
-      rows: commit
-        ? undefined
-        : fresh.map((r) => ({
-            line: r.line,
-            type: r.type,
-            name: r.name,
-            amount: fromCents(r.amountCents),
-            date: ymd(r.date),
-            note: r.note,
-            maybe: Boolean(r.maybe),
-          })),
-    })
-  } catch (e) {
-    next(e)
+exports.importTransactions = async (req, res) => {
+  const userId = toObjectId(req.user?.id)
+  if (!userId) return sendError(res, 401, MESSAGES.signIn)
+  const buffer = req.file?.buffer
+  if (!buffer?.length) return sendError(res, 400, 'Choose a file to import')
+  const isXlsx = /\.xlsx$/i.test(req.file.originalname)
+  if (isXlsx ? !isZip(buffer) : looksBinary(buffer)) {
+    return sendError(res, 400, "That file isn't a valid CSV or XLSX")
   }
+
+  let edits = {}
+  if (req.body?.edits) {
+    try {
+      edits = editsSchema.parse(JSON.parse(req.body.edits))
+    } catch {
+      return sendError(res, 400, "Your changes couldn't be read. Try again")
+    }
+  }
+
+  let mapping
+  if (req.body?.mapping) {
+    try {
+      mapping = mappingSchema.parse(JSON.parse(req.body.mapping))
+    } catch {
+      return sendError(res, 400, "Those columns couldn't be read. Try again")
+    }
+  }
+
+  const { mode, type } = req.valid.query
+  const parsed = parseTransactions(buffer, { defaultType: type, mapping })
+  if (parsed.needsMapping) {
+    return res.status(400).json({
+      message: parsed.error,
+      code: 'NEEDS_MAPPING',
+      needsMapping: parsed.needsMapping,
+    })
+  }
+  if (parsed.error) return sendError(res, 400, parsed.error)
+  const { skipped, columns, split, dateOrder, signed, ambiguousDates } = parsed
+  if (!parsed.rows.length) {
+    return sendError(
+      res,
+      400,
+      'None of the rows could be read. Check the date and amount columns'
+    )
+  }
+
+  const commit = mode === 'commit'
+  await applyMappings(userId, parsed.rows)
+  const rows = applyEdits(parsed.rows, edits)
+  const aligned = await alignNames(userId, rows, commit)
+  for (const r of rows) {
+    r.name = aligned.get(`${r.type}|${keyOf(r.name)}`).name
+  }
+  await markExistingDuplicates(userId, rows)
+  const fresh = rows.filter((r) => !r.duplicate)
+
+  let batchId = null
+  if (commit && fresh.length) {
+    batchId = crypto.randomUUID()
+    for (const t of Object.keys(TYPES)) {
+      const { Model, field } = TYPES[t]
+      const docs = fresh
+        .filter((r) => r.type === t)
+        .map((r) => ({
+          userId,
+          [field]: r.name,
+          amountCents: r.amountCents,
+          date: r.date,
+          importBatch: batchId,
+          ...(r.note && { note: r.note }),
+        }))
+      if (docs.length) await Model.insertMany(docs, { ordered: false })
+    }
+    await learn(userId, fresh)
+  }
+
+  const times = fresh.map((r) => r.date.getTime())
+  const newCategories = [
+    ...new Set([...aligned.values()].filter((a) => a.fresh).map((a) => a.name)),
+  ]
+  res.status(commit ? 201 : 200).json({
+    committed: commit,
+    batchId,
+    imported: commit ? fresh.length : 0,
+    toImport: fresh.length,
+    duplicates: rows.length - fresh.length,
+    skippedCount: skipped.length,
+    skipped,
+    income: totals(fresh, 'income'),
+    expense: totals(fresh, 'expense'),
+    range: times.length
+      ? {
+          from: ymd(new Date(Math.min(...times))),
+          to: ymd(new Date(Math.max(...times))),
+        }
+      : null,
+    newCategories: newCategories.slice(0, 30),
+    columns,
+    split,
+    defaultType: type,
+    assumed: fresh.filter((r) => r.guessed).length,
+    signed,
+    dateOrder: ambiguousDates ? dateOrder : null,
+    // Everything that would be added, so the preview can be reviewed and edited.
+    rows: commit
+      ? undefined
+      : fresh.map((r) => ({
+          line: r.line,
+          type: r.type,
+          name: r.name,
+          amount: fromCents(r.amountCents),
+          date: ymd(r.date),
+          note: r.note,
+          maybe: Boolean(r.maybe),
+        })),
+  })
 }
 
 // DELETE /import/:batchId  removes everything one import added.
-exports.undoImport = async (req, res, next) => {
-  try {
-    const userId = toObjectId(req.user?.id)
-    if (!userId) return sendError(res, 401, MESSAGES.signIn)
-    const { batchId } = req.valid.params
-    const results = await Promise.all(
-      Object.values(TYPES).map(({ Model }) =>
-        Model.deleteMany({
-          userId: { $eq: userId },
-          importBatch: { $eq: batchId },
-        })
-      )
+exports.undoImport = async (req, res) => {
+  const userId = toObjectId(req.user?.id)
+  if (!userId) return sendError(res, 401, MESSAGES.signIn)
+  const { batchId } = req.valid.params
+  const results = await Promise.all(
+    Object.values(TYPES).map(({ Model }) =>
+      Model.deleteMany({
+        userId: { $eq: userId },
+        importBatch: { $eq: batchId },
+      })
     )
-    const removed = results.reduce((t, r) => t + r.deletedCount, 0)
-    if (!removed) return sendError(res, 404, 'That import was already undone')
-    sendMessage(
-      res,
-      `Removed ${removed} imported transaction${removed === 1 ? '' : 's'}`
-    )
-  } catch (e) {
-    next(e)
-  }
+  )
+  const removed = results.reduce((t, r) => t + r.deletedCount, 0)
+  if (!removed) return sendError(res, 404, 'That import was already undone')
+  sendMessage(
+    res,
+    `Removed ${removed} imported transaction${removed === 1 ? '' : 's'}`
+  )
 }

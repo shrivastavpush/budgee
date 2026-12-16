@@ -16,8 +16,6 @@ import Money from '@/shared/ui/Money'
 import Modal from '@/shared/ui/Modal'
 import DeleteAlert from '@/shared/ui/DeleteAlert'
 import EmptyState from '@/shared/ui/EmptyState'
-import ErrorState from '@/shared/ui/ErrorState'
-import { errorMessage } from '@/shared/api'
 import ItemIcon from '@/shared/ui/ItemIcon'
 import SwipeRow from '@/shared/ui/SwipeRow'
 import SwipeHint from '@/shared/ui/SwipeHint'
@@ -32,17 +30,22 @@ import { NO_MATCH } from '@/shared/ui/copy'
 import SearchField from '@/shared/ui/SearchField'
 import { collapseWhenSearching } from '@/shared/ui/searchCollapse'
 import { SearchableSelect } from '@/shared/ui/primitives/searchable-select'
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-} from '@/shared/ui/primitives/card'
+import { Card } from '@/shared/ui/primitives/card'
 import { cn } from '@/shared/lib/utils'
 import { useRecurring } from '../hooks/useRecurring'
 import RecurringForm from '../components/RecurringForm'
-import { SPLIT, SPLIT_MAIN, SPLIT_SIDE, STACK } from '@/shared/ui/layoutStyle'
+import {
+  FILTER_BAR,
+  SPLIT,
+  SPLIT_MAIN,
+  SPLIT_SIDE,
+  SPLIT_SIDE_STICKY,
+  STACK,
+} from '@/shared/ui/layoutStyle'
 import CardHeading from '@/shared/ui/CardHeading'
+import DataState from '@/shared/ui/DataState'
+import FigureCard from '@/shared/ui/FigureCard'
+import StatRow from '@/shared/ui/StatRow'
 
 const FREQ_LABEL = {
   daily: 'Daily',
@@ -238,80 +241,57 @@ const Recurring = () => {
         }
       />
 
-      {loading ? (
-        <div className={SPLIT}>
-          <div className={SPLIT_SIDE}>
-            <SummaryCardSkeleton description="Net per month, from active rules" />
+      <DataState
+        loading={loading}
+        skeleton={
+          <div className={SPLIT}>
+            <div className={SPLIT_SIDE}>
+              <SummaryCardSkeleton description="Net per month, from active rules" />
+            </div>
+            <div className={SPLIT_MAIN}>
+              <ListCardSkeleton
+                rows={7}
+                filters
+                title="All recurring"
+                description="Soonest first"
+              />
+            </div>
           </div>
-          <div className={SPLIT_MAIN}>
-            <ListCardSkeleton
-              rows={7}
-              filters
-              title="All recurring"
-              description="Soonest first"
-            />
-          </div>
-        </div>
-      ) : error && items.length === 0 ? (
-        <Card data-card>
-          <ErrorState
-            title="Couldn't load recurring items"
-            text={errorMessage(error)}
-            onRetry={fetchItems}
-          />
-        </Card>
-      ) : items.length === 0 ? (
-        <Card data-card>
-          <EmptyState
-            icon={IconRepeat}
-            title="Nothing repeating yet"
-            text="Add your salary, rent or a subscription once, and Budgee records it for you every time it's due."
-            action={
-              <Button size="sm" onClick={() => setDialog({})}>
-                <IconPlus aria-hidden="true" /> New recurring
-              </Button>
-            }
-          />
-        </Card>
-      ) : (
-        // Same shape as Income and Expense: summary on the left, list on the right.
+        }
+        error={error}
+        hasData={items.length > 0}
+        errorTitle="Couldn't load recurring items"
+        onRetry={fetchItems}
+        empty={items.length === 0}
+        emptyProps={{
+          icon: IconRepeat,
+          title: 'Nothing repeating yet',
+          text: "Add your salary, rent or a subscription once, and Budgee records it for you every time it's due.",
+          action: (
+            <Button size="sm" onClick={() => setDialog({})}>
+              <IconPlus aria-hidden="true" /> New recurring
+            </Button>
+          ),
+        }}
+      >
+        right.
         <div className={SPLIT}>
-          <div className="tablet-wide:sticky tablet-wide:top-24 tablet-wide:col-span-5">
-            <Card data-card>
-              <CardHeader>
-                <div>
-                  <CardDescription>
-                    Net per month, from active rules
-                  </CardDescription>
-                  <p className="type-figure mt-1">
-                    <Money value={net} rollId="recurring-net" />
-                  </p>
-                </div>
-              </CardHeader>
-              <CardContent className="space-y-3">
-                {[
-                  ['Income', monthly.income, 'text-[var(--income-color)]'],
-                  ['Expenses', monthly.expense, 'text-[var(--expense-color)]'],
-                ].map(([label, value, tone]) => (
-                  <div
-                    key={label}
-                    className="flex items-baseline justify-between text-sm"
-                  >
-                    <span className="text-muted-foreground">{label}</span>
-                    <span className={cn('font-semibold', tone)}>
-                      <Money value={value} plain />
-                    </span>
-                  </div>
-                ))}
-                <div className="flex items-baseline justify-between border-t border-border pt-3 text-sm">
-                  <span className="text-muted-foreground">Rules</span>
-                  <span className="font-medium">
-                    {items.length - pausedTotal} active
-                    {pausedTotal > 0 && ` · ${pausedTotal} paused`}
-                  </span>
-                </div>
-              </CardContent>
-            </Card>
+          <div className={SPLIT_SIDE_STICKY}>
+            <FigureCard
+              label="Net per month, from active rules"
+              figure={<Money value={net} rollId="recurring-net" />}
+            >
+              <StatRow label="Income" tone="text-[var(--income-color)]">
+                <Money value={monthly.income} plain />
+              </StatRow>
+              <StatRow label="Expenses" tone="text-[var(--expense-color)]">
+                <Money value={monthly.expense} plain />
+              </StatRow>
+              <StatRow label="Rules" total>
+                {items.length - pausedTotal} active
+                {pausedTotal > 0 && ` · ${pausedTotal} paused`}
+              </StatRow>
+            </FigureCard>
           </div>
 
           <div className="min-w-0 tablet-wide:col-span-7">
@@ -323,7 +303,7 @@ const Recurring = () => {
                   filtering ? `${visible.length} matching` : 'Soonest first'
                 }
               />
-              <div className="flex flex-wrap items-center gap-2 px-5 pb-3">
+              <div className={FILTER_BAR}>
                 <SearchField
                   className="relative min-w-40 flex-1"
                   label="Search recurring"
@@ -382,7 +362,7 @@ const Recurring = () => {
             </Card>
           </div>
         </div>
-      )}
+      </DataState>
 
       <Modal
         isOpen={dialog !== null}

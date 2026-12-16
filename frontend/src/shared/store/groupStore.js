@@ -21,7 +21,7 @@ export const clearGroups = () => {
 }
 
 // Quiet refresh: pickers never block or toast on it.
-export const refreshGroups = () => {
+const refreshGroups = () => {
   inflight ??= api
     .get(API_PATHS.GROUP.LIST)
     .then((res) => setGroups(res.data?.items ?? []))

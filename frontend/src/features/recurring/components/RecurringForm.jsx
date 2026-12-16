@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import SegmentedControl from '@/shared/ui/SegmentedControl'
 import Button from '@/shared/ui/Button'
-import SuggestionChips from '@/shared/ui/SuggestionChips'
+import { SearchableSelect } from '@/shared/ui/primitives/searchable-select'
+import { useCategoryNames } from '@/shared/store'
 import { TextField } from '@/shared/ui/primitives/text-field'
 import { Label } from '@/shared/ui/primitives/label'
 import SwitchRow from '@/shared/ui/SwitchRow'
@@ -47,6 +48,9 @@ const RecurringForm = ({ initial, prefill, onSubmit }) => {
   const past = !editing && v.startDate < localDate()
   const fromEntry = Boolean(prefill?.alreadyRecorded)
   const set = (k, val) => setV((s) => ({ ...s, [k]: val }))
+  // Your own categories (or sources) for this type; starter names until you have some.
+  const saved = useCategoryNames(v.type)
+  const names = saved.length ? saved : SUGGESTIONS[v.type]
 
   const submit = async (e) => {
     e.preventDefault()
@@ -80,22 +84,16 @@ const RecurringForm = ({ initial, prefill, onSubmit }) => {
 
   return (
     <form onSubmit={submit} className="space-y-5">
-      <div>
-        <TextField
-          label="Name"
-          id="rec-name"
-          value={v.name}
-          placeholder={v.type === 'income' ? 'Salary' : 'Rent'}
-          onChange={(e) => set('name', e.target.value)}
-        />
-        {!editing && (
-          <SuggestionChips
-            items={SUGGESTIONS[v.type]}
-            value={v.name}
-            onPick={(s) => set('name', s)}
-          />
-        )}
-      </div>
+      <SearchableSelect
+        label="Name"
+        id="rec-name"
+        value={v.name}
+        options={names.map((name) => ({ value: name, label: name }))}
+        onChange={(name) => set('name', name)}
+        placeholder={v.type === 'income' ? 'Salary' : 'Rent'}
+        allowCustomValue
+        noResultsText="No matching names"
+      />
 
       <div>
         <TextField

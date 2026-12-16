@@ -4,6 +4,7 @@ import { SectionLink } from '@/shared/ui/NavLinks'
 import { Card } from '@/shared/ui/primitives/card'
 import GroupCard from '@/features/groups/components/GroupCard'
 import IconTile from '@/shared/ui/IconTile'
+import { CARD_GRID } from '@/shared/ui/layoutStyle'
 
 // Up to three recent trips or groups with what each cost; a prompt when there are none.
 const GroupsOverview = ({ groups }) => (
@@ -18,7 +19,7 @@ const GroupsOverview = ({ groups }) => (
     </div>
 
     {groups.length ? (
-      <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3">
+      <ul className={CARD_GRID}>
         {groups.map((group) => (
           <li key={group.id}>
             <GroupCard group={group} className="h-full" />

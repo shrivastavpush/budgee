@@ -35,7 +35,6 @@ import {
   Lock as LLock,
   Fingerprint as LFingerprint,
   Delete as LBackspace,
-  Sparkles as LAutoAwesome,
   EyeOff as LEyeOff,
   Check as LCheck,
   CalendarDays as LCalendar,
@@ -112,7 +111,6 @@ export const IconChevronRight = lucide(LChevronRight)
 export const IconLock = lucide(LLock)
 export const IconFingerprint = lucide(LFingerprint)
 export const IconBackspace = lucide(LBackspace)
-export const IconAutoAwesome = lucide(LAutoAwesome)
 export const IconEyeOff = lucide(LEyeOff)
 export const IconCheck = lucide(LCheck)
 export const IconCalendar = lucide(LCalendar)

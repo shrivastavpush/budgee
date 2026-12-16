@@ -55,8 +55,6 @@ const Dialog = ({ open, onOpenChange, historyBack = true, ...props }) => {
     />
   )
 }
-const DialogTrigger = (props) => <DialogPrimitive.Trigger {...props} />
-const DialogClose = (props) => <DialogPrimitive.Close {...props} />
 const DialogTitle = ({ className, ...props }) => (
   <DialogPrimitive.Title
     className={cn('type-title-lg', className)}
@@ -229,12 +227,4 @@ const DialogHeader = ({ icon: Icon, title, description, hideDescription }) => (
   </div>
 )
 
-export {
-  Dialog,
-  DialogHeader,
-  DialogTrigger,
-  DialogClose,
-  DialogContent,
-  DialogTitle,
-  DialogDescription,
-}
+export { Dialog, DialogHeader, DialogContent }

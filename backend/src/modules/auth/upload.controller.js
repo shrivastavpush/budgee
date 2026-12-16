@@ -18,7 +18,7 @@ const hasValidSignature = (buf, ext) => {
   return buf[0] === 0xff && buf[1] === 0xd8 && buf[2] === 0xff
 }
 
-exports.uploadImage = async (req, res, next) => {
+exports.uploadImage = async (req, res) => {
   if (!req.file) {
     return sendError(res, 400, 'Choose an image to upload')
   }
@@ -32,23 +32,19 @@ exports.uploadImage = async (req, res, next) => {
     return sendError(res, 400, "That file isn't a valid image")
   }
 
-  try {
-    const fileName = `${req.user.id}_${Date.now()}.${ext}`
-    const result = await imagekit.files.upload({
-      file: await toFile(req.file.buffer, fileName),
-      fileName,
-      folder: '/budgee/avatars',
-    })
+  const fileName = `${req.user.id}_${Date.now()}.${ext}`
+  const result = await imagekit.files.upload({
+    file: await toFile(req.file.buffer, fileName),
+    fileName,
+    folder: '/budgee/avatars',
+  })
 
-    const previous = await User.findByIdAndUpdate(
-      req.user.id,
-      { profileImageUrl: result.url, profileImageFileId: result.fileId },
-      { returnDocument: 'before' }
-    ).select('+profileImageFileId')
-    await imagekit.deleteQuietly(previous?.profileImageFileId)
+  const previous = await User.findByIdAndUpdate(
+    req.user.id,
+    { profileImageUrl: result.url, profileImageFileId: result.fileId },
+    { returnDocument: 'before' }
+  ).select('+profileImageFileId')
+  await imagekit.deleteQuietly(previous?.profileImageFileId)
 
-    res.status(200).json({ imageUrl: result.url })
-  } catch (error) {
-    next(error)
-  }
+  res.status(200).json({ imageUrl: result.url })
 }

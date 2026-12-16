@@ -16,6 +16,7 @@ import {
 import SegmentedControl from '@/shared/ui/SegmentedControl'
 import { cn } from '@/shared/lib/utils'
 import { useTheme } from '../context/useTheme'
+import { MODAL_SIZE } from '@/shared/ui/layoutStyle'
 
 const MODES = [
   { value: 'light', label: 'Light', icon: IconLightMode },
@@ -111,10 +112,7 @@ const ThemeControls = ({ compact = false }) => {
       </Button>
 
       <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent
-          clearOverlay
-          className="max-h-[92vh] max-w-[28rem] overflow-y-auto"
-        >
+        <DialogContent clearOverlay className={MODAL_SIZE}>
           <DialogHeader
             icon={IconPalette}
             title="Appearance"

@@ -6,7 +6,7 @@ import {
   CardSkeleton,
   HeroSkeleton,
 } from '@/shared/ui/skeletons'
-import { STACK } from '@/shared/ui/layoutStyle'
+import { CARD_GRID, STACK } from '@/shared/ui/layoutStyle'
 import { storage } from '@/shared/utils/safeStorage.js'
 
 const dueHint = () => {
@@ -33,7 +33,7 @@ export const DashboardBodySkeleton = () => {
         <CardSkeleton className="h-[430px]" />
         <section>
           <h2 className="type-title-lg mb-3">Last 3 months</h2>
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3">
+          <div className={CARD_GRID}>
             {[0, 1, 2].map((i) => (
               <CardSkeleton key={i} className="h-[196px] sm:h-[204px]" />
             ))}
@@ -41,7 +41,7 @@ export const DashboardBodySkeleton = () => {
         </section>
         <section>
           <h2 className="type-title-lg mb-3">Trips &amp; groups</h2>
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3">
+          <div className={CARD_GRID}>
             {[0, 1, 2].map((i) => (
               <CardSkeleton key={i} className="h-[211px] sm:h-[219px]" />
             ))}
