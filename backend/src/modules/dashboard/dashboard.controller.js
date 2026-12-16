@@ -153,62 +153,54 @@ const windowBlock = (part) => ({
   })),
 })
 
-exports.getDashboardData = async (req, res, next) => {
-  try {
-    const userObjectId = toObjectId(req.user.id)
-    const since = new Date(Date.now() - WINDOW_DAYS * DAY)
-    const timezone = req.valid.query.tz
-    await catchUp(userObjectId) // create any recurring items that came due
+exports.getDashboardData = async (req, res) => {
+  const userObjectId = toObjectId(req.user.id)
+  const since = new Date(Date.now() - WINDOW_DAYS * DAY)
+  const timezone = req.valid.query.tz
+  await catchUp(userObjectId) // create any recurring items that came due
 
-    const [[income = {}], [expense = {}], months, groups] = await Promise.all([
-      Income.aggregate(
-        summary(userObjectId, since, incomeFields, 'income', 'source', timezone)
-      ),
-      Expense.aggregate(
-        summary(
-          userObjectId,
-          since,
-          expenseFields,
-          'expense',
-          'category',
-          timezone
-        )
-      ),
-      monthTotals(
+  const [[income = {}], [expense = {}], months, groups] = await Promise.all([
+    Income.aggregate(
+      summary(userObjectId, since, incomeFields, 'income', 'source', timezone)
+    ),
+    Expense.aggregate(
+      summary(
         userObjectId,
-        recentMonthKeys(timezone, MONTH_CARDS),
+        since,
+        expenseFields,
+        'expense',
+        'category',
         timezone
-      ),
-      listGroups(userObjectId, { limit: GROUP_CARDS }),
-    ])
+      )
+    ),
+    monthTotals(userObjectId, recentMonthKeys(timezone, MONTH_CARDS), timezone),
+    listGroups(userObjectId, { limit: GROUP_CARDS }),
+  ])
 
-    const incomeCents = income.all?.[0]?.total ?? 0
-    const expenseCents = expense.all?.[0]?.total ?? 0
-    const totalIncome = fromCents(incomeCents)
-    const totalExpense = fromCents(expenseCents)
+  const incomeCents = income.all?.[0]?.total ?? 0
+  const expenseCents = expense.all?.[0]?.total ?? 0
+  const totalIncome = fromCents(incomeCents)
+  const totalExpense = fromCents(expenseCents)
 
-    const recentTransactions = [
-      ...(income.recent || []),
-      ...(expense.recent || []),
-    ]
-      .sort((a, b) => new Date(b.date) - new Date(a.date))
-      .slice(0, RECENT_TRANSACTION_LIMIT)
+  const recentTransactions = [
+    ...(income.recent || []),
+    ...(expense.recent || []),
+  ]
+    .sort((a, b) => new Date(b.date) - new Date(a.date))
+    .slice(0, RECENT_TRANSACTION_LIMIT)
 
-    res.json({
-      currency: CURRENCY,
-      // Subtract in integer cents: float subtraction drifts (0.3 - 0.1).
-      totalBalance: fromCents(incomeCents - expenseCents),
-      totalIncome,
-      totalExpense,
-      last30DaysExpenses: windowBlock(expense),
-      last30DaysIncome: windowBlock(income),
-      recentTransactions,
-      months, // newest first: this month and the two before it
-      groups, // the most recently active trips/groups, with their totals
-    })
-  } catch (error) {
-    next(error)
-  }
+  res.json({
+    currency: CURRENCY,
+    // Subtract in integer cents: float subtraction drifts (0.3 - 0.1).
+    totalBalance: fromCents(incomeCents - expenseCents),
+    totalIncome,
+    totalExpense,
+    last30DaysExpenses: windowBlock(expense),
+    last30DaysIncome: windowBlock(income),
+    recentTransactions,
+    months, // newest first: this month and the two before it
+    groups, // the most recently active trips/groups, with their totals
+  })
 }
 
 // Everything about one month: totals, where the money went, the biggest items.
@@ -289,28 +281,24 @@ const sideBlock = (part = {}) => ({
   })),
 })
 
-exports.getMonthDetail = async (req, res, next) => {
-  try {
-    const userId = toObjectId(req.user?.id)
-    if (!userId) return sendError(res, 401, MESSAGES.signIn)
-    const { month, tz } = req.valid.query
-    const [[income], [expense]] = await Promise.all([
-      Income.aggregate(
-        monthSide(userId, month, tz, 'source', incomeFields, 'income')
-      ),
-      Expense.aggregate(
-        monthSide(userId, month, tz, 'category', expenseFields, 'expense')
-      ),
-    ])
-    const inc = sideBlock(income)
-    const exp = sideBlock(expense)
-    res.json({
-      month,
-      income: inc,
-      expense: exp,
-      net: Math.round((inc.total - exp.total) * 100) / 100,
-    })
-  } catch (error) {
-    next(error)
-  }
+exports.getMonthDetail = async (req, res) => {
+  const userId = toObjectId(req.user?.id)
+  if (!userId) return sendError(res, 401, MESSAGES.signIn)
+  const { month, tz } = req.valid.query
+  const [[income], [expense]] = await Promise.all([
+    Income.aggregate(
+      monthSide(userId, month, tz, 'source', incomeFields, 'income')
+    ),
+    Expense.aggregate(
+      monthSide(userId, month, tz, 'category', expenseFields, 'expense')
+    ),
+  ])
+  const inc = sideBlock(income)
+  const exp = sideBlock(expense)
+  res.json({
+    month,
+    income: inc,
+    expense: exp,
+    net: Math.round((inc.total - exp.total) * 100) / 100,
+  })
 }

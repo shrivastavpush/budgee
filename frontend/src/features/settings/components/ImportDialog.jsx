@@ -7,6 +7,7 @@ import { IconUpload } from '@/shared/utils/icons'
 import Modal from '@/shared/ui/Modal'
 import Button from '@/shared/ui/Button'
 import Money from '@/shared/ui/Money'
+import LinkButton from '@/shared/ui/LinkButton'
 import { SearchableSelect } from '@/shared/ui/primitives/searchable-select'
 import SegmentedControl from '@/shared/ui/SegmentedControl'
 import { formatDate } from '@/shared/utils/dateFormat.js'
@@ -372,13 +373,9 @@ const ImportDialog = ({ onClose }) => {
                   ))}
                 </ul>
                 {rows.length > ROW_CAP && !showAll && (
-                  <button
-                    type="button"
-                    onClick={() => setShowAll(true)}
-                    className="cursor-pointer text-xs font-medium text-primary hover:underline"
-                  >
+                  <LinkButton onClick={() => setShowAll(true)}>
                     Show all {rows.length} rows
-                  </button>
+                  </LinkButton>
                 )}
               </>
             )}
@@ -386,13 +383,9 @@ const ImportDialog = ({ onClose }) => {
         )}
 
         {preview?.skippedCount > 0 && (
-          <button
-            type="button"
-            onClick={() => downloadSkipped(preview.skipped)}
-            className="cursor-pointer text-xs font-medium text-primary hover:underline"
-          >
+          <LinkButton onClick={() => downloadSkipped(preview.skipped)}>
             Download the {preview.skippedCount} rows that can't be read (CSV)
-          </button>
+          </LinkButton>
         )}
 
         {notices.length > 0 && (
@@ -428,13 +421,9 @@ const ImportDialog = ({ onClose }) => {
         <p className="text-center text-xs text-muted-foreground">
           Needs a header row with at least Date and Amount. Category, Note, Type
           or Debit/Credit columns are picked up automatically.{' '}
-          <button
-            type="button"
-            onClick={downloadTemplate}
-            className="cursor-pointer font-medium text-primary hover:underline"
-          >
+          <LinkButton onClick={downloadTemplate}>
             Download a template
-          </button>
+          </LinkButton>
         </p>
       </div>
     </Modal>

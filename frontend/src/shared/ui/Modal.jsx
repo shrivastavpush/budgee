@@ -3,12 +3,13 @@ import {
   DialogContent,
   DialogHeader,
 } from '@/shared/ui/primitives/dialog'
+import { MODAL_SIZE } from '@/shared/ui/layoutStyle'
 
 // App-level wrapper over the shadcn Dialog (focus trap, Esc, aria handled by Radix).
 // Same header as every other dialog: icon badge, title, description.
 const Modal = ({ isOpen, onClose, title, description, icon, children }) => (
   <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
-    <DialogContent className="max-h-[92vh] max-w-[28rem] overflow-y-auto">
+    <DialogContent className={MODAL_SIZE}>
       <DialogHeader
         icon={icon}
         title={title}

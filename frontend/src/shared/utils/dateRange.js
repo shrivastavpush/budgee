@@ -1,6 +1,6 @@
 // Date-range helpers shared by the month stepper and the range dialog.
 const pad = (n) => String(n).padStart(2, '0')
-export const ymd = (d) =>
+const ymd = (d) =>
   `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`
 
 // The caller's IANA zone: the server buckets days and months in it.

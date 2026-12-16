@@ -8,11 +8,9 @@ import {
   IconDelete,
   IconEdit,
 } from '@/shared/utils/icons'
-import { errorMessage } from '@/shared/api'
 import { BackLink } from '@/shared/ui/NavLinks'
 import DeleteAlert from '@/shared/ui/DeleteAlert'
 import EmptyState from '@/shared/ui/EmptyState'
-import ErrorState from '@/shared/ui/ErrorState'
 import IconButton from '@/shared/ui/IconButton'
 import ItemIcon from '@/shared/ui/ItemIcon'
 import Modal from '@/shared/ui/Modal'
@@ -23,18 +21,23 @@ import SearchField from '@/shared/ui/SearchField'
 import { ChartCardSkeleton, ListCardSkeleton } from '@/shared/ui/skeletons'
 import { NO_MATCH } from '@/shared/ui/copy'
 import { Button } from '@/shared/ui/primitives/button'
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-} from '@/shared/ui/primitives/card'
+import { Card } from '@/shared/ui/primitives/card'
 import { useCategories } from '../hooks/useCategories'
 import CategoryForm from '../components/CategoryForm'
 import MergeForm from '../components/MergeForm'
-import { SPLIT, SPLIT_MAIN, SPLIT_SIDE, STACK } from '@/shared/ui/layoutStyle'
+import {
+  FILTER_BAR,
+  SPLIT,
+  SPLIT_MAIN,
+  SPLIT_SIDE,
+  SPLIT_SIDE_STICKY,
+  STACK,
+} from '@/shared/ui/layoutStyle'
 import { pluralize } from '@/shared/utils/plural.js'
 import CardHeading from '@/shared/ui/CardHeading'
+import DataState from '@/shared/ui/DataState'
+import FigureCard from '@/shared/ui/FigureCard'
+import StatRow from '@/shared/ui/StatRow'
 
 const TYPES = [
   { value: 'expense', label: 'Expense' },
@@ -111,57 +114,44 @@ const Categories = () => {
         }
       />
 
-      {loading ? (
-        <div className={SPLIT}>
-          <div className={SPLIT_SIDE}>
-            <ChartCardSkeleton title="Overview" description="Your categories" />
+      <DataState
+        loading={loading}
+        skeleton={
+          <div className={SPLIT}>
+            <div className={SPLIT_SIDE}>
+              <ChartCardSkeleton
+                title="Overview"
+                description="Your categories"
+              />
+            </div>
+            <div className={SPLIT_MAIN}>
+              <ListCardSkeleton
+                rows={10}
+                title="Categories"
+                description="A to Z"
+              />
+            </div>
           </div>
-          <div className={SPLIT_MAIN}>
-            <ListCardSkeleton
-              rows={10}
-              title="Categories"
-              description="A to Z"
-            />
-          </div>
-        </div>
-      ) : error && items.length === 0 ? (
-        <Card data-card>
-          <ErrorState
-            title="Couldn't load categories"
-            text={errorMessage(error)}
-            onRetry={fetchCategories}
-          />
-        </Card>
-      ) : (
-        // Same shape as Transactions and Recurring: summary left, list right.
+        }
+        error={error}
+        hasData={items.length > 0}
+        errorTitle="Couldn't load categories"
+        onRetry={fetchCategories}
+      >
         <div className={SPLIT}>
-          <div className="tablet-wide:sticky tablet-wide:top-24 tablet-wide:col-span-5">
-            <Card data-card>
-              <CardHeader>
-                <div>
-                  <CardDescription>
-                    {type === 'expense'
-                      ? 'Expense categories'
-                      : 'Income sources'}
-                  </CardDescription>
-                  <p className="type-figure mt-1">{ofType.length}</p>
-                </div>
-              </CardHeader>
-              <CardContent className="space-y-3">
-                <div className="flex items-baseline justify-between text-sm">
-                  <span className="text-muted-foreground">In use</span>
-                  <span className="font-semibold">{inUse}</span>
-                </div>
-                <div className="flex items-baseline justify-between text-sm">
-                  <span className="text-muted-foreground">Not used yet</span>
-                  <span className="font-semibold">{ofType.length - inUse}</span>
-                </div>
-                <div className="flex items-baseline justify-between border-t border-border pt-3 text-sm">
-                  <span className="text-muted-foreground">Transactions</span>
-                  <span className="font-medium">{transactions}</span>
-                </div>
-              </CardContent>
-            </Card>
+          <div className={SPLIT_SIDE_STICKY}>
+            <FigureCard
+              label={
+                type === 'expense' ? 'Expense categories' : 'Income sources'
+              }
+              figure={ofType.length}
+            >
+              <StatRow label="In use">{inUse}</StatRow>
+              <StatRow label="Not used yet">{ofType.length - inUse}</StatRow>
+              <StatRow label="Transactions" total>
+                {transactions}
+              </StatRow>
+            </FigureCard>
           </div>
 
           <div className="min-w-0 tablet-wide:col-span-7">
@@ -173,7 +163,7 @@ const Categories = () => {
                   query.trim() ? `${shown.length} matching` : 'A to Z'
                 }
               />
-              <div className="flex flex-wrap items-center gap-2 px-5 pb-3">
+              <div className={FILTER_BAR}>
                 <SearchField
                   className="relative min-w-40 flex-1"
                   label="Search categories"
@@ -247,7 +237,7 @@ const Categories = () => {
             </Card>
           </div>
         </div>
-      )}
+      </DataState>
 
       <Modal
         isOpen={dialog?.kind === 'edit' && !dialog.closing}

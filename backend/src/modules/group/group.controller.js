@@ -21,87 +21,67 @@ const patch = (body) => {
   return set
 }
 
-exports.list = async (req, res, next) => {
+exports.list = async (req, res) => {
+  const userId = toObjectId(req.user?.id)
+  if (!userId) return sendError(res, 401, MESSAGES.signIn)
+  res.json({ items: await listGroups(userId, req.valid.query) })
+}
+
+exports.get = async (req, res) => {
+  const userId = toObjectId(req.user?.id)
+  const _id = toObjectId(req.params.id)
+  if (!userId || !_id) return sendError(res, 404, NOT_FOUND)
+  const group = await Group.findOne({ _id, userId }).lean()
+  if (!group) return sendError(res, 404, NOT_FOUND)
+  res.json(await groupDetail(userId, group))
+}
+
+exports.create = async (req, res) => {
+  const userId = toObjectId(req.user?.id)
+  if (!userId) return sendError(res, 401, MESSAGES.signIn)
+  const { name } = req.valid.body
   try {
-    const userId = toObjectId(req.user?.id)
-    if (!userId) return sendError(res, 401, MESSAGES.signIn)
-    res.json({ items: await listGroups(userId, req.valid.query) })
+    const doc = await Group.create({
+      userId,
+      ...patch(req.valid.body),
+      nameKey: keyOf(name),
+    })
+    res.status(201).json(await groupDetail(userId, doc.toObject()))
   } catch (e) {
-    next(e)
+    if (e?.code === 11000) return duplicate(res, name)
+    throw e
   }
 }
 
-exports.get = async (req, res, next) => {
+exports.update = async (req, res) => {
+  const userId = toObjectId(req.user?.id)
+  const _id = toObjectId(req.params.id)
+  if (!userId || !_id) return sendError(res, 404, NOT_FOUND)
   try {
-    const userId = toObjectId(req.user?.id)
-    const _id = toObjectId(req.params.id)
-    if (!userId || !_id) return sendError(res, 404, NOT_FOUND)
-    const group = await Group.findOne({ _id, userId }).lean()
-    if (!group) return sendError(res, 404, NOT_FOUND)
-    res.json(await groupDetail(userId, group))
+    const doc = await Group.findOneAndUpdate(
+      { _id, userId },
+      { $set: patch(req.valid.body) },
+      { returnDocument: 'after' }
+    ).lean()
+    if (!doc) return sendError(res, 404, NOT_FOUND)
+    res.json(await groupDetail(userId, doc))
   } catch (e) {
-    next(e)
-  }
-}
-
-exports.create = async (req, res, next) => {
-  try {
-    const userId = toObjectId(req.user?.id)
-    if (!userId) return sendError(res, 401, MESSAGES.signIn)
-    const { name } = req.valid.body
-    try {
-      const doc = await Group.create({
-        userId,
-        ...patch(req.valid.body),
-        nameKey: keyOf(name),
-      })
-      res.status(201).json(await groupDetail(userId, doc.toObject()))
-    } catch (e) {
-      if (e?.code === 11000) return duplicate(res, name)
-      throw e
-    }
-  } catch (e) {
-    next(e)
-  }
-}
-
-exports.update = async (req, res, next) => {
-  try {
-    const userId = toObjectId(req.user?.id)
-    const _id = toObjectId(req.params.id)
-    if (!userId || !_id) return sendError(res, 404, NOT_FOUND)
-    try {
-      const doc = await Group.findOneAndUpdate(
-        { _id, userId },
-        { $set: patch(req.valid.body) },
-        { returnDocument: 'after' }
-      ).lean()
-      if (!doc) return sendError(res, 404, NOT_FOUND)
-      res.json(await groupDetail(userId, doc))
-    } catch (e) {
-      if (e?.code === 11000) return duplicate(res, req.valid.body.name)
-      throw e
-    }
-  } catch (e) {
-    next(e)
+    if (e?.code === 11000) return duplicate(res, req.valid.body.name)
+    throw e
   }
 }
 
 // Removes the group only; its income and expenses stay, just no longer tagged.
-exports.remove = async (req, res, next) => {
-  try {
-    const userId = toObjectId(req.user?.id)
-    const _id = toObjectId(req.params.id)
-    if (!userId || !_id) return sendError(res, 404, NOT_FOUND)
-    const deleted = await Group.findOneAndDelete({ _id, userId }).lean()
-    if (!deleted) return sendError(res, 404, NOT_FOUND)
-    await Promise.all(
-      [Income, Expense].map((M) =>
-        M.updateMany({ userId, groupId: _id }, { $unset: { groupId: '' } })
-      )
+exports.remove = async (req, res) => {
+  const userId = toObjectId(req.user?.id)
+  const _id = toObjectId(req.params.id)
+  if (!userId || !_id) return sendError(res, 404, NOT_FOUND)
+  const deleted = await Group.findOneAndDelete({ _id, userId }).lean()
+  if (!deleted) return sendError(res, 404, NOT_FOUND)
+  await Promise.all(
+    [Income, Expense].map((M) =>
+      M.updateMany({ userId, groupId: _id }, { $unset: { groupId: '' } })
     )
-    sendMessage(res, 'Deleted. Its transactions were kept')
-  } catch (e) {
-    next(e)
-  }
+  )
+  sendMessage(res, 'Deleted. Its transactions were kept')
 }

@@ -7,6 +7,7 @@ import {
 import { IconWallet } from '@/shared/utils/icons'
 import SegmentedControl from '@/shared/ui/SegmentedControl'
 import AuthForm from './AuthForm'
+import { MODAL_SIZE } from '@/shared/ui/layoutStyle'
 
 const MODES = [
   { value: 'login', label: 'Sign in' },
@@ -38,7 +39,7 @@ const AuthModal = ({ mode, onModeChange, onClose }) => {
 
   return (
     <Dialog open={open} onOpenChange={handleOpenChange} historyBack={false}>
-      <DialogContent className="max-h-[92vh] max-w-[28rem] overflow-y-auto">
+      <DialogContent className={MODAL_SIZE}>
         <DialogHeader
           icon={IconWallet}
           title={title}

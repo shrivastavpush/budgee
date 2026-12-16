@@ -1,14 +1,10 @@
-import { API_PATHS } from '@/shared/api'
+import { KINDS } from '@/features/transactions/kinds'
 import { useTransactions } from '@/features/transactions/hooks/useTransactions.js'
 
-// Adding an expense (optimistic, queued offline). Listing, editing and deleting live in
+// Adding expense (optimistic, queued offline). Listing, editing and deleting live in
 // the combined Transactions screen.
 export const useExpense = () => {
-  const t = useTransactions({
-    kind: 'expense',
-    nameField: 'category',
-    nameLabel: 'Category',
-    paths: { add: API_PATHS.EXPENSE.ADD_EXPENSE },
-  })
+  const { nameField, nameLabel, paths } = KINDS.expense
+  const t = useTransactions({ kind: 'expense', nameField, nameLabel, paths })
   return { addExpense: t.add }
 }

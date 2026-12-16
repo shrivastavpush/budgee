@@ -7,13 +7,12 @@ import { useTransactions } from '../hooks/useTransactions'
 import { useRangeFromUrl } from '../hooks/useRangeFromUrl'
 import TransactionsView from '../components/TransactionsView'
 import { toRow } from '../rows'
+import { kindOfRow } from '../kinds'
 
 const paths = {
   list: API_PATHS.TRANSACTION.LIST,
   overview: API_PATHS.TRANSACTION.OVERVIEW,
 }
-
-const kindOf = (raw) => raw.type ?? ('category' in raw ? 'expense' : 'income')
 
 // Income and expenses on one screen: switch All / Expenses / Income, with one search,
 // one date range and the dropdown filters. Adding goes through the shared quick-add
@@ -50,7 +49,7 @@ const Transactions = () => {
     fetchOverview()
   }, [fetchDetails, fetchOverview, refreshKey])
 
-  const items = useMemo(() => rows.map((t) => toRow(t, kindOf(t))), [rows])
+  const items = useMemo(() => rows.map((t) => toRow(t, kindOfRow(t))), [rows])
 
   // Changing the type drops a chosen category that doesn't exist for it.
   const onFilters = (patch) => {
@@ -98,7 +97,7 @@ const Transactions = () => {
       />
 
       <QuickAddDialog
-        type={editing ? kindOf(editing) : null}
+        type={editing ? kindOfRow(editing) : null}
         initialData={editing}
         onClose={() => setEditing(null)}
         onAddExpense={handleEdit}

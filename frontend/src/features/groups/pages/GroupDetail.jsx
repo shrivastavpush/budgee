@@ -3,7 +3,7 @@ import { useNavigate, useParams } from 'react-router-dom'
 import { useShell } from '@/app/shell/ShellContext'
 import QuickAddDialog from '@/app/shell/QuickAddDialog'
 import { IconDelete, IconEdit, IconPlus, IconTrip } from '@/shared/utils/icons'
-import { api, API_PATHS, errorMessage } from '@/shared/api'
+import { api, errorMessage } from '@/shared/api'
 import { invalidateDashboard } from '@/shared/store'
 import { act } from '@/shared/utils/notify.js'
 import { BackLink } from '@/shared/ui/NavLinks'
@@ -30,18 +30,7 @@ import GroupIcon from '../components/GroupIcon'
 import { SPLIT, STACK } from '@/shared/ui/layoutStyle'
 import { pluralize } from '@/shared/utils/plural.js'
 import CardHeading from '@/shared/ui/CardHeading'
-
-const kindOf = (raw) => ('category' in raw ? 'expense' : 'income')
-const PATHS = {
-  expense: {
-    update: API_PATHS.EXPENSE.UPDATE_EXPENSE,
-    remove: API_PATHS.EXPENSE.DELETE_EXPENSE,
-  },
-  income: {
-    update: API_PATHS.INCOME.UPDATE_INCOME,
-    remove: API_PATHS.INCOME.DELETE_INCOME,
-  },
-}
+import { KINDS, kindOfRow } from '@/features/transactions/kinds'
 
 const Breakdown = ({ title, description, rows, total, type }) => (
   <Card data-card>
@@ -69,9 +58,9 @@ const GroupView = ({ id }) => {
 
   // Edits and deletes go straight to the API, then the page reloads.
   const saveTransaction = async (values) => {
-    const kind = kindOf(editing)
+    const kind = kindOfRow(editing)
     const { ok } = await act(
-      () => api.patch(PATHS[kind].update(editing._id), values),
+      () => api.patch(KINDS[kind].paths.update(editing._id), values),
       {
         success: `${capital(kind)} updated`,
         failure: "Couldn't update the transaction",
@@ -90,7 +79,7 @@ const GroupView = ({ id }) => {
     hideItem(itemId)
     invalidateDashboard()
     deleteWithUndo({
-      path: PATHS[item.type].remove(itemId),
+      path: KINDS[item.type].paths.remove(itemId),
       kind: item.type,
       onDeleted: refresh,
       onRestore: refresh,
@@ -276,7 +265,7 @@ const GroupView = ({ id }) => {
       </Modal>
 
       <QuickAddDialog
-        type={editing ? kindOf(editing) : null}
+        type={editing ? kindOfRow(editing) : null}
         initialData={editing}
         onClose={() => setEditing(null)}
         onAddExpense={saveTransaction}

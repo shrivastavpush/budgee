@@ -5,8 +5,8 @@ import {
   DialogContent,
   DialogHeader,
 } from '@/shared/ui/primitives/dialog'
-import AddIncomeForm from '@/features/income/components/AddIncomeForm'
-import AddExpenseForm from '@/features/expense/components/AddExpenseForm'
+import TransactionForm from '@/features/transactions/components/TransactionForm'
+import { MODAL_SIZE } from '@/shared/ui/layoutStyle'
 
 const TYPES = [
   { value: 'expense', label: 'Expense', icon: IconPayments },
@@ -28,7 +28,7 @@ const QuickAddDialog = ({
 
   return (
     <Dialog open={Boolean(type)} onOpenChange={(open) => !open && onClose()}>
-      <DialogContent className="max-h-[92vh] max-w-[28rem] overflow-y-auto">
+      <DialogContent className={MODAL_SIZE}>
         <DialogHeader
           icon={type === 'income' ? IconWallet : IconPayments}
           title={editing ? `Edit ${type}` : 'New transaction'}
@@ -50,20 +50,13 @@ const QuickAddDialog = ({
         )}
 
         <div className="mt-5">
-          {type === 'income' && (
-            <AddIncomeForm
-              key={`income-${initialData?._id}`}
+          {type && (
+            <TransactionForm
+              key={`${type}-${initialData?._id}`}
+              kind={type}
               initialData={initialData}
               defaultGroupId={defaultGroupId}
-              onAddIncome={onAddIncome}
-            />
-          )}
-          {type === 'expense' && (
-            <AddExpenseForm
-              key={`expense-${initialData?._id}`}
-              initialData={initialData}
-              defaultGroupId={defaultGroupId}
-              onAddExpense={onAddExpense}
+              onSubmit={type === 'income' ? onAddIncome : onAddExpense}
             />
           )}
         </div>

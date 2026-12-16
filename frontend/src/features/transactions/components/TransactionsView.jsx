@@ -31,7 +31,7 @@ import PageHeader from '@/shared/ui/PageHeader.jsx'
 import SegmentedControl from '@/shared/ui/SegmentedControl.jsx'
 import { StatGrid } from '@/shared/ui/Summary'
 import TransactionList from './TransactionList'
-import { SPLIT, STACK } from '@/shared/ui/layoutStyle'
+import { FILTER_BAR, SPLIT, STACK } from '@/shared/ui/layoutStyle'
 import { formatDate } from '@/shared/utils/dateFormat.js'
 import CardHeading from '@/shared/ui/CardHeading'
 
@@ -127,7 +127,7 @@ const FilterBar = ({ filters, onFilters, kind }) => {
   }, [text])
 
   return (
-    <div className="flex flex-wrap items-center gap-2 px-5 pb-3">
+    <div className={FILTER_BAR}>
       <SearchField
         className="relative min-w-40 flex-1 basis-full sm:basis-auto"
         label={`Search ${NOUN[kind]}`}

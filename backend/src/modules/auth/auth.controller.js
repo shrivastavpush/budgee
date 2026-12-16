@@ -246,80 +246,62 @@ exports.updateProfile = async (req, res, next) => {
 
 // Needs the current password. Revokes every other session (bumps tokenVersion) and
 // signs this device back in, so only the other devices have to log in again.
-exports.changePassword = async (req, res, next) => {
-  try {
-    const { currentPassword, newPassword } = req.valid.body
-    const user = await User.findById(toObjectId(req.user.id))
-    if (!user) return sendError(res, 404, "We couldn't find your account")
-    if (!(await user.comparePassword(currentPassword))) {
-      return sendError(res, 400, 'Your current password is incorrect')
-    }
-    user.password = newPassword // hashed by the model's pre-save hook
-    user.tokenVersion = (user.tokenVersion ?? 0) + 1
-    await user.save()
-    issueSession(res, user, 200)
-  } catch (error) {
-    next(error)
+exports.changePassword = async (req, res) => {
+  const { currentPassword, newPassword } = req.valid.body
+  const user = await User.findById(toObjectId(req.user.id))
+  if (!user) return sendError(res, 404, "We couldn't find your account")
+  if (!(await user.comparePassword(currentPassword))) {
+    return sendError(res, 400, 'Your current password is incorrect')
   }
+  user.password = newPassword // hashed by the model's pre-save hook
+  user.tokenVersion = (user.tokenVersion ?? 0) + 1
+  await user.save()
+  issueSession(res, user, 200)
 }
 
 // Pause (data kept, signing in again reactivates) or permanently erase the account and
 // everything it owns. Asks for the password, or a fresh Google code for accounts
 // linked to Google. Every refresh token is revoked either way.
-exports.closeAccount = async (req, res, next) => {
-  try {
-    const { mode, password, code } = req.valid.body
-    const user = await User.findById(toObjectId(req.user.id)).select(
-      '+profileImageFileId'
-    )
-    if (!user) return sendError(res, 404, "We couldn't find your account")
+exports.closeAccount = async (req, res) => {
+  const { mode, password, code } = req.valid.body
+  const user = await User.findById(toObjectId(req.user.id)).select(
+    '+profileImageFileId'
+  )
+  if (!user) return sendError(res, 404, "We couldn't find your account")
 
-    let confirmed = false
-    if (code && user.googleId) {
-      if (!env.googleClientId || !env.googleClientSecret) {
-        return sendError(res, 503, 'Google sign-in is not configured')
-      }
-      const profile = await googleProfileFromCode(code, req.get('origin'))
-      confirmed = profile?.sub === user.googleId
-    } else if (password) {
-      confirmed = await user.comparePassword(password)
+  let confirmed = false
+  if (code && user.googleId) {
+    if (!env.googleClientId || !env.googleClientSecret) {
+      return sendError(res, 503, 'Google sign-in is not configured')
     }
-    if (!confirmed) {
-      return sendError(
-        res,
-        400,
-        "We couldn't confirm it's you. Please try again"
-      )
-    }
-
-    if (mode === 'deactivate') {
-      user.deactivatedAt = new Date()
-      user.tokenVersion = (user.tokenVersion ?? 0) + 1
-      await user.save()
-    } else {
-      const userId = user._id
-      await Promise.all(
-        [
-          Income,
-          Expense,
-          Budget,
-          Category,
-          Recurring,
-          ImportMapping,
-          Group,
-        ].map((M) => M.deleteMany({ userId: { $eq: userId } }))
-      )
-      await User.deleteOne({ _id: userId })
-      await imagekit.deleteQuietly(user.profileImageFileId)
-    }
-    clearRefreshCookie(res)
-    sendMessage(
-      res,
-      mode === 'deactivate'
-        ? 'Your account is paused. Sign in anytime to turn it back on.'
-        : 'Your account and data were deleted.'
-    )
-  } catch (error) {
-    next(error)
+    const profile = await googleProfileFromCode(code, req.get('origin'))
+    confirmed = profile?.sub === user.googleId
+  } else if (password) {
+    confirmed = await user.comparePassword(password)
   }
+  if (!confirmed) {
+    return sendError(res, 400, "We couldn't confirm it's you. Please try again")
+  }
+
+  if (mode === 'deactivate') {
+    user.deactivatedAt = new Date()
+    user.tokenVersion = (user.tokenVersion ?? 0) + 1
+    await user.save()
+  } else {
+    const userId = user._id
+    await Promise.all(
+      [Income, Expense, Budget, Category, Recurring, ImportMapping, Group].map(
+        (M) => M.deleteMany({ userId: { $eq: userId } })
+      )
+    )
+    await User.deleteOne({ _id: userId })
+    await imagekit.deleteQuietly(user.profileImageFileId)
+  }
+  clearRefreshCookie(res)
+  sendMessage(
+    res,
+    mode === 'deactivate'
+      ? 'Your account is paused. Sign in anytime to turn it back on.'
+      : 'Your account and data were deleted.'
+  )
 }

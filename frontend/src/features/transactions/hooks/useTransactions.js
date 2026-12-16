@@ -10,37 +10,13 @@ import {
   refreshCategories,
   setListCache,
 } from '@/shared/store'
-import { api, API_PATHS, downloadFile } from '@/shared/api'
+import { api, downloadFile } from '@/shared/api'
 import { amountProblem } from '@/shared/utils/validation.js'
 import { userTimeZone } from '@/shared/utils/dateRange'
 import { capital, deleteWithUndo } from '../actions'
+import { KINDS, kindOfRow } from '../kinds'
 
 const PAGE_SIZE = 20
-
-// What differs between the two kinds of row. The combined list (kind 'all') holds
-// both, so each row's own kind decides which endpoints and name field it uses.
-const PARTS = {
-  expense: {
-    nameField: 'category',
-    nameLabel: 'Category',
-    paths: {
-      update: API_PATHS.EXPENSE.UPDATE_EXPENSE,
-      remove: API_PATHS.EXPENSE.DELETE_EXPENSE,
-      download: API_PATHS.EXPENSE.DOWNLOAD_EXPENSE_EXCEL,
-    },
-  },
-  income: {
-    nameField: 'source',
-    nameLabel: 'Source',
-    paths: {
-      update: API_PATHS.INCOME.UPDATE_INCOME,
-      remove: API_PATHS.INCOME.DELETE_INCOME,
-      download: API_PATHS.INCOME.DOWNLOAD_INCOME_EXCEL,
-    },
-  },
-}
-const typeOfRow = (row) =>
-  row.type ?? ('category' in row ? 'expense' : 'income')
 
 // Filters that narrow the list (the type switch and sort don't hide rows by themselves).
 const narrowing = (filters) =>
@@ -240,7 +216,7 @@ export const useTransactions = ({
           ? {
               ...e.item,
               type: e.kind,
-              name: e.item[PARTS[e.kind].nameField],
+              name: e.item[KINDS[e.kind].nameField],
             }
           : e.item
       setItems((prev) => [row, ...prev])
@@ -266,9 +242,9 @@ export const useTransactions = ({
   // server refuses, the old values come back and an error says why.
   const edit = async (id, values) => {
     const rowKind =
-      kind === 'all' ? typeOfRow(items.find((t) => t._id === id) ?? {}) : kind
+      kind === 'all' ? kindOfRow(items.find((t) => t._id === id) ?? {}) : kind
     const part =
-      kind === 'all' ? PARTS[rowKind] : { nameField, nameLabel, paths }
+      kind === 'all' ? KINDS[rowKind] : { nameField, nameLabel, paths }
     const problem = validate(values, part.nameField, part.nameLabel)
     if (problem) {
       notify.error(problem)
@@ -315,8 +291,8 @@ export const useTransactions = ({
   // window. Undo (or a failure) brings the row back.
   const remove = async (id) => {
     const rowKind =
-      kind === 'all' ? typeOfRow(items.find((t) => t._id === id) ?? {}) : kind
-    const removePath = (kind === 'all' ? PARTS[rowKind] : { paths }).paths
+      kind === 'all' ? kindOfRow(items.find((t) => t._id === id) ?? {}) : kind
+    const removePath = (kind === 'all' ? KINDS[rowKind] : { paths }).paths
       .remove
     setItems((prev) => prev.filter((t) => t._id !== id))
     deleteWithUndo({
@@ -370,7 +346,7 @@ export const useTransactions = ({
     return kinds.reduce(
       (done, k) =>
         done.then(() =>
-          downloadFile(PARTS[k].paths.download, `${k}-details.xlsx`, params)
+          downloadFile(KINDS[k].paths.download, `${k}-details.xlsx`, params)
         ),
       Promise.resolve()
     )

@@ -801,12 +801,21 @@ input[type='date'] {
 input[type='date']::-webkit-date-and-time-value {
   text-align: left;
 }
+/* The picker icon follows `color-scheme` (dark icon on light, light icon on dark), so
+   no manual inversion: that double-inverted it to black in dark mode. */
 input[type='date']::-webkit-calendar-picker-indicator {
   cursor: pointer;
-  opacity: 0.6;
+  opacity: 0.75;
+  margin: 0 0 0 0.5rem;
+  padding: 0.25rem;
+  border-radius: 0.375rem;
+  transition: opacity 150ms;
 }
-:root[data-theme='dark'] input[type='date']::-webkit-calendar-picker-indicator {
-  filter: invert(1);
+input[type='date']::-webkit-calendar-picker-indicator:hover {
+  opacity: 1;
+}
+input[type='date']::-webkit-datetime-edit {
+  padding: 0;
 }
 
 /* Installed app: native-feeling touch behaviour. */

@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import Button from '@/shared/ui/Button'
-import SuggestionChips from '@/shared/ui/SuggestionChips'
+import { SearchableSelect } from '@/shared/ui/primitives/searchable-select'
+import { useCategoryNames } from '@/shared/store'
 import { TextField } from '@/shared/ui/primitives/text-field'
 
 // Create or edit one budget. `suggestions` are categories you already spend in.
@@ -9,6 +10,9 @@ const BudgetForm = ({ initial, suggestions = [], onSubmit }) => {
   const [limit, setLimit] = useState(initial?.limit ?? '')
   const [saving, setSaving] = useState(false)
   const editing = Boolean(initial)
+  // Your expense categories first, then any you spend in that aren't saved yet.
+  const saved = useCategoryNames('expense')
+  const options = [...saved, ...suggestions.filter((n) => !saved.includes(n))]
 
   const submit = async (e) => {
     e.preventDefault()
@@ -24,21 +28,26 @@ const BudgetForm = ({ initial, suggestions = [], onSubmit }) => {
   return (
     <form onSubmit={submit} className="space-y-5">
       <div>
-        <TextField
+        <SearchableSelect
           label="Category"
           id="budget-category"
           value={category}
           disabled={editing}
+          options={options.map((name) => ({ value: name, label: name }))}
+          onChange={setCategory}
           placeholder="Food, rent, travel…"
-          onChange={(e) => setCategory(e.target.value)}
+          allowCustomValue
+          noResultsText="No matching categories"
         />
-        {!editing && suggestions.length > 0 && (
-          <SuggestionChips
-            items={suggestions}
-            value={category}
-            onPick={setCategory}
-          />
-        )}
+        {!editing &&
+          category.trim() &&
+          !options.some(
+            (name) => name.toLowerCase() === category.trim().toLowerCase()
+          ) && (
+            <p className="mt-1.5 text-xs text-muted-foreground">
+              This category will be saved with the budget.
+            </p>
+          )}
       </div>
 
       <div>
