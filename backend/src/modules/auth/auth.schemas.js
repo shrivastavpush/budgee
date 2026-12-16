@@ -61,7 +61,7 @@ const updateProfile = z
     profileImageUrl: z.null().optional(),
   })
   .strict()
-  .refine((v) => Object.keys(v).length > 0, 'Nothing to update')
+  .refine((v) => Object.keys(v).length > 0, 'Change at least one thing to save')
 
 const changePassword = z
   .object({

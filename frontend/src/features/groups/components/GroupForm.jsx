@@ -107,7 +107,7 @@ const GroupForm = ({ initial, onSubmit }) => {
       </div>
       {badDates && (
         <p role="alert" className="-mt-3 text-xs text-destructive">
-          The end date can't be before the start date.
+          End date can't be before the start date.
         </p>
       )}
 

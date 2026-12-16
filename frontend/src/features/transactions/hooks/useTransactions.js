@@ -142,10 +142,10 @@ export const useTransactions = ({
   // Returns a message when invalid, otherwise null.
   const validate = (values, nameField, nameLabel) => {
     if (!String(values[nameField] ?? '').trim())
-      return `Please enter a ${nameLabel.toLowerCase()}`
+      return `Choose a ${nameLabel.toLowerCase()}`
     const amountIssue = amountProblem(values.amount)
     if (amountIssue) return amountIssue
-    if (!values.date) return 'Please choose a date'
+    if (!values.date) return 'Choose a date'
     return null
   }
 
@@ -335,6 +335,7 @@ export const useTransactions = ({
     if (to) params.to = to
     if (filtersRef.current.category)
       params.category = filtersRef.current.category
+    if (filtersRef.current.groupId) params.groupId = filtersRef.current.groupId
     // The combined list exports one file per kind (just the chosen one if filtered).
     const kinds =
       kind !== 'all'

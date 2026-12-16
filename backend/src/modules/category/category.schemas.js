@@ -35,7 +35,9 @@ const updateBody = z
     color: color.optional(),
     icon: icon.optional(),
   })
-  .refine((v) => Object.keys(v).length > 0, { message: 'Nothing to update' })
+  .refine((v) => Object.keys(v).length > 0, {
+    message: 'Change at least one thing to save',
+  })
 
 const mergeBody = z.object({ into: objectId })
 

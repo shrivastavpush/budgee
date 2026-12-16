@@ -5,6 +5,7 @@ const { materializeDue } = require('./recurring.catchup')
 const { toObjectId } = require('../../utils/objectId')
 const { fromCents } = require('../../utils/money')
 const { nextOccurrence, toUtcDay } = require('../../utils/recurrence')
+const { ownsGroup } = require('../group/group.service')
 
 const MAX_RULES = 50
 
@@ -14,6 +15,7 @@ const publicRule = (r) => ({
   name: r.name,
   icon: r.icon || null,
   note: r.note ?? '',
+  groupId: r.groupId ?? null,
   amount: fromCents(r.amountCents),
   frequency: r.frequency,
   nextRunAt: r.nextRunAt,
@@ -47,6 +49,12 @@ exports.createRecurring = async (req, res) => {
       `You can have up to ${MAX_RULES} recurring items`
     )
   }
+  if (
+    req.valid.body.groupId &&
+    !(await ownsGroup(userId, req.valid.body.groupId))
+  ) {
+    return sendError(res, 404, "We couldn't find that trip or group")
+  }
   // Same spelling as the category list ("food" -> "Food"); new names join it.
   const name = await canonicalName(
     userId,
@@ -74,7 +82,11 @@ exports.updateRecurring = async (req, res) => {
     return sendError(res, 404, "We couldn't find that recurring item")
   }
 
-  const patch = { ...req.valid.body }
+  const { groupId, ...rest } = req.valid.body
+  if (groupId && !(await ownsGroup(userId, groupId))) {
+    return sendError(res, 404, "We couldn't find that trip or group")
+  }
+  const patch = { ...rest, ...(groupId && { groupId }) }
   if (patch.name !== undefined) {
     patch.name = await canonicalName(userId, existing.type, patch.name)
   }
@@ -94,7 +106,7 @@ exports.updateRecurring = async (req, res) => {
 
   const doc = await Recurring.findOneAndUpdate(
     { _id: { $eq: _id }, userId: { $eq: userId } },
-    { $set: patch },
+    { $set: patch, ...(groupId === null && { $unset: { groupId: '' } }) },
     { returnDocument: 'after' }
   ).lean()
   const created = patch.active === true ? await materializeDue(userId) : 0

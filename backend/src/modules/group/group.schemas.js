@@ -21,7 +21,7 @@ const day = z
   .nullable()
 
 const dates = (v) => !v.startDate || !v.endDate || v.startDate <= v.endDate
-const datesMessage = { message: "The end date can't be before the start date" }
+const datesMessage = { message: "End date can't be before the start date" }
 
 const createBody = z
   .object({
@@ -43,7 +43,9 @@ const updateBody = z
     startDate: day.optional(),
     endDate: day.optional(),
   })
-  .refine((v) => Object.keys(v).length > 0, { message: 'Nothing to update' })
+  .refine((v) => Object.keys(v).length > 0, {
+    message: 'Change at least one thing to save',
+  })
   .refine(dates, datesMessage)
 
 const listQuery = z.object({

@@ -112,7 +112,7 @@ const googleProfileFromCode = async (code, origin) => {
 // the code and verifies Google's ID token before linking or creating an account.
 exports.googleLogin = async (req, res, next) => {
   if (!env.googleClientId || !env.googleClientSecret) {
-    return sendError(res, 503, 'Google sign-in is not configured')
+    return sendError(res, 503, "Google sign-in isn't available right now")
   }
   try {
     const profile = await googleProfileFromCode(
@@ -272,7 +272,7 @@ exports.closeAccount = async (req, res) => {
   let confirmed = false
   if (code && user.googleId) {
     if (!env.googleClientId || !env.googleClientSecret) {
-      return sendError(res, 503, 'Google sign-in is not configured')
+      return sendError(res, 503, "Google sign-in isn't available right now")
     }
     const profile = await googleProfileFromCode(code, req.get('origin'))
     confirmed = profile?.sub === user.googleId

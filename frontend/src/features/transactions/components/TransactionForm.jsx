@@ -284,6 +284,7 @@ const TransactionForm = ({
                   name: values.name,
                   amount: values.amount,
                   note: values.note.trim(),
+                  groupId: values.groupId || undefined,
                   startDate: values.date,
                   alreadyRecorded: true,
                 },

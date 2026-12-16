@@ -5,7 +5,7 @@ import {
   IconPlus,
 } from '@/shared/utils/icons'
 import { cn } from '@/shared/lib/utils'
-import { useCategoryState } from '@/shared/store'
+import { useCategoryState, useGroupList } from '@/shared/store'
 import { errorMessage } from '@/shared/api'
 import { monthOf, monthRange } from '@/shared/utils/dateRange'
 import { RangeModal } from './FilterModals'
@@ -31,7 +31,7 @@ import PageHeader from '@/shared/ui/PageHeader.jsx'
 import SegmentedControl from '@/shared/ui/SegmentedControl.jsx'
 import { StatGrid } from '@/shared/ui/Summary'
 import TransactionList from './TransactionList'
-import { FILTER_BAR, SPLIT, STACK } from '@/shared/ui/layoutStyle'
+import { FILTER_BAR, LIST_BODY, SPLIT, STACK } from '@/shared/ui/layoutStyle'
 import { formatDate } from '@/shared/utils/dateFormat.js'
 import CardHeading from '@/shared/ui/CardHeading'
 
@@ -117,6 +117,7 @@ const FilterBar = ({ filters, onFilters, kind }) => {
   const [focused, setFocused] = useState(false)
   const groups = useCategoryGroups(kind)
   const hasCategories = groups.some((g) => g.names.length > 0)
+  const trips = useGroupList()
 
   useEffect(() => {
     if (text === (filters.q || '')) return
@@ -166,6 +167,29 @@ const FilterBar = ({ filters, onFilters, kind }) => {
             ]}
             onChange={(category) => onFilters({ category })}
             noResultsText="No matching categories"
+          />
+        </div>
+      )}
+
+      {trips.length > 0 && (
+        <div
+          inert={focused}
+          className={cn(
+            'order-last min-w-0 flex-1 sm:order-none sm:w-40 sm:flex-none',
+            collapseWhenSearching(focused),
+            focused && 'max-sm:m-0 max-sm:h-0'
+          )}
+        >
+          <SearchableSelect
+            aria-label="Trip or group"
+            size="sm"
+            value={filters.groupId || ''}
+            options={[
+              { value: '', label: 'All trips & groups' },
+              ...trips.map((g) => ({ value: String(g.id), label: g.name })),
+            ]}
+            onChange={(groupId) => onFilters({ groupId })}
+            noResultsText="No matching trips or groups"
           />
         </div>
       )}
@@ -258,7 +282,7 @@ const TransactionsView = ({
   const [clearCount, setClearCount] = useState(0) // remounts inputs on "Clear"
   // A from/to that is not one calendar month is a custom range (the stepper shows months).
   const customRange = Boolean(filters.from || filters.to) && !monthOf(filters)
-  const activeCount = ['q', 'from', 'to', 'category'].filter(
+  const activeCount = ['q', 'from', 'to', 'category', 'groupId'].filter(
     (k) => filters[k]
   ).length
   const clearAll = () => {
@@ -355,7 +379,7 @@ const TransactionsView = ({
                 description="Newest first"
               />
             ) : (
-              <Card data-card className="overflow-hidden">
+              <Card data-card>
                 <CardHeading
                   flush
                   title={`All ${NOUN[kind]}`}
@@ -378,48 +402,52 @@ const TransactionsView = ({
                   onFilters={onFilters}
                   kind={kind}
                 />
-                <TransactionList
-                  items={items}
-                  onEdit={onEdit}
-                  onDelete={onDelete}
-                  emptyTitle={
-                    activeCount > 0 ? NO_MATCH.title : EMPTY[kind].title
-                  }
-                  emptyText={activeCount > 0 ? NO_MATCH.text : EMPTY[kind].text}
-                  emptyAction={
-                    activeCount > 0 ? (
-                      <Button size="sm" variant="outline" onClick={clearAll}>
-                        Clear filters
-                      </Button>
-                    ) : (
-                      <Button size="sm" onClick={onAdd}>
-                        <IconPlus aria-hidden="true" /> Add{' '}
-                        {kind === 'all' ? 'transaction' : kind}
-                      </Button>
-                    )
-                  }
-                />
-                {pagination?.pages > 1 && (
-                  <div className="flex items-center justify-between border-t border-border px-5 py-3">
-                    <IconButton
-                      icon={IconChevronLeft}
-                      label="Previous page"
-                      size="round"
-                      disabled={pagination.page <= 1}
-                      onClick={() => onPageChange(pagination.page - 1)}
-                    />
-                    <span className="text-xs text-muted-foreground">
-                      Page {pagination.page} of {pagination.pages}
-                    </span>
-                    <IconButton
-                      icon={IconChevronRight}
-                      label="Next page"
-                      size="round"
-                      disabled={pagination.page >= pagination.pages}
-                      onClick={() => onPageChange(pagination.page + 1)}
-                    />
-                  </div>
-                )}
+                <div className={LIST_BODY}>
+                  <TransactionList
+                    items={items}
+                    onEdit={onEdit}
+                    onDelete={onDelete}
+                    emptyTitle={
+                      activeCount > 0 ? NO_MATCH.title : EMPTY[kind].title
+                    }
+                    emptyText={
+                      activeCount > 0 ? NO_MATCH.text : EMPTY[kind].text
+                    }
+                    emptyAction={
+                      activeCount > 0 ? (
+                        <Button size="sm" variant="outline" onClick={clearAll}>
+                          Clear filters
+                        </Button>
+                      ) : (
+                        <Button size="sm" onClick={onAdd}>
+                          <IconPlus aria-hidden="true" /> Add{' '}
+                          {kind === 'all' ? 'transaction' : kind}
+                        </Button>
+                      )
+                    }
+                  />
+                  {pagination?.pages > 1 && (
+                    <div className="flex items-center justify-between border-t border-border px-5 py-3">
+                      <IconButton
+                        icon={IconChevronLeft}
+                        label="Previous page"
+                        size="round"
+                        disabled={pagination.page <= 1}
+                        onClick={() => onPageChange(pagination.page - 1)}
+                      />
+                      <span className="text-xs text-muted-foreground">
+                        Page {pagination.page} of {pagination.pages}
+                      </span>
+                      <IconButton
+                        icon={IconChevronRight}
+                        label="Next page"
+                        size="round"
+                        disabled={pagination.page >= pagination.pages}
+                        onClick={() => onPageChange(pagination.page + 1)}
+                      />
+                    </div>
+                  )}
+                </div>
               </Card>
             )}
           </div>

@@ -36,6 +36,7 @@ import { useRecurring } from '../hooks/useRecurring'
 import RecurringForm from '../components/RecurringForm'
 import {
   FILTER_BAR,
+  LIST_BODY,
   SPLIT,
   SPLIT_MAIN,
   SPLIT_SIDE,
@@ -295,7 +296,7 @@ const Recurring = () => {
           </div>
 
           <div className="min-w-0 tablet-wide:col-span-7">
-            <Card data-card className="overflow-hidden">
+            <Card data-card>
               <CardHeading
                 flush
                 title="All recurring"
@@ -335,30 +336,34 @@ const Recurring = () => {
                 </div>
               </div>
 
-              {visible.length === 0 ? (
-                <EmptyState
-                  icon={IconRepeat}
-                  title={NO_MATCH.title}
-                  text={NO_MATCH.text}
-                />
-              ) : (
-                <>
-                  {showHint && (
-                    <SwipeHint onDismiss={() => dismissHint('swipe-recurring')}>
-                      Swipe right to pause, left to delete. Tap to edit.
-                    </SwipeHint>
-                  )}
-                  {active.length > 0 && list(active, true)}
-                  {paused.length > 0 && (
-                    <>
-                      <p className="border-t border-border px-5 py-3 text-xs font-semibold tracking-wide text-muted-foreground uppercase">
-                        Paused
-                      </p>
-                      {list(paused, active.length === 0)}
-                    </>
-                  )}
-                </>
-              )}
+              <div className={LIST_BODY}>
+                {visible.length === 0 ? (
+                  <EmptyState
+                    icon={IconRepeat}
+                    title={NO_MATCH.title}
+                    text={NO_MATCH.text}
+                  />
+                ) : (
+                  <>
+                    {showHint && (
+                      <SwipeHint
+                        onDismiss={() => dismissHint('swipe-recurring')}
+                      >
+                        Swipe right to pause, left to delete. Tap to edit.
+                      </SwipeHint>
+                    )}
+                    {active.length > 0 && list(active, true)}
+                    {paused.length > 0 && (
+                      <>
+                        <p className="border-t border-border px-5 py-3 text-xs font-semibold tracking-wide text-muted-foreground uppercase">
+                          Paused
+                        </p>
+                        {list(paused, active.length === 0)}
+                      </>
+                    )}
+                  </>
+                )}
+              </div>
             </Card>
           </div>
         </div>

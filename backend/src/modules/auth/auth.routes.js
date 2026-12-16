@@ -38,7 +38,11 @@ const requireGooglePopupRequest = (req, res, next) => {
     !origin ||
     !allowedOrigins.includes(origin)
   ) {
-    return sendError(res, 403, 'Google sign-in request could not be verified')
+    return sendError(
+      res,
+      403,
+      "We couldn't verify that Google sign-in. Please try again"
+    )
   }
   next()
 }

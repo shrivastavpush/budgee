@@ -25,6 +25,10 @@ const name = z
   .min(1, 'Name is required')
   .max(NAME_MAX, 'Name can be up to 100 characters')
 
+const groupId = z
+  .string()
+  .regex(/^[0-9a-f]{24}$/i, 'Choose a valid trip or group')
+
 const icon = z.string().max(200, 'Icon is too long')
 const note = z
   .string()
@@ -85,6 +89,7 @@ const createBody = z
     }),
     endDate: day('Choose a valid end date').nullish(),
     icon: icon.optional(),
+    groupId: groupId.optional(),
     // Add the entries between a past start date and today.
     backfill: z.boolean().optional(),
     // Skip past occurrences instead of adding them.
@@ -93,7 +98,7 @@ const createBody = z
     alreadyRecorded: z.boolean().optional(),
   })
   .refine((v) => !v.endDate || v.endDate >= v.startDate, {
-    message: 'End date must be on or after the start date',
+    message: "End date can't be before the start date",
     path: ['endDate'],
   })
   .refine((v) => v.backfill || notInPast(firstRun(v)), {
@@ -114,6 +119,7 @@ const createBody = z
     frequency: v.frequency,
     anchorDay: v.startDate.getUTCDate(),
     endDate: v.endDate ?? null,
+    ...(v.groupId && { groupId: v.groupId }),
   }))
 
 // PATCH: any subset. Only fields that are present are changed.
@@ -126,9 +132,11 @@ const updateBody = z
     endDate: day('Choose a valid end date').nullable().optional(),
     active: z.boolean({ error: 'active must be true or false' }).optional(),
     icon: icon.optional(),
+    // A string tags the rule with a trip/group, null removes the tag.
+    groupId: groupId.nullable().optional(),
   })
   .refine((v) => Object.keys(v).length > 0, {
-    message: 'Nothing to update',
+    message: 'Change at least one thing to save',
   })
   .transform(({ amount: cents, ...rest }) => ({
     ...rest,

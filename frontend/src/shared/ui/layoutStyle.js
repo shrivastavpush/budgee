@@ -14,3 +14,6 @@ export const CARD_GRID =
 export const FILTER_BAR = 'flex flex-wrap items-center gap-2 px-5 pb-3'
 // Dialogs share one size.
 export const MODAL_SIZE = 'max-h-[92vh] max-w-[28rem] overflow-y-auto'
+// The part of a list card under its header and filters: clips row hovers to the card's
+// rounded bottom without cutting off dropdowns that open from the filter bar.
+export const LIST_BODY = 'overflow-hidden rounded-b-card'

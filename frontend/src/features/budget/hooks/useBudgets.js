@@ -22,7 +22,7 @@ export const useBudgets = () => {
 
   const saveBudget = async ({ category, limit }) => {
     if (!String(category ?? '').trim()) {
-      notify.error('Please choose a category')
+      notify.error('Choose a category')
       return false
     }
     const limitIssue = amountProblem(limit, 'limit')

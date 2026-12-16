@@ -25,7 +25,7 @@ exports.uploadImage = async (req, res) => {
 
   const ext = MIME_TO_EXT[req.file.mimetype]
   if (!ext) {
-    return sendError(res, 400, 'Only JPEG and PNG images are allowed')
+    return sendError(res, 400, 'Only JPG and PNG images are allowed')
   }
 
   if (!hasValidSignature(req.file.buffer, ext)) {

@@ -64,7 +64,7 @@ test('Google popup auth requires its CSRF header and an allowed origin', async (
   assert.equal(missingHeader.status, 403)
   assert.equal(
     missingHeader.json.message,
-    'Google sign-in request could not be verified'
+    "We couldn't verify that Google sign-in. Please try again"
   )
 
   const missingOrigin = await call('POST', '/api/v1/auth/google', {
@@ -186,5 +186,5 @@ test('recurring: auth first, then field-specific validation', async () => {
     '/api/v1/recurring/64b7f0c2e1a2b3c4d5e6f708',
     { body: {}, auth: true }
   )
-  assert.equal(none.json.message, 'Nothing to update')
+  assert.equal(none.json.message, 'Change at least one thing to save')
 })

@@ -64,7 +64,7 @@ test('create: past start dates are refused, today and the future are fine', () =
 test('create: end date cannot precede the start date', () => {
   assert.equal(
     first(createBody, { ...ok, startDate: plusDays(10), endDate: plusDays(5) }),
-    'End date must be on or after the start date'
+    "End date can't be before the start date"
   )
 })
 
@@ -81,7 +81,7 @@ test('update: partial changes, paise conversion, nothing-to-update guard', () =>
     note: 'renewal',
   })
   assert.equal(updateBody.parse({ note: '' }).note, '')
-  assert.equal(first(updateBody, {}), 'Nothing to update')
+  assert.equal(first(updateBody, {}), 'Change at least one thing to save')
   assert.ok(first(updateBody, { active: 'yes' }))
   assert.match(first(updateBody, { note: 'x'.repeat(201) }), /200/)
 })

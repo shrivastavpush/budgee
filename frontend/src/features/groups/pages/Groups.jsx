@@ -39,7 +39,7 @@ const Groups = () => {
     <div className={STACK}>
       <PageHeader
         title="Trips & groups"
-        description="Everything for a trip, a flat or an event, in one place."
+        description="Keep the money for a trip, a flat or an event together."
         actions={items.length > 0 ? newButton : null}
       />
 

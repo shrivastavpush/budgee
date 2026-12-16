@@ -1,6 +1,7 @@
 const Group = require('./group.model')
 const Income = require('../income/income.model')
 const Expense = require('../expense/expense.model')
+const Recurring = require('../recurring/recurring.model')
 const { sendError, sendMessage, MESSAGES } = require('../../utils/http')
 const { toObjectId } = require('../../utils/objectId')
 const { keyOf, listGroups, groupDetail } = require('./group.service')
@@ -79,7 +80,7 @@ exports.remove = async (req, res) => {
   const deleted = await Group.findOneAndDelete({ _id, userId }).lean()
   if (!deleted) return sendError(res, 404, NOT_FOUND)
   await Promise.all(
-    [Income, Expense].map((M) =>
+    [Income, Expense, Recurring].map((M) =>
       M.updateMany({ userId, groupId: _id }, { $unset: { groupId: '' } })
     )
   )

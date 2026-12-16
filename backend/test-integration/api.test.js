@@ -777,3 +777,39 @@ test('dashboard months and the month detail agree', async () => {
   const bad = await api('GET', '/api/v1/dashboard/month?month=2026-13')
   assert.equal(bad.status, 400)
 })
+
+test('a recurring rule tagged with a trip tags the entries it creates', async () => {
+  const g = await api('POST', '/api/v1/group', {
+    name: 'Rule Trip',
+    kind: 'trip',
+  })
+  const rule = await api('POST', '/api/v1/recurring', {
+    name: 'Cab',
+    amount: 50,
+    type: 'expense',
+    frequency: 'monthly',
+    startDate: day(0),
+    groupId: g.data.id,
+  })
+  assert.equal(rule.status, 201, JSON.stringify(rule.data))
+  assert.equal(rule.data.item.groupId, g.data.id)
+  const rows = await api('GET', `/api/v1/expense/get?groupId=${g.data.id}`)
+  assert.equal(rows.data.data.length, 1)
+
+  const bad = await api('POST', '/api/v1/recurring', {
+    name: 'Cab',
+    amount: 50,
+    type: 'expense',
+    frequency: 'monthly',
+    startDate: day(0),
+    groupId: 'a'.repeat(24),
+  })
+  assert.equal(bad.status, 404)
+
+  await api('DELETE', `/api/v1/group/${g.data.id}`)
+  const list = await api('GET', '/api/v1/recurring')
+  assert.equal(
+    list.data.items.find((i) => i.id === rule.data.item.id).groupId,
+    null
+  )
+})

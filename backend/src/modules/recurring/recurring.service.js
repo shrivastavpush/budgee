@@ -45,6 +45,7 @@ const createMaterializer = ({ Recurring, Income, Expense }) => {
             amountCents: rule.amountCents,
             date: current,
             ...(rule.note !== undefined && { note: rule.note }),
+            ...(rule.groupId && { groupId: rule.groupId }),
           })
         } catch (error) {
           // Give the occurrence back so it is retried next time.

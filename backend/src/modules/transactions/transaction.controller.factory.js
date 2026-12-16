@@ -4,6 +4,7 @@ const { catchUp } = require('../recurring/recurring.catchup')
 const { toObjectId } = require('../../utils/objectId')
 const { canonicalName, exactName } = require('../category/category.service')
 const { ownsGroup } = require('../group/group.service')
+const Group = require('../group/group.model')
 const { SORTS } = require('./transaction.query')
 const { parseRange, buildListFilter } = require('./transaction.filter')
 const {
@@ -168,17 +169,25 @@ module.exports = ({ Model, field, label, entity, type }) => {
     if (req.valid.query.category) {
       filter[field] = exactName(req.valid.query.category)
     }
+    if (req.valid.query.groupId) {
+      filter.groupId = { $eq: toObjectId(req.valid.query.groupId) }
+    }
 
     const items = await Model.find(filter)
       .sort({ date: -1 })
       .limit(MAX_EXPORT_ROWS)
-      .select(`${field} amountCents date note -_id`)
+      .select(`${field} amountCents date note groupId -_id`)
       .lean()
+    const groups = await Group.find({ userId: { $eq: userId } })
+      .select('name')
+      .lean()
+    const groupName = new Map(groups.map((g) => [String(g._id), g.name]))
     const rows = items.map((i) => ({
       [label]: safeCell(i[field]),
       'Amount (INR)': fromCents(i.amountCents),
       Date: i.date,
       Note: safeCell(i.note ?? ''),
+      Trip: safeCell(groupName.get(String(i.groupId)) ?? ''),
     }))
     const ws = xlsx.utils.json_to_sheet(rows)
     // Apply INR number format to the amount column (header row excluded).
@@ -186,7 +195,13 @@ module.exports = ({ Model, field, label, entity, type }) => {
       const cell = ws[xlsx.utils.encode_cell({ r, c: 1 })]
       if (cell) cell.z = INR_EXCEL_FORMAT
     }
-    ws['!cols'] = [{ wch: 24 }, { wch: 18 }, { wch: 22 }, { wch: 40 }]
+    ws['!cols'] = [
+      { wch: 24 },
+      { wch: 18 },
+      { wch: 22 },
+      { wch: 40 },
+      { wch: 22 },
+    ]
     const wb = xlsx.utils.book_new()
     xlsx.utils.book_append_sheet(wb, ws, entity)
     const buffer = xlsx.write(wb, { bookType: 'xlsx', type: 'buffer' })

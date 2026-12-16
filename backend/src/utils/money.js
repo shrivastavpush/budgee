@@ -32,7 +32,7 @@ const amountField = {
   min: 1,
   validate: {
     validator: Number.isInteger,
-    message: 'amountCents must be an integer',
+    message: 'Enter a valid amount',
   },
 }
 

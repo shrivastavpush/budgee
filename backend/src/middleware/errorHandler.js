@@ -30,7 +30,7 @@ const errorHandler = (err, _req, res, _next) => {
     )
   }
   if (err.code === 'BAD_FILE') return sendError(res, 400, err.message)
-  if (err.message?.startsWith('Only JPEG')) {
+  if (err.message?.startsWith('Only JPG')) {
     return sendError(res, 400, err.message)
   }
   if (err.name === 'MulterError') {

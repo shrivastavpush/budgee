@@ -127,6 +127,7 @@ const listQuery = z.object({
 const exportQuery = z.object({
   from: rangeBound,
   to: rangeBound,
+  groupId: objectId.optional(),
   category: z
     .string()
     .trim()
