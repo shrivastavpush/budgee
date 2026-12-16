@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { useShell } from '@/app/shell/ShellContext'
+import { useFabAction } from '@/app/shell/useFabAction'
 import {
   IconPause,
   IconPlay,
@@ -152,6 +153,7 @@ const Recurring = () => {
     location.state?.prefill ? { prefill: location.state.prefill } : null
   ) // null | { item?, prefill? }
   const [deleting, setDeleting] = useState(null)
+  useFabAction('Add recurring', () => setDialog({}))
 
   // The prefill came with the navigation: drop it so a refresh doesn't reopen the dialog.
   useEffect(() => {

@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useShell } from '@/app/shell/ShellContext'
+import { useFabAction } from '@/app/shell/useFabAction'
 import {
   IconMerge,
   IconPlus,
@@ -51,6 +52,7 @@ const Categories = () => {
   } = useCategories()
   const [type, setType] = useState('expense')
   const [dialog, setDialog] = useState(null) // { kind: 'edit' | 'merge' | 'delete', item? }
+  useFabAction('Add category', () => setDialog({ kind: 'edit' }))
 
   useEffect(() => {
     fetchCategories()

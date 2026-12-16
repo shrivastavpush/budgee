@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useShell } from '@/app/shell/ShellContext'
+import { useFabAction } from '@/app/shell/useFabAction'
 import { IconPlus, IconTrip } from '@/shared/utils/icons'
 import { errorMessage } from '@/shared/api'
 import EmptyState from '@/shared/ui/EmptyState'
@@ -17,6 +18,7 @@ const Groups = () => {
   const { refreshKey } = useShell()
   const { items, loading, error, fetchGroups, create } = useGroups()
   const [creating, setCreating] = useState(false)
+  useFabAction('New trip or group', () => setCreating(true))
 
   useEffect(() => {
     fetchGroups()

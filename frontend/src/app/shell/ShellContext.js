@@ -6,6 +6,9 @@ export const ShellContext = createContext({
   refreshKey: 0,
   // A page that lists one kind of transaction sets it, so + opens that kind.
   setAddType: () => {},
+  // The floating + runs this instead of the transaction dialog: { label, onClick }.
+  fabAction: null,
+  setFabAction: () => {},
 })
 
 export const useShell = () => useContext(ShellContext)

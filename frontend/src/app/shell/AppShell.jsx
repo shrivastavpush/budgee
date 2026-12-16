@@ -26,6 +26,7 @@ import { useDevice } from '@/app/device/DeviceContext.js'
 import Sidebar from '@/app/layout/Sidebar.jsx'
 import Rail from '@/app/layout/Rail.jsx'
 import TabBar from '@/app/layout/TabBar.jsx'
+import Fab from '@/app/layout/Fab.jsx'
 import TopBar from '@/app/layout/TopBar.jsx'
 import PageSkeleton from '@/app/layout/PageSkeleton.jsx'
 import PullIndicator from '@/app/layout/PullIndicator.jsx'
@@ -116,6 +117,7 @@ const AppShell = () => {
   // No type given -> pick the one that matches the current page. On a trip or group's
   // page (or when a group id is passed) new entries are tagged with it by default.
   const [quickAddGroup, setQuickAddGroup] = useState(null)
+  const [fabAction, setFabAction] = useState(null)
   const addType = useRef('expense')
   const setAddType = useCallback((t) => {
     addType.current = t || 'expense'
@@ -139,8 +141,14 @@ const AppShell = () => {
   useShortcuts(openQuickAdd)
 
   const ctx = useMemo(
-    () => ({ openQuickAdd, refreshKey, setAddType }),
-    [openQuickAdd, refreshKey, setAddType]
+    () => ({
+      openQuickAdd,
+      refreshKey,
+      setAddType,
+      fabAction,
+      setFabAction,
+    }),
+    [openQuickAdd, refreshKey, setAddType, fabAction]
   )
 
   const sidebar = layout === 'sidebar'
@@ -199,7 +207,12 @@ const AppShell = () => {
           )}
         </div>
 
-        {!sidebar && !rail && <TabBar />}
+        {!sidebar && !rail && (
+          <>
+            <TabBar />
+            <Fab />
+          </>
+        )}
 
         <QuickAddDialog
           type={quickAdd}
