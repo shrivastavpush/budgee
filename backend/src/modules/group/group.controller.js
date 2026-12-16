@@ -2,7 +2,7 @@ const Group = require('./group.model')
 const Income = require('../income/income.model')
 const Expense = require('../expense/expense.model')
 const Recurring = require('../recurring/recurring.model')
-const { sendError, sendMessage, MESSAGES } = require('../../utils/http')
+const { sendError, sendMessage } = require('../../utils/http')
 const { toObjectId } = require('../../utils/objectId')
 const { keyOf, listGroups, groupDetail } = require('./group.service')
 
@@ -23,13 +23,12 @@ const patch = (body) => {
 }
 
 exports.list = async (req, res) => {
-  const userId = toObjectId(req.user?.id)
-  if (!userId) return sendError(res, 401, MESSAGES.signIn)
+  const userId = req.userId
   res.json({ items: await listGroups(userId, req.valid.query) })
 }
 
 exports.get = async (req, res) => {
-  const userId = toObjectId(req.user?.id)
+  const userId = req.userId
   const _id = toObjectId(req.params.id)
   if (!userId || !_id) return sendError(res, 404, NOT_FOUND)
   const group = await Group.findOne({ _id, userId }).lean()
@@ -38,8 +37,7 @@ exports.get = async (req, res) => {
 }
 
 exports.create = async (req, res) => {
-  const userId = toObjectId(req.user?.id)
-  if (!userId) return sendError(res, 401, MESSAGES.signIn)
+  const userId = req.userId
   const { name } = req.valid.body
   try {
     const doc = await Group.create({
@@ -55,7 +53,7 @@ exports.create = async (req, res) => {
 }
 
 exports.update = async (req, res) => {
-  const userId = toObjectId(req.user?.id)
+  const userId = req.userId
   const _id = toObjectId(req.params.id)
   if (!userId || !_id) return sendError(res, 404, NOT_FOUND)
   try {
@@ -74,7 +72,7 @@ exports.update = async (req, res) => {
 
 // Removes the group only; its income and expenses stay, just no longer tagged.
 exports.remove = async (req, res) => {
-  const userId = toObjectId(req.user?.id)
+  const userId = req.userId
   const _id = toObjectId(req.params.id)
   if (!userId || !_id) return sendError(res, 404, NOT_FOUND)
   const deleted = await Group.findOneAndDelete({ _id, userId }).lean()

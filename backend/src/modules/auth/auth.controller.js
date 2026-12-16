@@ -153,7 +153,7 @@ exports.googleLogin = async (req, res, next) => {
 
 exports.getUserInfo = async (req, res, next) => {
   try {
-    const user = await User.findById(toObjectId(req.user.id)).lean()
+    const user = await User.findById(req.userId).lean()
 
     if (!user) {
       return sendError(res, 404, "We couldn't find your account")
@@ -227,7 +227,7 @@ exports.updateProfile = async (req, res, next) => {
     const removingPhoto = update.profileImageUrl === null
     if (removingPhoto) update.profileImageFileId = null
     const user = await User.findByIdAndUpdate(
-      toObjectId(req.user.id),
+      req.userId,
       { $set: update },
       { returnDocument: removingPhoto ? 'before' : 'after' }
     )
@@ -248,7 +248,7 @@ exports.updateProfile = async (req, res, next) => {
 // signs this device back in, so only the other devices have to log in again.
 exports.changePassword = async (req, res) => {
   const { currentPassword, newPassword } = req.valid.body
-  const user = await User.findById(toObjectId(req.user.id))
+  const user = await User.findById(req.userId)
   if (!user) return sendError(res, 404, "We couldn't find your account")
   if (!(await user.comparePassword(currentPassword))) {
     return sendError(res, 400, 'Your current password is incorrect')
@@ -264,9 +264,7 @@ exports.changePassword = async (req, res) => {
 // linked to Google. Every refresh token is revoked either way.
 exports.closeAccount = async (req, res) => {
   const { mode, password, code } = req.valid.body
-  const user = await User.findById(toObjectId(req.user.id)).select(
-    '+profileImageFileId'
-  )
+  const user = await User.findById(req.userId).select('+profileImageFileId')
   if (!user) return sendError(res, 404, "We couldn't find your account")
 
   let confirmed = false

@@ -1,5 +1,5 @@
 const xlsx = require('xlsx')
-const { sendError, sendMessage, MESSAGES } = require('../../utils/http')
+const { sendError, sendMessage } = require('../../utils/http')
 const { catchUp } = require('../recurring/recurring.catchup')
 const { toObjectId } = require('../../utils/objectId')
 const { canonicalName, exactName } = require('../category/category.service')
@@ -32,8 +32,7 @@ module.exports = ({ Model, field, label, entity, type }) => {
   })
 
   const add = async (req, res) => {
-    const userId = toObjectId(req.user?.id)
-    if (!userId) return sendError(res, 401, MESSAGES.signIn)
+    const userId = req.userId
     // req.valid.body is parsed by the route's schema (see transaction.schemas.js).
     const body = await withCanonicalName(userId, req.valid.body)
     if (body.groupId === null) delete body.groupId
@@ -60,8 +59,7 @@ module.exports = ({ Model, field, label, entity, type }) => {
   }
 
   const getAll = async (req, res) => {
-    const userId = toObjectId(req.user?.id)
-    if (!userId) return sendError(res, 401, MESSAGES.signIn)
+    const userId = req.userId
     await catchUp(userId)
     const query = req.valid.query
     const { page, limit } = query
@@ -97,7 +95,7 @@ module.exports = ({ Model, field, label, entity, type }) => {
   }
 
   const remove = async (req, res) => {
-    const userId = toObjectId(req.user?.id)
+    const userId = req.userId
     const _id = toObjectId(req.params?.id)
     if (!userId || !_id) {
       return sendError(
@@ -120,7 +118,7 @@ module.exports = ({ Model, field, label, entity, type }) => {
   }
 
   const update = async (req, res) => {
-    const userId = toObjectId(req.user?.id)
+    const userId = req.userId
     const _id = toObjectId(req.params?.id)
     if (!userId || !_id) {
       return sendError(
@@ -156,8 +154,7 @@ module.exports = ({ Model, field, label, entity, type }) => {
   }
 
   const downloadExcel = async (req, res) => {
-    const userId = toObjectId(req.user?.id)
-    if (!userId) return sendError(res, 401, MESSAGES.signIn)
+    const userId = req.userId
     const range = parseRange(req.valid.query)
     if (!range) {
       return sendError(res, 400, 'Choose a valid date range')
@@ -219,8 +216,7 @@ module.exports = ({ Model, field, label, entity, type }) => {
   // Daily totals for the overview chart (covers all data in the window, not one page).
   // Days are bucketed in the caller's zone (default IST, the app is INR-first).
   const overview = async (req, res) => {
-    const userId = toObjectId(req.user?.id)
-    if (!userId) return sendError(res, 401, MESSAGES.signIn)
+    const userId = req.userId
     await catchUp(userId)
     const { days, tz, from, to } = req.valid.query
     const date = from

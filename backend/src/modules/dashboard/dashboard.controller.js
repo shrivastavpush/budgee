@@ -1,11 +1,9 @@
 const Income = require('../income/income.model')
 const Expense = require('../expense/expense.model')
-const { toObjectId } = require('../../utils/objectId')
 const { fromCents, CURRENCY } = require('../../utils/money')
 const { DAY } = require('../../utils/recurrence')
 const { catchUp } = require('../recurring/recurring.catchup')
 const { listGroups } = require('../group/group.service')
-const { sendError, MESSAGES } = require('../../utils/http')
 
 const WINDOW_TRANSACTION_LIMIT = 10
 const RECENT_TRANSACTION_LIMIT = 5
@@ -154,7 +152,7 @@ const windowBlock = (part) => ({
 })
 
 exports.getDashboardData = async (req, res) => {
-  const userObjectId = toObjectId(req.user.id)
+  const userObjectId = req.userId
   const since = new Date(Date.now() - WINDOW_DAYS * DAY)
   const timezone = req.valid.query.tz
   await catchUp(userObjectId) // create any recurring items that came due
@@ -282,8 +280,7 @@ const sideBlock = (part = {}) => ({
 })
 
 exports.getMonthDetail = async (req, res) => {
-  const userId = toObjectId(req.user?.id)
-  if (!userId) return sendError(res, 401, MESSAGES.signIn)
+  const userId = req.userId
   const { month, tz } = req.valid.query
   const [[income], [expense]] = await Promise.all([
     Income.aggregate(

@@ -1,6 +1,6 @@
 const Recurring = require('./recurring.model')
 const { canonicalName } = require('../category/category.service')
-const { sendError, sendMessage, MESSAGES } = require('../../utils/http')
+const { sendError, sendMessage } = require('../../utils/http')
 const { materializeDue } = require('./recurring.catchup')
 const { toObjectId } = require('../../utils/objectId')
 const { fromCents } = require('../../utils/money')
@@ -29,8 +29,7 @@ const listRules = (userId) =>
     .lean()
 
 exports.listRecurring = async (req, res) => {
-  const userId = toObjectId(req.user?.id)
-  if (!userId) return sendError(res, 401, MESSAGES.signIn)
+  const userId = req.userId
   // Opening the page also creates anything that came due while away.
   const created = await materializeDue(userId)
   const rules = await listRules(userId)
@@ -38,8 +37,7 @@ exports.listRecurring = async (req, res) => {
 }
 
 exports.createRecurring = async (req, res) => {
-  const userId = toObjectId(req.user?.id)
-  if (!userId) return sendError(res, 401, MESSAGES.signIn)
+  const userId = req.userId
   if (
     (await Recurring.countDocuments({ userId: { $eq: userId } })) >= MAX_RULES
   ) {
@@ -69,7 +67,7 @@ exports.createRecurring = async (req, res) => {
 }
 
 exports.updateRecurring = async (req, res) => {
-  const userId = toObjectId(req.user?.id)
+  const userId = req.userId
   const _id = toObjectId(req.params?.id)
   if (!userId || !_id) {
     return sendError(res, 404, "We couldn't find that recurring item")
@@ -114,7 +112,7 @@ exports.updateRecurring = async (req, res) => {
 }
 
 exports.deleteRecurring = async (req, res) => {
-  const userId = toObjectId(req.user?.id)
+  const userId = req.userId
   const _id = toObjectId(req.params?.id)
   if (!userId || !_id) {
     return sendError(res, 404, "We couldn't find that recurring item")

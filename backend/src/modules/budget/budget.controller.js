@@ -1,6 +1,6 @@
 const Budget = require('./budget.model')
 const { canonicalName } = require('../category/category.service')
-const { sendError, sendMessage, MESSAGES } = require('../../utils/http')
+const { sendError, sendMessage } = require('../../utils/http')
 const Expense = require('../expense/expense.model')
 const { fromCents } = require('../../utils/money')
 const { DAY } = require('../../utils/recurrence')
@@ -39,8 +39,7 @@ const spentThisMonth = async (userId, tz) => {
 }
 
 exports.listBudgets = async (req, res) => {
-  const userId = toObjectId(req.user?.id)
-  if (!userId) return sendError(res, 401, MESSAGES.signIn)
+  const userId = req.userId
   const { tz } = req.valid.query
   const [budgets, spent] = await Promise.all([
     Budget.find({ userId: { $eq: userId } })
@@ -56,8 +55,7 @@ exports.listBudgets = async (req, res) => {
 
 // Create or update the budget for a category (idempotent per category).
 exports.upsertBudget = async (req, res) => {
-  const userId = toObjectId(req.user?.id)
-  if (!userId) return sendError(res, 401, MESSAGES.signIn)
+  const userId = req.userId
   const { categoryKey, limitCents } = req.valid.body
   // Spelled like the expense category list; a new name joins it.
   const category = await canonicalName(
@@ -85,7 +83,7 @@ exports.upsertBudget = async (req, res) => {
 }
 
 exports.deleteBudget = async (req, res) => {
-  const userId = toObjectId(req.user?.id)
+  const userId = req.userId
   const _id = toObjectId(req.params?.id)
   if (!userId || !_id) {
     return sendError(res, 404, "We couldn't find that budget")

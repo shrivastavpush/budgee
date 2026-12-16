@@ -27,6 +27,7 @@ exports.protect = (req, res, next) => {
       return sendError(res, 401, MESSAGES.sessionExpired)
     }
     req.user = { id, _id: id }
+    req.userId = toObjectId(id)
     next()
   } catch {
     return sendError(res, 401, MESSAGES.sessionExpired)

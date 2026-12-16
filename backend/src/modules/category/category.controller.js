@@ -1,5 +1,5 @@
 const Category = require('./category.model')
-const { sendError, sendMessage, MESSAGES } = require('../../utils/http')
+const { sendError, sendMessage } = require('../../utils/http')
 const { toObjectId } = require('../../utils/objectId')
 const {
   TYPES,
@@ -23,8 +23,7 @@ const conflict = (res, name) =>
   sendError(res, 409, `A category named "${name}" already exists`)
 
 exports.listCategories = async (req, res) => {
-  const userId = toObjectId(req.user?.id)
-  if (!userId) return sendError(res, 401, MESSAGES.signIn)
+  const userId = req.userId
   const types = req.valid.query.type
     ? [req.valid.query.type]
     : Object.keys(TYPES)
@@ -41,8 +40,7 @@ exports.listCategories = async (req, res) => {
 }
 
 exports.createCategory = async (req, res) => {
-  const userId = toObjectId(req.user?.id)
-  if (!userId) return sendError(res, 401, MESSAGES.signIn)
+  const userId = req.userId
   const { type, name, color, icon } = req.valid.body
   try {
     const doc = await Category.create({
@@ -61,7 +59,7 @@ exports.createCategory = async (req, res) => {
 }
 
 exports.updateCategory = async (req, res) => {
-  const userId = toObjectId(req.user?.id)
+  const userId = req.userId
   const _id = toObjectId(req.params?.id)
   if (!userId || !_id) {
     return sendError(res, 404, "We couldn't find that category")
@@ -104,7 +102,7 @@ exports.updateCategory = async (req, res) => {
 
 // Folds `id` into `into`: its transactions and budget move over, then it is removed.
 exports.mergeCategory = async (req, res) => {
-  const userId = toObjectId(req.user?.id)
+  const userId = req.userId
   const _id = toObjectId(req.params?.id)
   const intoId = toObjectId(req.valid.body.into)
   if (!userId || !_id || !intoId) {
@@ -127,7 +125,7 @@ exports.mergeCategory = async (req, res) => {
 }
 
 exports.deleteCategory = async (req, res) => {
-  const userId = toObjectId(req.user?.id)
+  const userId = req.userId
   const _id = toObjectId(req.params?.id)
   if (!userId || !_id) {
     return sendError(res, 404, "We couldn't find that category")

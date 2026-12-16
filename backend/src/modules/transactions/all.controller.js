@@ -1,6 +1,5 @@
 const { z } = require('zod')
-const { sendError, MESSAGES } = require('../../utils/http')
-const { toObjectId } = require('../../utils/objectId')
+const { sendError } = require('../../utils/http')
 const { fromCents, serializeTransaction } = require('../../utils/money')
 const { catchUp } = require('../recurring/recurring.catchup')
 const { TYPES } = require('../category/category.service')
@@ -37,8 +36,7 @@ const unionPipeline = (userId, query, types) => {
 }
 
 const getAll = async (req, res) => {
-  const userId = toObjectId(req.user?.id)
-  if (!userId) return sendError(res, 401, MESSAGES.signIn)
+  const userId = req.userId
   await catchUp(userId)
   const query = req.valid.query
   const { page, limit, type } = query
@@ -89,8 +87,7 @@ const getAll = async (req, res) => {
 
 // Daily income and expense totals for the chart: [{ date, income, expense }].
 const overview = async (req, res) => {
-  const userId = toObjectId(req.user?.id)
-  if (!userId) return sendError(res, 401, MESSAGES.signIn)
+  const userId = req.userId
   await catchUp(userId)
   const { days, tz, from, to } = req.valid.query
   const date = from

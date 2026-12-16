@@ -1,7 +1,6 @@
 const crypto = require('node:crypto')
 const { z } = require('zod')
-const { sendError, sendMessage, MESSAGES } = require('../../utils/http')
-const { toObjectId } = require('../../utils/objectId')
+const { sendError, sendMessage } = require('../../utils/http')
 const { fromCents } = require('../../utils/money')
 const Category = require('../category/category.model')
 const { TYPES, keyOf, canonicalName } = require('../category/category.service')
@@ -153,8 +152,7 @@ const learn = async (userId, rows) => {
 // POST /import?mode=preview|commit&type=expense|income  (multipart `file`, `edits`)
 // Stateless: the client sends the same file for the preview and the commit.
 exports.importTransactions = async (req, res) => {
-  const userId = toObjectId(req.user?.id)
-  if (!userId) return sendError(res, 401, MESSAGES.signIn)
+  const userId = req.userId
   const buffer = req.file?.buffer
   if (!buffer?.length) return sendError(res, 400, 'Choose a file to import')
   const isXlsx = /\.xlsx$/i.test(req.file.originalname)
@@ -273,8 +271,7 @@ exports.importTransactions = async (req, res) => {
 
 // DELETE /import/:batchId  removes everything one import added.
 exports.undoImport = async (req, res) => {
-  const userId = toObjectId(req.user?.id)
-  if (!userId) return sendError(res, 401, MESSAGES.signIn)
+  const userId = req.userId
   const { batchId } = req.valid.params
   const results = await Promise.all(
     Object.values(TYPES).map(({ Model }) =>
