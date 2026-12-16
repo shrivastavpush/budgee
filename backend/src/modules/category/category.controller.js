@@ -31,7 +31,7 @@ exports.listCategories = async (req, res) => {
   for (const type of types) {
     await syncCategories(userId, type)
     const [rows, counts] = await Promise.all([
-      Category.find({ userId, type }).sort({ nameKey: 1 }).lean(),
+      Category.find({ userId: userId, type }).sort({ nameKey: 1 }).lean(),
       usageCounts(userId, type),
     ])
     rows.forEach((c) => items.push(publicCategory(c, counts.get(c.nameKey))))
@@ -44,7 +44,7 @@ exports.createCategory = async (req, res) => {
   const { type, name, color, icon } = req.valid.body
   try {
     const doc = await Category.create({
-      userId,
+      userId: userId,
       type,
       name,
       nameKey: keyOf(name),
@@ -64,7 +64,7 @@ exports.updateCategory = async (req, res) => {
   if (!userId || !_id) {
     return sendError(res, 404, "We couldn't find that category")
   }
-  const existing = await Category.findOne({ _id, userId }).lean()
+  const existing = await Category.findOne({ _id, userId: userId }).lean()
   if (!existing) return sendError(res, 404, "We couldn't find that category")
 
   const { name, color, icon } = req.valid.body
@@ -78,7 +78,11 @@ exports.updateCategory = async (req, res) => {
     // Only a different category with that name is a clash ("food" -> "Food" is fine).
     const clash =
       nameKey !== existing.nameKey &&
-      (await Category.exists({ userId, type: existing.type, nameKey }))
+      (await Category.exists({
+        userId: userId,
+        type: existing.type,
+        nameKey,
+      }))
     if (clash) return conflict(res, name)
     patch.name = name
     patch.nameKey = nameKey
@@ -87,7 +91,7 @@ exports.updateCategory = async (req, res) => {
   let doc
   try {
     doc = await Category.findOneAndUpdate(
-      { _id, userId },
+      { _id, userId: userId },
       { $set: patch },
       { returnDocument: 'after' }
     ).lean()
@@ -112,15 +116,15 @@ exports.mergeCategory = async (req, res) => {
     return sendError(res, 400, "Can't merge a category into itself")
   }
   const [from, to] = await Promise.all([
-    Category.findOne({ _id, userId }).lean(),
-    Category.findOne({ _id: intoId, userId }).lean(),
+    Category.findOne({ _id, userId: userId }).lean(),
+    Category.findOne({ _id: intoId, userId: userId }).lean(),
   ])
   if (!from || !to) return sendError(res, 404, "We couldn't find that category")
   if (from.type !== to.type) {
     return sendError(res, 400, 'Only categories of the same type can be merged')
   }
   await relabel(userId, from.type, from, to)
-  await Category.deleteOne({ _id, userId })
+  await Category.deleteOne({ _id, userId: userId })
   res.json({ message: 'Categories merged', into: publicCategory(to) })
 }
 
@@ -130,7 +134,7 @@ exports.deleteCategory = async (req, res) => {
   if (!userId || !_id) {
     return sendError(res, 404, "We couldn't find that category")
   }
-  const category = await Category.findOne({ _id, userId }).lean()
+  const category = await Category.findOne({ _id, userId: userId }).lean()
   if (!category) return sendError(res, 404, "We couldn't find that category")
   const used =
     (await usageCounts(userId, category.type)).get(category.nameKey) ?? 0
@@ -142,6 +146,6 @@ exports.deleteCategory = async (req, res) => {
       `${used} transaction${used === 1 ? '' : 's'} use this category. Merge it into another one instead.`
     )
   }
-  await Category.deleteOne({ _id, userId })
+  await Category.deleteOne({ _id, userId: userId })
   sendMessage(res, 'Category deleted successfully')
 }

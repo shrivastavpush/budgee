@@ -59,7 +59,11 @@ exports.createRecurring = async (req, res) => {
     req.valid.body.type,
     req.valid.body.name
   )
-  const doc = await Recurring.create({ userId, ...req.valid.body, name })
+  const doc = await Recurring.create({
+    userId: userId,
+    ...req.valid.body,
+    name,
+  })
   // A rule starting today shows up immediately.
   const created = await materializeDue(userId)
   const fresh = await Recurring.findById(doc._id).lean()

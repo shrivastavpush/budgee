@@ -16,6 +16,8 @@ const Fab = () => {
   const { openQuickAdd, fabAction } = useShell()
   const [menu, setMenu] = useState(false)
   const press = useRef({ timer: 0, long: false })
+  const menuRef = useRef(null)
+  const fabRef = useRef(null)
 
   useEffect(() => {
     if (!menu) return
@@ -25,6 +27,27 @@ const Fab = () => {
     document.addEventListener('pointerdown', close)
     return () => document.removeEventListener('pointerdown', close)
   }, [menu])
+
+  // Keyboard: ArrowUp opens the menu and focuses its first item; Escape closes it
+  // and returns focus to the button.
+  useEffect(() => {
+    if (menu && menuRef.current?.contains(document.activeElement) === false) {
+      menuRef.current.querySelector('button')?.focus()
+    }
+  }, [menu])
+
+  const onMenuKey = (e) => {
+    const items = [...menuRef.current.querySelectorAll('button')]
+    const i = items.indexOf(document.activeElement)
+    if (e.key === 'Escape') {
+      setMenu(false)
+      fabRef.current?.focus()
+    } else if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
+      e.preventDefault()
+      const step = e.key === 'ArrowUp' ? -1 : 1
+      items[(i + step + items.length) % items.length].focus()
+    }
+  }
 
   if (HIDDEN_ON.includes(pathname)) return null
 
@@ -49,7 +72,9 @@ const Fab = () => {
     <div className="fixed right-4 bottom-[calc(6.25rem+env(safe-area-inset-bottom))] z-40">
       {menu && (
         <div
+          ref={menuRef}
           data-fab-menu
+          onKeyDown={onMenuKey}
           role="menu"
           aria-label="Add"
           className="absolute right-0 bottom-[4.5rem] flex origin-bottom-right flex-col items-end gap-2"
@@ -65,7 +90,7 @@ const Fab = () => {
               role="menuitem"
               data-haptic="light"
               onClick={() => choose(type)}
-              className="flex min-h-12 min-w-32 cursor-pointer items-center gap-2.5 rounded-full border border-border bg-card px-5 text-sm font-semibold shadow-float outline-none"
+              className="flex min-h-12 min-w-32 cursor-pointer items-center gap-2.5 rounded-full border border-border bg-card px-5 text-sm font-semibold shadow-float outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
             >
               <Icon aria-hidden="true" className="text-primary" /> {label}
             </button>
@@ -73,8 +98,15 @@ const Fab = () => {
         </div>
       )}
       <button
+        ref={fabRef}
         data-fab
         data-no-haptic
+        onKeyDown={(e) => {
+          if (e.key === 'ArrowUp' && !fabAction) {
+            e.preventDefault()
+            setMenu(true)
+          }
+        }}
         type="button"
         aria-label={fabAction?.label ?? 'Add transaction'}
         aria-haspopup={fabAction ? undefined : 'menu'}

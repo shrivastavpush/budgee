@@ -42,16 +42,16 @@ module.exports = ({ Model, field, label, entity, type }) => {
     // A retried offline write carries the same clientId: answer with the row
     // that already exists instead of adding a duplicate.
     if (clientId) {
-      const existing = await Model.findOne({ userId, clientId })
+      const existing = await Model.findOne({ userId: userId, clientId })
       if (existing) return res.status(200).json(existing)
     }
     try {
-      const doc = await Model.create({ userId, ...body })
+      const doc = await Model.create({ userId: userId, ...body })
       return res.status(201).json(doc)
     } catch (e) {
       if (clientId && e?.code === 11000) {
         // Lost a race with the same retry: return the winner.
-        const existing = await Model.findOne({ userId, clientId })
+        const existing = await Model.findOne({ userId: userId, clientId })
         if (existing) return res.status(200).json(existing)
       }
       throw e

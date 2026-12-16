@@ -21,7 +21,12 @@ const spentThisMonth = async (userId, tz) => {
   const month = monthKey(tz)
   const rows = await Expense.aggregate([
     // 40 days always covers the current calendar month, whatever the zone.
-    { $match: { userId, date: { $gte: new Date(Date.now() - 40 * DAY) } } },
+    {
+      $match: {
+        userId: userId,
+        date: { $gte: new Date(Date.now() - 40 * DAY) },
+      },
+    },
     {
       $group: {
         _id: {
@@ -75,7 +80,7 @@ exports.upsertBudget = async (req, res) => {
   }
   const doc = await Budget.findOneAndUpdate(
     { userId: { $eq: userId }, categoryKey: { $eq: categoryKey } },
-    { userId, category, categoryKey, limitCents },
+    { userId: userId, category, categoryKey, limitCents },
     { upsert: true, returnDocument: 'after', setDefaultsOnInsert: true }
   ).lean()
   const spent = await spentThisMonth(userId, req.valid.query.tz)

@@ -38,7 +38,7 @@ const monthStartUtc = (key) => {
 const monthTotals = async (userId, keys, timezone) => {
   const lo = new Date(monthStartUtc(keys[keys.length - 1]).getTime() - TZ_SLACK)
   const pipeline = [
-    { $match: { userId, date: { $gte: lo } } },
+    { $match: { userId: userId, date: { $gte: lo } } },
     {
       $group: {
         _id: { $dateToString: { format: '%Y-%m', date: '$date', timezone } },
@@ -87,7 +87,7 @@ const expenseFields = {
 // `nameField` is the grouping label ('source' | 'category'); `timezone` decides
 // which calendar day a transaction belongs to (matches what the user sees).
 const summary = (userId, since, fields, type, nameField, timezone) => [
-  { $match: { userId } },
+  { $match: { userId: userId } },
   {
     $facet: {
       all: [{ $group: { _id: null, total: { $sum: '$amountCents' } } }],
@@ -152,27 +152,20 @@ const windowBlock = (part) => ({
 })
 
 exports.getDashboardData = async (req, res) => {
-  const userObjectId = req.userId
+  const userId = req.userId
   const since = new Date(Date.now() - WINDOW_DAYS * DAY)
   const timezone = req.valid.query.tz
-  await catchUp(userObjectId) // create any recurring items that came due
+  await catchUp(userId) // create any recurring items that came due
 
   const [[income = {}], [expense = {}], months, groups] = await Promise.all([
     Income.aggregate(
-      summary(userObjectId, since, incomeFields, 'income', 'source', timezone)
+      summary(userId, since, incomeFields, 'income', 'source', timezone)
     ),
     Expense.aggregate(
-      summary(
-        userObjectId,
-        since,
-        expenseFields,
-        'expense',
-        'category',
-        timezone
-      )
+      summary(userId, since, expenseFields, 'expense', 'category', timezone)
     ),
-    monthTotals(userObjectId, recentMonthKeys(timezone, MONTH_CARDS), timezone),
-    listGroups(userObjectId, { limit: GROUP_CARDS }),
+    monthTotals(userId, recentMonthKeys(timezone, MONTH_CARDS), timezone),
+    listGroups(userId, { limit: GROUP_CARDS }),
   ])
 
   const incomeCents = income.all?.[0]?.total ?? 0
@@ -208,7 +201,7 @@ const monthSide = (userId, month, timezone, nameField, fields, type) => {
     Date.UTC(Number(month.slice(0, 4)), Number(month.slice(5, 7)), 1) + TZ_SLACK
   )
   return [
-    { $match: { userId, date: { $gte: lo, $lt: hi } } },
+    { $match: { userId: userId, date: { $gte: lo, $lt: hi } } },
     {
       $match: {
         $expr: {

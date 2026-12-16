@@ -54,9 +54,9 @@ const mappingSchema = z
 const alignNames = async (userId, rows, create) => {
   const aligned = new Map()
   const existing = new Map(
-    (await Category.find({ userId }).select('type name nameKey').lean()).map(
-      (c) => [`${c.type}|${c.nameKey}`, c.name]
-    )
+    (
+      await Category.find({ userId: userId }).select('type name nameKey').lean()
+    ).map((c) => [`${c.type}|${c.nameKey}`, c.name])
   )
   for (const { type, name } of rows) {
     const key = `${type}|${keyOf(name)}`
@@ -77,7 +77,7 @@ const findExistingTransactions = async (userId, rows, type) => {
   const { Model, field } = TYPES[type]
   const times = rows.map((r) => r.date.getTime())
   return Model.find({
-    userId,
+    userId: userId,
     // A day either side, to spot near-matches too.
     date: {
       $gte: new Date(Math.min(...times) - DAY_MS),
@@ -107,7 +107,7 @@ const totals = (rows, type) => {
 
 // Applies what earlier imports taught us ("Acme Labs" -> "Salary").
 const applyMappings = async (userId, rows) => {
-  const maps = await ImportMapping.find({ userId }).lean()
+  const maps = await ImportMapping.find({ userId: userId }).lean()
   const learned = new Map(maps.map((m) => [`${m.type}|${m.fromKey}`, m.to]))
   for (const r of rows) {
     r.auto = r.name
@@ -136,11 +136,12 @@ const applyEdits = (rows, edits) => {
 const learn = async (userId, rows) => {
   const taught = rows.filter((r) => r.edited && r.auto !== 'Uncategorized')
   if (!taught.length) return
-  if ((await ImportMapping.countDocuments({ userId })) >= MAX_MAPPINGS) return
+  if ((await ImportMapping.countDocuments({ userId: userId })) >= MAX_MAPPINGS)
+    return
   await ImportMapping.bulkWrite(
     taught.map((r) => ({
       updateOne: {
-        filter: { userId, type: r.type, fromKey: keyOf(r.auto) },
+        filter: { userId: userId, type: r.type, fromKey: keyOf(r.auto) },
         update: { $set: { to: r.name } },
         upsert: true,
       },
@@ -215,7 +216,7 @@ exports.importTransactions = async (req, res) => {
       const docs = fresh
         .filter((r) => r.type === t)
         .map((r) => ({
-          userId,
+          userId: userId,
           [field]: r.name,
           amountCents: r.amountCents,
           date: r.date,
