@@ -10,6 +10,7 @@ export const keys = {
   budgets: ['budgets'],
   goals: ['goals'],
   accounts: ['accounts'],
+  push: ['push'],
   recurring: ['recurring'],
   dashboard: ['dashboard'],
   // Transactions screen: one entry per (filters, page), and the chart's daily totals.

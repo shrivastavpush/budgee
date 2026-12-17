@@ -70,6 +70,7 @@ Budgee is a comprehensive personal finance management application designed to he
 - 🔖 **Saved filters**: keep a search, category, type, trip, amount range or sort as a one-tap chip (on this device, per account; dates aren't saved)
 - 🏦 **Accounts & net worth**: add cash, bank, wallet, investment balances and credit-card/loan amounts owed; Home shows net worth (owned − owed). Balances are kept by hand and don't touch income, expenses or budgets
 - ⚡ **Faster adding**: "usual entry" chips in the add form (e.g. Tea · ₹20, from what you enter repeatedly), `?add=expense&name=Chai&amount=20` links, and (installed Android app) sharing text like a bank SMS to Budgee opens the form with the amount and note filled in
+- 🔔 **Reminders** (optional, needs setup below): a daily "log today's spending" notification at the hour you choose (skipped if you already logged something that day) and a Sunday-evening weekly recap, as push notifications on the device you turn them on from (Settings → Reminders). Signing out turns them off on that device
 - ☑️ **Bulk actions**: tick several transactions to change their category or delete them together (up to 100 at a time)
 - 🏷️ **Categories**: a dedicated page to create, rename, recolour, merge or delete categories; names stay consistent across transactions, budgets and recurring rules
 - 🎯 **Monthly budgets**: set a limit per category and see this month's progress on the dashboard (green, amber at 80%, red when over); limits reset on the 1st in your own timezone
@@ -343,3 +344,13 @@ We welcome contributions! Please follow these steps:
 ## 👥 Authors
 
 **Pushpendra Shrivastav** - [GitHub](https://github.com/shrivastavpush)
+
+## 🔔 Setting up push reminders
+
+Reminders stay off (Settings says so) until the backend has VAPID keys. Once:
+
+1. `cd backend && node scripts/generate-vapid-keys.js`, then set `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY` and `VAPID_SUBJECT` (a `mailto:` or `https:` contact for the push services) in the backend environment (Render). Keep the private key secret.
+2. Set `PUSH_CRON_SECRET` to a long random string on the backend **and** as the GitHub repository secret of the same name. `.github/workflows/reminders.yml` then calls `POST /api/v1/push/run` every 30 minutes with it (set the repository variable `API_URL` if your API isn't at `https://budgee-backend.onrender.com`).
+3. Open Settings → Reminders on a device and turn one on. On iPhone, add Budgee to the Home Screen first (Safari only allows web push for installed apps).
+
+An email recap isn't included: it needs an email provider (SMTP or an API such as Resend) and a verified sending domain.

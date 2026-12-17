@@ -31,6 +31,13 @@ const env = Object.freeze({
   googleClientSecret: process.env.GOOGLE_CLIENT_SECRET,
   imagekitPrivateKey: process.env.IMAGEKIT_PRIVATE_KEY,
   keepAliveUrl: process.env.RENDER_EXTERNAL_URL,
+  // Push reminders (all optional; the feature is off until all three VAPID values are
+  // set). VAPID_SUBJECT is a contact for the push services: a mailto: or https: URL.
+  vapidPublicKey: process.env.VAPID_PUBLIC_KEY,
+  vapidPrivateKey: process.env.VAPID_PRIVATE_KEY,
+  vapidSubject: process.env.VAPID_SUBJECT,
+  // Shared secret for POST /push/run (the external scheduler).
+  pushCronSecret: process.env.PUSH_CRON_SECRET,
 })
 
 // Called once at boot (not on require) so modules stay importable in tests/scripts.
