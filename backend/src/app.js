@@ -9,6 +9,7 @@ const mongoose = require('mongoose')
 const { env } = require('./config/env')
 const { allowedOrigins } = require('./config/origins')
 const sanitizeRequest = require('./middleware/sanitize')
+const { requestId } = require('./middleware/requestId')
 const { notFound, errorHandler } = require('./middleware/errorHandler')
 const apiRoutes = require('./routes')
 
@@ -20,6 +21,7 @@ const createApp = () => {
 
   // Helmet sets secure defaults; CSP is locked down for a JSON API (no scripts /
   // styles / frames). Prefer nonces/hashes if any HTML UI is ever served here.
+  app.use(requestId)
   app.use(helmet())
   app.use(
     helmet.contentSecurityPolicy({

@@ -14,8 +14,9 @@ import { useItemColor } from '@/shared/utils/itemColor'
 
 // One transaction. Touch: swipe right to edit, left to delete (see SwipeRow).
 // Desktop: hover buttons.
-const Row = ({ item, onEdit, onDelete, entering, peek }) => {
-  const interactive = Boolean(onEdit || onDelete) && !item.pending
+const Row = ({ item, onEdit, onDelete, entering, peek, selection }) => {
+  const interactive =
+    Boolean(onEdit || onDelete) && !item.pending && !selection?.on
   const tint = useItemColor(item.title, item.type)
 
   return (
@@ -47,6 +48,16 @@ const Row = ({ item, onEdit, onDelete, entering, peek }) => {
           className={`group ${ROW} hover:bg-[color-mix(in_srgb,var(--tint)_9%,transparent)]`}
           style={{ '--tint': tint }}
         >
+          {selection?.on && (
+            <input
+              type="checkbox"
+              className="size-5 shrink-0 accent-[var(--accent)]"
+              checked={selection.selected.has(item.id)}
+              disabled={item.pending}
+              onChange={() => selection.toggle(item)}
+              aria-label={`Select ${item.title}`}
+            />
+          )}
           <ItemIcon name={item.title} icon={item.icon} type={item.type} />
 
           <div className="min-w-0 flex-1">
@@ -90,6 +101,7 @@ const Row = ({ item, onEdit, onDelete, entering, peek }) => {
 }
 
 // items: [{ id, title, icon, date, amount, type: 'income' | 'expense', pending? }]
+// selection (optional): { on, selected: Set of ids, toggle(item) } for select mode.
 const TransactionList = ({
   items,
   onEdit,
@@ -97,6 +109,7 @@ const TransactionList = ({
   emptyTitle = 'Nothing here yet',
   emptyText,
   emptyAction,
+  selection,
 }) => {
   // Rows that appear after the list is already on screen (a new transaction) grow in;
   // the first paint and whole-page swaps (pagination, filters) just fade.
@@ -146,6 +159,7 @@ const TransactionList = ({
             item={item}
             onEdit={onEdit}
             onDelete={onDelete}
+            selection={selection}
             entering={tracked.fresh.includes(item.id)}
             peek={showHint && index === 0}
           />

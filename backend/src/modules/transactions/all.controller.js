@@ -2,7 +2,8 @@ const { z } = require('zod')
 const { sendError } = require('../../utils/http')
 const { fromCents, serializeTransaction } = require('../../utils/money')
 const { catchUp } = require('../recurring/recurring.catchup')
-const { TYPES } = require('../category/category.service')
+const { TYPES, canonicalName } = require('../category/category.service')
+const { toObjectId } = require('../../utils/objectId')
 const { SORTS, encodeCursor, cursorFilter } = require('./transaction.query')
 const { buildListFilter } = require('./transaction.filter')
 const { listQuery } = require('./transaction.schemas')
@@ -14,6 +15,27 @@ const allListQuery = listQuery.extend({
   // (instead of `page`, which shifts when rows are added while scrolling).
   cursor: z.string().max(300).optional(),
 })
+
+// Act on several rows at once: delete them, or give them one category/source.
+const MAX_BULK = 100
+const bulkBody = z
+  .object({
+    action: z.enum(['delete', 'recategorize']),
+    items: z
+      .array(
+        z.object({
+          id: z.string().regex(/^[0-9a-f]{24}$/i, 'Invalid id'),
+          type: z.enum(['income', 'expense']),
+        })
+      )
+      .min(1, 'Select at least one transaction')
+      .max(MAX_BULK, `Select up to ${MAX_BULK} transactions at a time`),
+    category: z.string().trim().min(1).max(100).optional(),
+  })
+  .refine((v) => v.action !== 'recategorize' || v.category, {
+    message: 'Choose a category',
+    path: ['category'],
+  })
 
 const typesOf = (type) => (type === 'all' ? ['expense', 'income'] : [type])
 
@@ -97,6 +119,30 @@ const getAll = async (req, res) => {
   })
 }
 
+// Only the caller's own rows can match (`userId` is part of every filter), so ids that
+// belong to someone else are silently skipped. Returns how many rows changed.
+const bulk = async (req, res) => {
+  const userId = req.userId
+  const { action, items, category } = req.valid.body
+  const ids = { income: [], expense: [] }
+  for (const { id, type } of items) ids[type].push(toObjectId(id))
+  let count = 0
+  for (const [type, list] of Object.entries(ids)) {
+    if (!list.length) continue
+    const { Model, field } = TYPES[type]
+    const filter = { _id: { $in: list }, userId: { $eq: userId } }
+    if (action === 'delete') {
+      count += (await Model.deleteMany(filter)).deletedCount
+    } else {
+      // Spelled like the saved category list; a new name joins it.
+      const name = await canonicalName(userId, type, category)
+      count += (await Model.updateMany(filter, { $set: { [field]: name } }))
+        .modifiedCount
+    }
+  }
+  res.json({ count })
+}
+
 // Daily income and expense totals for the chart: [{ date, income, expense }].
 const overview = async (req, res) => {
   const userId = req.userId
@@ -133,4 +179,4 @@ const overview = async (req, res) => {
   res.json([...byDay.values()].sort((a, b) => a.date.localeCompare(b.date)))
 }
 
-module.exports = { getAll, overview, allListQuery }
+module.exports = { getAll, overview, bulk, bulkBody, allListQuery }

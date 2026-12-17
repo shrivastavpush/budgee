@@ -74,6 +74,7 @@ export const API_PATHS = {
   TRANSACTION: {
     LIST: '/api/v1/transaction/get',
     OVERVIEW: '/api/v1/transaction/overview',
+    BULK: '/api/v1/transaction/bulk',
   },
   IMAGE: {
     UPLOAD_IMAGE: '/api/v1/auth/upload-image',

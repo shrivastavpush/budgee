@@ -67,6 +67,7 @@ Budgee is a comprehensive personal finance management application designed to he
   - Recurring expenses due soon
   - Trips and groups overview
 - 🔎 **One Transactions screen** for income and expenses: an All / Expenses / Income switch, one search, one date range (month stepper and presets), category and sort dropdowns, and a running total for whatever matches. Old `/income` and `/expense` links redirect to it. Trips is its own tab
+- ☑️ **Bulk actions**: tick several transactions to change their category or delete them together (up to 100 at a time)
 - 🏷️ **Categories**: a dedicated page to create, rename, recolour, merge or delete categories; names stay consistent across transactions, budgets and recurring rules
 - 🎯 **Monthly budgets**: set a limit per category and see this month's progress on the dashboard (green, amber at 80%, red when over); limits reset on the 1st in your own timezone
 - 🏁 **Savings goals**: set a target (and an optional date), add or take out money as you go, see progress and the monthly amount that reaches it on time. Goals are tracked on their own, so they don't change your income, expenses or balance

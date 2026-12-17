@@ -34,6 +34,8 @@ import TransactionList from './TransactionList'
 import { FILTER_BAR, LIST_BODY, SPLIT, STACK } from '@/shared/ui/layoutStyle'
 import { formatDate } from '@/shared/utils/dateFormat.js'
 import CardHeading from '@/shared/ui/CardHeading'
+import BulkBar from './BulkBar'
+import { notify } from '@/shared/utils/notify.js'
 
 const monthLabel = ({ y, m }) => formatDate(new Date(y, m, 1), 'monthShort')
 
@@ -102,6 +104,8 @@ const useCategoryGroups = (kind) => {
   }
   return [{ label: null, names: of(kind) }]
 }
+
+const MAX_BULK = 100 // the API's limit per request
 
 const SORTS = [
   { value: 'newest', label: 'Newest first' },
@@ -280,6 +284,7 @@ const TransactionsView = ({
   onAdd,
   onEdit,
   onDelete,
+  onBulk,
   onDownload,
   filters = {},
   summary,
@@ -316,6 +321,35 @@ const TransactionsView = ({
   const activeCount = ['q', 'from', 'to', 'category', 'groupId'].filter(
     (k) => filters[k]
   ).length
+  // Select mode: tick rows, then delete or recategorize them together (up to 100).
+  // Leaving the filtered view you ticked rows in ends the mode.
+  const [select, setSelect] = useState({
+    on: false,
+    rows: new Map(),
+    at: filters,
+  })
+  if (select.at !== filters && select.on) {
+    setSelect({ on: false, rows: new Map(), at: filters })
+  }
+  const selection = {
+    on: select.on,
+    selected: new Set(select.rows.keys()),
+    toggle: (item) =>
+      setSelect((s) => {
+        const rows = new Map(s.rows)
+        if (rows.has(item.id)) rows.delete(item.id)
+        else if (rows.size >= MAX_BULK) {
+          notify.info(`You can select up to ${MAX_BULK} at a time`)
+        } else rows.set(item.id, item.raw)
+        return { ...s, rows }
+      }),
+  }
+  const endSelect = () => setSelect({ on: false, rows: new Map(), at: filters })
+  const doBulk = async (action, category) => {
+    const ok = await onBulk([...select.rows.values()], action, category)
+    if (ok) endSelect()
+    return ok
+  }
   const clearAll = () => {
     setClearCount((n) => n + 1)
     onClearFilters()
@@ -413,6 +447,19 @@ const TransactionsView = ({
               <Card data-card>
                 <CardHeading
                   flush
+                  action={
+                    onBulk &&
+                    items.length > 0 &&
+                    !select.on && (
+                      <Button
+                        size="sm"
+                        variant="ghost"
+                        onClick={() => setSelect({ ...select, on: true })}
+                      >
+                        Select
+                      </Button>
+                    )
+                  }
                   title={`All ${NOUN[kind]}`}
                   description={
                     activeCount > 0 && summary ? (
@@ -438,6 +485,7 @@ const TransactionsView = ({
                     items={items}
                     onEdit={onEdit}
                     onDelete={onDelete}
+                    selection={selection}
                     emptyTitle={
                       activeCount > 0 ? NO_MATCH.title : EMPTY[kind].title
                     }
@@ -457,6 +505,16 @@ const TransactionsView = ({
                       )
                     }
                   />
+                  {select.on && (
+                    <BulkBar
+                      count={select.rows.size}
+                      onDelete={() => doBulk('delete')}
+                      onRecategorize={(category) =>
+                        doBulk('recategorize', category)
+                      }
+                      onDone={endSelect}
+                    />
+                  )}
                   {hasMore && (
                     <LoadMore loading={loadingMore} onLoadMore={onLoadMore} />
                   )}

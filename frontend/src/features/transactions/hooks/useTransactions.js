@@ -8,7 +8,7 @@ import {
 import { notify } from '@/shared/utils/notify.js'
 import { refreshCategories } from '@/shared/store'
 import { invalidateTransactionData, keys, useAction } from '@/shared/query'
-import { api, downloadFile } from '@/shared/api'
+import { api, API_PATHS, downloadFile } from '@/shared/api'
 import { capital, deleteWithUndo } from '../actions'
 import { KINDS, kindOfRow } from '../kinds'
 import { mapItems, patchLists } from '../cache'
@@ -120,6 +120,29 @@ export const useTransactions = () => {
     return true
   }
 
+  // Delete, or give one category/source to, several rows at once (max 100).
+  const bulk = async (rows, action, category) => {
+    const items = rows.map((r) => ({ id: r._id, type: kindOfRow(r) }))
+    const n = items.length
+    const noun = n === 1 ? 'transaction' : 'transactions'
+    const { ok } = await act(
+      () => api.post(API_PATHS.TRANSACTION.BULK, { action, items, category }),
+      {
+        success:
+          action === 'delete' ? `${n} ${noun} deleted` : `${n} ${noun} updated`,
+        failure:
+          action === 'delete'
+            ? `Couldn't delete the ${noun}`
+            : `Couldn't update the ${noun}`,
+      }
+    )
+    if (ok) {
+      invalidateTransactionData()
+      refreshCategories()
+    }
+    return ok
+  }
+
   const downloadReport = ({ from, to } = {}) => {
     const params = {}
     if (from) params.from = from
@@ -155,6 +178,7 @@ export const useTransactions = () => {
     refetch: () => Promise.all([list.refetch(), chart.refetch()]),
     edit,
     remove,
+    bulk,
     downloadReport,
   }
 }

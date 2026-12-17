@@ -24,6 +24,7 @@ const Transactions = () => {
     loadMore,
     edit,
     remove,
+    bulk,
     downloadReport,
     filters,
     summary,
@@ -78,6 +79,7 @@ const Transactions = () => {
         onAdd={() => openQuickAdd(filters.type)}
         onEdit={setEditing}
         onDelete={remove}
+        onBulk={bulk}
         onDownload={downloadReport}
         filters={filters}
         summary={summary}

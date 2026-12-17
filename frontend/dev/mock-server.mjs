@@ -765,6 +765,18 @@ const routes = {
       })),
     }
   },
+  'POST /api/v1/transaction/bulk': ({ body }) => {
+    let count = 0
+    for (const { id, type } of body.items ?? []) {
+      const list = type === 'income' ? incomes : expenses
+      const i = list.findIndex((t) => t._id === id)
+      if (i < 0) continue
+      if (body.action === 'delete') list.splice(i, 1)
+      else list[i][labelOf[type]] = body.category
+      count++
+    }
+    return { count }
+  },
   'GET /api/v1/goal': () => ({ items: goals }),
   'POST /api/v1/goal': ({ body }) => {
     const g = {

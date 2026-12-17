@@ -1,5 +1,6 @@
 import { MutationCache, QueryCache, QueryClient } from '@tanstack/react-query'
 import { notify } from '@/shared/utils/notify.js'
+import { reportError } from '@/shared/utils/telemetry.js'
 
 // Query keys live in one place so invalidation is uniform.
 export const keys = {
@@ -23,6 +24,15 @@ export const keys = {
 //    (skipped offline: the offline banner already says so);
 //  - mutations toast `meta.success` / `meta.failure` (the failure text is a fallback
 //    for errorMessage).
+// Our own failures (5xx) go to telemetry (when configured) with the server's request id,
+// so a report can be matched to one server log line. 4xx and offline are expected.
+const reportServerError = (error) => {
+  const status = error?.response?.status
+  if (!(status >= 500)) return
+  const id = error.response.data?.requestId
+  reportError(new Error(`${error.message}${id ? ` [${id}]` : ''}`), 'api')
+}
+
 export const queryClient = new QueryClient({
   defaultOptions: {
     // apiClient already retries transient GET failures, so don't retry twice.
@@ -31,6 +41,7 @@ export const queryClient = new QueryClient({
   queryCache: new QueryCache({
     onError: (error, query) => {
       console.error(query.meta?.failure ?? 'Request failed', error)
+      reportServerError(error)
       if (query.state.data !== undefined && navigator.onLine !== false)
         notify.error(error, query.meta?.failure)
     },
@@ -38,6 +49,7 @@ export const queryClient = new QueryClient({
   mutationCache: new MutationCache({
     onError: (error, _vars, _ctx, mutation) => {
       console.error(mutation.meta?.failure ?? 'Action failed', error)
+      reportServerError(error)
       // `silent`: the caller reports (or recovers from) the failure itself.
       if (!mutation.meta?.silent) notify.error(error, mutation.meta?.failure)
     },
