@@ -21,6 +21,8 @@ import GetStarted from '../components/GetStarted'
 import { useRecurring } from '@/features/recurring/hooks/useRecurring'
 import GoalsCard from '@/features/goals/components/GoalsCard'
 import { useGoals } from '@/features/goals/hooks/useGoals'
+import AccountsCard from '@/features/accounts/components/AccountsCard'
+import { useAccounts } from '@/features/accounts/hooks/useAccounts'
 import { prepareOverviewData } from '@/shared/utils/helper'
 import GroupsOverview from '../components/GroupsOverview'
 import MonthDialog from '../components/MonthDialog'
@@ -97,6 +99,16 @@ const Overview = () => {
     fetchGoals,
     ...goalActions
   } = useGoals()
+  const {
+    accounts,
+    netWorth,
+    assets,
+    liabilities,
+    loading: accountsLoading,
+    error: accountsError,
+    fetchAccounts,
+    ...accountActions
+  } = useAccounts()
   const {
     items: recurringRules,
     loading: recurringLoading,
@@ -256,6 +268,20 @@ const Overview = () => {
                     error={goalsError}
                     onRetry={fetchGoals}
                     actions={goalActions}
+                  />
+                </div>
+              )}
+              {!isNew && (
+                <div id="accounts" className="scroll-mt-20">
+                  <AccountsCard
+                    accounts={accounts}
+                    netWorth={netWorth}
+                    assets={assets}
+                    liabilities={liabilities}
+                    loading={accountsLoading}
+                    error={accountsError}
+                    onRetry={fetchAccounts}
+                    actions={accountActions}
                   />
                 </div>
               )}

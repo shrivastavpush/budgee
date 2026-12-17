@@ -202,3 +202,8 @@ All shaping lives in `backend/src/utils/http.js`; controllers never hand-build a
 - **Cursor pagination** on `GET /transaction`: `nextCursor` in the response and `cursor` in the query (opaque base64url of the last row's sort value and `_id`; a malformed one is a 400). It replaces `page` for scrolling, which shifted when rows were added meanwhile. `page` still works.
 - **Bulk actions** `POST /transaction/bulk` `{ action: 'delete' | 'recategorize', items: [{ id, type }] (1-100), category? }`: every filter includes `userId`, so ids that belong to someone else are skipped; `recategorize` goes through `canonicalName` (a new name joins the category list). Returns `{ count }`.
 - **Request ids** (`middleware/requestId.js`): every response carries `X-Request-Id` (a client-supplied one is kept only if it matches `[A-Za-z0-9_-]{8,64}`, otherwise a UUID). A 500 is logged as `[id] stack` and its body includes `requestId`, so a user report can be matched to one log line.
+
+## Accounts and net worth
+
+- **Module** `modules/account` (`/api/v1/account`): `Account` per user (`name`, `kind` of cash/bank/wallet/investment/credit/loan, `balanceCents` >= 0 and may be 0; for credit/loan it is the amount owed). Max 30 per user, deleted with the account. `GET /` returns `items` plus `assets`, `liabilities` and `netWorth` (computed in `account.logic.js`); `POST`, `PATCH /:id`, `DELETE /:id`.
+- Like goals, balances are not transactions: nothing is linked to income/expenses. Possible later: balance history for a net-worth trend, or adjusting a balance from transactions.

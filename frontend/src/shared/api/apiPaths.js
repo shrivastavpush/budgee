@@ -43,6 +43,12 @@ export const API_PATHS = {
     MOVE: (id) => `/api/v1/goal/${id}/move`,
     DELETE: (id) => `/api/v1/goal/${id}`,
   },
+  ACCOUNT: {
+    LIST: '/api/v1/account',
+    CREATE: '/api/v1/account',
+    UPDATE: (id) => `/api/v1/account/${id}`,
+    DELETE: (id) => `/api/v1/account/${id}`,
+  },
   DASHBOARD: {
     GET_DATA: '/api/v1/dashboard',
     MONTH: '/api/v1/dashboard/month',
