@@ -9,7 +9,6 @@ export const keys = {
   group: (id) => ['groups', id],
   budgets: ['budgets'],
   goals: ['goals'],
-  push: ['push'],
   recurring: ['recurring'],
   dashboard: ['dashboard'],
   // Transactions screen: one entry per (filters, page), and the chart's daily totals.

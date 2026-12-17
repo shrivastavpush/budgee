@@ -129,8 +129,6 @@ export default defineConfig({
         globPatterns: ['**/*.{js,css,html,png,webp,ico,svg,woff2}'],
         globIgnores: ['screenshots/**', 'splash/**'],
         cleanupOutdatedCaches: true,
-        // Shows reminder notifications (public/push-sw.js).
-        importScripts: ['/push-sw.js'],
       },
     }),
   ],

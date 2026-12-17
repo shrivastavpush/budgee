@@ -36,13 +36,6 @@ export const API_PATHS = {
     UPSERT: '/api/v1/budget',
     DELETE: (budgetID) => `/api/v1/budget/${budgetID}`,
   },
-  PUSH: {
-    CONFIG: '/api/v1/push/config',
-    STATUS: '/api/v1/push',
-    SUBSCRIBE: '/api/v1/push/subscribe',
-    UPDATE: '/api/v1/push',
-    UNSUBSCRIBE: '/api/v1/push/unsubscribe',
-  },
   GOAL: {
     LIST: '/api/v1/goal',
     CREATE: '/api/v1/goal',
