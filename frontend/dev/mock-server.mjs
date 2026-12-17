@@ -162,6 +162,11 @@ const budgets = [
   { id: 'b3', category: 'Entertainment', limit: 3000 },
 ]
 
+// In-memory savings goals.
+const goals = [
+  { id: 'g1', name: 'Goa trip', target: 30000, saved: 12500, deadline: null },
+]
+
 // In-memory recurring rules. The mock only lists/edits them; it doesn't create
 // transactions when they come due (the real API does that on read).
 const nextMonthFirst = () => {
@@ -629,8 +634,12 @@ const routes = {
     const total = (k) => sum(tagged.filter((t) => t.type === k))
     const income = total('income')
     const expense = total('expense')
+    // The mock's cursor is just an offset (the real API uses a keyset cursor).
+    const cursor = ctx.query.get('cursor')
+    const start = cursor ? Number(cursor) || 0 : (page - 1) * limit
     return {
-      data: tagged.slice((page - 1) * limit, page * limit),
+      data: tagged.slice(start, start + limit),
+      nextCursor: start + limit < tagged.length ? String(start + limit) : null,
       pagination: {
         page,
         pages: Math.max(1, Math.ceil(tagged.length / limit)),
@@ -756,6 +765,30 @@ const routes = {
       })),
     }
   },
+  'POST /api/v1/transaction/bulk': ({ body }) => {
+    let count = 0
+    for (const { id, type } of body.items ?? []) {
+      const list = type === 'income' ? incomes : expenses
+      const i = list.findIndex((t) => t._id === id)
+      if (i < 0) continue
+      if (body.action === 'delete') list.splice(i, 1)
+      else list[i][labelOf[type]] = body.category
+      count++
+    }
+    return { count }
+  },
+  'GET /api/v1/goal': () => ({ items: goals }),
+  'POST /api/v1/goal': ({ body }) => {
+    const g = {
+      id: `g${seq++}`,
+      name: String(body.name || '').trim(),
+      target: Number(body.target),
+      saved: 0,
+      deadline: body.deadline ?? null,
+    }
+    goals.push(g)
+    return g
+  },
   'PUT /api/v1/budget': ({ body }) => {
     const category = String(body.category || '').trim()
     const limit = Number(body.limit)
@@ -829,6 +862,31 @@ const mutate = (method, url, body) => {
   }
   if (method === 'DELETE' && url.startsWith('/api/v1/import/')) {
     return { status: 200, data: { message: 'Removed 3 imported transactions' } }
+  }
+  const goalM = url.match(/^\/api\/v1\/goal\/([^/]+)(\/move)?$/)
+  if (goalM) {
+    const g = goals.find((x) => x.id === goalM[1])
+    if (!g)
+      return { status: 404, data: { message: "We couldn't find that goal" } }
+    if (method === 'DELETE') {
+      goals.splice(goals.indexOf(g), 1)
+      return { status: 200, data: { message: 'ok' } }
+    }
+    if (goalM[2]) {
+      const amount = Number(body.amount)
+      const next = g.saved + (body.action === 'withdraw' ? -amount : amount)
+      if (next < 0)
+        return {
+          status: 400,
+          data: { message: "You can't take out more than you've saved" },
+        }
+      g.saved = next
+      return { status: 200, data: g }
+    }
+    if (body.name !== undefined) g.name = String(body.name).trim()
+    if (body.target !== undefined) g.target = Number(body.target)
+    if (body.deadline !== undefined) g.deadline = body.deadline
+    return { status: 200, data: g }
   }
   const bm = url.match(/^\/api\/v1\/budget\/([^/]+)$/)
   if (bm && method === 'DELETE') {

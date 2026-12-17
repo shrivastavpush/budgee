@@ -7,7 +7,7 @@ const notFound = (_req, res) => {
 
 // Central error handler: every thrown or passed error leaves as { message, code },
 // with nothing internal in it outside development.
-const errorHandler = (err, _req, res, _next) => {
+const errorHandler = (err, req, res, _next) => {
   if (err.message === 'Not allowed by CORS') {
     return sendError(res, 403, 'This request was blocked for security reasons')
   }
@@ -41,10 +41,11 @@ const errorHandler = (err, _req, res, _next) => {
     )
   }
 
-  console.error(err.stack)
+  console.error(`[${req.id}]`, err.stack)
   res.status(500).json({
     message: MESSAGES.serverError,
     code: 'INTERNAL_ERROR',
+    requestId: req.id,
     error: env.isDev ? err.message : undefined,
   })
 }

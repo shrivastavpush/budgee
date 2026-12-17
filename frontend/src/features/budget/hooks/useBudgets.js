@@ -1,23 +1,25 @@
 import { useCallback } from 'react'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { api, API_PATHS } from '@/shared/api'
-import { act, notify } from '@/shared/utils/notify.js'
-import { useLoader } from '@/shared/hooks/useLoader.js'
+import { notify } from '@/shared/utils/notify.js'
+import { keys, patchCache, useAction } from '@/shared/query'
 import { userTimeZone } from '@/shared/utils/dateRange'
 import { amountProblem } from '@/shared/utils/validation'
 
 // Monthly category budgets with this month's spend (computed by the API in the
 // user's timezone).
 export const useBudgets = () => {
-  const { data, setData, loading, error, reload } = useLoader({
-    initialData: [],
-    cacheKey: 'budgets',
-    failure: "Couldn't load budgets",
-    load: async () => {
+  const qc = useQueryClient()
+  const act = useAction()
+  const { data, isPending, error, refetch } = useQuery({
+    queryKey: keys.budgets,
+    queryFn: async () => {
       const res = await api.get(API_PATHS.BUDGET.LIST, {
         params: { tz: userTimeZone() },
       })
       return res.data?.budgets ?? []
     },
+    meta: { failure: "Couldn't load budgets" },
   })
 
   const saveBudget = async ({ category, limit }) => {
@@ -31,15 +33,12 @@ export const useBudgets = () => {
       return false
     }
     // An existing category's limit changes at once; a new one waits for its id.
-    const before = data
     const key = String(category).trim().toLowerCase()
-    if (data.some((b) => b.category.toLowerCase() === key)) {
-      setData((prev) =>
-        prev.map((b) =>
-          b.category.toLowerCase() === key ? { ...b, limit: Number(limit) } : b
-        )
+    const undo = patchCache(qc, keys.budgets, (list) =>
+      list.map((b) =>
+        b.category.toLowerCase() === key ? { ...b, limit: Number(limit) } : b
       )
-    }
+    )
     const { ok } = await act(
       () =>
         api.put(
@@ -49,27 +48,28 @@ export const useBudgets = () => {
         ),
       { success: 'Budget saved', failure: "Couldn't save budget" }
     )
-    if (ok) await reload()
-    else setData(before)
+    if (ok) await qc.invalidateQueries({ queryKey: keys.budgets })
+    else undo()
     return ok
   }
 
   const removeBudget = async (id) => {
-    const snapshot = data
-    setData((prev) => prev.filter((b) => b.id !== id)) // optimistic
+    const undo = patchCache(qc, keys.budgets, (list) =>
+      list.filter((b) => b.id !== id)
+    )
     const { ok } = await act(() => api.delete(API_PATHS.BUDGET.DELETE(id)), {
       success: 'Budget removed',
       failure: "Couldn't remove budget",
     })
-    if (!ok) setData(snapshot)
+    if (!ok) undo()
     return ok
   }
 
   return {
-    budgets: data,
-    loading,
-    error,
-    fetchBudgets: useCallback(() => reload(), [reload]),
+    budgets: data ?? [],
+    loading: isPending,
+    error: data === undefined ? error : null,
+    fetchBudgets: useCallback(() => refetch(), [refetch]),
     saveBudget,
     removeBudget,
   }

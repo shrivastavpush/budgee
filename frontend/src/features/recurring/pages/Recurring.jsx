@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
-import { useShell } from '@/app/shell/ShellContext'
 import { useFabAction } from '@/app/shell/useFabAction'
 import {
   IconPause,
@@ -145,7 +144,6 @@ const Row = ({ item, onToggle, onEdit, onDelete, peek }) => {
 }
 
 const Recurring = () => {
-  const { refreshKey } = useShell()
   const { items, loading, error, fetchItems, create, update, remove } =
     useRecurring()
   const location = useLocation()
@@ -160,10 +158,6 @@ const Recurring = () => {
   useEffect(() => {
     if (location.state?.prefill) navigate('.', { replace: true, state: null })
   }, [location.state, navigate])
-
-  useEffect(() => {
-    fetchItems()
-  }, [fetchItems, refreshKey])
 
   // What the active rules add up to in a typical month.
   const monthly = useMemo(() => {

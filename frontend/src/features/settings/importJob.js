@@ -1,6 +1,7 @@
 import { toast } from 'sonner'
 import { api, API_PATHS, errorMessage } from '@/shared/api'
-import { clearDashboardCache, emitTx } from '@/shared/store'
+import { emitTx } from '@/shared/store'
+import { invalidateAll } from '@/shared/query'
 import { pluralize } from '@/shared/utils/plural.js'
 
 const TOAST_ID = 'import-job'
@@ -16,7 +17,7 @@ const undoImport = async (batchId) => {
   toast.loading('Undoing the import…', { id: TOAST_ID, duration: Infinity })
   try {
     await api.delete(`${API_PATHS.IMPORT}/${batchId}`)
-    clearDashboardCache()
+    invalidateAll()
     emitTx('settled', { kind: 'income' })
     emitTx('settled', { kind: 'expense' })
     toast.success('Import undone. Your data is back as it was.', {
@@ -58,7 +59,7 @@ export const startImport = (file, type, count, edits = {}, mapping = {}) => {
   api
     .post(`${API_PATHS.IMPORT}?mode=commit&type=${type}`, form)
     .then(({ data }) => {
-      clearDashboardCache()
+      invalidateAll()
       emitTx('settled', { kind: 'income' }) // open pages refetch right away
       emitTx('settled', { kind: 'expense' })
       const left = data.duplicates + data.skippedCount

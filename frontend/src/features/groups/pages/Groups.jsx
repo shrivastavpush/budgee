@@ -1,5 +1,4 @@
-import { useEffect, useState } from 'react'
-import { useShell } from '@/app/shell/ShellContext'
+import { useState } from 'react'
 import { useFabAction } from '@/app/shell/useFabAction'
 import { IconPlus, IconTrip } from '@/shared/utils/icons'
 import Modal from '@/shared/ui/Modal'
@@ -13,14 +12,9 @@ import { CARD_GRID, STACK } from '@/shared/ui/layoutStyle'
 import DataState from '@/shared/ui/DataState'
 
 const Groups = () => {
-  const { refreshKey } = useShell()
   const { items, loading, error, fetchGroups, create } = useGroups()
   const [creating, setCreating] = useState(false)
   useFabAction('New trip or group', () => setCreating(true))
-
-  useEffect(() => {
-    fetchGroups()
-  }, [fetchGroups, refreshKey])
 
   const save = async (values) => {
     if (await create(values)) setCreating(false)

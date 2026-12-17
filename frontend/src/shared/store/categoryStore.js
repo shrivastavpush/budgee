@@ -1,18 +1,11 @@
-import { useEffect, useSyncExternalStore } from 'react'
+import { useQuery } from '@tanstack/react-query'
 import api from '@/shared/api/apiClient.js'
 import { API_PATHS } from '@/shared/api/apiPaths.js'
+import { keys, queryClient } from '@/shared/query'
 
-// One in-memory copy of the user's categories, shared by the Categories page,
-// the transaction form, the list filters and every icon. Loaded on first use.
+// One cached copy of the user's categories, shared by the Categories page, the
+// transaction form, the list filters and every icon. Loaded on first use.
 const EMPTY = { items: [], byKey: new Map(), byType: new Map(), loaded: false }
-let state = EMPTY
-let inflight = null
-const listeners = new Set()
-
-const publish = (next) => {
-  state = next
-  listeners.forEach((l) => l())
-}
 
 const build = (items) => {
   const byKey = new Map()
@@ -25,37 +18,22 @@ const build = (items) => {
   return { items, byKey, byType, loaded: true }
 }
 
-export const setCategories = (items) => publish(build(items))
-export const clearCategories = () => {
-  inflight = null
-  publish(EMPTY)
+export const categoriesQuery = {
+  queryKey: keys.categories,
+  queryFn: async () => {
+    const res = await api.get(API_PATHS.CATEGORY.LIST)
+    return res.data?.items ?? []
+  },
+  staleTime: 5 * 60_000,
+  meta: { failure: "Couldn't load categories" },
 }
 
-// Quiet refresh: the callers that need the list never block or toast on it.
-export const refreshCategories = () => {
-  inflight ??= api
-    .get(API_PATHS.CATEGORY.LIST)
-    .then((res) => setCategories(res.data?.items ?? []))
-    .catch((e) => console.error('Failed to load categories', e))
-    .finally(() => {
-      inflight = null
-    })
-  return inflight
-}
+// Quiet refresh: a new name on a transaction becomes a category.
+export const refreshCategories = () =>
+  queryClient.invalidateQueries({ queryKey: keys.categories })
 
-const subscribe = (l) => {
-  listeners.add(l)
-  return () => listeners.delete(l)
-}
-const getState = () => state
-
-export const useCategoryState = () => {
-  const s = useSyncExternalStore(subscribe, getState)
-  useEffect(() => {
-    if (!s.loaded) refreshCategories()
-  }, [s.loaded])
-  return s
-}
+export const useCategoryState = () =>
+  useQuery({ ...categoriesQuery, select: build }).data ?? EMPTY
 
 // Names of one type, for pickers and filters.
 export const useCategoryNames = (type) =>

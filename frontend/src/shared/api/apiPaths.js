@@ -36,6 +36,13 @@ export const API_PATHS = {
     UPSERT: '/api/v1/budget',
     DELETE: (budgetID) => `/api/v1/budget/${budgetID}`,
   },
+  GOAL: {
+    LIST: '/api/v1/goal',
+    CREATE: '/api/v1/goal',
+    UPDATE: (id) => `/api/v1/goal/${id}`,
+    MOVE: (id) => `/api/v1/goal/${id}/move`,
+    DELETE: (id) => `/api/v1/goal/${id}`,
+  },
   DASHBOARD: {
     GET_DATA: '/api/v1/dashboard',
     MONTH: '/api/v1/dashboard/month',
@@ -67,6 +74,7 @@ export const API_PATHS = {
   TRANSACTION: {
     LIST: '/api/v1/transaction/get',
     OVERVIEW: '/api/v1/transaction/overview',
+    BULK: '/api/v1/transaction/bulk',
   },
   IMAGE: {
     UPLOAD_IMAGE: '/api/v1/auth/upload-image',

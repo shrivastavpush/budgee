@@ -10,6 +10,7 @@ const {
 const Income = require('../income/income.model')
 const Expense = require('../expense/expense.model')
 const Budget = require('../budget/budget.model')
+const Goal = require('../goal/goal.model')
 const Category = require('../category/category.model')
 const Recurring = require('../recurring/recurring.model')
 const ImportMapping = require('../import/import.mapping.model')
@@ -288,9 +289,16 @@ exports.closeAccount = async (req, res) => {
   } else {
     const userId = user._id
     await Promise.all(
-      [Income, Expense, Budget, Category, Recurring, ImportMapping, Group].map(
-        (M) => M.deleteMany({ userId: { $eq: userId } })
-      )
+      [
+        Income,
+        Expense,
+        Budget,
+        Goal,
+        Category,
+        Recurring,
+        ImportMapping,
+        Group,
+      ].map((M) => M.deleteMany({ userId: { $eq: userId } }))
     )
     await User.deleteOne({ _id: userId })
     await imagekit.deleteQuietly(user.profileImageFileId)

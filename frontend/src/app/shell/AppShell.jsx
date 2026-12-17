@@ -19,7 +19,8 @@ import InstallFab from '@/shared/pwa/InstallFab'
 import { useOnlineStatus } from '@/shared/pwa/useOnlineStatus'
 import EmptyState from '@/shared/ui/EmptyState'
 import { Button } from '@/shared/ui/primitives/button'
-import { invalidateDashboard, onTx, prefetchWhenIdle } from '@/shared/store'
+import { prefetchWhenIdle } from '@/features/transactions/prefetch'
+import { invalidateAll } from '@/shared/query'
 import { useOutboxSync } from '@/shared/hooks/useOutboxSync'
 import { useBudgetAlerts } from '@/features/budget/useBudgetAlerts'
 import { useDevice } from '@/app/device/DeviceContext.js'
@@ -64,10 +65,8 @@ const AppShell = () => {
   const { layout, isPwa } = useDevice()
   const { addIncome } = useIncome()
   const { addExpense } = useExpense()
-  const [refreshKey, setRefreshKey] = useState(0)
   const { pull, refreshing } = usePullToRefresh(() => {
-    invalidateDashboard()
-    setRefreshKey((k) => k + 1)
+    invalidateAll()
   })
   const { pathname } = useLocation()
   useRouteA11y(pathname)
@@ -97,7 +96,7 @@ const AppShell = () => {
   }, [searchParams, setSearchParams])
 
   // Coming back online: refetch whatever the page is showing.
-  const handleReconnect = useCallback(() => setRefreshKey((k) => k + 1), [])
+  const handleReconnect = useCallback(() => invalidateAll(), [])
 
   // Back in the app after a while (a phone left in a pocket): the screen may be stale,
   // so refetch it. Short trips to another app leave it alone.
@@ -107,7 +106,7 @@ const AppShell = () => {
       if (document.visibilityState === 'hidden') hiddenAt = Date.now()
       else if (hiddenAt && Date.now() - hiddenAt > STALE_AFTER_MS) {
         hiddenAt = 0
-        if (navigator.onLine) setRefreshKey((k) => k + 1)
+        if (navigator.onLine) invalidateAll()
       }
     }
     document.addEventListener('visibilitychange', onChange)
@@ -136,19 +135,17 @@ const AppShell = () => {
   const handleAdd = (add) => async (payload) => {
     if (await add(payload)) setQuickAdd(null)
   }
-  useEffect(() => onTx('settled', () => setRefreshKey((k) => k + 1)), [])
 
   useShortcuts(openQuickAdd)
 
   const ctx = useMemo(
     () => ({
       openQuickAdd,
-      refreshKey,
       setAddType,
       fabAction,
       setFabAction,
     }),
-    [openQuickAdd, refreshKey, setAddType, fabAction]
+    [openQuickAdd, setAddType, fabAction]
   )
 
   const sidebar = layout === 'sidebar'

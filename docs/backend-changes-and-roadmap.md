@@ -49,7 +49,7 @@ backend/
 
 ### Security
 
-- **Auth tokens:** 15-min access token (response body) plus 7-day refresh token in an httpOnly cookie (`SameSite=None; Secure` in production). `POST /auth/refresh` rotates the cookie and checks the user still exists. `POST /auth/logout` clears it. Refresh and logout reject untrusted `Origin` (CSRF defence). Optional env `JWT_REFRESH_SECRET`.
+- **Auth tokens:** 15-min access token (response body) plus 30-day sliding refresh token in an httpOnly cookie (`SameSite=None; Secure` in production). `POST /auth/refresh` rotates the cookie and checks the user still exists. `POST /auth/logout` clears it. Refresh and logout reject untrusted `Origin` (CSRF defence). Optional env `JWT_REFRESH_SECRET`.
 - **NoSQL injection:** `mongo-sanitize` middleware on body, params and query. Auth queries use `{ $eq }` for email. IDs from JWT claims go through `toObjectId()` (plain valid ID strings only). `protect` rejects non-string or invalid ObjectId claims and refresh tokens used as access tokens.
 - **Login hardening:** dummy bcrypt compare when the email doesn't exist (timing), non-string email or password rejected, name 100, email 254, password 8-72 characters.
 - **CSP and headers:** Helmet with an explicit Content-Security-Policy for the JSON API (`default-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'`). `x-powered-by` disabled. JSON body limit 10kb.
@@ -97,7 +97,7 @@ backend/
 
 ## 4. Known gaps
 
-- No instant token revocation: access tokens live 15 min, refresh tokens 7 days (stateless; logout only clears the cookie). Add a `tokenVersion` to revoke.
+- No instant token revocation: access tokens live 15 min, refresh tokens 30 days, sliding (stateless; logout only clears the cookie). Add a `tokenVersion` to revoke.
 - Safari and other browsers that block third-party cookies can break refresh while the frontend (Vercel) and API (Render) are on different sites. Fix: one registrable domain, or proxy `/api` through Vercel rewrites.
 - Dashboard totals are still computed per request (index-covered). Slows at very large per-user volumes.
 - Rate-limit store is per instance unless Redis is configured.
@@ -195,3 +195,10 @@ All shaping lives in `backend/src/utils/http.js`; controllers never hand-build a
 - `GET /api/v1/transaction/get?type=all|income|expense` merges the two collections with `$unionWith`, tagging each row with `type` and a common `name` (category or source). Filters (`q`, `category`, `from`/`to`, `min`/`max`, `groupId`, `sort`, paging) are built by `buildListFilter` in `transaction.filter.js`, the same code the per-type lists use, so both always agree. `summary` carries `income`, `expense`, `net` and `totalAmount` (the shown type's total, or the net for All).
 - `GET /api/v1/transaction/overview` returns `[{date, income, expense}]` per day.
 - Adds, edits and deletes still go to `/income` and `/expense`. The frontend Transactions screen replaces the separate Income and Expense pages, and Trips (`/groups`) is a tab of its own.
+
+## Savings goals and cursor pagination
+
+- **Goals** (`modules/goal`, `/api/v1/goal`): `GET /` list, `POST /` create (`name`, `target`, optional `deadline` as `YYYY-MM-DD`, max 30 per user), `PATCH /:id` (any of name/target/deadline; `deadline: null` clears it), `POST /:id/move` (`{ amount, action: 'add' | 'withdraw' }`), `DELETE /:id`. Amounts are paise in the database (`targetCents`, `savedCents`) and decimal rupees in the API. `move` is one atomic `$inc` guarded in the query (never below 0, never past the amount cap), so concurrent taps can't corrupt `saved`. Contributions live on the goal only: they are not income or expense. Goals are deleted with the account.
+- **Cursor pagination** on `GET /transaction`: `nextCursor` in the response and `cursor` in the query (opaque base64url of the last row's sort value and `_id`; a malformed one is a 400). It replaces `page` for scrolling, which shifted when rows were added meanwhile. `page` still works.
+- **Bulk actions** `POST /transaction/bulk` `{ action: 'delete' | 'recategorize', items: [{ id, type }] (1-100), category? }`: every filter includes `userId`, so ids that belong to someone else are skipped; `recategorize` goes through `canonicalName` (a new name joins the category list). Returns `{ count }`.
+- **Request ids** (`middleware/requestId.js`): every response carries `X-Request-Id` (a client-supplied one is kept only if it matches `[A-Za-z0-9_-]{8,64}`, otherwise a UUID). A 500 is logged as `[id] stack` and its body includes `requestId`, so a user report can be matched to one log line.

@@ -11,6 +11,8 @@ import { TextField } from '@/shared/ui/primitives/text-field'
 import { Label } from '@/shared/ui/primitives/label'
 import { useCategoryNames, useGroupList } from '@/shared/store'
 import { useGroups } from '@/features/groups/hooks/useGroups'
+import { useRecentAmounts } from '../hooks/useRecentAmounts'
+import { formatINRWhole } from '@/shared/utils/helper'
 import { localDate } from '@/shared/utils/dateRange'
 import { IconRepeat } from '@/shared/utils/icons'
 import QuickGroup from '@/features/groups/components/QuickGroup'
@@ -81,6 +83,7 @@ const TransactionForm = ({
   const [submitting, setSubmitting] = useState(false)
   const [creatingGroup, setCreatingGroup] = useState(false)
   const [newGroup, setNewGroup] = useState({ name: '', kind: 'trip' })
+  const recent = useRecentAmounts(kind, initialData ? '' : values.name)
   const navigate = useNavigate()
   const set = (key, value) => setValues((v) => ({ ...v, [key]: value }))
 
@@ -193,6 +196,19 @@ const TransactionForm = ({
             className="h-20 pl-11 font-display text-4xl sm:text-4xl font-bold tracking-tight tabular-nums"
           />
         </div>
+        {recent.length > 0 && (
+          <div className="mt-2 flex flex-wrap gap-2">
+            {recent.map((amount) => (
+              <Chip
+                key={amount}
+                active={Number(values.amount) === amount}
+                onClick={() => set('amount', String(amount))}
+              >
+                {formatINRWhole(amount)}
+              </Chip>
+            ))}
+          </div>
+        )}
       </div>
 
       <div className="space-y-5">

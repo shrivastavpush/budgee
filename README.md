@@ -67,8 +67,11 @@ Budgee is a comprehensive personal finance management application designed to he
   - Recurring expenses due soon
   - Trips and groups overview
 - 🔎 **One Transactions screen** for income and expenses: an All / Expenses / Income switch, one search, one date range (month stepper and presets), category and sort dropdowns, and a running total for whatever matches. Old `/income` and `/expense` links redirect to it. Trips is its own tab
+- 🔖 **Saved filters**: keep a search, category, type, trip, amount range or sort as a one-tap chip (on this device, per account; dates aren't saved)
+- ☑️ **Bulk actions**: tick several transactions to change their category or delete them together (up to 100 at a time)
 - 🏷️ **Categories**: a dedicated page to create, rename, recolour, merge or delete categories; names stay consistent across transactions, budgets and recurring rules
 - 🎯 **Monthly budgets**: set a limit per category and see this month's progress on the dashboard (green, amber at 80%, red when over); limits reset on the 1st in your own timezone
+- 🏁 **Savings goals**: set a target (and an optional date), add or take out money as you go, see progress and the monthly amount that reaches it on time. Goals are tracked on their own, so they don't change your income, expenses or balance
 - 🔁 **Recurring transactions**: schedule salary, rent or subscriptions (daily / weekly / monthly / yearly, optional end date); due items are added automatically, you can pause, edit or stop any rule; start in the past to add the entries since then, or turn any existing transaction into a rule with **Make recurring** in its edit dialog
 - 🔒 **App lock**: PIN (plus Face ID / fingerprint where the device supports it) when you come back to the app; the screen is covered in the app switcher
 - 📴 **Works offline for adding**: transactions added with no connection are kept on the device and sync automatically (duplicate-safe)
@@ -89,6 +92,7 @@ Budgee is a comprehensive personal finance management application designed to he
   - Exact repeats are skipped; same amount within a day under another name is flagged "Maybe repeat" and left unticked
   - Saves in the background with a live toast (importing, then synced) and a 15-second **Undo**; template and "rows that can't be read" CSVs are downloadable
 - 📝 **Notes** on transactions (searchable, included in the Excel export)
+- ✅ **Get started checklist** on Home: add a transaction, set a budget, schedule a recurring item, create a savings goal; it ticks itself off and can be dismissed
 - 🗓️ **Coming up**: Home lists recurring expenses due in the next three days
 
 ## 🛠️ Tech Stack
@@ -112,7 +116,7 @@ Budgee is a comprehensive personal finance management application designed to he
 - **Runtime**: Node.js
 - **Framework**: Express.js
 - **Database**: MongoDB with Mongoose
-- **Authentication**: JWT (15-min access token, 7-day refresh cookie)
+- **Authentication**: JWT (15-min access token, 30-day sliding refresh cookie)
 - **File Upload**: Multer, ImageKit
 - **Data Export**: XLSX
 - **Security**: Helmet (CSP), CORS allowlist, rate limiting (optional Redis store), mongo-sanitize, hpp, zod schema validation on every write and query

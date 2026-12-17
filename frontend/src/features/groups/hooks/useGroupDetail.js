@@ -1,45 +1,44 @@
-import { useCallback, useState } from 'react'
+import { useCallback } from 'react'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { api, API_PATHS } from '@/shared/api'
-import { useLoader } from '@/shared/hooks/useLoader.js'
+import { keys } from '@/shared/query'
 import { mergeTransactions } from '../utils'
 
 const PAGE = 100
 
 // One trip or group: its totals plus every tagged income and expense (newest first).
+// Cached under ['groups', id], so it's refreshed with the list.
 export const useGroupDetail = (id) => {
-  const [missing, setMissing] = useState(false)
-  const { data, setData, loading, error, reload } = useLoader({
-    initialData: null,
-    failure: "Couldn't load this trip or group",
-    load: async () => {
+  const qc = useQueryClient()
+  const key = keys.group(id)
+  const { data, isPending, error, refetch } = useQuery({
+    queryKey: key,
+    queryFn: async () => {
       const params = { groupId: id, limit: PAGE }
-      try {
-        const [group, expenses, incomes] = await Promise.all([
-          api.get(API_PATHS.GROUP.GET(id)),
-          api.get(API_PATHS.EXPENSE.GET_ALL_EXPENSE, { params }),
-          api.get(API_PATHS.INCOME.GET_ALL_INCOME, { params }),
-        ])
-        setMissing(false)
-        return {
-          group: group.data,
-          items: mergeTransactions(
-            expenses.data?.data ?? [],
-            incomes.data?.data ?? []
-          ),
-          total:
-            (expenses.data?.pagination?.total ?? 0) +
-            (incomes.data?.pagination?.total ?? 0),
-        }
-      } catch (e) {
-        if (e.response?.status === 404) setMissing(true)
-        throw e
+      const [group, expenses, incomes] = await Promise.all([
+        api.get(API_PATHS.GROUP.GET(id)),
+        api.get(API_PATHS.EXPENSE.GET_ALL_EXPENSE, { params }),
+        api.get(API_PATHS.INCOME.GET_ALL_INCOME, { params }),
+      ])
+      return {
+        group: group.data,
+        items: mergeTransactions(
+          expenses.data?.data ?? [],
+          incomes.data?.data ?? []
+        ),
+        total:
+          (expenses.data?.pagination?.total ?? 0) +
+          (incomes.data?.pagination?.total ?? 0),
       }
     },
+    meta: { failure: "Couldn't load this trip or group" },
   })
-  const refresh = useCallback(() => reload(), [reload])
+  const missing = error?.response?.status === 404
+  const refresh = useCallback(() => refetch(), [refetch])
   // Hide a deleted row at once (Undo or a failure reloads it).
   const hideItem = (itemId) =>
-    setData(
+    qc.setQueryData(
+      key,
       (d) =>
         d && {
           ...d,
@@ -47,5 +46,12 @@ export const useGroupDetail = (id) => {
           total: Math.max(0, d.total - 1),
         }
     )
-  return { data, loading, error, missing, refresh, hideItem }
+  return {
+    data: data ?? null,
+    loading: isPending,
+    error: data === undefined ? error : null,
+    missing,
+    refresh,
+    hideItem,
+  }
 }

@@ -1,7 +1,9 @@
 import { StrictMode } from 'react'
+import { QueryClientProvider } from '@tanstack/react-query'
 import { createRoot } from 'react-dom/client'
 import './index.css'
 import App from '@/app/App.jsx'
+import { queryClient } from '@/shared/query'
 import { installHaptics, installMotion } from '@/shared/motion'
 import { installTelemetry } from '@/shared/utils/telemetry'
 import { registerPwa } from '@/shared/pwa/registerPwa.jsx'
@@ -22,6 +24,8 @@ installTelemetry()
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>
-    <App />
+    <QueryClientProvider client={queryClient}>
+      <App />
+    </QueryClientProvider>
   </StrictMode>
 )

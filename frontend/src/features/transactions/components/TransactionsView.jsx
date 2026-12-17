@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import {
   IconChevronLeft,
   IconChevronRight,
@@ -34,6 +34,9 @@ import TransactionList from './TransactionList'
 import { FILTER_BAR, LIST_BODY, SPLIT, STACK } from '@/shared/ui/layoutStyle'
 import { formatDate } from '@/shared/utils/dateFormat.js'
 import CardHeading from '@/shared/ui/CardHeading'
+import BulkBar from './BulkBar'
+import SavedFilters from './SavedFilters'
+import { notify } from '@/shared/utils/notify.js'
 
 const monthLabel = ({ y, m }) => formatDate(new Date(y, m, 1), 'monthShort')
 
@@ -102,6 +105,8 @@ const useCategoryGroups = (kind) => {
   }
   return [{ label: null, names: of(kind) }]
 }
+
+const MAX_BULK = 100 // the API's limit per request
 
 const SORTS = [
   { value: 'newest', label: 'Newest first' },
@@ -236,6 +241,40 @@ const CHART = {
   income: { title: 'Income trend', color: 'var(--income-color)' },
 }
 
+// Loads the next page when scrolled into view; the button is the fallback (and the
+// keyboard route).
+const LoadMore = ({ loading, failed, onLoadMore }) => {
+  const ref = useRef(null)
+  useEffect(() => {
+    const el = ref.current
+    // After a failure only the button retries: auto-loading would loop on a failing server.
+    if (!el || loading || failed || !('IntersectionObserver' in window)) return
+    const io = new IntersectionObserver(
+      ([entry]) => entry.isIntersecting && onLoadMore(),
+      { rootMargin: '200px' }
+    )
+    io.observe(el)
+    return () => io.disconnect()
+  }, [loading, failed, onLoadMore])
+  return (
+    <div className="flex justify-center border-t border-border px-5 py-3">
+      <Button
+        ref={ref}
+        size="sm"
+        variant="outline"
+        disabled={loading}
+        onClick={onLoadMore}
+      >
+        {loading
+          ? 'Loading…'
+          : failed
+            ? 'Couldn’t load. Try again'
+            : 'Load more'}
+      </Button>
+    </div>
+  )
+}
+
 // The one screen for income and expenses: a switch (All, Expenses, Income), one search,
 // one date range and the dropdown filters. `overview` rows are { date, income, expense }.
 const TransactionsView = ({
@@ -244,11 +283,15 @@ const TransactionsView = ({
   error,
   onRetry,
   overview,
-  pagination,
-  onPageChange,
+  matchCount,
+  hasMore,
+  loadMoreFailed,
+  loadingMore,
+  onLoadMore,
   onAdd,
   onEdit,
   onDelete,
+  onBulk,
   onDownload,
   filters = {},
   summary,
@@ -285,6 +328,35 @@ const TransactionsView = ({
   const activeCount = ['q', 'from', 'to', 'category', 'groupId'].filter(
     (k) => filters[k]
   ).length
+  // Select mode: tick rows, then delete or recategorize them together (up to 100).
+  // Leaving the filtered view you ticked rows in ends the mode.
+  const [select, setSelect] = useState({
+    on: false,
+    rows: new Map(),
+    at: filters,
+  })
+  if (select.at !== filters && select.on) {
+    setSelect({ on: false, rows: new Map(), at: filters })
+  }
+  const selection = {
+    on: select.on,
+    selected: new Set(select.rows.keys()),
+    toggle: (item) =>
+      setSelect((s) => {
+        const rows = new Map(s.rows)
+        if (rows.has(item.id)) rows.delete(item.id)
+        else if (rows.size >= MAX_BULK) {
+          notify.info(`You can select up to ${MAX_BULK} at a time`)
+        } else rows.set(item.id, item.raw)
+        return { ...s, rows }
+      }),
+  }
+  const endSelect = () => setSelect({ on: false, rows: new Map(), at: filters })
+  const doBulk = async (action, category) => {
+    const ok = await onBulk([...select.rows.values()], action, category)
+    if (ok) endSelect()
+    return ok
+  }
   const clearAll = () => {
     setClearCount((n) => n + 1)
     onClearFilters()
@@ -382,11 +454,24 @@ const TransactionsView = ({
               <Card data-card>
                 <CardHeading
                   flush
+                  action={
+                    onBulk &&
+                    items.length > 0 &&
+                    !select.on && (
+                      <Button
+                        size="sm"
+                        variant="ghost"
+                        onClick={() => setSelect({ ...select, on: true })}
+                      >
+                        Select
+                      </Button>
+                    )
+                  }
                   title={`All ${NOUN[kind]}`}
                   description={
                     activeCount > 0 && summary ? (
                       <>
-                        {pagination?.total ?? items.length} matching ·{' '}
+                        {matchCount} matching ·{' '}
                         <Money value={summary.totalAmount} plain />
                         {kind === 'all' && ' net'}
                       </>
@@ -402,11 +487,19 @@ const TransactionsView = ({
                   onFilters={onFilters}
                   kind={kind}
                 />
+                <SavedFilters
+                  filters={filters}
+                  onApply={(patch) => {
+                    setClearCount((n) => n + 1) // remount the search box with the new text
+                    onFilters(patch)
+                  }}
+                />
                 <div className={LIST_BODY}>
                   <TransactionList
                     items={items}
                     onEdit={onEdit}
                     onDelete={onDelete}
+                    selection={selection}
                     emptyTitle={
                       activeCount > 0 ? NO_MATCH.title : EMPTY[kind].title
                     }
@@ -426,26 +519,22 @@ const TransactionsView = ({
                       )
                     }
                   />
-                  {pagination?.pages > 1 && (
-                    <div className="flex items-center justify-between border-t border-border px-5 py-3">
-                      <IconButton
-                        icon={IconChevronLeft}
-                        label="Previous page"
-                        size="round"
-                        disabled={pagination.page <= 1}
-                        onClick={() => onPageChange(pagination.page - 1)}
-                      />
-                      <span className="text-xs text-muted-foreground">
-                        Page {pagination.page} of {pagination.pages}
-                      </span>
-                      <IconButton
-                        icon={IconChevronRight}
-                        label="Next page"
-                        size="round"
-                        disabled={pagination.page >= pagination.pages}
-                        onClick={() => onPageChange(pagination.page + 1)}
-                      />
-                    </div>
+                  {select.on && (
+                    <BulkBar
+                      count={select.rows.size}
+                      onDelete={() => doBulk('delete')}
+                      onRecategorize={(category) =>
+                        doBulk('recategorize', category)
+                      }
+                      onDone={endSelect}
+                    />
+                  )}
+                  {hasMore && (
+                    <LoadMore
+                      loading={loadingMore}
+                      failed={loadMoreFailed}
+                      onLoadMore={onLoadMore}
+                    />
                   )}
                 </div>
               </Card>

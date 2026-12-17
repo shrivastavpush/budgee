@@ -1,12 +1,4 @@
-import {
-  lazy,
-  Suspense,
-  useContext,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-} from 'react'
+import { lazy, Suspense, useContext, useMemo, useRef, useState } from 'react'
 import { useShell } from '@/app/shell/ShellContext'
 import { UserContext } from '@/features/auth/context/UserContextValue'
 import { Button } from '@/shared/ui/primitives/button'
@@ -23,10 +15,16 @@ import { greeting, monthLabel } from '../utils'
 import HeroCard from '../components/HeroCard'
 import MonthsOverview from '../components/MonthsOverview'
 import SpendingCard from '../components/SpendingCard'
+import WeekRecap from '../components/WeekRecap'
+import InsightsCard from '../components/InsightsCard'
+import GetStarted from '../components/GetStarted'
+import { useRecurring } from '@/features/recurring/hooks/useRecurring'
+import GoalsCard from '@/features/goals/components/GoalsCard'
+import { useGoals } from '@/features/goals/hooks/useGoals'
 import { prepareOverviewData } from '@/shared/utils/helper'
 import GroupsOverview from '../components/GroupsOverview'
 import MonthDialog from '../components/MonthDialog'
-import { dailyBudgetRoom } from '../insights'
+import { dailyBudgetRoom, monthInsights, weekRecap } from '../insights'
 import { DashboardBodySkeleton } from '../components/DashboardSkeleton'
 import DueSoon from '@/features/recurring/components/DueSoon.jsx'
 import BudgetsCard from '@/features/budget/components/BudgetsCard.jsx'
@@ -42,7 +40,7 @@ const ImportDialog = lazy(
 
 const Overview = () => {
   const { user } = useContext(UserContext)
-  const { openQuickAdd, refreshKey } = useShell()
+  const { openQuickAdd } = useShell()
   const { hidden } = usePrivacy()
   const {
     dashboardData: data,
@@ -66,11 +64,6 @@ const Overview = () => {
     saveBudget,
     removeBudget,
   } = useBudgets()
-
-  useEffect(() => {
-    fetchDashboardData()
-    fetchBudgets()
-  }, [fetchDashboardData, fetchBudgets, refreshKey])
 
   const income = data?.totalIncome || 0
   const expense = data?.totalExpense || 0
@@ -97,6 +90,27 @@ const Overview = () => {
   }, [data])
 
   const budgetRoom = useMemo(() => dailyBudgetRoom(budgets), [budgets])
+  const {
+    goals,
+    loading: goalsLoading,
+    error: goalsError,
+    fetchGoals,
+    ...goalActions
+  } = useGoals()
+  const {
+    items: recurringRules,
+    loading: recurringLoading,
+    error: recurringError,
+  } = useRecurring()
+  const insights = useMemo(
+    () => monthInsights(data?.months, data?.last30DaysExpenses),
+    [data]
+  )
+  const recap = useMemo(
+    () =>
+      weekRecap(data?.last30DaysExpenses?.daily, data?.last30DaysIncome?.daily),
+    [data]
+  )
 
   // The last 30 days as chart points and a category split, from data already loaded.
   const spending = useMemo(() => {
@@ -181,6 +195,22 @@ const Overview = () => {
               />
             </div>
 
+            {!isNew &&
+              !(budgetsLoading || goalsLoading || recurringLoading) &&
+              !(budgetsError || goalsError || recurringError) && (
+                <div className="min-w-0 tablet-wide:col-span-12 [&:empty]:hidden">
+                  <GetStarted
+                    onAdd={() => openQuickAdd('expense')}
+                    done={{
+                      transaction: true, // the card only shows once there are transactions
+                      budget: budgets.length > 0,
+                      recurring: recurringRules.length > 0,
+                      goal: goals.length > 0,
+                    }}
+                  />
+                </div>
+              )}
+
             {!isNew && (
               <div className="min-w-0 tablet-wide:col-span-12 [&:empty]:hidden">
                 <DueSoon />
@@ -188,6 +218,10 @@ const Overview = () => {
             )}
 
             <div className="min-w-0 space-y-6 tablet-wide:col-span-8 lg:space-y-8">
+              {recap && !isNew && <WeekRecap recap={recap} hidden={hidden} />}
+              {insights && !isNew && !hidden && (
+                <InsightsCard insights={insights} />
+              )}
               {spending && <SpendingCard {...spending} hidden={hidden} />}
               {months.length > 0 && (
                 <MonthsOverview
@@ -198,10 +232,12 @@ const Overview = () => {
               <GroupsOverview groups={groups} />
             </div>
 
-            <div id="budgets" className="scroll-mt-20 tablet-wide:col-span-4">
+            <div
+              id="budgets"
+              className="scroll-mt-20 space-y-6 tablet-wide:col-span-4 lg:space-y-8"
+            >
               <BudgetsCard
                 compact
-                className="tablet-wide:h-full"
                 budgets={budgets}
                 loading={budgetsLoading}
                 error={budgetsError}
@@ -212,6 +248,17 @@ const Overview = () => {
                 onSave={saveBudget}
                 onRemove={removeBudget}
               />
+              {!isNew && (
+                <div id="goals" className="scroll-mt-20">
+                  <GoalsCard
+                    goals={goals}
+                    loading={goalsLoading}
+                    error={goalsError}
+                    onRetry={fetchGoals}
+                    actions={goalActions}
+                  />
+                </div>
+              )}
             </div>
           </div>
 
