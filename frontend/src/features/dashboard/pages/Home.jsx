@@ -15,10 +15,11 @@ import { greeting, monthLabel } from '../utils'
 import HeroCard from '../components/HeroCard'
 import MonthsOverview from '../components/MonthsOverview'
 import SpendingCard from '../components/SpendingCard'
+import WeekRecap from '../components/WeekRecap'
 import { prepareOverviewData } from '@/shared/utils/helper'
 import GroupsOverview from '../components/GroupsOverview'
 import MonthDialog from '../components/MonthDialog'
-import { dailyBudgetRoom } from '../insights'
+import { dailyBudgetRoom, weekRecap } from '../insights'
 import { DashboardBodySkeleton } from '../components/DashboardSkeleton'
 import DueSoon from '@/features/recurring/components/DueSoon.jsx'
 import BudgetsCard from '@/features/budget/components/BudgetsCard.jsx'
@@ -84,6 +85,11 @@ const Overview = () => {
   }, [data])
 
   const budgetRoom = useMemo(() => dailyBudgetRoom(budgets), [budgets])
+  const recap = useMemo(
+    () =>
+      weekRecap(data?.last30DaysExpenses?.daily, data?.last30DaysIncome?.daily),
+    [data]
+  )
 
   // The last 30 days as chart points and a category split, from data already loaded.
   const spending = useMemo(() => {
@@ -175,6 +181,7 @@ const Overview = () => {
             )}
 
             <div className="min-w-0 space-y-6 tablet-wide:col-span-8 lg:space-y-8">
+              {recap && !isNew && <WeekRecap recap={recap} hidden={hidden} />}
               {spending && <SpendingCard {...spending} hidden={hidden} />}
               {months.length > 0 && (
                 <MonthsOverview
