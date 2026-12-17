@@ -35,6 +35,7 @@ import { FILTER_BAR, LIST_BODY, SPLIT, STACK } from '@/shared/ui/layoutStyle'
 import { formatDate } from '@/shared/utils/dateFormat.js'
 import CardHeading from '@/shared/ui/CardHeading'
 import BulkBar from './BulkBar'
+import SavedFilters from './SavedFilters'
 import { notify } from '@/shared/utils/notify.js'
 
 const monthLabel = ({ y, m }) => formatDate(new Date(y, m, 1), 'monthShort')
@@ -479,6 +480,13 @@ const TransactionsView = ({
                   filters={filters}
                   onFilters={onFilters}
                   kind={kind}
+                />
+                <SavedFilters
+                  filters={filters}
+                  onApply={(patch) => {
+                    setClearCount((n) => n + 1) // remount the search box with the new text
+                    onFilters(patch)
+                  }}
                 />
                 <div className={LIST_BODY}>
                   <TransactionList
