@@ -3,13 +3,16 @@ const { sendError } = require('../../utils/http')
 const { fromCents, serializeTransaction } = require('../../utils/money')
 const { catchUp } = require('../recurring/recurring.catchup')
 const { TYPES } = require('../category/category.service')
-const { SORTS } = require('./transaction.query')
+const { SORTS, encodeCursor, cursorFilter } = require('./transaction.query')
 const { buildListFilter } = require('./transaction.filter')
 const { listQuery } = require('./transaction.schemas')
 
 // One list over income and expenses together, for the Transactions screen.
 const allListQuery = listQuery.extend({
   type: z.enum(['all', 'income', 'expense']).default('all'),
+  // Opaque `nextCursor` from the previous response: continue after that row
+  // (instead of `page`, which shifts when rows are added while scrolling).
+  cursor: z.string().max(300).optional(),
 })
 
 const typesOf = (type) => (type === 'all' ? ['expense', 'income'] : [type])
@@ -43,12 +46,15 @@ const getAll = async (req, res) => {
   const built = unionPipeline(userId, query, typesOf(type))
   if (built.error) return sendError(res, 400, built.error)
   const { stages, Base } = built
-  const [data, totalRows] = await Promise.all([
+  const after = query.cursor ? cursorFilter(query.cursor, query.sort) : null
+  if (query.cursor && !after) return sendError(res, 400, 'Invalid cursor')
+  const [rows, totalRows] = await Promise.all([
     Base.aggregate([
       ...stages,
+      ...(after ? [{ $match: after }] : []),
       { $sort: SORTS[query.sort] },
-      { $skip: (page - 1) * limit },
-      { $limit: limit },
+      ...(after ? [] : [{ $skip: (page - 1) * limit }]),
+      { $limit: limit + 1 }, // one extra row tells us whether there is a next page
     ]).allowDiskUse(true),
     Base.aggregate([
       ...stages,
@@ -61,6 +67,11 @@ const getAll = async (req, res) => {
       },
     ]),
   ])
+  const hasMore = rows.length > limit
+  const data = hasMore ? rows.slice(0, limit) : rows
+  const nextCursor = hasMore
+    ? encodeCursor(data[data.length - 1], query.sort)
+    : null
   const by = Object.fromEntries(totalRows.map((r) => [r._id, r]))
   const income = by.income?.cents ?? 0
   const expense = by.expense?.cents ?? 0
@@ -70,6 +81,7 @@ const getAll = async (req, res) => {
     type === 'income' ? income : type === 'expense' ? expense : income - expense
   res.json({
     data: data.map(serializeTransaction),
+    nextCursor,
     pagination: {
       total,
       page,

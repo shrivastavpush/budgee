@@ -629,8 +629,12 @@ const routes = {
     const total = (k) => sum(tagged.filter((t) => t.type === k))
     const income = total('income')
     const expense = total('expense')
+    // The mock's cursor is just an offset (the real API uses a keyset cursor).
+    const cursor = ctx.query.get('cursor')
+    const start = cursor ? Number(cursor) || 0 : (page - 1) * limit
     return {
-      data: tagged.slice((page - 1) * limit, page * limit),
+      data: tagged.slice(start, start + limit),
+      nextCursor: start + limit < tagged.length ? String(start + limit) : null,
       pagination: {
         page,
         pages: Math.max(1, Math.ceil(tagged.length / limit)),

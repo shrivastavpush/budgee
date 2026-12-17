@@ -6,7 +6,7 @@ import { listQuery, overviewQuery, overviewRange } from './queries'
 const prefetch = () => {
   if (!navigator.onLine) return
   // Best-effort: prefetchQuery never throws, and the page fetches normally when opened.
-  queryClient.prefetchQuery(listQuery({}, 1))
+  queryClient.prefetchInfiniteQuery({ ...listQuery({}), pages: 1 })
   queryClient.prefetchQuery(overviewQuery(overviewRange({})))
 }
 

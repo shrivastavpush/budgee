@@ -1,6 +1,7 @@
-import { useCallback, useState } from 'react'
+import { useCallback, useMemo, useState } from 'react'
 import {
   keepPreviousData,
+  useInfiniteQuery,
   useQuery,
   useQueryClient,
 } from '@tanstack/react-query'
@@ -10,32 +11,35 @@ import { invalidateTransactionData, keys, useAction } from '@/shared/query'
 import { api, downloadFile } from '@/shared/api'
 import { capital, deleteWithUndo } from '../actions'
 import { KINDS, kindOfRow } from '../kinds'
-import { patchLists } from '../cache'
+import { mapItems, patchLists } from '../cache'
 import { payloadOf, validate } from '../payload'
 import { listQuery, overviewQuery, overviewRange } from '../queries'
 
-// Data layer of the combined Transactions screen: the filtered, paged list and the
-// chart's daily totals (both cached per filter set and page), plus optimistic edit and
+// Data layer of the combined Transactions screen: the filtered list (loaded a page at
+// a time with a cursor) and the chart's daily totals (both cached per filter set), plus optimistic edit and
 // delete. Adding lives in useAddTransaction.
 // Gap: no component test yet for the optimistic edit/delete rollback.
 export const useTransactions = () => {
   const qc = useQueryClient()
   const act = useAction()
   const [filters, setFilters] = useState({}) // { type, from, to, q, min, max, sort, category, groupId }
-  const [page, setPage] = useState(1)
 
-  // keepPreviousData: the old rows stay on screen while a new page or filter loads.
-  const list = useQuery({
-    ...listQuery(filters, page),
+  // keepPreviousData: the old rows stay on screen while a new filter loads.
+  const list = useInfiniteQuery({
+    ...listQuery(filters),
     placeholderData: keepPreviousData,
   })
   const chart = useQuery({
     ...overviewQuery(overviewRange(filters)),
     placeholderData: keepPreviousData,
   })
-  const items = list.data?.items ?? []
+  const items = useMemo(
+    () => list.data?.pages.flatMap((p) => p.items) ?? [],
+    [list.data]
+  )
+  const first = list.data?.pages[0]
 
-  // Merge a partial filter set (empty values clear a key) and go back to page 1.
+  // Merge a partial filter set (empty values clear a key); the list starts over.
   const applyFilters = useCallback((patch = {}) => {
     setFilters((prev) => {
       const next = { ...prev, ...patch }
@@ -44,12 +48,10 @@ export const useTransactions = () => {
       }
       return next
     })
-    setPage(1)
   }, [])
 
   const clearFilters = useCallback(() => {
     setFilters({})
-    setPage(1)
   }, [])
 
   const rowKindOf = (id) => kindOfRow(items.find((t) => t._id === id) ?? {})
@@ -65,24 +67,25 @@ export const useTransactions = () => {
       return false
     }
     const name = String(values[part.nameField]).trim()
-    const undo = patchLists(qc, (data) => ({
-      ...data,
-      items: data.items.map((t) =>
-        t._id === id
-          ? {
-              ...t,
-              [part.nameField]: name,
-              name,
-              amount: Number(values.amount),
-              date: values.date,
-              ...(values.note !== undefined && { note: values.note }),
-              ...(values.groupId !== undefined && {
-                groupId: values.groupId ?? undefined,
-              }),
-            }
-          : t
-      ),
-    }))
+    const undo = patchLists(qc, (data) =>
+      mapItems(data, (rows) =>
+        rows.map((t) =>
+          t._id === id
+            ? {
+                ...t,
+                [part.nameField]: name,
+                name,
+                amount: Number(values.amount),
+                date: values.date,
+                ...(values.note !== undefined && { note: values.note }),
+                ...(values.groupId !== undefined && {
+                  groupId: values.groupId ?? undefined,
+                }),
+              }
+            : t
+        )
+      )
+    )
     act(
       () => api.patch(part.paths.update(id), payloadOf(values, part.nameField)),
       {
@@ -101,11 +104,9 @@ export const useTransactions = () => {
   // window. Undo (or a failure) brings the row back.
   const remove = async (id) => {
     const rowKind = rowKindOf(id)
-    const lastOnPage = items.length === 1 && page > 1
-    const undo = patchLists(qc, (data) => ({
-      ...data,
-      items: data.items.filter((t) => t._id !== id),
-    }))
+    const undo = patchLists(qc, (data) =>
+      mapItems(data, (rows) => rows.filter((t) => t._id !== id))
+    )
     const restore = () => {
       undo()
       qc.invalidateQueries({ queryKey: keys.transactions })
@@ -113,8 +114,7 @@ export const useTransactions = () => {
     deleteWithUndo({
       path: KINDS[rowKind].paths.remove(id),
       kind: rowKind,
-      // The server rows are refetched by deleteWithUndo; step back off an emptied page.
-      onDeleted: () => lastOnPage && setPage((p) => p - 1),
+      onDeleted: () => {}, // deleteWithUndo already refetches the lists
       onRestore: restore,
     })
     return true
@@ -140,16 +140,18 @@ export const useTransactions = () => {
 
   return {
     items,
-    // Anything in flight (first load, a page or filter change, a refresh).
-    loading: list.isFetching,
+    // Anything in flight except "load more" (first load, a filter change, a refresh).
+    loading: list.isFetching && !list.isFetchingNextPage,
     error: list.data === undefined ? list.error : null,
-    pagination: list.data?.pagination ?? null,
-    summary: list.data?.summary ?? null,
+    total: first?.total ?? items.length, // everything matching, not just what's loaded
+    summary: first?.summary ?? null,
+    hasMore: Boolean(list.hasNextPage),
+    loadingMore: list.isFetchingNextPage,
+    loadMore: list.fetchNextPage,
     overview: chart.data ?? [],
     filters,
     applyFilters,
     clearFilters,
-    goToPage: setPage,
     refetch: () => Promise.all([list.refetch(), chart.refetch()]),
     edit,
     remove,

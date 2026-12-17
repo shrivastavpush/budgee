@@ -18,14 +18,16 @@ const Transactions = () => {
     loading,
     error,
     refetch,
-    goToPage,
+    total,
+    hasMore,
+    loadingMore,
+    loadMore,
     edit,
     remove,
     downloadReport,
     filters,
     summary,
     applyFilters,
-    pagination,
     overview,
   } = useTransactions()
   const { items: categories } = useCategoryState()
@@ -69,8 +71,10 @@ const Transactions = () => {
         error={error}
         onRetry={refetch}
         overview={overview}
-        pagination={pagination}
-        onPageChange={goToPage}
+        matchCount={total}
+        hasMore={hasMore}
+        loadingMore={loadingMore}
+        onLoadMore={loadMore}
         onAdd={() => openQuickAdd(filters.type)}
         onEdit={setEditing}
         onDelete={remove}

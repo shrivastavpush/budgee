@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import {
   IconChevronLeft,
   IconChevronRight,
@@ -236,6 +236,35 @@ const CHART = {
   income: { title: 'Income trend', color: 'var(--income-color)' },
 }
 
+// Loads the next page when scrolled into view; the button is the fallback (and the
+// keyboard route).
+const LoadMore = ({ loading, onLoadMore }) => {
+  const ref = useRef(null)
+  useEffect(() => {
+    const el = ref.current
+    if (!el || loading || !('IntersectionObserver' in window)) return
+    const io = new IntersectionObserver(
+      ([entry]) => entry.isIntersecting && onLoadMore(),
+      { rootMargin: '200px' }
+    )
+    io.observe(el)
+    return () => io.disconnect()
+  }, [loading, onLoadMore])
+  return (
+    <div className="flex justify-center border-t border-border px-5 py-3">
+      <Button
+        ref={ref}
+        size="sm"
+        variant="outline"
+        disabled={loading}
+        onClick={onLoadMore}
+      >
+        {loading ? 'Loading…' : 'Load more'}
+      </Button>
+    </div>
+  )
+}
+
 // The one screen for income and expenses: a switch (All, Expenses, Income), one search,
 // one date range and the dropdown filters. `overview` rows are { date, income, expense }.
 const TransactionsView = ({
@@ -244,8 +273,10 @@ const TransactionsView = ({
   error,
   onRetry,
   overview,
-  pagination,
-  onPageChange,
+  matchCount,
+  hasMore,
+  loadingMore,
+  onLoadMore,
   onAdd,
   onEdit,
   onDelete,
@@ -386,7 +417,7 @@ const TransactionsView = ({
                   description={
                     activeCount > 0 && summary ? (
                       <>
-                        {pagination?.total ?? items.length} matching ·{' '}
+                        {matchCount} matching ·{' '}
                         <Money value={summary.totalAmount} plain />
                         {kind === 'all' && ' net'}
                       </>
@@ -426,26 +457,8 @@ const TransactionsView = ({
                       )
                     }
                   />
-                  {pagination?.pages > 1 && (
-                    <div className="flex items-center justify-between border-t border-border px-5 py-3">
-                      <IconButton
-                        icon={IconChevronLeft}
-                        label="Previous page"
-                        size="round"
-                        disabled={pagination.page <= 1}
-                        onClick={() => onPageChange(pagination.page - 1)}
-                      />
-                      <span className="text-xs text-muted-foreground">
-                        Page {pagination.page} of {pagination.pages}
-                      </span>
-                      <IconButton
-                        icon={IconChevronRight}
-                        label="Next page"
-                        size="round"
-                        disabled={pagination.page >= pagination.pages}
-                        onClick={() => onPageChange(pagination.page + 1)}
-                      />
-                    </div>
+                  {hasMore && (
+                    <LoadMore loading={loadingMore} onLoadMore={onLoadMore} />
                   )}
                 </div>
               </Card>

@@ -6,7 +6,7 @@ import { invalidateTransactionData, useAction } from '@/shared/query'
 import { api } from '@/shared/api'
 import { capital } from '../actions'
 import { KINDS } from '../kinds'
-import { narrowing, patchLists } from '../cache'
+import { mapItems, narrowing, patchLists, prependItem } from '../cache'
 import { payloadOf, validate } from '../payload'
 
 // Add an income or expense (`kind`). Optimistic: the row appears at once in every
@@ -37,19 +37,16 @@ export const useAddTransaction = (kind) => {
         ...(values.groupId && { groupId: values.groupId }),
         pending: true,
       }
-      // Only the first, unfiltered page can show a row that isn't confirmed yet.
-      patchLists(qc, (data, { filters, page }) =>
-        page !== 1 ||
-        narrowing(filters) ||
-        (filters.type && filters.type !== kind)
+      // Only an unfiltered list can show a row that isn't confirmed yet.
+      patchLists(qc, (data, { filters }) =>
+        narrowing(filters) || (filters.type && filters.type !== kind)
           ? data
-          : { ...data, items: [row, ...data.items] }
+          : prependItem(data, row)
       )
       const dropRow = () =>
-        patchLists(qc, (data) => ({
-          ...data,
-          items: data.items.filter((t) => t._id !== tempId),
-        }))
+        patchLists(qc, (data) =>
+          mapItems(data, (items) => items.filter((t) => t._id !== tempId))
+        )
 
       const clientId = newClientId()
       const payload = { ...payloadOf(values, nameField), clientId }
@@ -64,12 +61,11 @@ export const useAddTransaction = (kind) => {
         } else if (!error.response) {
           // No connection: keep it on this device and send it when we're back.
           outbox.add({ id: clientId, kind, url: paths.add, payload })
-          patchLists(qc, (data) => ({
-            ...data,
-            items: data.items.map((t) =>
-              t._id === tempId ? { ...t, queued: true } : t
-            ),
-          }))
+          patchLists(qc, (data) =>
+            mapItems(data, (items) =>
+              items.map((t) => (t._id === tempId ? { ...t, queued: true } : t))
+            )
+          )
           emitTx('queued', { kind, id: tempId })
           notify.info("Saved on this device. It will sync when you're online")
         } else {

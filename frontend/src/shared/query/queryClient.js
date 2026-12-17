@@ -12,7 +12,7 @@ export const keys = {
   // Transactions screen: one entry per (filters, page), and the chart's daily totals.
   transactions: ['transactions'],
   txLists: ['transactions', 'list'],
-  txList: (filters, page) => ['transactions', 'list', { filters, page }],
+  txList: (filters) => ['transactions', 'list', { filters }],
   txOverview: (range) => ['transactions', 'overview', range],
 }
 

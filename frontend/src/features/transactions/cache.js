@@ -6,10 +6,22 @@ export const narrowing = (filters) =>
     ([k, v]) => k !== 'type' && !(k === 'sort' && v === 'newest')
   )
 
+// Helpers for `update` callbacks below; `data` is { pages: [{ items, ... }] }.
+export const mapItems = (data, fn) => ({
+  ...data,
+  pages: data.pages.map((p) => ({ ...p, items: fn(p.items) })),
+})
+export const prependItem = (data, row) => ({
+  ...data,
+  pages: data.pages.map((p, i) =>
+    i === 0 ? { ...p, items: [row, ...p.items] } : p
+  ),
+})
+
 /**
- * Edit every cached page of the transactions list at once (optimistic updates).
- * `update(data, { filters, page })` returns the new page data, or the same object to
- * leave it. Returns a function that puts every page back as it was.
+ * Edit every cached list (one per filter set) at once, for optimistic updates.
+ * `update(data, { filters })` returns the new data, or the same object to leave it.
+ * Returns a function that puts every list back as it was.
  */
 export const patchLists = (qc, update) => {
   const before = qc.getQueriesData({ queryKey: keys.txLists })

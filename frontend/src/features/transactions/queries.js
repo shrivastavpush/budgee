@@ -5,19 +5,28 @@ import { userTimeZone } from '@/shared/utils/dateRange'
 export const PAGE_SIZE = 20
 export const OVERVIEW_DAYS = 30
 
-// One page of the combined list for a filter set, plus totals for the whole match.
-export const listQuery = (filters, page) => ({
-  queryKey: keys.txList(filters, page),
-  queryFn: async () => {
+// The combined list for a filter set, loaded in pages with a keyset cursor (the
+// server's `nextCursor`), so rows added or removed while scrolling never shift a page.
+// Each page also carries the totals for the whole match.
+export const listQuery = (filters) => ({
+  queryKey: keys.txList(filters),
+  initialPageParam: undefined,
+  queryFn: async ({ pageParam }) => {
     const res = await api.get(API_PATHS.TRANSACTION.LIST, {
-      params: { page, limit: PAGE_SIZE, ...filters },
+      params: {
+        limit: PAGE_SIZE,
+        ...filters,
+        ...(pageParam && { cursor: pageParam }),
+      },
     })
     return {
       items: res.data?.data || [],
-      pagination: res.data?.pagination ?? null,
+      total: res.data?.pagination?.total ?? 0,
       summary: res.data?.summary ?? null,
+      nextCursor: res.data?.nextCursor ?? null,
     }
   },
+  getNextPageParam: (last) => last.nextCursor ?? undefined,
   meta: { failure: "Couldn't refresh transactions" },
 })
 
