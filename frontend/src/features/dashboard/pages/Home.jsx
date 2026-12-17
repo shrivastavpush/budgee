@@ -17,6 +17,8 @@ import MonthsOverview from '../components/MonthsOverview'
 import SpendingCard from '../components/SpendingCard'
 import WeekRecap from '../components/WeekRecap'
 import InsightsCard from '../components/InsightsCard'
+import GetStarted from '../components/GetStarted'
+import { useRecurring } from '@/features/recurring/hooks/useRecurring'
 import GoalsCard from '@/features/goals/components/GoalsCard'
 import { useGoals } from '@/features/goals/hooks/useGoals'
 import { prepareOverviewData } from '@/shared/utils/helper'
@@ -95,6 +97,7 @@ const Overview = () => {
     fetchGoals,
     ...goalActions
   } = useGoals()
+  const { items: recurringRules, loading: recurringLoading } = useRecurring()
   const insights = useMemo(
     () => monthInsights(data?.months, data?.last30DaysExpenses),
     [data]
@@ -188,6 +191,23 @@ const Overview = () => {
               />
             </div>
 
+            {!isNew &&
+              !budgetsLoading &&
+              !goalsLoading &&
+              !recurringLoading && (
+                <div className="min-w-0 tablet-wide:col-span-12 [&:empty]:hidden">
+                  <GetStarted
+                    onAdd={() => openQuickAdd('expense')}
+                    done={{
+                      transaction: true, // the card only shows once there are transactions
+                      budget: budgets.length > 0,
+                      recurring: recurringRules.length > 0,
+                      goal: goals.length > 0,
+                    }}
+                  />
+                </div>
+              )}
+
             {!isNew && (
               <div className="min-w-0 tablet-wide:col-span-12 [&:empty]:hidden">
                 <DueSoon />
@@ -226,13 +246,15 @@ const Overview = () => {
                 onRemove={removeBudget}
               />
               {!isNew && (
-                <GoalsCard
-                  goals={goals}
-                  loading={goalsLoading}
-                  error={goalsError}
-                  onRetry={fetchGoals}
-                  actions={goalActions}
-                />
+                <div id="goals" className="scroll-mt-20">
+                  <GoalsCard
+                    goals={goals}
+                    loading={goalsLoading}
+                    error={goalsError}
+                    onRetry={fetchGoals}
+                    actions={goalActions}
+                  />
+                </div>
               )}
             </div>
           </div>

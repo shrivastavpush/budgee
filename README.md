@@ -92,6 +92,7 @@ Budgee is a comprehensive personal finance management application designed to he
   - Exact repeats are skipped; same amount within a day under another name is flagged "Maybe repeat" and left unticked
   - Saves in the background with a live toast (importing, then synced) and a 15-second **Undo**; template and "rows that can't be read" CSVs are downloadable
 - 📝 **Notes** on transactions (searchable, included in the Excel export)
+- ✅ **Get started checklist** on Home: add a transaction, set a budget, schedule a recurring item, create a savings goal; it ticks itself off and can be dismissed
 - 🗓️ **Coming up**: Home lists recurring expenses due in the next three days
 
 ## 🛠️ Tech Stack
