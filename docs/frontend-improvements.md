@@ -190,3 +190,13 @@ See also: [backend-changes-and-roadmap.md](backend-changes-and-roadmap.md).
 - **Backdated recurring:** a past start date shows an "Add the entries since then" switch (on: all missed occurrences are created; off: it starts from the next one).
 - **Amount messages:** `shared/utils/validation.js` (`amountProblem`) mirrors the server's wording, used by the transaction, budget and recurring forms, so "Amount can't be more than ₹100 crore" appears before any request is sent.
 - **Session restore:** `bootstrapSession` retries transient failures (cold server) up to three more times and only signs out on a 401.
+
+## TanStack Query pass (server state, pagination, insights)
+
+- **Server state** lives in one `QueryClient` (`shared/query/`): `keys` (one place for query keys), global error/toast handling (a failed first load shows `ErrorState`; a failed refresh keeps the data and toasts; writes toast `meta.success` / `meta.failure`), `useAction` (writes through the mutation cache, never throws), `patchCache` / `patchLists` (optimistic edits with rollback) and `invalidateTransactionData` (dashboard, groups, budgets and transactions after any change). Login and logout call `resetClientData()`. Nothing is persisted to disk.
+- **Replaced:** `useLoader`, `dashboardCache`, the category and group stores' own state, `prefetch` (now `features/transactions/prefetch.js`), `refreshKey` plumbing and the `pending`/`failed` tx events. Pull-to-refresh, reconnect and "back after a while" call `invalidateAll()`.
+- **Transactions screen:** `useInfiniteQuery` per filter set with a server keyset cursor (`nextCursor`; `cursor` replaces `page`), "Load more" plus scroll auto-load. Add (`useAddTransaction`, still offline-queued), edit and delete update every loaded page at once and roll back on failure.
+- **Add form:** one-tap recent amounts for the chosen category (`useRecentAmounts`, read from the cached list).
+- **Home:** "Your week" (`weekRecap`: spend vs last week, no-spend days, biggest day, logging streak) and "What stands out" (`monthInsights`: month-end forecast, unusually big day, dominant category), both pure functions in `features/dashboard/insights.js` with tests. The insights card is hidden while amounts are hidden.
+- **Sessions and uptime:** refresh cookie lasts 30 days, sliding. `.github/workflows/keep-warm.yml` pings `/health` every 10 min; the boot screen says so when the server is slow to wake.
+- **Lockfile:** `package-lock.json` must only reference `registry.npmjs.org` (CI checks this); installing through an internal mirror rewrites the URLs, so re-check before committing.

@@ -70,3 +70,48 @@ export const weekRecap = (
     streak,
   }
 }
+
+const median = (values) => {
+  const s = [...values].sort((a, b) => a - b)
+  const mid = s.length >> 1
+  return s.length % 2 ? s[mid] : (s[mid - 1] + s[mid]) / 2
+}
+
+// Plain-language readouts from numbers the dashboard already has:
+//  - forecast: this month's pace projected to month end, and vs last month;
+//  - unusual:  a day in the last week that cost 3x a typical spending day;
+//  - top:      one category taking 40%+ of the last 30 days.
+// `months` is newest first ({ expense }); `expenses` is the 30-day block
+// ({ total, daily: [{ date, amount }], breakdown: [{ name, amount }] }).
+// Each part is null when there is not enough data to say anything honest.
+export const monthInsights = (months = [], expenses, now = new Date()) => {
+  const day = now.getDate()
+  const spent = months[0]?.expense ?? 0
+  const last = months[1]?.expense ?? 0
+  let forecast = null
+  if (day >= 5 && spent > 0) {
+    const projected = Math.round((spent / day) * daysInMonth(now))
+    forecast = {
+      projected,
+      vsLast: last > 0 ? Math.round(((projected - last) / last) * 100) : null,
+    }
+  }
+
+  const daily = (expenses?.daily ?? []).filter((d) => d.amount > 0)
+  let unusual = null
+  if (daily.length >= 7) {
+    const typical = median(daily.map((d) => d.amount))
+    const recent = new Set(Array.from({ length: 7 }, (_, o) => dayAt(now, o)))
+    const peak = daily
+      .filter((d) => recent.has(d.date) && d.amount >= typical * 3)
+      .sort((a, b) => b.amount - a.amount)[0]
+    if (peak) unusual = { date: peak.date, amount: peak.amount, typical }
+  }
+
+  const lead = expenses?.breakdown?.[0]
+  const share =
+    lead && expenses.total ? (lead.amount / expenses.total) * 100 : 0
+  const top = share >= 40 ? { name: lead.name, pct: Math.round(share) } : null
+
+  return forecast || unusual || top ? { forecast, unusual, top } : null
+}

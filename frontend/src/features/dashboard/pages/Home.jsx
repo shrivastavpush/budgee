@@ -16,10 +16,11 @@ import HeroCard from '../components/HeroCard'
 import MonthsOverview from '../components/MonthsOverview'
 import SpendingCard from '../components/SpendingCard'
 import WeekRecap from '../components/WeekRecap'
+import InsightsCard from '../components/InsightsCard'
 import { prepareOverviewData } from '@/shared/utils/helper'
 import GroupsOverview from '../components/GroupsOverview'
 import MonthDialog from '../components/MonthDialog'
-import { dailyBudgetRoom, weekRecap } from '../insights'
+import { dailyBudgetRoom, monthInsights, weekRecap } from '../insights'
 import { DashboardBodySkeleton } from '../components/DashboardSkeleton'
 import DueSoon from '@/features/recurring/components/DueSoon.jsx'
 import BudgetsCard from '@/features/budget/components/BudgetsCard.jsx'
@@ -85,6 +86,10 @@ const Overview = () => {
   }, [data])
 
   const budgetRoom = useMemo(() => dailyBudgetRoom(budgets), [budgets])
+  const insights = useMemo(
+    () => monthInsights(data?.months, data?.last30DaysExpenses),
+    [data]
+  )
   const recap = useMemo(
     () =>
       weekRecap(data?.last30DaysExpenses?.daily, data?.last30DaysIncome?.daily),
@@ -182,6 +187,9 @@ const Overview = () => {
 
             <div className="min-w-0 space-y-6 tablet-wide:col-span-8 lg:space-y-8">
               {recap && !isNew && <WeekRecap recap={recap} hidden={hidden} />}
+              {insights && !isNew && !hidden && (
+                <InsightsCard insights={insights} />
+              )}
               {spending && <SpendingCard {...spending} hidden={hidden} />}
               {months.length > 0 && (
                 <MonthsOverview
