@@ -13,6 +13,7 @@ import CardHeading from '@/shared/ui/CardHeading'
 import { Button } from '@/shared/ui/primitives/button'
 import { Card } from '@/shared/ui/primitives/card'
 import { Skeleton } from '@/shared/ui/primitives/skeleton'
+import DeleteAlert from '@/shared/ui/DeleteAlert'
 import { formatDate } from '@/shared/utils/dateFormat.js'
 import { goalProgress } from '../progress'
 import { GoalForm, MoveForm } from './GoalForms'
@@ -44,6 +45,7 @@ const GoalsCard = ({ goals, loading, error, onRetry, actions }) => {
   const { hidden } = usePrivacy()
   // null | { kind: 'edit', goal? } | { kind: 'add' | 'withdraw', goal }
   const [dialog, setDialog] = useState(null)
+  const [removing, setRemoving] = useState(null) // the goal being removed
 
   const save = async (values) => {
     const ok = dialog.goal
@@ -125,7 +127,7 @@ const GoalsCard = ({ goals, loading, error, onRetry, actions }) => {
                       icon={IconDelete}
                       tone="danger"
                       label={`Remove ${g.name}`}
-                      onClick={() => actions.remove(g.id)}
+                      onClick={() => setRemoving(g)}
                     />
                   </div>
                 </div>
@@ -170,6 +172,25 @@ const GoalsCard = ({ goals, loading, error, onRetry, actions }) => {
           })}
         </ul>
       )}
+
+      <Modal
+        isOpen={removing !== null}
+        onClose={() => setRemoving(null)}
+        icon={IconDelete}
+        title="Remove this goal?"
+      >
+        {removing && (
+          <DeleteAlert
+            name={removing.name}
+            consequence="The amount you've set aside is only tracked here, so it will be forgotten."
+            onCancel={() => setRemoving(null)}
+            onDelete={() => {
+              actions.remove(removing.id)
+              setRemoving(null)
+            }}
+          />
+        )}
+      </Modal>
 
       <Modal
         isOpen={dialog !== null}

@@ -20,6 +20,7 @@ const Transactions = () => {
     refetch,
     total,
     hasMore,
+    loadMoreFailed,
     loadingMore,
     loadMore,
     edit,
@@ -74,6 +75,7 @@ const Transactions = () => {
         overview={overview}
         matchCount={total}
         hasMore={hasMore}
+        loadMoreFailed={loadMoreFailed}
         loadingMore={loadingMore}
         onLoadMore={loadMore}
         onAdd={() => openQuickAdd(filters.type)}

@@ -33,9 +33,22 @@ export const useTransactions = () => {
     ...overviewQuery(overviewRange(filters)),
     placeholderData: keepPreviousData,
   })
+  // Rows deleted with Undo still pending: kept out of the list even if something
+  // refetches during the Undo window (focus, another add) and brings them back.
+  const [hiding, setHiding] = useState(() => new Set())
+  const setHidden = (id, on) =>
+    setHiding((prev) => {
+      const next = new Set(prev)
+      if (on) next.add(id)
+      else next.delete(id)
+      return next
+    })
   const items = useMemo(
-    () => list.data?.pages.flatMap((p) => p.items) ?? [],
-    [list.data]
+    () =>
+      list.data?.pages
+        .flatMap((p) => p.items)
+        .filter((t) => !hiding.has(t._id)) ?? [],
+    [list.data, hiding]
   )
   const first = list.data?.pages[0]
 
@@ -104,18 +117,16 @@ export const useTransactions = () => {
   // window. Undo (or a failure) brings the row back.
   const remove = async (id) => {
     const rowKind = rowKindOf(id)
-    const undo = patchLists(qc, (data) =>
-      mapItems(data, (rows) => rows.filter((t) => t._id !== id))
-    )
-    const restore = () => {
-      undo()
-      qc.invalidateQueries({ queryKey: keys.transactions })
-    }
+    setHidden(id, true)
     deleteWithUndo({
       path: KINDS[rowKind].paths.remove(id),
       kind: rowKind,
-      onDeleted: () => {}, // deleteWithUndo already refetches the lists
-      onRestore: restore,
+      // Show the list again only once the refetch after the DELETE has landed.
+      onDeleted: () =>
+        qc
+          .invalidateQueries({ queryKey: keys.transactions })
+          .finally(() => setHidden(id, false)),
+      onRestore: () => setHidden(id, false), // Undo, or the DELETE failed: it's back
     })
     return true
   }
@@ -123,24 +134,27 @@ export const useTransactions = () => {
   // Delete, or give one category/source to, several rows at once (max 100).
   const bulk = async (rows, action, category) => {
     const items = rows.map((r) => ({ id: r._id, type: kindOfRow(r) }))
-    const n = items.length
-    const noun = n === 1 ? 'transaction' : 'transactions'
-    const { ok } = await act(
+    const failure =
+      action === 'delete'
+        ? "Couldn't delete the transactions"
+        : "Couldn't update the transactions"
+    const { ok, data } = await act(
       () => api.post(API_PATHS.TRANSACTION.BULK, { action, items, category }),
-      {
-        success:
-          action === 'delete' ? `${n} ${noun} deleted` : `${n} ${noun} updated`,
-        failure:
-          action === 'delete'
-            ? `Couldn't delete the ${noun}`
-            : `Couldn't update the ${noun}`,
-      }
+      { failure }
     )
-    if (ok) {
-      invalidateTransactionData()
-      refreshCategories()
+    if (!ok) return false
+    // The server reports how many of the rows were really yours and still there.
+    const n = data.data?.count ?? 0
+    if (n === 0) notify.info('Nothing to change: those are already gone')
+    else {
+      const noun = n === 1 ? 'transaction' : 'transactions'
+      notify.success(
+        action === 'delete' ? `${n} ${noun} deleted` : `${n} ${noun} updated`
+      )
     }
-    return ok
+    invalidateTransactionData()
+    refreshCategories()
+    return true
   }
 
   const downloadReport = ({ from, to } = {}) => {
@@ -171,6 +185,7 @@ export const useTransactions = () => {
     hasMore: Boolean(list.hasNextPage),
     loadingMore: list.isFetchingNextPage,
     loadMore: list.fetchNextPage,
+    loadMoreFailed: list.isFetchNextPageError,
     overview: chart.data ?? [],
     filters,
     applyFilters,

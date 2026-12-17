@@ -97,7 +97,11 @@ const Overview = () => {
     fetchGoals,
     ...goalActions
   } = useGoals()
-  const { items: recurringRules, loading: recurringLoading } = useRecurring()
+  const {
+    items: recurringRules,
+    loading: recurringLoading,
+    error: recurringError,
+  } = useRecurring()
   const insights = useMemo(
     () => monthInsights(data?.months, data?.last30DaysExpenses),
     [data]
@@ -192,9 +196,8 @@ const Overview = () => {
             </div>
 
             {!isNew &&
-              !budgetsLoading &&
-              !goalsLoading &&
-              !recurringLoading && (
+              !(budgetsLoading || goalsLoading || recurringLoading) &&
+              !(budgetsError || goalsError || recurringError) && (
                 <div className="min-w-0 tablet-wide:col-span-12 [&:empty]:hidden">
                   <GetStarted
                     onAdd={() => openQuickAdd('expense')}

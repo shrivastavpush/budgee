@@ -104,11 +104,14 @@ const getAll = async (req, res) => {
   res.json({
     data: data.map(serializeTransaction),
     nextCursor,
+    // `page`/`pages` describe page-based requests only; a cursor request has neither.
     pagination: {
       total,
-      page,
       limit,
-      pages: Math.max(Math.ceil(total / limit), 1),
+      ...(!query.cursor && {
+        page,
+        pages: Math.max(Math.ceil(total / limit), 1),
+      }),
     },
     summary: {
       income: fromCents(income),
@@ -131,14 +134,18 @@ const bulk = async (req, res) => {
     if (!list.length) continue
     const { Model, field } = TYPES[type]
     const filter = { _id: { $in: list }, userId: { $eq: userId } }
+    // Nothing of the caller's matches (stale selection, someone else's ids): do nothing,
+    // and in particular don't create a category for it.
+    const matched = await Model.countDocuments(filter)
+    if (!matched) continue
     if (action === 'delete') {
-      count += (await Model.deleteMany(filter)).deletedCount
+      await Model.deleteMany(filter)
     } else {
       // Spelled like the saved category list; a new name joins it.
       const name = await canonicalName(userId, type, category)
-      count += (await Model.updateMany(filter, { $set: { [field]: name } }))
-        .modifiedCount
+      await Model.updateMany(filter, { $set: { [field]: name } })
     }
+    count += matched
   }
   res.json({ count })
 }

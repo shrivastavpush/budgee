@@ -48,7 +48,7 @@ export const GoalForm = ({ initial, onSubmit }) => {
         label="Target date (optional)"
         id="goal-deadline"
         type="date"
-        min={localDate()}
+        min={initial ? undefined : localDate()}
         value={values.deadline}
         onChange={set('deadline')}
       />

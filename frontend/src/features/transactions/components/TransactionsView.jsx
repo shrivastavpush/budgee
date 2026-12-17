@@ -243,18 +243,19 @@ const CHART = {
 
 // Loads the next page when scrolled into view; the button is the fallback (and the
 // keyboard route).
-const LoadMore = ({ loading, onLoadMore }) => {
+const LoadMore = ({ loading, failed, onLoadMore }) => {
   const ref = useRef(null)
   useEffect(() => {
     const el = ref.current
-    if (!el || loading || !('IntersectionObserver' in window)) return
+    // After a failure only the button retries: auto-loading would loop on a failing server.
+    if (!el || loading || failed || !('IntersectionObserver' in window)) return
     const io = new IntersectionObserver(
       ([entry]) => entry.isIntersecting && onLoadMore(),
       { rootMargin: '200px' }
     )
     io.observe(el)
     return () => io.disconnect()
-  }, [loading, onLoadMore])
+  }, [loading, failed, onLoadMore])
   return (
     <div className="flex justify-center border-t border-border px-5 py-3">
       <Button
@@ -264,7 +265,11 @@ const LoadMore = ({ loading, onLoadMore }) => {
         disabled={loading}
         onClick={onLoadMore}
       >
-        {loading ? 'Loading…' : 'Load more'}
+        {loading
+          ? 'Loading…'
+          : failed
+            ? 'Couldn’t load. Try again'
+            : 'Load more'}
       </Button>
     </div>
   )
@@ -280,6 +285,7 @@ const TransactionsView = ({
   overview,
   matchCount,
   hasMore,
+  loadMoreFailed,
   loadingMore,
   onLoadMore,
   onAdd,
@@ -524,7 +530,11 @@ const TransactionsView = ({
                     />
                   )}
                   {hasMore && (
-                    <LoadMore loading={loadingMore} onLoadMore={onLoadMore} />
+                    <LoadMore
+                      loading={loadingMore}
+                      failed={loadMoreFailed}
+                      onLoadMore={onLoadMore}
+                    />
                   )}
                 </div>
               </Card>

@@ -72,8 +72,7 @@ const GroupView = ({ id }) => {
   // Same as the Transactions tab: the row goes now, with an Undo.
   const deleteTransaction = (itemId) => {
     const item = data.items.find((i) => i.id === itemId)
-    hideItem(itemId)
-    invalidateTransactionData()
+    hideItem(itemId) // deleteWithUndo refreshes everything once the DELETE has gone out
     deleteWithUndo({
       path: KINDS[item.type].paths.remove(itemId),
       kind: item.type,
