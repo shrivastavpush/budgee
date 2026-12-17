@@ -1,30 +1,16 @@
 import { test, beforeEach } from 'node:test'
 import assert from 'node:assert/strict'
-import {
-  clearDashboardCache,
-  getDashboardCache,
-  invalidateDashboard,
-  isDashboardFresh,
-  setDashboardCache,
-} from './dashboardCache.js'
+import { clearListCache, getListCache, setListCache } from './dashboardCache.js'
 
-beforeEach(() => clearDashboardCache())
+beforeEach(() => clearListCache())
 
-test('empty cache is neither present nor fresh', () => {
-  assert.equal(getDashboardCache(), null)
-  assert.equal(isDashboardFresh(), false)
+test('empty cache has no snapshot', () => {
+  assert.equal(getListCache('all'), null)
 })
 
-test('a stored snapshot is fresh until invalidated, but still readable', () => {
-  setDashboardCache({ totalBalance: 10 })
-  assert.equal(isDashboardFresh(), true)
-  invalidateDashboard()
-  assert.equal(isDashboardFresh(), false)
-  assert.deepEqual(getDashboardCache(), { totalBalance: 10 }) // stale-while-revalidate
-})
-
-test('clear drops the snapshot entirely (used on logout / user change)', () => {
-  setDashboardCache({ a: 1 })
-  clearDashboardCache()
-  assert.equal(getDashboardCache(), null)
+test('a stored snapshot is readable until cleared (logout / user change)', () => {
+  setListCache('all', { items: [1] })
+  assert.deepEqual(getListCache('all'), { items: [1] })
+  clearListCache()
+  assert.equal(getListCache('all'), null)
 })

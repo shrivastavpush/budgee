@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
 import { SectionLink } from '@/shared/ui/NavLinks'
-import { useShell } from '@/app/shell/ShellContext'
 import { IconRepeat } from '@/shared/utils/icons'
 import { formatTransactionDate } from '@/shared/utils/helper'
 import Money from '@/shared/ui/Money'
@@ -18,14 +17,9 @@ const MAX_SHOWN = 3
 // Heads-up for recurring expenses that Budgee will record in the next few days,
 // so a rent or subscription charge is never a surprise. Hidden when nothing is due.
 const DueSoon = () => {
-  const { refreshKey } = useShell()
-  const { items, loading, fetchItems } = useRecurring()
+  const { items, loading } = useRecurring()
 
-  useEffect(() => {
-    fetchItems()
-  }, [fetchItems, refreshKey])
-
-  const [now] = useState(Date.now) // fixed per visit; refreshKey remounts data, not the clock
+  const [now] = useState(Date.now) // fixed per visit, not per refetch
   const due = useMemo(() => {
     const limit = now + WINDOW_DAYS * 864e5
     return items

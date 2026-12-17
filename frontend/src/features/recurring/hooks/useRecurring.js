@@ -1,14 +1,19 @@
 import { useCallback } from 'react'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { api, API_PATHS } from '@/shared/api'
-import { invalidateDashboard } from '@/shared/store'
-import { act, notify } from '@/shared/utils/notify.js'
-import { useLoader } from '@/shared/hooks/useLoader.js'
+import {
+  invalidateTransactionData,
+  keys,
+  patchCache,
+  useAction,
+} from '@/shared/query'
+import { notify } from '@/shared/utils/notify.js'
 import { pluralize } from '@/shared/utils/plural.js'
 
 // Tell the user when the API created transactions that came due while away.
 const announce = (created) => {
   if (created > 0) {
-    invalidateDashboard()
+    invalidateTransactionData()
     notify.success(`Added ${pluralize(created, 'scheduled transaction')}`)
   }
 }
@@ -16,26 +21,26 @@ const announce = (created) => {
 // Recurring rules. The API also creates any transactions that came due while the
 // user was away; `created` reports how many so we can tell them.
 export const useRecurring = () => {
-  const { data, setData, loading, error, reload } = useLoader({
-    initialData: [],
-    cacheKey: 'recurring',
-    failure: "Couldn't load recurring items",
-    load: async () => {
+  const qc = useQueryClient()
+  const act = useAction()
+  const { data, isPending, error, refetch } = useQuery({
+    queryKey: keys.recurring,
+    queryFn: async () => {
       const res = await api.get(API_PATHS.RECURRING.LIST)
       announce(res.data?.created ?? 0)
       return res.data?.items ?? []
     },
+    meta: { failure: "Couldn't load recurring items" },
   })
 
   // `optimistic` edits the list at once; a failure puts the old list back.
   const request = async (call, success, failure, optimistic) => {
-    const before = data
-    if (optimistic) setData(optimistic)
+    const undo = optimistic && patchCache(qc, keys.recurring, optimistic)
     const { ok, data: res } = await act(call, { success, failure })
-    if (!ok && optimistic) setData(before)
-    if (ok) {
+    if (!ok) undo?.()
+    else {
       announce(res.data?.created ?? 0)
-      await reload()
+      await qc.invalidateQueries({ queryKey: keys.recurring })
     }
     return ok
   }
@@ -64,10 +69,10 @@ export const useRecurring = () => {
     )
 
   return {
-    items: data,
-    loading,
-    error,
-    fetchItems: useCallback(() => reload(), [reload]),
+    items: data ?? [],
+    loading: isPending,
+    error: data === undefined ? error : null,
+    fetchItems: useCallback(() => refetch(), [refetch]),
     create,
     update,
     remove,

@@ -1,8 +1,7 @@
-// Tiny pub/sub so the quick-add dialog (shell) and the list on the current page,
-// which use separate hook instances, can share optimistic updates.
-//   pending  { kind, item }      a transaction was added, server not confirmed yet
-//   failed   { kind, id }        the server rejected it: drop the temporary row
-//   settled  { kind }            the server confirmed it: pages should refetch
+// Tiny pub/sub for the offline outbox, budget alerts and the offline banner, which
+// live outside the query cache. (Optimistic rows are patched into the cache directly.)
+//   queued   { kind, id }  a transaction was saved on the device (no connection)
+//   settled  { kind }      the server confirmed new transactions
 //   outbox-sync-started/finished  the local offline queue is being flushed
 const bus = new EventTarget()
 

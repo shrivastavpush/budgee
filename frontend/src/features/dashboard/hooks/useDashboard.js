@@ -1,46 +1,26 @@
-import { useState, useCallback } from 'react'
+import { useQuery } from '@tanstack/react-query'
 import { api, API_PATHS } from '@/shared/api'
-import { notify } from '@/shared/utils/notify.js'
-import {
-  getDashboardCache,
-  isDashboardFresh,
-  setDashboardCache,
-} from '@/shared/store'
+import { keys } from '@/shared/query'
 import { userTimeZone } from '@/shared/utils/dateRange'
 
+// Dashboard aggregates. Stale after a minute and invalidated by any transaction
+// change (invalidateTransactionData), so revisits paint the cached copy at once.
 export const useDashboard = () => {
-  const [dashboardData, setDashboardData] = useState(getDashboardCache)
-  const [loading, setLoading] = useState(() => !getDashboardCache())
-  const [error, setError] = useState(null)
-
-  const fetchDashboardData = useCallback(async () => {
-    if (isDashboardFresh()) return
-    try {
+  const { data, isPending, error, refetch } = useQuery({
+    queryKey: keys.dashboard,
+    queryFn: async () => {
       // The server groups daily totals by the user's own calendar day.
-      const tz = userTimeZone()
-      const response = await api.get(API_PATHS.DASHBOARD.GET_DATA, {
-        params: { tz },
+      const res = await api.get(API_PATHS.DASHBOARD.GET_DATA, {
+        params: { tz: userTimeZone() },
       })
-      if (response.data) {
-        setDashboardCache(response.data)
-        setDashboardData(response.data)
-        setError(null)
-      }
-    } catch (e) {
-      console.error('Error fetching dashboard data:', e)
-      // With a snapshot on screen keep it and tell the user; otherwise the page
-      // shows the standard error state.
-      if (getDashboardCache()) notify.error(e, "Couldn't refresh the dashboard")
-      else setError(e)
-    } finally {
-      setLoading(false)
-    }
-  }, [])
-
+      return res.data ?? null
+    },
+    meta: { failure: "Couldn't refresh the dashboard" },
+  })
   return {
-    dashboardData,
-    loading,
-    error,
-    fetchDashboardData,
+    dashboardData: data ?? null,
+    loading: isPending,
+    error: data == null ? error : null,
+    fetchDashboardData: refetch,
   }
 }

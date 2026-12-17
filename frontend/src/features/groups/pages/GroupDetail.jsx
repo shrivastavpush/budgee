@@ -1,10 +1,10 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { useShell } from '@/app/shell/ShellContext'
 import QuickAddDialog from '@/app/shell/QuickAddDialog'
 import { IconDelete, IconEdit, IconPlus, IconTrip } from '@/shared/utils/icons'
 import { api, errorMessage } from '@/shared/api'
-import { invalidateDashboard } from '@/shared/store'
+import { invalidateTransactionData } from '@/shared/query'
 import { act } from '@/shared/utils/notify.js'
 import { BackLink } from '@/shared/ui/NavLinks'
 import DeleteAlert from '@/shared/ui/DeleteAlert'
@@ -43,16 +43,12 @@ const Breakdown = ({ title, description, rows, total, type }) => (
 
 const GroupView = ({ id }) => {
   const navigate = useNavigate()
-  const { openQuickAdd, refreshKey } = useShell()
+  const { openQuickAdd } = useShell()
   const { data, loading, error, missing, refresh, hideItem } =
     useGroupDetail(id)
   const { update, remove } = useGroups()
   const [dialog, setDialog] = useState(null) // 'edit' | 'delete'
   const [editing, setEditing] = useState(null) // a transaction row
-
-  useEffect(() => {
-    refresh()
-  }, [refresh, refreshKey])
 
   const group = data?.group
 
@@ -67,7 +63,7 @@ const GroupView = ({ id }) => {
       }
     )
     if (ok) {
-      invalidateDashboard()
+      invalidateTransactionData()
       setEditing(null)
       refresh()
     }
@@ -77,7 +73,7 @@ const GroupView = ({ id }) => {
   const deleteTransaction = (itemId) => {
     const item = data.items.find((i) => i.id === itemId)
     hideItem(itemId)
-    invalidateDashboard()
+    invalidateTransactionData()
     deleteWithUndo({
       path: KINDS[item.type].paths.remove(itemId),
       kind: item.type,

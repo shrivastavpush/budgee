@@ -1,12 +1,4 @@
-import {
-  lazy,
-  Suspense,
-  useContext,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-} from 'react'
+import { lazy, Suspense, useContext, useMemo, useRef, useState } from 'react'
 import { useShell } from '@/app/shell/ShellContext'
 import { UserContext } from '@/features/auth/context/UserContextValue'
 import { Button } from '@/shared/ui/primitives/button'
@@ -42,7 +34,7 @@ const ImportDialog = lazy(
 
 const Overview = () => {
   const { user } = useContext(UserContext)
-  const { openQuickAdd, refreshKey } = useShell()
+  const { openQuickAdd } = useShell()
   const { hidden } = usePrivacy()
   const {
     dashboardData: data,
@@ -66,11 +58,6 @@ const Overview = () => {
     saveBudget,
     removeBudget,
   } = useBudgets()
-
-  useEffect(() => {
-    fetchDashboardData()
-    fetchBudgets()
-  }, [fetchDashboardData, fetchBudgets, refreshKey])
 
   const income = data?.totalIncome || 0
   const expense = data?.totalExpense || 0

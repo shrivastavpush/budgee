@@ -1,6 +1,6 @@
 import { notify } from '@/shared/utils/notify.js'
 import { haptic } from '@/shared/motion'
-import { invalidateDashboard } from '@/shared/store'
+import { invalidateTransactionData } from '@/shared/query'
 import { api } from '@/shared/api'
 
 const UNDO_MS = 5000
@@ -16,7 +16,7 @@ export const deleteWithUndo = ({ path, kind, onDeleted, onRestore }) => {
     if (undone) return
     try {
       await api.delete(path)
-      invalidateDashboard()
+      invalidateTransactionData()
       onDeleted()
     } catch (error) {
       console.error(`Error while deleting ${kind}`, error)

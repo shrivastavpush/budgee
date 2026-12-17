@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useShell } from '@/app/shell/ShellContext'
 import QuickAddDialog from '@/app/shell/QuickAddDialog'
-import { API_PATHS } from '@/shared/api'
 import { useCategoryState } from '@/shared/store'
 import { useTransactions } from '../hooks/useTransactions'
 import { useRangeFromUrl } from '../hooks/useRangeFromUrl'
@@ -9,22 +8,17 @@ import TransactionsView from '../components/TransactionsView'
 import { toRow } from '../rows'
 import { kindOfRow } from '../kinds'
 
-const paths = {
-  list: API_PATHS.TRANSACTION.LIST,
-  overview: API_PATHS.TRANSACTION.OVERVIEW,
-}
-
 // Income and expenses on one screen: switch All / Expenses / Income, with one search,
 // one date range and the dropdown filters. Adding goes through the shared quick-add
 // dialog (it opens on the kind being viewed).
 const Transactions = () => {
-  const { openQuickAdd, refreshKey, setAddType } = useShell()
+  const { openQuickAdd, setAddType } = useShell()
   const {
     items: rows,
     loading,
     error,
-    fetchDetails,
-    fetchOverview,
+    refetch,
+    goToPage,
     edit,
     remove,
     downloadReport,
@@ -33,7 +27,7 @@ const Transactions = () => {
     applyFilters,
     pagination,
     overview,
-  } = useTransactions({ kind: 'all', paths, overviewDays: 30 })
+  } = useTransactions()
   const { items: categories } = useCategoryState()
   const [editing, setEditing] = useState(null)
 
@@ -42,12 +36,6 @@ const Transactions = () => {
     setAddType(filters.type)
     return () => setAddType(null)
   }, [filters.type, setAddType])
-
-  // Refetch on mount and whenever the quick-add dialog saves something.
-  useEffect(() => {
-    fetchDetails(1)
-    fetchOverview()
-  }, [fetchDetails, fetchOverview, refreshKey])
 
   const items = useMemo(() => rows.map((t) => toRow(t, kindOfRow(t))), [rows])
 
@@ -79,13 +67,10 @@ const Transactions = () => {
         items={items}
         loading={loading}
         error={error}
-        onRetry={() => {
-          fetchDetails(1)
-          fetchOverview()
-        }}
+        onRetry={refetch}
         overview={overview}
         pagination={pagination}
-        onPageChange={fetchDetails}
+        onPageChange={goToPage}
         onAdd={() => openQuickAdd(filters.type)}
         onEdit={setEditing}
         onDelete={remove}

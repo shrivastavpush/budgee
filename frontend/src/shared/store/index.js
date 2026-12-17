@@ -1,23 +1,13 @@
 // Public surface of the client-side data module: shared caches, the offline outbox
-// and the transaction event bus.
+// and the transaction event bus. Server data itself lives in the query cache
+// (`@/shared/query`).
 export {
-  clearCategories,
+  categoriesQuery,
   refreshCategories,
-  setCategories,
   useCategoryLook,
   useCategoryNames,
   useCategoryState,
 } from './categoryStore'
-export {
-  clearDashboardCache,
-  getDashboardCache,
-  getListCache,
-  invalidateDashboard,
-  isDashboardFresh,
-  setDashboardCache,
-  setListCache,
-} from './dashboardCache'
-export { clearGroups, setGroups, useGroupList } from './groupStore'
+export { groupsQuery, useGroupList } from './groupStore'
 export { newClientId, outbox } from './outbox'
-export { prefetchWhenIdle } from './prefetch'
 export { emitTx, onTx } from './txEvents'

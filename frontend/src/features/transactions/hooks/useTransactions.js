@@ -1,265 +1,78 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
-import { notify } from '@/shared/utils/notify.js'
+import { useCallback, useState } from 'react'
 import {
-  emitTx,
-  getListCache,
-  invalidateDashboard,
-  newClientId,
-  onTx,
-  outbox,
-  refreshCategories,
-  setListCache,
-} from '@/shared/store'
+  keepPreviousData,
+  useQuery,
+  useQueryClient,
+} from '@tanstack/react-query'
+import { notify } from '@/shared/utils/notify.js'
+import { refreshCategories } from '@/shared/store'
+import { invalidateTransactionData, keys, useAction } from '@/shared/query'
 import { api, downloadFile } from '@/shared/api'
-import { amountProblem } from '@/shared/utils/validation.js'
-import { userTimeZone } from '@/shared/utils/dateRange'
 import { capital, deleteWithUndo } from '../actions'
 import { KINDS, kindOfRow } from '../kinds'
+import { patchLists } from '../cache'
+import { payloadOf, validate } from '../payload'
+import { listQuery, overviewQuery, overviewRange } from '../queries'
 
-const PAGE_SIZE = 20
+// Data layer of the combined Transactions screen: the filtered, paged list and the
+// chart's daily totals (both cached per filter set and page), plus optimistic edit and
+// delete. Adding lives in useAddTransaction.
+// Gap: no component test yet for the optimistic edit/delete rollback.
+export const useTransactions = () => {
+  const qc = useQueryClient()
+  const act = useAction()
+  const [filters, setFilters] = useState({}) // { type, from, to, q, min, max, sort, category, groupId }
+  const [page, setPage] = useState(1)
 
-// Filters that narrow the list (the type switch and sort don't hide rows by themselves).
-const narrowing = (filters) =>
-  Object.entries(filters).some(
-    ([k, v]) => k !== 'type' && !(k === 'sort' && v === 'newest')
-  )
-
-// Shared data layer for income and expense (the two only differ in endpoints,
-// the name field, and the overview window). See useIncome / useExpense.
-export const useTransactions = ({
-  kind, // 'income' | 'expense' | 'all' (income and expenses together)
-  nameField, // 'source' | 'category' (not for 'all')
-  nameLabel, // 'Source' | 'Category' (not for 'all')
-  paths, // { list, add, update(id), remove(id), overview, download }
-  overviewDays,
-}) => {
-  // Seed from the last visit so a revisited tab paints real data immediately.
-  const [cached] = useState(() => getListCache(kind))
-  const [items, setItems] = useState(cached?.items ?? [])
-  // Starts true when there is nothing to show yet, so the first paint is the
-  // skeleton (not an empty state that flashes before it).
-  const [loading, setLoading] = useState(!cached)
-  const [pagination, setPagination] = useState(cached?.pagination ?? null)
-  const [overview, setOverview] = useState(cached?.overview ?? [])
-  const [error, setError] = useState(null) // set when the list can't load at all
-  const loadedRef = useRef(Boolean(cached)) // something is on screen already
-  const [summary, setSummary] = useState(cached?.summary ?? null) // totals for the current filters
-  const [filters, setFilters] = useState({}) // { from, to, q, min, max, sort, category }
-  const label = capital(kind === 'all' ? 'transaction' : kind)
-  const pageRef = useRef(1)
-  const filtersRef = useRef({}) // same as `filters`, readable inside callbacks
-  const listReqRef = useRef(0) // ignore out-of-order list responses
-  const overviewReqRef = useRef(0)
-
-  const fetchDetails = useCallback(
-    async (requestedPage) => {
-      const nextPage =
-        Number.isInteger(requestedPage) && requestedPage > 0
-          ? requestedPage
-          : pageRef.current || 1
-      const reqId = ++listReqRef.current
-      setLoading(true)
-      try {
-        const get = (page) =>
-          api.get(paths.list, {
-            params: { page, limit: PAGE_SIZE, ...filtersRef.current },
-          })
-        let response = await get(nextPage)
-        let data = response.data?.data || []
-        let currentPage = nextPage
-        // Deleted the last row of the last page: step back one page.
-        if (data.length === 0 && nextPage > 1) {
-          const lastPage = response.data?.pagination?.pages || nextPage - 1
-          currentPage = Math.max(1, Math.min(nextPage - 1, lastPage))
-          response = await get(currentPage)
-          data = response.data?.data || []
-        }
-        if (reqId !== listReqRef.current) return
-        setItems(data)
-        setPagination(response.data?.pagination ?? null)
-        setSummary(response.data?.summary ?? null)
-        setError(null)
-        loadedRef.current = true
-        pageRef.current = response.data?.pagination?.page || currentPage
-        // Only the unfiltered first page is worth replaying on the next visit.
-        if (pageRef.current === 1 && !Object.keys(filtersRef.current).length) {
-          setListCache(kind, {
-            ...getListCache(kind),
-            items: data,
-            pagination: response.data?.pagination ?? null,
-            summary: response.data?.summary ?? null,
-          })
-        }
-      } catch (e) {
-        if (reqId !== listReqRef.current) return
-        console.error(`Failed to fetch ${kind}`, e)
-        // Keep what is on screen and say so; with nothing to show, expose `error`.
-        if (loadedRef.current) notify.error(e, `Couldn't refresh ${kind}`)
-        else setError(e)
-      } finally {
-        if (reqId === listReqRef.current) setLoading(false)
-      }
-    },
-    // paths/kind are constants per hook instance
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    []
-  )
-
-  // Daily totals across the whole window (not just the visible page).
-  const fetchOverview = useCallback(
-    async () => {
-      const reqId = ++overviewReqRef.current
-      try {
-        const response = await api.get(paths.overview, {
-          // Bucket days in the user's own timezone, like the dashboard does.
-          params: {
-            tz: userTimeZone(),
-            // A chosen month/range drives the chart too; otherwise the rolling window.
-            ...(filtersRef.current.from && filtersRef.current.to
-              ? { from: filtersRef.current.from, to: filtersRef.current.to }
-              : { days: overviewDays }),
-          },
-        })
-        if (reqId !== overviewReqRef.current) return
-        setOverview(response.data || [])
-        // Only the default rolling window is worth replaying on the next visit.
-        if (!(filtersRef.current.from && filtersRef.current.to)) {
-          setListCache(kind, {
-            ...getListCache(kind),
-            overview: response.data || [],
-          })
-        }
-      } catch (e) {
-        if (reqId !== overviewReqRef.current) return
-        console.error(`Failed to fetch ${kind} overview`, e)
-        notify.error(e, `Couldn't load the ${kind} chart`)
-      }
-    },
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    []
-  )
-
-  // Returns a message when invalid, otherwise null.
-  const validate = (values, nameField, nameLabel) => {
-    if (!String(values[nameField] ?? '').trim())
-      return `Choose a ${nameLabel.toLowerCase()}`
-    const amountIssue = amountProblem(values.amount)
-    if (amountIssue) return amountIssue
-    if (!values.date) return 'Choose a date'
-    return null
-  }
-
-  const payloadOf = (values, nameField) => ({
-    [nameField]: values[nameField],
-    amount: values.amount,
-    date: values.date,
-    ...(values.note !== undefined && { note: values.note }),
-    ...(values.groupId !== undefined && { groupId: values.groupId }),
+  // keepPreviousData: the old rows stay on screen while a new page or filter loads.
+  const list = useQuery({
+    ...listQuery(filters, page),
+    placeholderData: keepPreviousData,
   })
+  const chart = useQuery({
+    ...overviewQuery(overviewRange(filters)),
+    placeholderData: keepPreviousData,
+  })
+  const items = list.data?.items ?? []
 
-  // Optimistic: the row appears at once (and the dialog can close), the request
-  // finishes in the background. The page refetches when it settles.
-  const add = async (values) => {
-    const problem = validate(values, nameField, nameLabel)
-    if (problem) {
-      notify.error(problem)
-      return false
-    }
-    const tempId = `pending-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`
-    emitTx('pending', {
-      kind,
-      item: {
-        _id: tempId,
-        [nameField]: String(values[nameField]).trim(),
-        amount: Number(values.amount),
-        date: values.date,
-        ...(values.note && { note: values.note }),
-        ...(values.groupId && { groupId: values.groupId }),
-        pending: true,
-      },
+  // Merge a partial filter set (empty values clear a key) and go back to page 1.
+  const applyFilters = useCallback((patch = {}) => {
+    setFilters((prev) => {
+      const next = { ...prev, ...patch }
+      for (const key of Object.keys(next)) {
+        if (next[key] === '' || next[key] == null) delete next[key]
+      }
+      return next
     })
-    const clientId = newClientId()
-    const payload = { ...payloadOf(values, nameField), clientId }
-    api
-      .post(paths.add, payload)
-      .then(() => {
-        invalidateDashboard()
-        notify.success(`${label} added`)
-        refreshCategories() // a new name becomes a category
-        emitTx('settled', { kind })
-      })
-      .catch((error) => {
-        if (!error.response) {
-          // No connection: keep it on this device and send it when we're back.
-          outbox.add({ id: clientId, kind, url: paths.add, payload })
-          emitTx('queued', { kind, id: tempId })
-          notify.info("Saved on this device. It will sync when you're online")
-          return
-        }
-        console.error(`Error while adding ${kind}`, error)
-        emitTx('failed', { kind, id: tempId })
-        notify.error(error, `Couldn't add ${kind}`)
-      })
-    return true
-  }
-
-  // Show other instances' optimistic rows (only on the unfiltered list). The combined
-  // list takes both kinds, tagged like its server rows, unless a type is chosen.
-  useEffect(() => {
-    const mine = (e) => e.kind === kind || kind === 'all'
-    const offPending = onTx('pending', (e) => {
-      if (!mine(e) || narrowing(filtersRef.current)) return
-      const only = filtersRef.current.type
-      if (only && only !== e.kind) return
-      const row =
-        kind === 'all'
-          ? {
-              ...e.item,
-              type: e.kind,
-              name: e.item[KINDS[e.kind].nameField],
-            }
-          : e.item
-      setItems((prev) => [row, ...prev])
-    })
-    const offQueued = onTx('queued', (e) => {
-      if (!mine(e)) return
-      setItems((prev) =>
-        prev.map((t) => (t._id === e.id ? { ...t, queued: true } : t))
-      )
-    })
-    const offFailed = onTx('failed', (e) => {
-      if (mine(e)) setItems((prev) => prev.filter((t) => t._id !== e.id))
-    })
-    return () => {
-      offPending()
-      offQueued()
-      offFailed()
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    setPage(1)
   }, [])
+
+  const clearFilters = useCallback(() => {
+    setFilters({})
+    setPage(1)
+  }, [])
+
+  const rowKindOf = (id) => kindOfRow(items.find((t) => t._id === id) ?? {})
 
   // Optimistic: the row shows the new values at once and the dialog closes; if the
   // server refuses, the old values come back and an error says why.
   const edit = async (id, values) => {
-    const rowKind =
-      kind === 'all' ? kindOfRow(items.find((t) => t._id === id) ?? {}) : kind
-    const part =
-      kind === 'all' ? KINDS[rowKind] : { nameField, nameLabel, paths }
+    const rowKind = rowKindOf(id)
+    const part = KINDS[rowKind]
     const problem = validate(values, part.nameField, part.nameLabel)
     if (problem) {
       notify.error(problem)
       return false
     }
-    const snapshot = items
-    setItems((prev) =>
-      prev.map((t) =>
+    const name = String(values[part.nameField]).trim()
+    const undo = patchLists(qc, (data) => ({
+      ...data,
+      items: data.items.map((t) =>
         t._id === id
           ? {
               ...t,
-              [part.nameField]: String(values[part.nameField]).trim(),
-              ...(kind === 'all' && {
-                name: String(values[part.nameField]).trim(),
-              }),
+              [part.nameField]: name,
+              name,
               amount: Number(values.amount),
               date: values.date,
               ...(values.note !== undefined && { note: values.note }),
@@ -268,81 +81,53 @@ export const useTransactions = ({
               }),
             }
           : t
-      )
-    )
-    api
-      .patch(part.paths.update(id), payloadOf(values, part.nameField))
-      .then(() => {
-        invalidateDashboard()
-        notify.success(`${capital(rowKind)} updated`)
-        refreshCategories()
-        fetchDetails()
-        fetchOverview()
-      })
-      .catch((error) => {
-        console.error(`Error while updating ${rowKind}`, error)
-        setItems(snapshot)
-        notify.error(error, `Couldn't update ${rowKind}`)
-      })
+      ),
+    }))
+    act(
+      () => api.patch(part.paths.update(id), payloadOf(values, part.nameField)),
+      {
+        success: `${capital(rowKind)} updated`,
+        failure: `Couldn't update ${rowKind}`,
+      }
+    ).then(({ ok }) => {
+      if (!ok) return undo()
+      invalidateTransactionData()
+      refreshCategories()
+    })
     return true
   }
 
   // Delete with Undo: the row disappears now, the request is sent after the Undo
   // window. Undo (or a failure) brings the row back.
   const remove = async (id) => {
-    const rowKind =
-      kind === 'all' ? kindOfRow(items.find((t) => t._id === id) ?? {}) : kind
-    const removePath = (kind === 'all' ? KINDS[rowKind] : { paths }).paths
-      .remove
-    setItems((prev) => prev.filter((t) => t._id !== id))
+    const rowKind = rowKindOf(id)
+    const lastOnPage = items.length === 1 && page > 1
+    const undo = patchLists(qc, (data) => ({
+      ...data,
+      items: data.items.filter((t) => t._id !== id),
+    }))
+    const restore = () => {
+      undo()
+      qc.invalidateQueries({ queryKey: keys.transactions })
+    }
     deleteWithUndo({
-      path: removePath(id),
+      path: KINDS[rowKind].paths.remove(id),
       kind: rowKind,
-      onDeleted: () => {
-        fetchDetails()
-        fetchOverview()
-      },
-      onRestore: fetchDetails,
+      // The server rows are refetched by deleteWithUndo; step back off an emptied page.
+      onDeleted: () => lastOnPage && setPage((p) => p - 1),
+      onRestore: restore,
     })
     return true
-  }
-
-  // Merge a partial filter set (empty values clear a key) and reload page 1.
-  const applyFilters = (patch = {}) => {
-    const next = { ...filtersRef.current, ...patch }
-    for (const key of Object.keys(next)) {
-      if (next[key] === '' || next[key] == null) delete next[key]
-    }
-    const rangeChanged =
-      next.from !== filtersRef.current.from || next.to !== filtersRef.current.to
-    filtersRef.current = next
-    setFilters(next)
-    if (rangeChanged) fetchOverview()
-    return fetchDetails(1)
-  }
-
-  const clearFilters = () => {
-    const hadRange = Boolean(filtersRef.current.from || filtersRef.current.to)
-    filtersRef.current = {}
-    setFilters({})
-    if (hadRange) fetchOverview()
-    return fetchDetails(1)
   }
 
   const downloadReport = ({ from, to } = {}) => {
     const params = {}
     if (from) params.from = from
     if (to) params.to = to
-    if (filtersRef.current.category)
-      params.category = filtersRef.current.category
-    if (filtersRef.current.groupId) params.groupId = filtersRef.current.groupId
+    if (filters.category) params.category = filters.category
+    if (filters.groupId) params.groupId = filters.groupId
     // The combined list exports one file per kind (just the chosen one if filtered).
-    const kinds =
-      kind !== 'all'
-        ? [kind]
-        : [filtersRef.current.type ?? 'expense'].concat(
-            filtersRef.current.type ? [] : ['income']
-          )
+    const kinds = filters.type ? [filters.type] : ['expense', 'income']
     // One after the other: browsers drop a second download started in the same tick.
     return kinds.reduce(
       (done, k) =>
@@ -355,19 +140,19 @@ export const useTransactions = ({
 
   return {
     items,
-    loading,
-    error,
-    pagination,
-    overview,
-    fetchDetails,
-    fetchOverview,
-    add,
+    // Anything in flight (first load, a page or filter change, a refresh).
+    loading: list.isFetching,
+    error: list.data === undefined ? list.error : null,
+    pagination: list.data?.pagination ?? null,
+    summary: list.data?.summary ?? null,
+    overview: chart.data ?? [],
+    filters,
+    applyFilters,
+    clearFilters,
+    goToPage: setPage,
+    refetch: () => Promise.all([list.refetch(), chart.refetch()]),
     edit,
     remove,
     downloadReport,
-    filters,
-    summary,
-    applyFilters,
-    clearFilters,
   }
 }

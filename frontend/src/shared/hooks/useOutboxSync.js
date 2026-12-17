@@ -1,7 +1,8 @@
 import { useEffect } from 'react'
 import { notify } from '@/shared/utils/notify'
 import { api } from '@/shared/api'
-import { emitTx, invalidateDashboard, onTx, outbox } from '@/shared/store'
+import { emitTx, onTx, outbox } from '@/shared/store'
+import { invalidateTransactionData } from '@/shared/query'
 
 let flushing = false
 
@@ -17,7 +18,7 @@ const flush = async () => {
       kinds.add(entry.kind)
     })
     if (sent) {
-      invalidateDashboard()
+      invalidateTransactionData()
       kinds.forEach((kind) => emitTx('settled', { kind }))
       notify.success(
         sent === 1

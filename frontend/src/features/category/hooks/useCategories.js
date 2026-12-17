@@ -1,25 +1,17 @@
 import { useCallback } from 'react'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { api, API_PATHS } from '@/shared/api'
-import { clearDashboardCache, setCategories } from '@/shared/store'
-import { act } from '@/shared/utils/notify.js'
-import { useLoader } from '@/shared/hooks/useLoader.js'
+import { categoriesQuery } from '@/shared/store'
+import { invalidateAll, keys, patchCache, useAction } from '@/shared/query'
 
-// Manage the user's categories. The list also feeds the shared store, so pickers,
+// Manage the user's categories. The list lives in the shared query cache, so pickers,
 // filters and icons elsewhere update at once.
 export const useCategories = () => {
-  const { data, setData, loading, error, reload } = useLoader({
-    initialData: [],
-    cacheKey: 'categories',
-    failure: "Couldn't load categories",
-    load: async () => {
-      const res = await api.get(API_PATHS.CATEGORY.LIST)
-      const items = res.data?.items ?? []
-      setCategories(items)
-      return items
-    },
-  })
+  const qc = useQueryClient()
+  const act = useAction()
+  const { data, isPending, error, refetch } = useQuery(categoriesQuery)
 
-  // Renames and merges rewrite past transactions, so cached screens are stale.
+  // Renames and merges rewrite past transactions, so every cached screen is stale.
   // `optimistic` edits the list at once; a failure puts the old list back.
   const run = async (
     call,
@@ -27,14 +19,11 @@ export const useCategories = () => {
     failure,
     { staleData = false, optimistic } = {}
   ) => {
-    const before = data
-    if (optimistic) setData(optimistic)
+    const undo = optimistic && patchCache(qc, keys.categories, optimistic)
     const { ok } = await act(call, { success, failure })
-    if (!ok && optimistic) setData(before)
-    if (ok) {
-      if (staleData) clearDashboardCache()
-      await reload()
-    }
+    if (!ok) undo?.()
+    else if (staleData) await invalidateAll()
+    else await qc.invalidateQueries({ queryKey: keys.categories })
     return ok
   }
 
@@ -77,10 +66,10 @@ export const useCategories = () => {
     )
 
   return {
-    items: data,
-    loading,
-    error,
-    fetchCategories: useCallback(() => reload(), [reload]),
+    items: data ?? [],
+    loading: isPending,
+    error: data === undefined ? error : null,
+    fetchCategories: useCallback(() => refetch(), [refetch]),
     create,
     update,
     merge,
