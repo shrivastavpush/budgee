@@ -2,7 +2,9 @@ const jwt = require('jsonwebtoken')
 const { env } = require('../config/env')
 
 const ACCESS_TTL = '15m'
-const REFRESH_TTL_MS = 7 * 24 * 60 * 60 * 1000
+// Sliding: every refresh (about every 15 min while the app is used) re-issues the cookie,
+// so this is how long someone can stay away before signing in again.
+const REFRESH_TTL_MS = 30 * 24 * 60 * 60 * 1000
 const COOKIE_NAME = 'refreshToken'
 const COOKIE_PATH = '/api/v1/auth'
 

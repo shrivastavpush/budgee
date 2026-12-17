@@ -49,7 +49,7 @@ backend/
 
 ### Security
 
-- **Auth tokens:** 15-min access token (response body) plus 7-day refresh token in an httpOnly cookie (`SameSite=None; Secure` in production). `POST /auth/refresh` rotates the cookie and checks the user still exists. `POST /auth/logout` clears it. Refresh and logout reject untrusted `Origin` (CSRF defence). Optional env `JWT_REFRESH_SECRET`.
+- **Auth tokens:** 15-min access token (response body) plus 30-day sliding refresh token in an httpOnly cookie (`SameSite=None; Secure` in production). `POST /auth/refresh` rotates the cookie and checks the user still exists. `POST /auth/logout` clears it. Refresh and logout reject untrusted `Origin` (CSRF defence). Optional env `JWT_REFRESH_SECRET`.
 - **NoSQL injection:** `mongo-sanitize` middleware on body, params and query. Auth queries use `{ $eq }` for email. IDs from JWT claims go through `toObjectId()` (plain valid ID strings only). `protect` rejects non-string or invalid ObjectId claims and refresh tokens used as access tokens.
 - **Login hardening:** dummy bcrypt compare when the email doesn't exist (timing), non-string email or password rejected, name 100, email 254, password 8-72 characters.
 - **CSP and headers:** Helmet with an explicit Content-Security-Policy for the JSON API (`default-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'`). `x-powered-by` disabled. JSON body limit 10kb.
@@ -97,7 +97,7 @@ backend/
 
 ## 4. Known gaps
 
-- No instant token revocation: access tokens live 15 min, refresh tokens 7 days (stateless; logout only clears the cookie). Add a `tokenVersion` to revoke.
+- No instant token revocation: access tokens live 15 min, refresh tokens 30 days, sliding (stateless; logout only clears the cookie). Add a `tokenVersion` to revoke.
 - Safari and other browsers that block third-party cookies can break refresh while the frontend (Vercel) and API (Render) are on different sites. Fix: one registrable domain, or proxy `/api` through Vercel rewrites.
 - Dashboard totals are still computed per request (index-covered). Slows at very large per-user volumes.
 - Rate-limit store is per instance unless Redis is configured.
