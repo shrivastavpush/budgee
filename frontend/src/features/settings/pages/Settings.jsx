@@ -8,6 +8,7 @@ import ChangePasswordDialog from '@/features/auth/components/ChangePasswordDialo
 import { Appearance } from '@/features/theme/components/ThemeControls'
 import ImportDialog from '../components/ImportDialog'
 import FeelSettings from '../components/FeelSettings'
+import RemindersSettings from '../components/RemindersSettings'
 import { useLock } from '@/features/lock/LockContext'
 import { usePrivacy } from '@/shared/privacy/usePrivacy'
 import { API_PATHS, downloadFile } from '@/shared/api'
@@ -141,6 +142,10 @@ const Settings = () => {
         </div>
 
         <div className={STACK}>
+          <Section title="Reminders" description="Notifications on this device">
+            <RemindersSettings />
+          </Section>
+
           <Section title="Privacy and security">
             <SwitchRow
               title="Hide amounts"

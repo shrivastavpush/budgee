@@ -11,6 +11,7 @@ const Income = require('../income/income.model')
 const Expense = require('../expense/expense.model')
 const Budget = require('../budget/budget.model')
 const Goal = require('../goal/goal.model')
+const PushSubscription = require('../push/push.model')
 const Category = require('../category/category.model')
 const Recurring = require('../recurring/recurring.model')
 const ImportMapping = require('../import/import.mapping.model')
@@ -294,6 +295,7 @@ exports.closeAccount = async (req, res) => {
         Expense,
         Budget,
         Goal,
+        PushSubscription,
         Category,
         Recurring,
         ImportMapping,
