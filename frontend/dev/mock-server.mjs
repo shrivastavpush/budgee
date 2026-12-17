@@ -167,6 +167,27 @@ const goals = [
   { id: 'g1', name: 'Goa trip', target: 30000, saved: 12500, deadline: null },
 ]
 
+// In-memory accounts (net worth = owned - owed).
+const LIABILITY = ['credit', 'loan']
+const accounts = [
+  { id: 'a1', name: 'HDFC savings', kind: 'bank', balance: 85000 },
+  { id: 'a2', name: 'Credit card', kind: 'credit', balance: 12000 },
+]
+const accountList = () => {
+  const items = accounts.map((a) => ({
+    ...a,
+    liability: LIABILITY.includes(a.kind),
+  }))
+  const sum = (liab) =>
+    items.filter((a) => a.liability === liab).reduce((s, a) => s + a.balance, 0)
+  return {
+    items,
+    assets: sum(false),
+    liabilities: sum(true),
+    netWorth: sum(false) - sum(true),
+  }
+}
+
 // In-memory recurring rules. The mock only lists/edits them; it doesn't create
 // transactions when they come due (the real API does that on read).
 const nextMonthFirst = () => {
@@ -777,6 +798,17 @@ const routes = {
     }
     return { count }
   },
+  'GET /api/v1/account': () => accountList(),
+  'POST /api/v1/account': ({ body }) => {
+    const a = {
+      id: `a${seq++}`,
+      name: String(body.name || '').trim(),
+      kind: body.kind,
+      balance: Number(body.balance),
+    }
+    accounts.push(a)
+    return a
+  },
   'GET /api/v1/goal': () => ({ items: goals }),
   'POST /api/v1/goal': ({ body }) => {
     const g = {
@@ -862,6 +894,20 @@ const mutate = (method, url, body) => {
   }
   if (method === 'DELETE' && url.startsWith('/api/v1/import/')) {
     return { status: 200, data: { message: 'Removed 3 imported transactions' } }
+  }
+  const accM = url.match(/^\/api\/v1\/account\/([^/]+)$/)
+  if (accM) {
+    const a = accounts.find((x) => x.id === accM[1])
+    if (!a)
+      return { status: 404, data: { message: "We couldn't find that account" } }
+    if (method === 'DELETE') {
+      accounts.splice(accounts.indexOf(a), 1)
+      return { status: 200, data: { message: 'ok' } }
+    }
+    if (body.name !== undefined) a.name = String(body.name).trim()
+    if (body.kind !== undefined) a.kind = body.kind
+    if (body.balance !== undefined) a.balance = Number(body.balance)
+    return { status: 200, data: a }
   }
   const goalM = url.match(/^\/api\/v1\/goal\/([^/]+)(\/move)?$/)
   if (goalM) {

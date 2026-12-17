@@ -25,6 +25,7 @@ import {
   Pause as LPause,
   Play as LPlay,
   Target as LGoal,
+  Landmark as LAccounts,
   Search as LSearch,
   TriangleAlert as LWarning,
   RefreshCw as LRefresh,
@@ -101,6 +102,7 @@ export const IconRepeat = lucide(LRepeat)
 export const IconPause = lucide(LPause)
 export const IconPlay = lucide(LPlay)
 export const IconGoal = lucide(LGoal)
+export const IconAccounts = lucide(LAccounts)
 export const IconSearch = lucide(LSearch)
 export const IconWarning = lucide(LWarning)
 export const IconRefresh = lucide(LRefresh)
