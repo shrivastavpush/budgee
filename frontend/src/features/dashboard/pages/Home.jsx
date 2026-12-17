@@ -17,6 +17,8 @@ import MonthsOverview from '../components/MonthsOverview'
 import SpendingCard from '../components/SpendingCard'
 import WeekRecap from '../components/WeekRecap'
 import InsightsCard from '../components/InsightsCard'
+import GoalsCard from '@/features/goals/components/GoalsCard'
+import { useGoals } from '@/features/goals/hooks/useGoals'
 import { prepareOverviewData } from '@/shared/utils/helper'
 import GroupsOverview from '../components/GroupsOverview'
 import MonthDialog from '../components/MonthDialog'
@@ -86,6 +88,13 @@ const Overview = () => {
   }, [data])
 
   const budgetRoom = useMemo(() => dailyBudgetRoom(budgets), [budgets])
+  const {
+    goals,
+    loading: goalsLoading,
+    error: goalsError,
+    fetchGoals,
+    ...goalActions
+  } = useGoals()
   const insights = useMemo(
     () => monthInsights(data?.months, data?.last30DaysExpenses),
     [data]
@@ -200,10 +209,12 @@ const Overview = () => {
               <GroupsOverview groups={groups} />
             </div>
 
-            <div id="budgets" className="scroll-mt-20 tablet-wide:col-span-4">
+            <div
+              id="budgets"
+              className="scroll-mt-20 space-y-6 tablet-wide:col-span-4 lg:space-y-8"
+            >
               <BudgetsCard
                 compact
-                className="tablet-wide:h-full"
                 budgets={budgets}
                 loading={budgetsLoading}
                 error={budgetsError}
@@ -214,6 +225,15 @@ const Overview = () => {
                 onSave={saveBudget}
                 onRemove={removeBudget}
               />
+              {!isNew && (
+                <GoalsCard
+                  goals={goals}
+                  loading={goalsLoading}
+                  error={goalsError}
+                  onRetry={fetchGoals}
+                  actions={goalActions}
+                />
+              )}
             </div>
           </div>
 
