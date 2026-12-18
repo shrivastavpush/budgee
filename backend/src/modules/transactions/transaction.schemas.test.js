@@ -187,3 +187,11 @@ test('note is trimmed, optional, capped, and only stored when sent', () => {
   assert.ok(!('note' in income.parse(base))) // absent: an edit leaves it alone
   assert.match(first(income, { ...base, note: 'x'.repeat(201) }), /200/)
 })
+
+test('export accepts the same filters as the list', () => {
+  const { exportQuery } = require('./transaction.schemas')
+  const r = exportQuery.parse({ q: 'tea', min: '10', max: '500' })
+  assert.equal(r.q, 'tea')
+  assert.equal(r.min, 1000)
+  assert.equal(r.max, 50000)
+})
