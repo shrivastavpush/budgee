@@ -104,6 +104,7 @@ const Overview = () => {
     netWorth,
     assets,
     liabilities,
+    history: netWorthHistory,
     loading: accountsLoading,
     error: accountsError,
     fetchAccounts,
@@ -278,6 +279,7 @@ const Overview = () => {
                     netWorth={netWorth}
                     assets={assets}
                     liabilities={liabilities}
+                    history={netWorthHistory}
                     loading={accountsLoading}
                     error={accountsError}
                     onRetry={fetchAccounts}

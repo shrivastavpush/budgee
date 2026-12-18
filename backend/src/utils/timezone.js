@@ -18,4 +18,13 @@ const monthKey = (timeZone, now = new Date()) =>
     month: '2-digit',
   }).format(now)
 
-module.exports = { safeTimeZone, monthKey }
+// "YYYY-MM-DD" of `now` as seen in `timeZone`.
+const dayKey = (timeZone, now = new Date()) =>
+  new Intl.DateTimeFormat('en-CA', {
+    timeZone,
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).format(now)
+
+module.exports = { safeTimeZone, monthKey, dayKey }

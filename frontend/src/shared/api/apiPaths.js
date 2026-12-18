@@ -52,6 +52,7 @@ export const API_PATHS = {
   },
   ACCOUNT: {
     LIST: '/api/v1/account',
+    HISTORY: '/api/v1/account/history',
     CREATE: '/api/v1/account',
     UPDATE: (id) => `/api/v1/account/${id}`,
     DELETE: (id) => `/api/v1/account/${id}`,
