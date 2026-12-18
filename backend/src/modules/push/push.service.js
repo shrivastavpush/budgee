@@ -12,6 +12,8 @@ const {
   DAILY_MESSAGE,
 } = require('./push.logic')
 
+const SEND_TIMEOUT_MS = 10_000
+
 const pushEnabled = () =>
   Boolean(env.vapidPublicKey && env.vapidPrivateKey && env.vapidSubject)
 
@@ -61,6 +63,7 @@ const send = async (sub, message, tag) => {
         },
         TTL: 6 * 60 * 60,
         urgency: 'low',
+        timeout: SEND_TIMEOUT_MS, // one slow push service must not stall the whole run
       }
     )
     return true
@@ -84,20 +87,36 @@ const messageFor = async (kind, sub, date, now) => {
   return weeklyMessage(spent, before)
 }
 
+// Each kind goes out once per local day. The day is claimed with a conditional update
+// before sending, so two overlapping runs (a slow run plus the next cron tick) can't
+// both send it; a failed send gives the claim back so the next run retries.
 const sendDue = async (sub, now) => {
   const { due, date } = dueKinds(sub, now)
   let sent = 0
   for (const kind of due) {
     const mark = kind === 'daily' ? 'lastDaily' : 'lastWeekly'
-    const message = await messageFor(kind, sub, date, now)
-    // Nothing to say today still counts as handled, so it isn't re-checked each run.
-    if (!message || (await send(sub, message, kind))) {
-      await PushSubscription.updateOne(
+    const claim = await PushSubscription.updateOne(
+      { _id: sub._id, [mark]: { $ne: date } },
+      { $set: { [mark]: date } }
+    )
+    if (claim.modifiedCount === 0) continue // another run has it
+    const release = () =>
+      PushSubscription.updateOne(
         { _id: sub._id },
-        { $set: { [mark]: date } }
+        { $set: { [mark]: sub[mark] ?? null } }
       )
-      if (message) sent++
+    let message
+    try {
+      message = await messageFor(kind, sub, date, now)
+    } catch (error) {
+      console.error('Reminder failed:', error.message)
+      await release()
+      continue
     }
+    // Nothing to say today still counts as handled, so it isn't re-checked each run.
+    if (!message) continue
+    if (await send(sub, message, kind)) sent++
+    else await release()
   }
   return sent
 }
