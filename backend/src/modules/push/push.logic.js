@@ -88,6 +88,27 @@ const weeklyMessage = (spent, before) => {
   }
 }
 
+// Heads-up for the expense that just pushed a category budget to 80% or past its
+// limit. Only the crossing itself alerts, so later expenses in the same state stay quiet.
+// `after` is the month's spend including this expense; all amounts in paise.
+const budgetMessage = (category, limitCents, afterCents, amountCents) => {
+  const before = afterCents - amountCents
+  const used = Math.round((afterCents / limitCents) * 100)
+  if (before < limitCents && afterCents >= limitCents) {
+    return {
+      title: `${category} budget is over`,
+      body: `You've used ${used}% of this month's ${category} budget.`,
+    }
+  }
+  if (before < limitCents * 0.8 && afterCents >= limitCents * 0.8) {
+    return {
+      title: `${category} budget: 80% used`,
+      body: `You've used ${used}% of this month's ${category} budget.`,
+    }
+  }
+  return null
+}
+
 const DAILY_MESSAGE = {
   title: 'Log today’s spending',
   body: 'It takes a few seconds. Add what you spent today.',
@@ -98,6 +119,7 @@ module.exports = {
   localParts,
   dueKinds,
   weeklyMessage,
+  budgetMessage,
   DAILY_MESSAGE,
   WEEKLY_HOUR,
 }

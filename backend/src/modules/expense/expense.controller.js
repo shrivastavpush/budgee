@@ -1,5 +1,6 @@
 const Expense = require('./expense.model')
 const factory = require('../transactions/transaction.controller.factory')
+const { notifyBudget } = require('../push/push.service')
 
 module.exports = factory({
   Model: Expense,
@@ -7,4 +8,5 @@ module.exports = factory({
   label: 'Category',
   entity: 'Expense',
   type: 'expense',
+  onAdded: notifyBudget,
 })

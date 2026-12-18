@@ -43,6 +43,8 @@ const spentThisMonth = async (userId, tz) => {
   return new Map(rows.map((r) => [r._id.key, r.total]))
 }
 
+exports.spentThisMonth = spentThisMonth
+
 exports.listBudgets = async (req, res) => {
   const userId = req.userId
   const { tz } = req.valid.query
