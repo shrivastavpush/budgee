@@ -24,7 +24,7 @@ const safeCell = (v) =>
  * Builds CRUD + export handlers for a transaction model.
  * field: label field ('source' | 'category'); label/entity: display names.
  */
-module.exports = ({ Model, field, label, entity, type }) => {
+module.exports = ({ Model, field, label, entity, type, onAdded }) => {
   // Stores the name the way the category list spells it, and adds new names to it.
   const withCanonicalName = async (userId, body) => ({
     ...body,
@@ -47,6 +47,7 @@ module.exports = ({ Model, field, label, entity, type }) => {
     }
     try {
       const doc = await Model.create({ userId: userId, ...body })
+      onAdded?.(doc) // fire and forget: side effects must never fail the add
       return res.status(201).json(doc)
     } catch (e) {
       if (clientId && e?.code === 11000) {

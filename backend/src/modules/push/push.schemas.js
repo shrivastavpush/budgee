@@ -22,20 +22,28 @@ const subscribeBody = z
     tz: z.string().optional().transform(safeTimeZone),
     hour: hour.optional(),
     weekly: z.boolean().optional(),
+    alerts: z.boolean().optional(),
   })
-  .transform(({ subscription, tz, hour, weekly }) => ({
+  .transform(({ subscription, tz, hour, weekly, alerts }) => ({
     endpoint: subscription.endpoint,
     p256dh: subscription.keys.p256dh,
     auth: subscription.keys.auth,
     tz,
     ...(hour !== undefined && { hour }),
     ...(weekly !== undefined && { weekly }),
+    ...(alerts !== undefined && { alerts }),
   }))
 
 const updateBody = z
-  .object({ endpoint, hour: hour.optional(), weekly: z.boolean().optional() })
+  .object({
+    endpoint,
+    hour: hour.optional(),
+    weekly: z.boolean().optional(),
+    alerts: z.boolean().optional(),
+  })
   .refine(
-    (v) => v.hour !== undefined || v.weekly !== undefined,
+    (v) =>
+      v.hour !== undefined || v.weekly !== undefined || v.alerts !== undefined,
     'Nothing to change'
   )
 

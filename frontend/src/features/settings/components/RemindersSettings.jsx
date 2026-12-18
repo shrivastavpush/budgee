@@ -34,19 +34,16 @@ const RemindersSettings = () => {
   }
 
   // Turning the last reminder off also removes this device's subscription.
-  const setDaily = (checked) =>
+  const change = (patch) =>
     run(() => {
-      const hour = checked ? 20 : null
-      if (!on) return enable({ hour, weekly: prefs.weekly })
-      if (!checked && !prefs.weekly) return disable()
-      return update({ hour })
+      const next = { ...prefs, ...patch }
+      if (!on) return enable(next)
+      if (next.hour === null && !next.weekly && !next.alerts) return disable()
+      return update(patch)
     })
-  const setWeekly = (checked) =>
-    run(() => {
-      if (!on) return enable({ hour: prefs.hour, weekly: checked })
-      if (!checked && !dailyOn) return disable()
-      return update({ weekly: checked })
-    })
+  const setDaily = (checked) => change({ hour: checked ? 20 : null })
+  const setWeekly = (checked) => change({ weekly: checked })
+  const setAlerts = (checked) => change({ alerts: checked })
 
   if (NOTES[status]) {
     return <p className="text-sm text-muted-foreground">{NOTES[status]}</p>
@@ -84,6 +81,12 @@ const RemindersSettings = () => {
         description="Sunday evening: how much you spent this week"
         checked={prefs.weekly}
         onCheckedChange={setWeekly}
+      />
+      <SwitchRow
+        title="Budget alerts"
+        description="When a category reaches 80% of its monthly budget, and when it goes over"
+        checked={prefs.alerts}
+        onCheckedChange={setAlerts}
       />
     </div>
   )

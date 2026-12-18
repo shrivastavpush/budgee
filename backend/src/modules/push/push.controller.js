@@ -6,7 +6,11 @@ const { pushEnabled, runDue } = require('./push.service')
 
 const MAX_DEVICES = 10
 
-const publicPrefs = (s) => ({ hour: s.hour ?? null, weekly: Boolean(s.weekly) })
+const publicPrefs = (s) => ({
+  hour: s.hour ?? null,
+  weekly: Boolean(s.weekly),
+  alerts: Boolean(s.alerts),
+})
 
 exports.config = (_req, res) => {
   res.json({
@@ -52,13 +56,14 @@ exports.subscribe = async (req, res) => {
 }
 
 exports.update = async (req, res) => {
-  const { endpoint, hour, weekly } = req.valid.body
+  const { endpoint, hour, weekly, alerts } = req.valid.body
   const sub = await PushSubscription.findOneAndUpdate(
     { endpoint: { $eq: endpoint }, userId: { $eq: req.userId } },
     {
       $set: {
         ...(hour !== undefined && { hour, lastDaily: null }),
         ...(weekly !== undefined && { weekly, lastWeekly: null }),
+        ...(alerts !== undefined && { alerts }),
       },
     },
     { returnDocument: 'after' }

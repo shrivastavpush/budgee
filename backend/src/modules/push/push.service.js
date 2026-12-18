@@ -9,8 +9,12 @@ const {
   dueKinds,
   localParts,
   weeklyMessage,
+  budgetMessage,
   DAILY_MESSAGE,
 } = require('./push.logic')
+const Budget = require('../budget/budget.model')
+const { spentThisMonth } = require('../budget/budget.controller')
+const { monthKey } = require('../../utils/timezone')
 
 const SEND_TIMEOUT_MS = 10_000
 
@@ -54,7 +58,7 @@ const send = async (sub, message, tag) => {
   try {
     await webpush.sendNotification(
       { endpoint: sub.endpoint, keys: { p256dh: sub.p256dh, auth: sub.auth } },
-      JSON.stringify({ ...message, url: '/dashboard', tag }),
+      JSON.stringify({ url: '/dashboard', ...message, tag }),
       {
         vapidDetails: {
           subject: env.vapidSubject,
@@ -139,4 +143,42 @@ const runDue = async (now = new Date()) => {
   return { enabled: true, checked: subs.length, sent }
 }
 
-module.exports = { pushEnabled, runDue }
+// An expense was just added: if it pushed a budgeted category to 80% or over the limit
+// this month, tell the devices that opted in. Never throws (the add already succeeded).
+const notifyBudget = async (expense) => {
+  try {
+    if (!pushEnabled()) return
+    const { userId, category, amountCents, date } = expense
+    const subs = await PushSubscription.find({
+      userId: { $eq: userId },
+      alerts: true,
+    }).lean()
+    if (!subs.length) return
+    const key = String(category).toLowerCase()
+    const budget = await Budget.findOne({
+      userId: { $eq: userId },
+      categoryKey: { $eq: key },
+    }).lean()
+    if (!budget) return
+    const tz = subs[0].tz
+    // Only this month's spending counts towards a budget.
+    if (monthKey(tz, date) !== monthKey(tz)) return
+    const spent = (await spentThisMonth(userId, tz)).get(key) ?? 0
+    const message = budgetMessage(
+      budget.category,
+      budget.limitCents,
+      spent,
+      amountCents
+    )
+    if (!message) return
+    await Promise.all(
+      subs.map((sub) =>
+        send(sub, { ...message, url: '/dashboard#budgets' }, `budget-${key}`)
+      )
+    )
+  } catch (error) {
+    console.error('Budget alert failed:', error.message)
+  }
+}
+
+module.exports = { pushEnabled, runDue, notifyBudget }

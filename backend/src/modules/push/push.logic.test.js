@@ -76,3 +76,19 @@ test('the weekly message compares with the week before, and stays quiet with no 
   assert.match(weeklyMessage(800, 1000).body, /20% less/)
   assert.doesNotMatch(weeklyMessage(500, 0).body, /than the week before/)
 })
+
+test('budget message only at the crossing (80% or over)', () => {
+  const { budgetMessage } = require('./push.logic')
+  const limit = 100000
+  // 70% -> 85%: first time past 80%
+  assert.match(budgetMessage('Food', limit, 85000, 15000).title, /80% used/)
+  // 85% -> 90%: still above 80%, stay quiet
+  assert.equal(budgetMessage('Food', limit, 90000, 5000), null)
+  // 95% -> 110%: over the limit
+  assert.match(budgetMessage('Food', limit, 110000, 15000).title, /is over/)
+  // already over: quiet
+  assert.equal(budgetMessage('Food', limit, 120000, 10000), null)
+  // one expense jumping from 10% to over the limit says "over", once
+  assert.match(budgetMessage('Food', limit, 150000, 140000).title, /is over/)
+  assert.equal(budgetMessage('Food', limit, 50000, 10000), null)
+})

@@ -5,11 +5,11 @@ import { notify } from '@/shared/utils/notify.js'
 import { userTimeZone } from '@/shared/utils/dateRange'
 import { currentSubscription, keyToBytes, pushSupported } from './pushDevice'
 
-const OFF = { hour: null, weekly: false }
+const OFF = { hour: null, weekly: false, alerts: false }
 
 // What this device can do right now:
 // 'unavailable' (server not set up) | 'blocked' (permission denied) | 'off' | 'on',
-// plus the saved reminder settings { hour: daily hour | null, weekly }.
+// plus the saved settings { hour: daily hour | null, weekly, alerts: budget alerts }.
 const loadPush = async () => {
   const { data: cfg } = await api.get(API_PATHS.PUSH.CONFIG)
   if (!cfg.enabled) return { status: 'unavailable', prefs: OFF }
@@ -45,7 +45,7 @@ export const usePush = () => {
   const prefs = query.data?.prefs ?? OFF
 
   // Ask permission, subscribe this browser, and save what it wants.
-  const enable = async ({ hour, weekly }) => {
+  const enable = async ({ hour, weekly, alerts }) => {
     const permission = await Notification.requestPermission()
     if (permission !== 'granted') {
       set({ status: 'blocked', prefs: OFF })
@@ -69,6 +69,7 @@ export const usePush = () => {
           tz: userTimeZone(),
           hour,
           weekly,
+          alerts,
         })
         set({ status: 'on', prefs: data })
       },

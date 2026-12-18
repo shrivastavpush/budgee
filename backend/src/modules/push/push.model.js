@@ -16,6 +16,7 @@ const PushSubscriptionSchema = new mongoose.Schema(
     tz: { type: String, default: 'UTC' },
     hour: { type: Number, min: 0, max: 23, default: null }, // daily reminder; null = off
     weekly: { type: Boolean, default: false }, // Sunday 7pm recap
+    alerts: { type: Boolean, default: false }, // budget at 80% / over
     lastDaily: { type: String, default: null }, // local YYYY-MM-DD of the last send
     lastWeekly: { type: String, default: null },
   },
