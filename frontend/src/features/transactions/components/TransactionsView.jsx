@@ -36,6 +36,7 @@ import { formatDate } from '@/shared/utils/dateFormat.js'
 import CardHeading from '@/shared/ui/CardHeading'
 import BulkBar from './BulkBar'
 import SavedFilters from './SavedFilters'
+import ActiveFilters from './ActiveFilters'
 import { notify } from '@/shared/utils/notify.js'
 
 const monthLabel = ({ y, m }) => formatDate(new Date(y, m, 1), 'monthShort')
@@ -321,13 +322,20 @@ const TransactionsView = ({
     [overview, kind]
   )
   const initialLoad = loading && items.length === 0
+  const trips = useGroupList()
   const hasCategories = useCategoryState().items.length > 0 // skeleton matches the filter row
   const [clearCount, setClearCount] = useState(0) // remounts inputs on "Clear"
   // A from/to that is not one calendar month is a custom range (the stepper shows months).
   const customRange = Boolean(filters.from || filters.to) && !monthOf(filters)
-  const activeCount = ['q', 'from', 'to', 'category', 'groupId'].filter(
-    (k) => filters[k]
-  ).length
+  const activeCount = [
+    'q',
+    'from',
+    'to',
+    'category',
+    'groupId',
+    'min',
+    'max',
+  ].filter((k) => filters[k]).length
   // Select mode: tick rows, then delete or recategorize them together (up to 100).
   // Leaving the filtered view you ticked rows in ends the mode.
   const [select, setSelect] = useState({
@@ -486,6 +494,17 @@ const TransactionsView = ({
                   filters={filters}
                   onFilters={onFilters}
                   kind={kind}
+                />
+                <ActiveFilters
+                  filters={filters}
+                  tripName={(id) =>
+                    trips.find((g) => String(g.id) === String(id))?.name
+                  }
+                  onApply={onFilters}
+                  onRemove={(patch) => {
+                    setClearCount((n) => n + 1) // the search box shows the new text
+                    onFilters(patch)
+                  }}
                 />
                 <SavedFilters
                   filters={filters}
