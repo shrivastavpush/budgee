@@ -1,8 +1,11 @@
 import { useState } from 'react'
+import { createPortal } from 'react-dom'
 import { IconDelete } from '@/shared/utils/icons'
+import { useDevice } from '@/app/device/DeviceContext'
 import { useCategoryNames } from '@/shared/store'
 import { pluralize } from '@/shared/utils/plural'
 import Button from '@/shared/ui/Button'
+import { Button as BarButton } from '@/shared/ui/primitives/button'
 import DeleteAlert from '@/shared/ui/DeleteAlert'
 import Modal from '@/shared/ui/Modal'
 import { SearchableSelect } from '@/shared/ui/primitives/searchable-select'
@@ -10,6 +13,7 @@ import { SearchableSelect } from '@/shared/ui/primitives/searchable-select'
 // Actions for the rows ticked in select mode: change their category/source, or delete
 // them (after a confirmation: unlike a single delete there is no Undo).
 const BulkBar = ({ count, onDelete, onRecategorize, onDone }) => {
+  const { layout } = useDevice()
   const [dialog, setDialog] = useState(null) // null | 'delete' | 'category'
   const [category, setCategory] = useState('')
   const [busy, setBusy] = useState(false)
@@ -27,30 +31,38 @@ const BulkBar = ({ count, onDelete, onRecategorize, onDone }) => {
     }
   }
 
-  return (
-    <div className="sticky bottom-3 z-10 mx-3 mb-3 flex flex-wrap items-center gap-2 rounded-card bg-foreground px-4 py-3 text-background shadow-lg">
+  // Fixed to the screen (not inside the list card, which clips it), so it is always
+  // visible while rows are ticked, above the phone tab bar.
+  return createPortal(
+    <div
+      className={`fixed inset-x-3 z-40 mx-auto flex max-w-md flex-wrap items-center gap-2 rounded-card border border-border bg-card px-4 py-3 text-foreground shadow-float ${
+        layout === 'tabs'
+          ? 'bottom-[calc(6rem+env(safe-area-inset-bottom))]'
+          : 'bottom-4'
+      }`}
+    >
       <span className="mr-auto text-sm font-semibold" aria-live="polite">
         {count === 0 ? 'Select transactions' : `${count} selected`}
       </span>
-      <Button
+      <BarButton
         size="sm"
         variant="outline"
         disabled={count === 0}
         onClick={() => setDialog('category')}
       >
         Change category
-      </Button>
-      <Button
+      </BarButton>
+      <BarButton
         size="sm"
-        variant="danger"
+        variant="destructive"
         disabled={count === 0}
         onClick={() => setDialog('delete')}
       >
         <IconDelete aria-hidden="true" /> Delete
-      </Button>
-      <Button size="sm" variant="ghost" onClick={onDone}>
+      </BarButton>
+      <BarButton size="sm" variant="ghost" onClick={onDone}>
         Done
-      </Button>
+      </BarButton>
 
       <Modal
         isOpen={dialog === 'delete'}
@@ -91,7 +103,8 @@ const BulkBar = ({ count, onDelete, onRecategorize, onDone }) => {
           </Button>
         </div>
       </Modal>
-    </div>
+    </div>,
+    document.body
   )
 }
 
