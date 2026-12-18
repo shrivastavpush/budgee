@@ -23,6 +23,7 @@ const QuickAddDialog = ({
   onAddExpense,
   initialData,
   defaultGroupId,
+  prefill,
 }) => {
   const editing = Boolean(initialData)
 
@@ -56,6 +57,7 @@ const QuickAddDialog = ({
               kind={type}
               initialData={initialData}
               defaultGroupId={defaultGroupId}
+              prefill={prefill}
               onSubmit={type === 'income' ? onAddIncome : onAddExpense}
             />
           )}
