@@ -18,6 +18,8 @@ const { monthKey } = require('../../utils/timezone')
 
 const SEND_TIMEOUT_MS = 10_000
 
+const SEND_TIMEOUT_MS = 10_000
+
 const pushEnabled = () =>
   Boolean(env.vapidPublicKey && env.vapidPrivateKey && env.vapidSubject)
 
