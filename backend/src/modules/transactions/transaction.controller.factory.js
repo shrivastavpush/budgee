@@ -2,11 +2,11 @@ const xlsx = require('xlsx')
 const { sendError, sendMessage } = require('../../utils/http')
 const { catchUp } = require('../recurring/recurring.catchup')
 const { toObjectId } = require('../../utils/objectId')
-const { canonicalName, exactName } = require('../category/category.service')
+const { canonicalName } = require('../category/category.service')
 const { ownsGroup } = require('../group/group.service')
 const Group = require('../group/group.model')
 const { SORTS } = require('./transaction.query')
-const { parseRange, buildListFilter } = require('./transaction.filter')
+const { buildListFilter } = require('./transaction.filter')
 const {
   fromCents,
   serializeTransaction,
@@ -156,20 +156,9 @@ module.exports = ({ Model, field, label, entity, type, onAdded }) => {
 
   const downloadExcel = async (req, res) => {
     const userId = req.userId
-    const range = parseRange(req.valid.query)
-    if (!range) {
-      return sendError(res, 400, 'Choose a valid date range')
-    }
-    // Build filter from sanitized literals only; do not sanitize() the filter
-    // itself (that would strip intentional $gte/$lte date bounds).
-    const filter = { userId: { $eq: userId } }
-    if (Object.keys(range).length) filter.date = range
-    if (req.valid.query.category) {
-      filter[field] = exactName(req.valid.query.category)
-    }
-    if (req.valid.query.groupId) {
-      filter.groupId = { $eq: toObjectId(req.valid.query.groupId) }
-    }
+    // The same filter as the list, so a download matches what is on screen.
+    const { filter, error } = buildListFilter(userId, req.valid.query, field)
+    if (error) return sendError(res, 400, error)
 
     const items = await Model.find(filter)
       .sort({ date: -1 })

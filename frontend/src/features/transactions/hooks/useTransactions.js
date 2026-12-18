@@ -161,7 +161,10 @@ export const useTransactions = () => {
     const params = {}
     if (from) params.from = from
     if (to) params.to = to
-    if (filters.category) params.category = filters.category
+    // What is on screen is what is exported.
+    for (const k of ['category', 'q', 'min', 'max']) {
+      if (filters[k]) params[k] = filters[k]
+    }
     if (filters.groupId) params.groupId = filters.groupId
     // The combined list exports one file per kind (just the chosen one if filtered).
     const kinds = filters.type ? [filters.type] : ['expense', 'income']

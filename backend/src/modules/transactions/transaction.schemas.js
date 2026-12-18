@@ -124,15 +124,15 @@ const listQuery = z.object({
     .default('newest'),
 })
 
-const exportQuery = z.object({
-  from: rangeBound,
-  to: rangeBound,
-  groupId: objectId.optional(),
-  category: z
-    .string()
-    .trim()
-    .max(100, 'Category can be up to 100 characters')
-    .optional(),
+// The same filters as the list (without paging and sorting).
+const exportQuery = listQuery.pick({
+  from: true,
+  to: true,
+  groupId: true,
+  category: true,
+  q: true,
+  min: true,
+  max: true,
 })
 
 // Overview buckets days in the caller's zone; IST stays the default (INR-only app).
