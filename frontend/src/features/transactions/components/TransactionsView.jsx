@@ -161,7 +161,7 @@ const FilterBar = ({ filters, onFilters, kind }) => {
             options={[
               {
                 value: '',
-                label: kind === 'income' ? 'All sources' : 'All categories',
+                label: kind === 'income' ? 'All sources' : 'Any category',
               },
               ...groups.flatMap((g) =>
                 g.names.map((name) => ({
@@ -203,8 +203,8 @@ const FilterBar = ({ filters, onFilters, kind }) => {
       <div
         inert={focused}
         className={cn(
-          'min-w-[8.5rem] shrink-0 sm:w-36 sm:min-w-0 sm:flex-none',
-          hasCategories ? 'flex-1' : 'w-full',
+          'shrink-0 sm:w-36 sm:flex-none',
+          hasCategories ? 'w-[9.75rem] flex-none' : 'w-full',
           collapseWhenSearching(focused)
         )}
       >

@@ -70,6 +70,7 @@ const ActiveFilters = ({ filters, tripName, onRemove, onApply }) => {
           key={c.key}
           active
           aria-label={`Remove filter ${c.label}`}
+          aria-pressed={undefined} // a remove button, not a toggle
           onClick={() => onRemove(c.clear)}
         >
           {c.label}
