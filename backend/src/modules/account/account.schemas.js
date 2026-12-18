@@ -45,4 +45,8 @@ const updateBody = z
   }))
   .refine((v) => Object.keys(v).length > 0, 'Nothing to change')
 
-module.exports = { createBody, updateBody }
+const historyQuery = z.object({
+  days: z.coerce.number().int().min(7).max(365).default(90),
+})
+
+module.exports = { createBody, updateBody, historyQuery }

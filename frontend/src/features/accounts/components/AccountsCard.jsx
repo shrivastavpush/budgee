@@ -16,6 +16,8 @@ import DeleteAlert from '@/shared/ui/DeleteAlert'
 import { Button } from '@/shared/ui/primitives/button'
 import { Card } from '@/shared/ui/primitives/card'
 import { Skeleton } from '@/shared/ui/primitives/skeleton'
+import TrendArea from '@/shared/charts/TrendArea'
+import { formatDate } from '@/shared/utils/dateFormat.js'
 import { kindLabel } from '../kinds'
 import AccountForm from './AccountForm'
 
@@ -25,6 +27,7 @@ const AccountsCard = ({
   netWorth,
   assets,
   liabilities,
+  history = [],
   loading,
   error,
   onRetry,
@@ -90,6 +93,16 @@ const AccountsCard = ({
             <Money value={assets} plain /> owned ·{' '}
             <Money value={liabilities} plain /> owed
           </p>
+          {history.length >= 2 && history.every((p) => p.netWorth >= 0) && (
+            <div className="mt-4">
+              <TrendArea
+                data={history.map((p) => ({
+                  label: formatDate(p.date),
+                  amount: p.netWorth,
+                }))}
+              />
+            </div>
+          )}
           <ul className="mt-5 divide-y divide-border">
             {accounts.map((a) => (
               <li key={a.id} className="group flex items-center gap-2 py-3">

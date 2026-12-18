@@ -25,6 +25,14 @@ export const useAccounts = () => {
     meta: { failure: "Couldn't load your accounts" },
   })
 
+  // Net worth over time; only useful once there are a couple of days of points.
+  const trend = useQuery({
+    queryKey: keys.accountHistory,
+    queryFn: async () =>
+      (await api.get(API_PATHS.ACCOUNT.HISTORY, { params: { days: 90 } })).data
+        ?.items ?? [],
+  })
+
   const run = async (call, success, failure) => {
     const { ok } = await act(call, { success, failure })
     await qc.invalidateQueries({ queryKey: keys.accounts })
@@ -73,6 +81,7 @@ export const useAccounts = () => {
     assets: data?.assets ?? 0,
     liabilities: data?.liabilities ?? 0,
     netWorth: data?.netWorth ?? 0,
+    history: trend.data ?? [],
     loading: isPending,
     error: data === undefined ? error : null,
     fetchAccounts: useCallback(() => refetch(), [refetch]),

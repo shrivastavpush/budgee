@@ -2,17 +2,25 @@ const express = require('express')
 const { protect } = require('../../middleware/auth')
 const { apiLimiter } = require('../../middleware/rateLimiter')
 const validate = require('../../middleware/validate')
-const { createBody, updateBody } = require('./account.schemas')
+const { createBody, updateBody, historyQuery } = require('./account.schemas')
 const {
   listAccounts,
   createAccount,
   updateAccount,
   deleteAccount,
+  history,
 } = require('./account.controller')
 
 const router = express.Router()
 
 router.get('/', apiLimiter, protect, listAccounts)
+router.get(
+  '/history',
+  apiLimiter,
+  protect,
+  validate({ query: historyQuery }),
+  history
+)
 router.post(
   '/',
   apiLimiter,

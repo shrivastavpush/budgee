@@ -10,6 +10,7 @@ export const keys = {
   budgets: ['budgets'],
   goals: ['goals'],
   accounts: ['accounts'],
+  accountHistory: ['accounts', 'history'], // under accounts: refreshed with it
   push: ['push'],
   recurring: ['recurring'],
   dashboard: ['dashboard'],

@@ -12,6 +12,7 @@ const Expense = require('../expense/expense.model')
 const Budget = require('../budget/budget.model')
 const Goal = require('../goal/goal.model')
 const Account = require('../account/account.model')
+const AccountSnapshot = require('../account/account.snapshot.model')
 const PushSubscription = require('../push/push.model')
 const Category = require('../category/category.model')
 const Recurring = require('../recurring/recurring.model')
@@ -297,6 +298,7 @@ exports.closeAccount = async (req, res) => {
         Budget,
         Goal,
         Account,
+        AccountSnapshot,
         PushSubscription,
         Category,
         Recurring,

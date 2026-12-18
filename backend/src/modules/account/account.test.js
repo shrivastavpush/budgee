@@ -48,3 +48,11 @@ test('net worth subtracts credit and loan balances', () => {
     { assetsCents: 105000, liabilitiesCents: 20000, netCents: 85000 }
   )
 })
+
+test('history query defaults to 90 days and caps at a year', () => {
+  const { historyQuery } = require('./account.schemas')
+  assert.equal(historyQuery.parse({}).days, 90)
+  assert.equal(historyQuery.parse({ days: '30' }).days, 30)
+  assert.equal(historyQuery.safeParse({ days: 1000 }).success, false)
+  assert.equal(historyQuery.safeParse({ days: 2 }).success, false)
+})
