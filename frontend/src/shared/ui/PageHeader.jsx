@@ -10,7 +10,7 @@ const PageHeader = ({ title, description, actions }) => (
       )}
     </div>
     {actions && (
-      <div className="flex w-full items-center gap-2 sm:w-auto sm:flex-wrap">
+      <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto">
         {actions}
       </div>
     )}

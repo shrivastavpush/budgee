@@ -32,6 +32,7 @@ import TopBar from '@/app/layout/TopBar.jsx'
 import PageSkeleton from '@/app/layout/PageSkeleton.jsx'
 import PullIndicator from '@/app/layout/PullIndicator.jsx'
 import QuickAddDialog from './QuickAddDialog'
+import { isShare, parsePrefill } from '@/features/transactions/prefill'
 import { ShellContext } from './ShellContext'
 import { useStandaloneBackStack } from './useTabNavigation'
 import { useShortcuts } from './useShortcuts'
@@ -86,13 +87,20 @@ const AppShell = () => {
   const [searchParams, setSearchParams] = useSearchParams()
 
   // App shortcuts / deep links: /dashboard?add=income opens the add dialog.
+  // ?name=&amount=&note= fill the form; the share sheet sends ?title=&text= (a new expense).
   const [quickAdd, setQuickAdd] = useState(() => {
     const add = searchParams.get('add')
-    return add === 'income' || add === 'expense' ? add : null // or null = closed
+    if (add === 'income' || add === 'expense') return add
+    return isShare(searchParams) ? 'expense' : null // or null = closed
   })
+  const [prefill, setPrefill] = useState(() =>
+    quickAdd ? parsePrefill(searchParams) : null
+  )
   useEffect(() => {
-    // Drop the one-shot param so a refresh doesn't reopen the dialog.
-    if (searchParams.has('add')) setSearchParams({}, { replace: true })
+    // Drop the one-shot params so a refresh doesn't reopen the dialog.
+    if (['add', 'title', 'text'].some((k) => searchParams.has(k))) {
+      setSearchParams({}, { replace: true })
+    }
   }, [searchParams, setSearchParams])
 
   // Coming back online: refetch whatever the page is showing.
@@ -214,8 +222,12 @@ const AppShell = () => {
         <QuickAddDialog
           type={quickAdd}
           defaultGroupId={quickAddGroup}
+          prefill={prefill}
           onTypeChange={setQuickAdd}
-          onClose={() => setQuickAdd(null)}
+          onClose={() => {
+            setQuickAdd(null)
+            setPrefill(null) // only the first open (the link) is pre-filled
+          }}
           onAddIncome={handleAdd(addIncome)}
           onAddExpense={handleAdd(addExpense)}
         />

@@ -12,6 +12,7 @@ import { Label } from '@/shared/ui/primitives/label'
 import { useCategoryNames, useGroupList } from '@/shared/store'
 import { useGroups } from '@/features/groups/hooks/useGroups'
 import { useRecentAmounts } from '../hooks/useRecentAmounts'
+import { useFrequentEntries } from '../hooks/useFrequentEntries'
 import { formatINRWhole } from '@/shared/utils/helper'
 import { localDate } from '@/shared/utils/dateRange'
 import { IconRepeat } from '@/shared/utils/icons'
@@ -64,6 +65,7 @@ const TransactionForm = ({
   initialData,
   onSubmit,
   defaultGroupId = null,
+  prefill = null, // from a link or the share sheet; ignored when editing
 }) => {
   const cfg = CONFIG[kind]
   const amountRef = useRef(null)
@@ -72,17 +74,21 @@ const TransactionForm = ({
   const groups = useGroupList()
   const { create: createGroup } = useGroups()
   const [values, setValues] = useState(() => ({
-    name: initialData?.[cfg.field] || '',
-    amount: initialData?.amount ?? '',
+    name: initialData?.[cfg.field] || prefill?.name || '',
+    amount: initialData?.amount ?? prefill?.amount ?? '',
     date: initialData?.date
       ? new Date(initialData.date).toISOString().split('T')[0]
       : localDate(),
-    note: initialData?.note ?? '',
+    note: initialData?.note ?? prefill?.note ?? '',
     groupId: initialData ? (initialData.groupId ?? '') : (defaultGroupId ?? ''),
   }))
   const [submitting, setSubmitting] = useState(false)
   const [creatingGroup, setCreatingGroup] = useState(false)
   const [newGroup, setNewGroup] = useState({ name: '', kind: 'trip' })
+  const frequent = useFrequentEntries(
+    kind,
+    !initialData && !values.name && !values.amount
+  )
   const recent = useRecentAmounts(kind, initialData ? '' : values.name)
   const navigate = useNavigate()
   const set = (key, value) => setValues((v) => ({ ...v, [key]: value }))
@@ -145,6 +151,28 @@ const TransactionForm = ({
 
   return (
     <form onSubmit={handleSubmit} className="space-y-5">
+      {frequent.length > 0 && (
+        <div
+          className="flex flex-wrap gap-2"
+          role="group"
+          aria-label="Your usual entries"
+        >
+          {frequent.map((e) => (
+            <Chip
+              key={`${e.name}|${e.amount}`}
+              onClick={() =>
+                setValues((v) => ({
+                  ...v,
+                  name: e.name,
+                  amount: String(e.amount),
+                }))
+              }
+            >
+              {e.name} · {formatINRWhole(e.amount)}
+            </Chip>
+          ))}
+        </div>
+      )}
       <div>
         <SearchableSelect
           label={cfg.label}

@@ -42,9 +42,9 @@ const DueSoon = () => {
   if (due.length === 0) return null
   return (
     <Card data-card className="p-4">
-      <div className="flex items-center gap-3">
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
         <IconTile icon={IconRepeat} />
-        <p className="min-w-0 flex-1 text-sm font-semibold">
+        <p className="min-w-40 flex-1 text-sm font-semibold">
           Coming up
           <span className="block text-xs font-normal text-muted-foreground">
             Recorded automatically on the day

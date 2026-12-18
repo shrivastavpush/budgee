@@ -85,6 +85,13 @@ export default defineConfig({
             purpose: 'maskable',
           },
         ],
+        // Share text from another app (an SMS, a payment receipt) to Budgee: opens the
+        // add form with the note and any "Rs 250" amount filled in (Android / Chromium).
+        share_target: {
+          action: '/dashboard',
+          method: 'GET',
+          params: { title: 'title', text: 'text' },
+        },
         // Long-press the home-screen icon for these (Android / desktop).
         shortcuts: [
           {

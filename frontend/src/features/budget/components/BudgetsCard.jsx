@@ -162,7 +162,7 @@ const BudgetsCard = ({
             const ratio = b.limit ? b.spent / b.limit : 0
             const left = b.limit - b.spent
             return (
-              <li key={b.id} className="group flex items-center gap-3">
+              <li key={b.id} className="group flex items-center gap-2 sm:gap-3">
                 <BudgetRing category={b.category} ratio={ratio} />
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center justify-between gap-2">

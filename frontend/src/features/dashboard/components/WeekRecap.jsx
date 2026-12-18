@@ -24,21 +24,23 @@ const WeekRecap = ({ recap, hidden }) => {
   return (
     <Card data-card>
       <CardHeader>
-        <CardTitle className="type-title-lg">Your week</CardTitle>
-        <CardDescription className="flex flex-wrap items-center gap-2">
-          Last 7 days
-          {spentDelta !== null && (
-            <Badge
-              variant={
-                hidden ? 'default' : spentDelta > 0 ? 'expense' : 'income'
-              }
-            >
-              {hidden
-                ? `${MASKED_SHARE} vs last week`
-                : `${spentDelta > 0 ? '↑' : '↓'} ${Math.abs(spentDelta)}% spending vs last week`}
-            </Badge>
-          )}
-        </CardDescription>
+        <div>
+          <CardTitle className="type-title-lg">Your week</CardTitle>
+          <CardDescription className="flex flex-wrap items-center gap-2">
+            Last 7 days
+            {spentDelta !== null && (
+              <Badge
+                variant={
+                  hidden ? 'default' : spentDelta > 0 ? 'expense' : 'income'
+                }
+              >
+                {hidden
+                  ? `${MASKED_SHARE} vs last week`
+                  : `${spentDelta > 0 ? '↑' : '↓'} ${Math.abs(spentDelta)}% spending vs last week`}
+              </Badge>
+            )}
+          </CardDescription>
+        </div>
       </CardHeader>
       <CardContent>
         <dl className="grid grid-cols-2 gap-x-4 gap-y-4 sm:grid-cols-4">

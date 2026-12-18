@@ -61,7 +61,7 @@ export const Appearance = () => {
         onValueChange={setAccent}
         orientation="horizontal"
         aria-labelledby="theme-accent-label"
-        className="grid grid-cols-3 gap-2"
+        className="grid grid-cols-2 gap-2 min-[420px]:grid-cols-3"
       >
         {ACCENTS.map(({ value, label, color }) => {
           const selected = accent === value
