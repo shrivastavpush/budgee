@@ -1,0 +1,34 @@
+name: Send reminders
+
+# Render's free tier has no scheduler of its own, so this asks the API every 30 minutes
+# to send whichever push reminders are due (daily nudge at each person's chosen hour,
+# Sunday-evening recap). The API sends each kind at most once per local day, so extra or
+# late runs are harmless. GitHub may delay scheduled runs by several minutes, and pauses
+# them after 60 days without repository activity.
+#
+# Setup: add the repository secret PUSH_CRON_SECRET (the same value as on the backend)
+# and, if the API isn't at the default address below, the repository variable API_URL.
+on:
+  schedule:
+    - cron: '*/30 * * * *'
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  send:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Send due reminders
+        env:
+          API_URL: ${{ vars.API_URL }}
+          PUSH_CRON_SECRET: ${{ secrets.PUSH_CRON_SECRET }}
+        run: |
+          if [ -z "$PUSH_CRON_SECRET" ]; then
+            echo "PUSH_CRON_SECRET is not set; skipping."
+            exit 0
+          fi
+          curl --silent --show-error --max-time 90 --retry 2 --retry-delay 5 \
+            --request POST --header "x-cron-secret: $PUSH_CRON_SECRET" \
+            "${API_URL:-https://budgee-backend.onrender.com}/api/v1/push/run" || true

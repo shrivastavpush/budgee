@@ -11,6 +11,7 @@ const importRoutes = require('../modules/import/import.routes')
 const groupRoutes = require('../modules/group/group.routes')
 const goalRoutes = require('../modules/goal/goal.routes')
 const accountRoutes = require('../modules/account/account.routes')
+const pushRoutes = require('../modules/push/push.routes')
 
 // Mounted at /api/v1 by app.js
 const router = express.Router()
@@ -33,5 +34,6 @@ router.use('/import', importRoutes)
 router.use('/group', groupRoutes)
 router.use('/goal', goalRoutes)
 router.use('/account', accountRoutes)
+router.use('/push', pushRoutes)
 
 module.exports = router
