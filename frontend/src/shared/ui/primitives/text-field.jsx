@@ -36,6 +36,8 @@ const TextField = ({
           fieldClass(),
           'peer h-14 pt-5 pb-1 placeholder:text-transparent focus:placeholder:text-subtle',
           children && 'pr-11',
+          // the native date control is wider than the text: keep its icon inside the box
+          raised && 'px-3 text-sm',
           inputClassName
         )}
         {...props}
