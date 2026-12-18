@@ -148,7 +148,7 @@ const FilterBar = ({ filters, onFilters, kind }) => {
         <div
           inert={focused}
           className={cn(
-            'order-last min-w-0 flex-1 sm:order-none sm:w-40 sm:flex-none',
+            'order-last min-w-[8.5rem] flex-1 sm:order-none sm:w-40 sm:min-w-0 sm:flex-none',
             collapseWhenSearching(focused),
             // phones: this one sits on its own line, so it folds away vertically
             focused && 'max-sm:m-0 max-sm:h-0'
@@ -181,7 +181,7 @@ const FilterBar = ({ filters, onFilters, kind }) => {
         <div
           inert={focused}
           className={cn(
-            'order-last min-w-0 flex-1 sm:order-none sm:w-40 sm:flex-none',
+            'order-last min-w-[8.5rem] flex-1 sm:order-none sm:w-40 sm:min-w-0 sm:flex-none',
             collapseWhenSearching(focused),
             focused && 'max-sm:m-0 max-sm:h-0'
           )}
@@ -203,7 +203,7 @@ const FilterBar = ({ filters, onFilters, kind }) => {
       <div
         inert={focused}
         className={cn(
-          'min-w-0 shrink-0 sm:w-36 sm:flex-none',
+          'min-w-[8.5rem] shrink-0 sm:w-36 sm:min-w-0 sm:flex-none',
           hasCategories ? 'flex-1' : 'w-full',
           collapseWhenSearching(focused)
         )}

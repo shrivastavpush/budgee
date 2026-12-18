@@ -269,7 +269,6 @@ const Recurring = () => {
           ),
         }}
       >
-        right.
         <div className={SPLIT}>
           <div className={SPLIT_SIDE_STICKY}>
             <FigureCard
