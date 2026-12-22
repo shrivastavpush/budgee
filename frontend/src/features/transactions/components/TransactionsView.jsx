@@ -1,15 +1,10 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import {
-  IconChevronLeft,
-  IconChevronRight,
-  IconPlus,
-} from '@/shared/utils/icons'
+import { IconPlus } from '@/shared/utils/icons'
 import { cn } from '@/shared/lib/utils'
 import { useCategoryState, useGroupList } from '@/shared/store'
 import { errorMessage } from '@/shared/api'
-import { monthOf, monthRange } from '@/shared/utils/dateRange'
-import { RangeModal } from './FilterModals'
-import IconButton from '@/shared/ui/IconButton.jsx'
+import { dateRangeLabel } from '@/shared/utils/dateRange'
+import { DateRangeControl } from './FilterModals'
 import SearchField from '@/shared/ui/SearchField.jsx'
 import { collapseWhenSearching } from '@/shared/ui/searchCollapse.js'
 import { prepareOverviewData } from '@/shared/utils/helper'
@@ -32,55 +27,11 @@ import SegmentedControl from '@/shared/ui/SegmentedControl.jsx'
 import { StatGrid } from '@/shared/ui/Summary'
 import TransactionList from './TransactionList'
 import { FILTER_BAR, LIST_BODY, SPLIT, STACK } from '@/shared/ui/layoutStyle'
-import { formatDate } from '@/shared/utils/dateFormat.js'
 import CardHeading from '@/shared/ui/CardHeading'
 import BulkBar from './BulkBar'
 import SavedFilters from './SavedFilters'
 import ActiveFilters from './ActiveFilters'
 import { notify } from '@/shared/utils/notify.js'
-
-const monthLabel = ({ y, m }) => formatDate(new Date(y, m, 1), 'monthShort')
-
-// "Last 30 days" <-> this month <-> earlier months, one tap at a time.
-const MonthStepper = ({ filters, onChange }) => {
-  const month = monthOf(filters)
-  const custom = !month && Boolean(filters.from || filters.to)
-  const now = new Date()
-  const step = (delta) => {
-    if (!month) {
-      // Entering month view starts at the current month.
-      if (delta < 0) onChange(monthRange(now.getFullYear(), now.getMonth()))
-      return
-    }
-    const next = new Date(month.y, month.m + delta, 1)
-    if (next > now)
-      onChange({ from: '', to: '' }) // past this month: back to rolling
-    else onChange(monthRange(next.getFullYear(), next.getMonth()))
-  }
-  return (
-    <div className="flex shrink-0 items-center rounded-full border border-border bg-card sm:flex-none">
-      <IconButton
-        size="round"
-        icon={IconChevronLeft}
-        label={month ? 'Previous month' : 'Show by month'}
-        onClick={() => step(-1)}
-      />
-      <span
-        aria-live="polite"
-        className="w-24 px-1 text-center text-sm font-medium whitespace-nowrap"
-      >
-        {month ? monthLabel(month) : custom ? 'Custom range' : 'Last 30 days'}
-      </span>
-      <IconButton
-        size="round"
-        icon={IconChevronRight}
-        label="Next month"
-        disabled={!month}
-        onClick={() => step(1)}
-      />
-    </div>
-  )
-}
 
 const TYPES = [
   { value: 'all', label: 'All' },
@@ -325,8 +276,6 @@ const TransactionsView = ({
   const trips = useGroupList()
   const hasCategories = useCategoryState().items.length > 0 // skeleton matches the filter row
   const [clearCount, setClearCount] = useState(0) // remounts inputs on "Clear"
-  // A from/to that is not one calendar month is a custom range (the stepper shows months).
-  const customRange = Boolean(filters.from || filters.to) && !monthOf(filters)
   const activeCount = [
     'q',
     'from',
@@ -370,6 +319,10 @@ const TransactionsView = ({
     onClearFilters()
   }
   const chart = CHART[kind]
+  const chartDescription =
+    filters.from && filters.to
+      ? `Daily totals, ${dateRangeLabel(filters)}`
+      : 'Daily totals, last 30 days'
 
   return (
     <div className={STACK}>
@@ -377,16 +330,11 @@ const TransactionsView = ({
         title="Transactions"
         description="Everything you earn and spend, in one place."
         actions={
-          <>
-            <MonthStepper filters={filters} onChange={onFilters} />
-            <RangeModal
-              filters={filters}
-              onApply={onFilters}
-              onDownload={onDownload}
-              active={customRange}
-              className="min-w-32 flex-1 self-stretch px-5 sm:flex-none sm:self-auto"
-            />
-          </>
+          <DateRangeControl
+            filters={filters}
+            onApply={onFilters}
+            onDownload={onDownload}
+          />
         }
       />
 
@@ -413,7 +361,7 @@ const TransactionsView = ({
             {initialLoad ? (
               <ChartCardSkeleton
                 title={chart.title}
-                description="Daily totals, last 30 days"
+                description={chartDescription}
                 figure
               />
             ) : (
@@ -421,11 +369,7 @@ const TransactionsView = ({
                 <CardHeader>
                   <div className="w-full">
                     <CardTitle>{chart.title}</CardTitle>
-                    <CardDescription>
-                      {monthOf(filters)
-                        ? `Daily totals, ${monthLabel(monthOf(filters))}`
-                        : 'Daily totals, last 30 days'}
-                    </CardDescription>
+                    <CardDescription>{chartDescription}</CardDescription>
                     {kind === 'all' ? (
                       summary?.income !== undefined && (
                         <div className="mt-3">

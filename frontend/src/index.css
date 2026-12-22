@@ -145,7 +145,7 @@
   --on-destructive: #fff;
   --dashboard-hero-bg: linear-gradient(145deg, #1d1a15 0%, #2b2519 100%);
   --dashboard-hero-fg: #f6f2eb;
-  --dashboard-hero-highlight: var(--hero-loss);
+  --dashboard-hero-highlight: var(--dashboard-hero-fg);
   --dashboard-hero-panel: rgb(255 255 255 / 9%);
   --dashboard-hero-divider: rgb(255 255 255 / 12%);
   --dashboard-hero-track: rgb(255 255 255 / 14%);
@@ -232,7 +232,7 @@
   --on-destructive: #2b0d12;
   --dashboard-hero-bg: linear-gradient(145deg, #1f1c18 0%, #2a2620 100%);
   --dashboard-hero-fg: #f6f2eb;
-  --dashboard-hero-highlight: var(--hero-loss);
+  --dashboard-hero-highlight: var(--dashboard-hero-fg);
   --dashboard-hero-panel: rgb(255 255 255 / 9%);
   --dashboard-hero-divider: rgb(255 255 255 / 12%);
   --dashboard-hero-track: rgb(255 255 255 / 14%);

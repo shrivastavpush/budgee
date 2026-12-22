@@ -18,6 +18,12 @@ import { localDate } from '@/shared/utils/dateRange'
 import { IconRepeat } from '@/shared/utils/icons'
 import QuickGroup from '@/features/groups/components/QuickGroup'
 import { SearchableSelect } from '@/shared/ui/primitives/searchable-select'
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from '@/shared/ui/primitives/accordion'
 
 // Focusing on phones opens the keyboard mid sheet-animation, which makes it jump.
 const isTouch =
@@ -82,6 +88,14 @@ const TransactionForm = ({
     note: initialData?.note ?? prefill?.note ?? '',
     groupId: initialData ? (initialData.groupId ?? '') : (defaultGroupId ?? ''),
   }))
+  const [detailsOpen, setDetailsOpen] = useState(() =>
+    Boolean(
+      initialData?.groupId ||
+      defaultGroupId ||
+      initialData?.note?.trim() ||
+      prefill?.note?.trim()
+    )
+  )
   const [submitting, setSubmitting] = useState(false)
   const [creatingGroup, setCreatingGroup] = useState(false)
   const [newGroup, setNewGroup] = useState({ name: '', kind: 'trip' })
@@ -148,6 +162,9 @@ const TransactionForm = ({
   }
 
   const accent = AMOUNT_TONE[kind]
+  const hasDetails = Boolean(
+    values.groupId || values.note.trim() || creatingGroup
+  )
 
   return (
     <form onSubmit={handleSubmit} className="space-y-5">
@@ -239,55 +256,6 @@ const TransactionForm = ({
         )}
       </div>
 
-      <div className="space-y-5">
-        <SearchableSelect
-          label="Trip or group (optional)"
-          id="tx-group"
-          value={values.groupId}
-          options={[
-            { value: '', label: 'None' },
-            ...groups.map((group) => ({
-              value: String(group.id),
-              label: group.name,
-            })),
-          ]}
-          onChange={(groupId) => {
-            setCreatingGroup(false)
-            set('groupId', groupId)
-          }}
-          placeholder="Choose a trip or group"
-          noResultsText="No matching trips or groups"
-          addLabel="+ New trip or group…"
-          onAdd={() => {
-            setCreatingGroup(true)
-            setNewGroup({ name: '', kind: 'trip' })
-          }}
-        />
-        {creatingGroup && (
-          <QuickGroup
-            name={newGroup.name}
-            kind={newGroup.kind}
-            onNameChange={(name) =>
-              setNewGroup((current) => ({ ...current, name }))
-            }
-            onKindChange={(kind) =>
-              setNewGroup((current) => ({ ...current, kind }))
-            }
-            onCancel={() => setCreatingGroup(false)}
-          />
-        )}
-      </div>
-
-      <TextField
-        label="Note (optional)"
-        id="tx-note"
-        type="text"
-        maxLength={200}
-        placeholder="Dinner with Asha"
-        value={values.note}
-        onChange={(e) => set('note', e.target.value)}
-      />
-
       <div className="flex flex-wrap items-center gap-2">
         <TextField
           label="Date"
@@ -310,6 +278,78 @@ const TransactionForm = ({
           Yesterday
         </Chip>
       </div>
+
+      <Accordion
+        type="single"
+        collapsible
+        value={detailsOpen ? 'transaction-details' : ''}
+        onValueChange={(value) =>
+          setDetailsOpen(value === 'transaction-details')
+        }
+      >
+        <AccordionItem
+          value="transaction-details"
+          className="rounded-control border border-border/60 bg-surface shadow-none"
+        >
+          <AccordionTrigger className="rounded-control px-4 py-3 text-sm">
+            <span className="flex flex-col items-start gap-0.5">
+              <span>{hasDetails ? 'Details added' : 'Add details'}</span>
+              <span className="text-xs font-normal text-muted-foreground">
+                Trip or group, note (optional)
+              </span>
+            </span>
+          </AccordionTrigger>
+          <AccordionContent className="px-4 pb-4">
+            <div className="space-y-5">
+              <SearchableSelect
+                label="Trip or group (optional)"
+                id="tx-group"
+                value={values.groupId}
+                options={[
+                  { value: '', label: 'None' },
+                  ...groups.map((group) => ({
+                    value: String(group.id),
+                    label: group.name,
+                  })),
+                ]}
+                onChange={(groupId) => {
+                  setCreatingGroup(false)
+                  set('groupId', groupId)
+                }}
+                placeholder="Choose a trip or group"
+                noResultsText="No matching trips or groups"
+                addLabel="+ New trip or group…"
+                onAdd={() => {
+                  setCreatingGroup(true)
+                  setNewGroup({ name: '', kind: 'trip' })
+                }}
+              />
+              {creatingGroup && (
+                <QuickGroup
+                  name={newGroup.name}
+                  kind={newGroup.kind}
+                  onNameChange={(name) =>
+                    setNewGroup((current) => ({ ...current, name }))
+                  }
+                  onKindChange={(kind) =>
+                    setNewGroup((current) => ({ ...current, kind }))
+                  }
+                  onCancel={() => setCreatingGroup(false)}
+                />
+              )}
+              <TextField
+                label="Note (optional)"
+                id="tx-note"
+                type="text"
+                maxLength={200}
+                placeholder="Dinner with Asha"
+                value={values.note}
+                onChange={(e) => set('note', e.target.value)}
+              />
+            </div>
+          </AccordionContent>
+        </AccordionItem>
+      </Accordion>
 
       <Button type="submit" isLoading={submitting}>
         {initialData ? 'Save changes' : `Add ${kind}`}

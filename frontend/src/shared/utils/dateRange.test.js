@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { monthOf, monthRange, presets } from './dateRange.js'
+import { dateRangeLabel, monthOf, monthRange, presets } from './dateRange.js'
 
 const NOW = new Date(2026, 11, 15) // 15 Dec 2026
 
@@ -40,4 +40,24 @@ test('presets are relative to today', () => {
   assert.equal(p['Last month'].to, '2026-11-30')
   assert.equal(p['Last 30 days'].from, '2026-11-16')
   assert.equal(p['This year'].from, '2026-01-01')
+})
+
+test('date range labels distinguish all time, presets, months, and custom ranges', () => {
+  assert.equal(dateRangeLabel({}, NOW), 'All time')
+  assert.equal(
+    dateRangeLabel({ from: '2026-12-01', to: '2026-12-31' }, NOW),
+    'Dec 2026'
+  )
+  assert.equal(
+    dateRangeLabel({ from: '2026-12-01', to: '2026-12-15' }, NOW),
+    'This month'
+  )
+  assert.equal(
+    dateRangeLabel({ from: '2026-11-16', to: '2026-12-15' }, NOW),
+    'Last 30 days'
+  )
+  assert.equal(
+    dateRangeLabel({ from: '2026-11-18', to: '2026-12-15' }, NOW),
+    'Custom range'
+  )
 })

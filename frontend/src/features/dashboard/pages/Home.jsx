@@ -230,7 +230,25 @@ const Overview = () => {
               </div>
             )}
 
-            <div className="min-w-0 space-y-6 tablet-wide:col-span-8 lg:space-y-8">
+            <div
+              id="budgets"
+              className="min-w-0 scroll-mt-20 tablet-wide:col-start-9 tablet-wide:col-span-4"
+            >
+              <BudgetsCard
+                compact
+                budgets={budgets}
+                loading={budgetsLoading}
+                error={budgetsError}
+                onRetry={fetchBudgets}
+                suggestions={(data?.last30DaysExpenses?.breakdown ?? []).map(
+                  (b) => b.name
+                )}
+                onSave={saveBudget}
+                onRemove={removeBudget}
+              />
+            </div>
+
+            <div className="min-w-0 space-y-6 tablet-wide:col-start-1 tablet-wide:col-span-8 lg:space-y-8">
               {recap && !isNew && <WeekRecap recap={recap} hidden={hidden} />}
               {insights && !isNew && !hidden && (
                 <InsightsCard insights={insights} />
@@ -245,22 +263,7 @@ const Overview = () => {
               <GroupsOverview groups={groups} />
             </div>
 
-            <div
-              id="budgets"
-              className="scroll-mt-20 space-y-6 tablet-wide:col-span-4 lg:space-y-8"
-            >
-              <BudgetsCard
-                compact
-                budgets={budgets}
-                loading={budgetsLoading}
-                error={budgetsError}
-                onRetry={fetchBudgets}
-                suggestions={(data?.last30DaysExpenses?.breakdown ?? []).map(
-                  (b) => b.name
-                )}
-                onSave={saveBudget}
-                onRemove={removeBudget}
-              />
+            <div className="min-w-0 space-y-6 tablet-wide:col-start-9 tablet-wide:col-span-4 lg:space-y-8">
               {!isNew && (
                 <div id="goals" className="scroll-mt-20">
                   <GoalsCard

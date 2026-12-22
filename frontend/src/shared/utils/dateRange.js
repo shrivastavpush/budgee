@@ -1,4 +1,6 @@
-// Date-range helpers shared by the month stepper and the range dialog.
+import { formatDate } from './dateFormat.js'
+
+// Date-range helpers shared by transaction filters and the range control.
 const pad = (n) => String(n).padStart(2, '0')
 const ymd = (d) =>
   `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`
@@ -39,4 +41,15 @@ export const presets = (now = new Date()) => {
     { label: 'Last 30 days', from: ymd(back), to: ymd(now) },
     { label: 'This year', from: `${y}-01-01`, to: ymd(now) },
   ]
+}
+
+export const dateRangeLabel = (filters, now = new Date()) => {
+  const month = monthOf(filters)
+  if (month) return formatDate(new Date(month.y, month.m, 1), 'monthShort')
+  if (!filters.from && !filters.to) return 'All time'
+  return (
+    presets(now).find(
+      (preset) => preset.from === filters.from && preset.to === filters.to
+    )?.label ?? 'Custom range'
+  )
 }

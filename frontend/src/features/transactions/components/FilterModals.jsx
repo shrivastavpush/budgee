@@ -1,13 +1,25 @@
 import { useState } from 'react'
-import { IconCalendar, IconDownload } from '@/shared/utils/icons'
-import { presets } from '@/shared/utils/dateRange'
+import {
+  IconCalendar,
+  IconChevronLeft,
+  IconChevronRight,
+  IconDownload,
+} from '@/shared/utils/icons'
+import {
+  dateRangeLabel,
+  monthOf,
+  monthRange,
+  presets,
+} from '@/shared/utils/dateRange'
+import IconButton from '@/shared/ui/IconButton.jsx'
 import Modal from '@/shared/ui/Modal.jsx'
 import Button from '@/shared/ui/Button.jsx'
 import Input from '@/shared/ui/Input.jsx'
 import Chip from '@/shared/ui/Chip.jsx'
 import { Button as TriggerButton } from '@/shared/ui/primitives/button'
+import { cn } from '@/shared/lib/utils'
 
-// Date range: filters the list/chart and drives the Excel export. The form mounts
+// Date range: filters the list and drives the Excel export. The form mounts
 // fresh each time the dialog opens, so it always starts from what is applied.
 const RangeForm = ({ value, onApply, onDownload, onClose }) => {
   const [range, setRange] = useState({
@@ -69,30 +81,69 @@ const RangeForm = ({ value, onApply, onDownload, onClose }) => {
   )
 }
 
-export const RangeModal = ({
-  filters,
-  onApply,
-  onDownload,
-  active,
-  className,
-}) => {
+export const DateRangeControl = ({ filters, onApply, onDownload }) => {
   const [open, setOpen] = useState(false)
+  const now = new Date()
+  const month = monthOf(filters)
+  const thisMonth = presets(now)[0]
+  const navigationMonth =
+    month ??
+    (filters.from === thisMonth.from && filters.to === thisMonth.to
+      ? { y: now.getFullYear(), m: now.getMonth() }
+      : null)
+  const nextMonth = navigationMonth
+    ? new Date(navigationMonth.y, navigationMonth.m + 1, 1)
+    : null
+  const canGoForward = Boolean(navigationMonth && nextMonth <= now)
+
+  const stepMonth = (delta) => {
+    if (!navigationMonth) {
+      if (delta < 0) onApply(monthRange(now.getFullYear(), now.getMonth()))
+      return
+    }
+
+    const next = new Date(navigationMonth.y, navigationMonth.m + delta, 1)
+    if (next > now) onApply({ from: '', to: '' })
+    else onApply(monthRange(next.getFullYear(), next.getMonth()))
+  }
+
   return (
     <>
-      <TriggerButton
-        variant={active ? 'default' : 'outline'}
-        size="sm"
-        className={className}
-        onClick={() => setOpen(true)}
-      >
-        <IconCalendar aria-hidden="true" /> Date range
-      </TriggerButton>
+      <div className="inline-flex w-full items-center rounded-full border border-border bg-card p-0.5 sm:w-auto">
+        <IconButton
+          size="round"
+          icon={IconChevronLeft}
+          label={navigationMonth ? 'Previous month' : 'Show this month'}
+          onClick={() => stepMonth(-1)}
+        />
+        <TriggerButton
+          variant="ghost"
+          size="sm"
+          className={cn(
+            'min-w-0 flex-1 px-2 text-foreground sm:min-w-[9.5rem] sm:flex-none',
+            (filters.from || filters.to) && 'bg-accent-soft'
+          )}
+          onClick={() => setOpen(true)}
+        >
+          <IconCalendar aria-hidden="true" />
+          <span aria-live="polite" aria-atomic="true" className="truncate">
+            {dateRangeLabel(filters, now)}
+          </span>
+        </TriggerButton>
+        <IconButton
+          size="round"
+          icon={IconChevronRight}
+          label="Next month"
+          disabled={!canGoForward}
+          onClick={() => stepMonth(1)}
+        />
+      </div>
       <Modal
         isOpen={open}
         onClose={() => setOpen(false)}
         icon={IconCalendar}
         title="Date range"
-        description="Show a period on screen or export it to Excel. Leave empty for everything."
+        description="Filter transactions by date, or export the chosen period. No range shows all transactions."
       >
         <RangeForm
           value={filters}
