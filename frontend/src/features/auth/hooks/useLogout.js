@@ -13,10 +13,15 @@ export const useLogout = (message = 'Logged out') => {
   const navigate = useNavigate()
   const lock = useLock()
 
-  return () => {
+  return async () => {
+    // Reminders belong to this account: stop them on this device. This needs the
+    // signed-in token, so it finishes (briefly capped) before the token is cleared.
+    await Promise.race([
+      forgetThisDevice(),
+      new Promise((resolve) => setTimeout(resolve, 2500)),
+    ])
     // Clear the httpOnly refresh cookie server-side; fire-and-forget.
     api.post(API_PATHS.AUTH.LOGOUT).catch(() => {})
-    forgetThisDevice() // reminders belong to this account: stop them on this device
     lock.disable() // the lock belongs to this account on this device
     outbox.clear() // never carry one account's unsent rows to the next
     clearToken()

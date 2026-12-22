@@ -3,6 +3,7 @@ const { env } = require('../../config/env')
 const { sendError, sendMessage } = require('../../utils/http')
 const PushSubscription = require('./push.model')
 const { pushEnabled, runDue } = require('./push.service')
+const { dailyMarker, weeklyMarker } = require('./push.logic')
 
 const MAX_DEVICES = 10
 
@@ -46,10 +47,22 @@ exports.subscribe = async (req, res) => {
       `You can get reminders on up to ${MAX_DEVICES} devices`
     )
   }
-  // The same browser signing in as another account moves the subscription with it.
+  // The same browser signing in as another account takes the subscription over, with
+  // none of the previous owner's settings: drop the old row so defaults apply.
+  await PushSubscription.deleteOne({
+    endpoint: { $eq: body.endpoint },
+    userId: { $ne: userId },
+  })
+  // Saving never fires a reminder straight away: a time already past today counts as done.
+  const markers = {
+    ...(body.hour !== undefined && {
+      lastDaily: dailyMarker(body.tz, body.hour),
+    }),
+    ...(body.weekly && { lastWeekly: weeklyMarker(body.tz) }),
+  }
   const sub = await PushSubscription.findOneAndUpdate(
     { endpoint: { $eq: body.endpoint } },
-    { $set: { ...body, userId } },
+    { $set: { ...body, ...markers, userId } },
     { upsert: true, returnDocument: 'after', setDefaultsOnInsert: true }
   ).lean()
   res.status(201).json(publicPrefs(sub))
@@ -57,19 +70,29 @@ exports.subscribe = async (req, res) => {
 
 exports.update = async (req, res) => {
   const { endpoint, hour, weekly, alerts } = req.valid.body
+  const current = await PushSubscription.findOne({
+    endpoint: { $eq: endpoint },
+    userId: { $eq: req.userId },
+  }).lean()
+  if (!current) return sendError(res, 404, "We couldn't find this device")
+  // Markers only move when the setting actually changes (re-saving the same hour must
+  // not re-arm today's reminder).
+  const hourChanged = hour !== undefined && hour !== (current.hour ?? null)
+  const weeklyOn = weekly === true && !current.weekly
   const sub = await PushSubscription.findOneAndUpdate(
-    { endpoint: { $eq: endpoint }, userId: { $eq: req.userId } },
+    { _id: current._id },
     {
       $set: {
-        ...(hour !== undefined && { hour, lastDaily: null }),
-        ...(weekly !== undefined && { weekly, lastWeekly: null }),
+        ...(hour !== undefined && { hour }),
+        ...(hourChanged && { lastDaily: dailyMarker(current.tz, hour) }),
+        ...(weekly !== undefined && { weekly }),
+        ...(weeklyOn && { lastWeekly: weeklyMarker(current.tz) }),
         ...(alerts !== undefined && { alerts }),
       },
     },
     { returnDocument: 'after' }
   ).lean()
-  if (!sub) return sendError(res, 404, "We couldn't find this device")
-  res.json(publicPrefs(sub))
+  res.json(publicPrefs(sub ?? current))
 }
 
 exports.unsubscribe = async (req, res) => {

@@ -28,6 +28,7 @@ export const useAccounts = () => {
   // Net worth over time; only useful once there are a couple of days of points.
   const trend = useQuery({
     queryKey: keys.accountHistory,
+    enabled: data !== undefined, // after the list, which records today's point
     queryFn: async () =>
       (await api.get(API_PATHS.ACCOUNT.HISTORY, { params: { days: 90 } })).data
         ?.items ?? [],

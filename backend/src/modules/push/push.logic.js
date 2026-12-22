@@ -51,6 +51,10 @@ const localParts = (timeZone, now = new Date()) => {
 }
 
 const WEEKLY_HOUR = 19 // Sunday evening, local time
+// A tick may be late (GitHub cron delays, a cold server): a reminder still goes out
+// within this many hours after its time, once.
+const CATCH_UP_HOURS = 3
+const within = (hour, from) => hour >= from && hour < from + CATCH_UP_HOURS
 
 // Which reminders are due for one subscription right now? `sub` has { tz, hour,
 // weekly, lastDaily, lastWeekly }. Each kind goes out at most once per local day.
@@ -59,18 +63,31 @@ const dueKinds = (sub, now = new Date()) => {
   const due = []
   if (
     Number.isInteger(sub.hour) &&
-    local.hour === sub.hour &&
+    within(local.hour, sub.hour) &&
     sub.lastDaily !== local.date
   )
     due.push('daily')
   if (
     sub.weekly &&
     local.weekday === 0 &&
-    local.hour === WEEKLY_HOUR &&
+    within(local.hour, WEEKLY_HOUR) &&
     sub.lastWeekly !== local.date
   )
     due.push('weekly')
   return { due, date: local.date }
+}
+
+// "Already handled today" markers for when settings change: if the chosen time has
+// already passed today, today's reminder is treated as sent (the first one is
+// tomorrow's), so saving a setting never fires a reminder straight away.
+const dailyMarker = (tz, hour, now = new Date()) => {
+  if (!Number.isInteger(hour)) return null
+  const local = localParts(tz, now)
+  return local.hour >= hour ? local.date : null
+}
+const weeklyMarker = (tz, now = new Date()) => {
+  const local = localParts(tz, now)
+  return local.weekday === 0 && local.hour >= WEEKLY_HOUR ? local.date : null
 }
 
 const rupees = (n) => `₹${Math.round(n).toLocaleString('en-IN')}`
@@ -118,6 +135,8 @@ module.exports = {
   isPushEndpoint,
   localParts,
   dueKinds,
+  dailyMarker,
+  weeklyMarker,
   weeklyMessage,
   budgetMessage,
   DAILY_MESSAGE,

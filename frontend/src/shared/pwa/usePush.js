@@ -5,6 +5,12 @@ import { notify } from '@/shared/utils/notify.js'
 import { userTimeZone } from '@/shared/utils/dateRange'
 import { currentSubscription, keyToBytes, pushSupported } from './pushDevice'
 
+const sameKey = (buffer, bytes) => {
+  if (!buffer) return false
+  const a = new Uint8Array(buffer)
+  return a.length === bytes.length && a.every((v, i) => v === bytes[i])
+}
+
 const OFF = { hour: null, weekly: false, alerts: false }
 
 // What this device can do right now:
@@ -58,12 +64,17 @@ export const usePush = () => {
       async () => {
         const { data: cfg } = await api.get(API_PATHS.PUSH.CONFIG)
         const reg = await navigator.serviceWorker.ready
-        const sub =
-          (await reg.pushManager.getSubscription()) ??
-          (await reg.pushManager.subscribe({
-            userVisibleOnly: true,
-            applicationServerKey: keyToBytes(cfg.publicKey),
-          }))
+        const key = keyToBytes(cfg.publicKey)
+        let sub = await reg.pushManager.getSubscription()
+        // A subscription made with another (rotated) VAPID key can't receive our pushes.
+        if (sub && !sameKey(sub.options?.applicationServerKey, key)) {
+          await sub.unsubscribe()
+          sub = null
+        }
+        sub ??= await reg.pushManager.subscribe({
+          userVisibleOnly: true,
+          applicationServerKey: key,
+        })
         const { data } = await api.post(API_PATHS.PUSH.SUBSCRIBE, {
           subscription: sub.toJSON(),
           tz: userTimeZone(),
