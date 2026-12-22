@@ -4,6 +4,8 @@ const {
   isPushEndpoint,
   localParts,
   dueKinds,
+  dailyMarker,
+  weeklyMarker,
   weeklyMessage,
 } = require('./push.logic')
 
@@ -91,4 +93,26 @@ test('budget message only at the crossing (80% or over)', () => {
   // one expense jumping from 10% to over the limit says "over", once
   assert.match(budgetMessage('Food', limit, 150000, 140000).title, /is over/)
   assert.equal(budgetMessage('Food', limit, 50000, 10000), null)
+})
+
+test('a late tick still sends once, within 3 hours', () => {
+  const sub = { tz: 'Asia/Kolkata', hour: 20, weekly: false }
+  // 22:30 local: two hours late, still due
+  assert.deepEqual(dueKinds(sub, new Date('2026-12-17T17:00:00Z')).due, [
+    'daily',
+  ])
+  // 23:30 local: too late
+  assert.deepEqual(dueKinds(sub, new Date('2026-12-17T18:00:00Z')).due, [])
+  // before the hour: not yet
+  assert.deepEqual(dueKinds(sub, new Date('2026-12-17T13:00:00Z')).due, [])
+})
+
+test('saving a setting after its time has passed pushes the first reminder to tomorrow', () => {
+  const evening = new Date('2026-12-17T15:00:00Z') // 20:30 in Kolkata
+  assert.equal(dailyMarker('Asia/Kolkata', 20, evening), '2026-12-17')
+  assert.equal(dailyMarker('Asia/Kolkata', 21, evening), null)
+  assert.equal(dailyMarker('Asia/Kolkata', null, evening), null)
+  const sunday8pm = new Date('2026-12-20T14:30:00Z')
+  assert.equal(weeklyMarker('Asia/Kolkata', sunday8pm), '2026-12-20')
+  assert.equal(weeklyMarker('Asia/Kolkata', evening), null) // a Thursday
 })

@@ -25,7 +25,11 @@ const pushEnabled = () =>
 const loggedToday = async (userId, tz, today) => {
   const latest = await Promise.all(
     [Expense, Income].map((Model) =>
-      Model.findOne({ userId: { $eq: userId } })
+      // Future-dated rows (scheduled ones) don't count as logging today.
+      Model.findOne({
+        userId: { $eq: userId },
+        date: { $lte: new Date(Date.now() + 14 * 3600 * 1000) },
+      })
         .sort({ date: -1 })
         .select('date')
         .lean()
