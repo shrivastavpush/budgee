@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import SwitchRow from '@/shared/ui/SwitchRow'
+import { SearchableSelect } from '@/shared/ui/primitives/searchable-select'
 import { usePush } from '@/shared/pwa/usePush'
 
 const HOURS = Array.from({ length: 24 }, (_, h) => h)
@@ -58,23 +59,18 @@ const RemindersSettings = () => {
         onCheckedChange={setDaily}
       />
       {dailyOn && (
-        <label className="flex items-center justify-between gap-3 text-sm">
-          <span>Remind me at</span>
-          <select
-            className="rounded-control border border-outline-variant bg-transparent px-3 py-2"
-            value={prefs.hour}
-            disabled={busy}
-            onChange={(e) =>
-              run(() => update({ hour: Number(e.target.value) }))
-            }
-          >
-            {HOURS.map((h) => (
-              <option key={h} value={h}>
-                {hourLabel(h)}
-              </option>
-            ))}
-          </select>
-        </label>
+        <SearchableSelect
+          label="Remind me at"
+          id="reminder-hour"
+          searchable={false}
+          disabled={busy}
+          value={String(prefs.hour)}
+          options={HOURS.map((h) => ({
+            value: String(h),
+            label: hourLabel(h),
+          }))}
+          onChange={(h) => run(() => update({ hour: Number(h) }))}
+        />
       )}
       <SwitchRow
         title="Weekly recap"

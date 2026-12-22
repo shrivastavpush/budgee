@@ -25,7 +25,7 @@ const WeekRecap = ({ recap, hidden }) => {
     <Card data-card>
       <CardHeader>
         <div>
-          <CardTitle className="type-title-lg">Your week</CardTitle>
+          <CardTitle>Your week</CardTitle>
           <CardDescription className="flex flex-wrap items-center gap-2">
             Last 7 days
             {spentDelta !== null && (

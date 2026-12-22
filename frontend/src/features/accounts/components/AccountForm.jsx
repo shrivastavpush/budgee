@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import Button from '@/shared/ui/Button'
 import { TextField } from '@/shared/ui/primitives/text-field'
-import { fieldClass } from '@/shared/ui/primitives/field'
+import { SearchableSelect } from '@/shared/ui/primitives/searchable-select'
 import { KINDS } from '../kinds'
 
 // Create or edit an account: a name, a type and the current balance.
@@ -35,18 +35,14 @@ const AccountForm = ({ initial, onSubmit }) => {
         value={values.name}
         onChange={set('name')}
       />
-      <select
-        aria-label="Type"
-        className={`${fieldClass()} h-14`}
+      <SearchableSelect
+        label="Type"
+        id="account-kind"
+        searchable={false}
         value={values.kind}
-        onChange={set('kind')}
-      >
-        {KINDS.map((k) => (
-          <option key={k.value} value={k.value}>
-            {k.label}
-          </option>
-        ))}
-      </select>
+        options={KINDS}
+        onChange={(kind) => setValues((v) => ({ ...v, kind }))}
+      />
       <TextField
         label={owed ? 'Amount owed (₹)' : 'Balance (₹)'}
         id="account-balance"
