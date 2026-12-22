@@ -39,7 +39,7 @@ const InsightsCard = ({ insights }) => {
   return (
     <Card data-card>
       <CardHeader>
-        <CardTitle className="type-title-lg">What stands out</CardTitle>
+        <CardTitle>What stands out</CardTitle>
       </CardHeader>
       <CardContent>
         <ul className="space-y-3">
