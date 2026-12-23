@@ -13,8 +13,6 @@ import { usePrivacy } from '@/shared/privacy/usePrivacy'
 import { useDashboard } from '../hooks/useDashboard'
 import { greeting, monthLabel } from '../utils'
 import HeroCard from '../components/HeroCard'
-import MonthsOverview from '../components/MonthsOverview'
-import SpendingCard from '../components/SpendingCard'
 import WeekRecap from '../components/WeekRecap'
 import InsightsCard from '../components/InsightsCard'
 import GetStarted from '../components/GetStarted'
@@ -23,9 +21,7 @@ import GoalsCard from '@/features/goals/components/GoalsCard'
 import { useGoals } from '@/features/goals/hooks/useGoals'
 import AccountsCard from '@/features/accounts/components/AccountsCard'
 import { useAccounts } from '@/features/accounts/hooks/useAccounts'
-import { prepareOverviewData } from '@/shared/utils/helper'
 import GroupsOverview from '../components/GroupsOverview'
-import MonthDialog from '../components/MonthDialog'
 import { dailyBudgetRoom, monthInsights, weekRecap } from '../insights'
 import Reveal from '@/shared/ui/Reveal'
 import { DashboardBodySkeleton } from '../components/DashboardSkeleton'
@@ -70,7 +66,6 @@ const Overview = () => {
   const months = data?.months ?? []
   const currentMonth = months[0]
   const groups = data?.groups ?? []
-  const [month, setMonth] = useState({ key: null, open: false })
 
   // 30-day shapes for the hero tiles: income per day, and net (income - spending) per day.
   const series = useMemo(() => {
@@ -120,30 +115,6 @@ const Overview = () => {
       weekRecap(data?.last30DaysExpenses?.daily, data?.last30DaysIncome?.daily),
     [data]
   )
-
-  // The last 30 days as chart points and a category split, from data already loaded.
-  const spending = useMemo(() => {
-    const block = data?.last30DaysExpenses
-    if (!block?.total) return null
-    const trend = prepareOverviewData(
-      (block.daily ?? []).map((d) => ({ date: d.date, amount: d.amount }))
-    ).map(({ month, amount }) => ({
-      label: month.replace(/-\d{4}$/, '').replace('-', ' '),
-      amount,
-    }))
-    const week = trend.slice(-7).reduce((t, d) => t + d.amount, 0)
-    const before = trend.slice(-14, -7).reduce((t, d) => t + d.amount, 0)
-    const categories = (block.breakdown ?? [])
-      .slice(0, 5)
-      .map((b) => ({ ...b, pct: (b.amount / block.total) * 100 }))
-    return {
-      trend,
-      categories,
-      total: block.total,
-      weekDelta:
-        before > 0 ? Math.round(((week - before) / before) * 100) : null,
-    }
-  }, [data])
 
   // No transactions yet: offer quick entry or import as the first action.
   const isNew = Boolean(data) && income === 0 && expense === 0
@@ -251,13 +222,6 @@ const Overview = () => {
               {insights && !isNew && !hidden && (
                 <InsightsCard insights={insights} />
               )}
-              {spending && <SpendingCard {...spending} hidden={hidden} />}
-              {months.length > 0 && (
-                <MonthsOverview
-                  months={months}
-                  onOpen={(key) => setMonth({ key, open: true })}
-                />
-              )}
               <GroupsOverview groups={groups} />
             </div>
 
@@ -314,12 +278,6 @@ const Overview = () => {
               />
             </Card>
           )}
-
-          <MonthDialog
-            month={month.key}
-            open={month.open}
-            onClose={() => setMonth((m) => ({ ...m, open: false }))}
-          />
         </Reveal>
       )}
       {photoOpen && <EditProfileDialog onClose={() => setPhotoOpen(false)} />}

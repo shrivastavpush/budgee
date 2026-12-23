@@ -2,7 +2,7 @@ import { api, API_PATHS } from '@/shared/api'
 import { keys } from '@/shared/query'
 import { userTimeZone } from '@/shared/utils/dateRange'
 
-export const PAGE_SIZE = 20
+export const PAGE_SIZE = 50
 export const OVERVIEW_DAYS = 30
 
 // The combined list for a filter set, loaded in pages with a keyset cursor (the
