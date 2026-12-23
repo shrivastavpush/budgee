@@ -30,15 +30,6 @@ export const DashboardBodySkeleton = () => {
         />
       )}
       <div className="min-w-0 space-y-6 tablet-wide:col-span-8 lg:space-y-8">
-        <CardSkeleton className="h-[430px]" />
-        <section>
-          <h2 className="type-title-lg mb-3">Last 3 months</h2>
-          <div className={CARD_GRID}>
-            {[0, 1, 2].map((i) => (
-              <CardSkeleton key={i} className="h-[196px] sm:h-[204px]" />
-            ))}
-          </div>
-        </section>
         <section>
           <h2 className="type-title-lg mb-3">Trips &amp; groups</h2>
           <div className={CARD_GRID}>

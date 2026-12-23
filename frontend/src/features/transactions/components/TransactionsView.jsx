@@ -26,9 +26,10 @@ import PageHeader from '@/shared/ui/PageHeader.jsx'
 import SegmentedControl from '@/shared/ui/SegmentedControl.jsx'
 import { StatGrid } from '@/shared/ui/Summary'
 import TransactionList from './TransactionList'
-import { FILTER_BAR, LIST_BODY, SPLIT, STACK } from '@/shared/ui/layoutStyle'
+import { FILTER_BAR, LIST_BODY, STACK } from '@/shared/ui/layoutStyle'
 import CardHeading from '@/shared/ui/CardHeading'
 import BulkBar from './BulkBar'
+import OverviewSection from './OverviewSection'
 import SavedFilters from './SavedFilters'
 import ActiveFilters from './ActiveFilters'
 import { notify } from '@/shared/utils/notify.js'
@@ -203,7 +204,7 @@ const LoadMore = ({ loading, failed, onLoadMore }) => {
     if (!el || loading || failed || !('IntersectionObserver' in window)) return
     const io = new IntersectionObserver(
       ([entry]) => entry.isIntersecting && onLoadMore(),
-      { rootMargin: '200px' }
+      { rootMargin: '800px' }
     )
     io.observe(el)
     return () => io.disconnect()
@@ -346,6 +347,8 @@ const TransactionsView = ({
         className="w-full sm:w-80"
       />
 
+      <OverviewSection />
+
       {error && items.length === 0 && !loading ? (
         <Card data-card>
           <ErrorState
@@ -356,8 +359,8 @@ const TransactionsView = ({
         </Card>
       ) : (
         /* Phones: recent activity first. Wide tablets and desktops: summary beside the list. */
-        <div className={SPLIT}>
-          <div className="order-2 tablet-wide:order-1 tablet-wide:sticky tablet-wide:top-24 tablet-wide:col-span-5">
+        <div className={STACK}>
+          <div>
             {initialLoad ? (
               <ChartCardSkeleton
                 title={chart.title}
@@ -393,7 +396,7 @@ const TransactionsView = ({
               </Card>
             )}
           </div>
-          <div className="order-1 min-w-0 tablet-wide:order-2 tablet-wide:col-span-7">
+          <div className="min-w-0">
             {initialLoad ? (
               <ListCardSkeleton
                 rows={10}
