@@ -5,6 +5,9 @@ import { listQuery, overviewQuery, overviewRange } from './queries'
 // paints real data immediately (same query keys the page uses with no filters).
 const prefetch = () => {
   if (!navigator.onLine) return
+  // Don't spend data or bandwidth on a guess when the user asked to save it.
+  const c = navigator.connection
+  if (c?.saveData || /(^|-)2g$/.test(c?.effectiveType ?? '')) return
   // Best-effort: prefetchQuery never throws, and the page fetches normally when opened.
   queryClient.prefetchInfiniteQuery({ ...listQuery({}), pages: 1 })
   queryClient.prefetchQuery(overviewQuery(overviewRange({})))
