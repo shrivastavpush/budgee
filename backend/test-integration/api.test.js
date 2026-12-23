@@ -717,7 +717,7 @@ test('trips/groups: tag transactions, totals, filter, untag on delete', async ()
 
   const dash = await api('GET', '/api/v1/dashboard')
   assert.equal(dash.data.groups[0].id, groupId)
-  assert.equal(dash.data.months.length, 3)
+  assert.equal(dash.data.months.length, 2)
   assert.match(dash.data.months[0].month, /^\d{4}-\d{2}$/)
 
   const gone = await api('DELETE', `/api/v1/group/${groupId}`)
@@ -761,21 +761,14 @@ test('transaction: income and expenses merged, filtered and charted together', a
   assert.ok(chart.data.every((d) => 'income' in d && 'expense' in d))
 })
 
-test('dashboard months and the month detail agree', async () => {
+test('dashboard months carry this month and last, and the month detail is gone', async () => {
   const month = new Date().toISOString().slice(0, 7)
   const dash = await api('GET', '/api/v1/dashboard?tz=UTC')
   const card = dash.data.months.find((m) => m.month === month)
-  const detail = await api(
-    'GET',
-    `/api/v1/dashboard/month?month=${month}&tz=UTC`
-  )
-  assert.equal(detail.status, 200)
-  assert.equal(detail.data.expense.total, card.expense)
-  assert.equal(detail.data.income.total, card.income)
-  assert.equal(detail.data.net, card.net)
-  assert.ok(detail.data.expense.breakdown.length > 0)
-  const bad = await api('GET', '/api/v1/dashboard/month?month=2026-13')
-  assert.equal(bad.status, 400)
+  assert.ok(card.expense > 0)
+  assert.equal(card.net, card.income - card.expense)
+  const gone = await api('GET', `/api/v1/dashboard/month?month=${month}`)
+  assert.equal(gone.status, 404)
 })
 
 test('a recurring rule tagged with a trip tags the entries it creates', async () => {

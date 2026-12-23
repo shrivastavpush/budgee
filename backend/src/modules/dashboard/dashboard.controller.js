@@ -9,7 +9,7 @@ const WINDOW_TRANSACTION_LIMIT = 10
 const RECENT_TRANSACTION_LIMIT = 5
 const BREAKDOWN_LIMIT = 8
 const WINDOW_DAYS = 30
-const MONTH_CARDS = 3
+const MONTH_CARDS = 2 // this month and last: the hero and insights compare them
 const GROUP_CARDS = 3
 // A month in the user's zone can start up to 14h before / end 12h after its UTC edges.
 const TZ_SLACK = 36 * 60 * 60 * 1000
@@ -189,106 +189,7 @@ exports.getDashboardData = async (req, res) => {
     last30DaysExpenses: windowBlock(expense),
     last30DaysIncome: windowBlock(income),
     recentTransactions,
-    months, // newest first: this month and the two before it
+    months, // newest first: this month and the one before
     groups, // the most recently active trips/groups, with their totals
-  })
-}
-
-// Everything about one month: totals, where the money went, the biggest items.
-const monthSide = (userId, month, timezone, nameField, fields, type) => {
-  const lo = new Date(monthStartUtc(month).getTime() - TZ_SLACK)
-  const hi = new Date(
-    Date.UTC(Number(month.slice(0, 4)), Number(month.slice(5, 7)), 1) + TZ_SLACK
-  )
-  return [
-    { $match: { userId: userId, date: { $gte: lo, $lt: hi } } },
-    {
-      $match: {
-        $expr: {
-          $eq: [
-            { $dateToString: { format: '%Y-%m', date: '$date', timezone } },
-            month,
-          ],
-        },
-      },
-    },
-    {
-      $facet: {
-        total: [
-          {
-            $group: {
-              _id: null,
-              cents: { $sum: '$amountCents' },
-              count: { $sum: 1 },
-            },
-          },
-        ],
-        breakdown: [
-          {
-            $group: {
-              _id: '$' + nameField,
-              cents: { $sum: '$amountCents' },
-              count: { $sum: 1 },
-              icon: { $last: '$icon' },
-            },
-          },
-          { $sort: { cents: -1 } },
-          { $limit: BREAKDOWN_LIMIT },
-        ],
-        biggest: [
-          { $sort: { amountCents: -1 } },
-          { $limit: 3 },
-          { $project: { ...fields, type: { $literal: type } } },
-        ],
-        daily: [
-          {
-            $group: {
-              _id: {
-                $dateToString: { format: '%Y-%m-%d', date: '$date', timezone },
-              },
-              cents: { $sum: '$amountCents' },
-            },
-          },
-          { $sort: { _id: 1 } },
-        ],
-      },
-    },
-  ]
-}
-
-const sideBlock = (part = {}) => ({
-  total: fromCents(part.total?.[0]?.cents),
-  count: part.total?.[0]?.count ?? 0,
-  breakdown: (part.breakdown || []).map((b) => ({
-    name: b._id || 'Other',
-    icon: b.icon || null,
-    amount: fromCents(b.cents),
-    count: b.count,
-  })),
-  biggest: part.biggest || [],
-  daily: (part.daily || []).map((d) => ({
-    date: d._id,
-    amount: fromCents(d.cents),
-  })),
-})
-
-exports.getMonthDetail = async (req, res) => {
-  const userId = req.userId
-  const { month, tz } = req.valid.query
-  const [[income], [expense]] = await Promise.all([
-    Income.aggregate(
-      monthSide(userId, month, tz, 'source', incomeFields, 'income')
-    ),
-    Expense.aggregate(
-      monthSide(userId, month, tz, 'category', expenseFields, 'expense')
-    ),
-  ])
-  const inc = sideBlock(income)
-  const exp = sideBlock(expense)
-  res.json({
-    month,
-    income: inc,
-    expense: exp,
-    net: Math.round((inc.total - exp.total) * 100) / 100,
   })
 }

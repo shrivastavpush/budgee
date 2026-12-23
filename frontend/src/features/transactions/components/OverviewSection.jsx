@@ -1,19 +1,15 @@
-import { useMemo, useState } from 'react'
+import { useMemo } from 'react'
 import { usePrivacy } from '@/shared/privacy/usePrivacy'
 import { prepareOverviewData } from '@/shared/utils/helper'
 import { useDashboard } from '@/features/dashboard/hooks/useDashboard'
 import SpendingCard from '@/features/dashboard/components/SpendingCard'
-import MonthsOverview from '@/features/dashboard/components/MonthsOverview'
-import MonthDialog from '@/features/dashboard/components/MonthDialog'
 import { CardSkeleton } from '@/shared/ui/skeletons'
 import Reveal from '@/shared/ui/Reveal'
 
-// Where the money went (last 30 days) and the last three months, above the list.
+// Where the money went (last 30 days) above the list.
 const OverviewSection = () => {
   const { dashboardData: data } = useDashboard()
   const { hidden } = usePrivacy()
-  const [month, setMonth] = useState({ key: null, open: false })
-  const months = data?.months ?? []
 
   const spending = useMemo(() => {
     const block = data?.last30DaysExpenses
@@ -38,7 +34,7 @@ const OverviewSection = () => {
     }
   }, [data])
 
-  if (data && !spending && months.length === 0) return null
+  if (data && !spending) return null
   return (
     <Reveal
       ready={Boolean(data)}
@@ -46,17 +42,6 @@ const OverviewSection = () => {
       className="space-y-6 lg:space-y-8"
     >
       {spending && <SpendingCard {...spending} hidden={hidden} />}
-      {months.length > 0 && (
-        <MonthsOverview
-          months={months}
-          onOpen={(key) => setMonth({ key, open: true })}
-        />
-      )}
-      <MonthDialog
-        month={month.key}
-        open={month.open}
-        onClose={() => setMonth((m) => ({ ...m, open: false }))}
-      />
     </Reveal>
   )
 }

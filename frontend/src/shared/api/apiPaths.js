@@ -59,7 +59,6 @@ export const API_PATHS = {
   },
   DASHBOARD: {
     GET_DATA: '/api/v1/dashboard',
-    MONTH: '/api/v1/dashboard/month',
   },
   GROUP: {
     LIST: '/api/v1/group',

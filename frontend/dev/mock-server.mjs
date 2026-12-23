@@ -484,23 +484,6 @@ const lastMonthKeys = (n) =>
     d.setUTCMonth(d.getUTCMonth() - i)
     return d.toISOString().slice(0, 7)
   })
-const monthSide = (list, label, key) => {
-  const rows = list.filter((t) => monthKey(t.date) === key)
-  const daily = {}
-  rows.forEach((t) => {
-    daily[dayKey(t.date)] = (daily[dayKey(t.date)] || 0) + t.amount
-  })
-  return {
-    total: sum(rows),
-    count: rows.length,
-    breakdown: breakdownOf(rows, label),
-    biggest: [...rows].sort((a, b) => b.amount - a.amount).slice(0, 3),
-    daily: Object.entries(daily)
-      .map(([date, amount]) => ({ date, amount }))
-      .sort((a, b) => (a.date < b.date ? -1 : 1)),
-  }
-}
-
 const routes = {
   'POST /api/v1/auth/dev-login': () => ({
     id: user._id,
@@ -586,7 +569,7 @@ const routes = {
       recentTransactions: [...incomes, ...expenses].sort(byDate).slice(0, 8),
       last30DaysExpenses: windowBlock(expenses, 'category', tz),
       last30DaysIncome: windowBlock(incomes, 'source', tz),
-      months: lastMonthKeys(3).map((month) => {
+      months: lastMonthKeys(2).map((month) => {
         const inc = incomes.filter((t) => monthKey(t.date) === month)
         const exp = expenses.filter((t) => monthKey(t.date) === month)
         return {
@@ -599,14 +582,6 @@ const routes = {
       }),
       groups: recentGroups().slice(0, 3),
     }
-  },
-  'GET /api/v1/dashboard/month': ({ query }) => {
-    const month = query.get('month')
-    if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(month || ''))
-      return { __status: 400, message: 'Choose a valid month' }
-    const income = monthSide(incomes, 'source', month)
-    const expense = monthSide(expenses, 'category', month)
-    return { month, income, expense, net: income.total - expense.total }
   },
   'GET /api/v1/group': () => ({ items: recentGroups() }),
   'POST /api/v1/group': ({ body }) => {
