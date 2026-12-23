@@ -445,6 +445,10 @@
 [data-card]:nth-child(n + 5) {
   animation-delay: 160ms;
 }
+/* Cards revealed from a skeleton fade with the reveal; they don't animate a second time. */
+.reveal-in [data-card] {
+  animation: none;
+}
 :root[data-motion='reduced'] {
   [data-card] {
     animation: none;
