@@ -27,6 +27,7 @@ import { prepareOverviewData } from '@/shared/utils/helper'
 import GroupsOverview from '../components/GroupsOverview'
 import MonthDialog from '../components/MonthDialog'
 import { dailyBudgetRoom, monthInsights, weekRecap } from '../insights'
+import Reveal from '@/shared/ui/Reveal'
 import { DashboardBodySkeleton } from '../components/DashboardSkeleton'
 import DueSoon from '@/features/recurring/components/DueSoon.jsx'
 import BudgetsCard from '@/features/budget/components/BudgetsCard.jsx'
@@ -44,12 +45,7 @@ const Overview = () => {
   const { user } = useContext(UserContext)
   const { openQuickAdd } = useShell()
   const { hidden } = usePrivacy()
-  const {
-    dashboardData: data,
-    loading,
-    error,
-    fetchDashboardData,
-  } = useDashboard()
+  const { dashboardData: data, error, fetchDashboardData } = useDashboard()
   const root = useRef(null)
   const [photoOpen, setPhotoOpen] = useState(false)
   const [importOpen, setImportOpen] = useState(false)
@@ -161,9 +157,7 @@ const Overview = () => {
         description={formatDate(new Date(), 'today')}
       />
 
-      {loading && !data ? (
-        <DashboardBodySkeleton />
-      ) : error && !data ? (
+      {error && !data ? (
         <Card data-card>
           <ErrorState
             title="Couldn't load your dashboard"
@@ -172,7 +166,11 @@ const Overview = () => {
           />
         </Card>
       ) : (
-        <>
+        <Reveal
+          ready={Boolean(data)}
+          skeleton={<DashboardBodySkeleton />}
+          className="space-y-6 lg:space-y-8"
+        >
           {isNew && (
             <Card data-card className="p-5">
               <h2 className="type-title">Start with your transactions</h2>
@@ -322,7 +320,7 @@ const Overview = () => {
             open={month.open}
             onClose={() => setMonth((m) => ({ ...m, open: false }))}
           />
-        </>
+        </Reveal>
       )}
       {photoOpen && <EditProfileDialog onClose={() => setPhotoOpen(false)} />}
       {importOpen && (

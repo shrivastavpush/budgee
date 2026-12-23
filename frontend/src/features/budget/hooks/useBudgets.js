@@ -6,6 +6,13 @@ import { keys, patchCache, useAction } from '@/shared/query'
 import { userTimeZone } from '@/shared/utils/dateRange'
 import { amountProblem } from '@/shared/utils/validation'
 
+export const fetchBudgetList = async () => {
+  const res = await api.get(API_PATHS.BUDGET.LIST, {
+    params: { tz: userTimeZone() },
+  })
+  return res.data?.budgets ?? []
+}
+
 // Monthly category budgets with this month's spend (computed by the API in the
 // user's timezone).
 export const useBudgets = () => {
@@ -13,12 +20,7 @@ export const useBudgets = () => {
   const act = useAction()
   const { data, isPending, error, refetch } = useQuery({
     queryKey: keys.budgets,
-    queryFn: async () => {
-      const res = await api.get(API_PATHS.BUDGET.LIST, {
-        params: { tz: userTimeZone() },
-      })
-      return res.data?.budgets ?? []
-    },
+    queryFn: fetchBudgetList,
     meta: { failure: "Couldn't load budgets" },
   })
 

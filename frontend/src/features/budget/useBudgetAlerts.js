@@ -1,11 +1,12 @@
 import { useEffect } from 'react'
 import { notify } from '@/shared/utils/notify'
-import { api, API_PATHS } from '@/shared/api'
+import { useQueryClient } from '@tanstack/react-query'
+import { keys } from '@/shared/query'
+import { fetchBudgetList } from './hooks/useBudgets'
 import { formatINRWhole } from '@/shared/utils/helper'
 import { haptic } from '@/shared/motion'
 import { onTx } from '@/shared/store'
 import { evaluateAlerts } from './alerts'
-import { userTimeZone } from '@/shared/utils/dateRange'
 import { storage } from '@/shared/utils/safeStorage.js'
 
 const KEY = 'budgee-budget-alerts'
@@ -18,19 +19,17 @@ const read = () => {
   }
 }
 
-const check = async () => {
+const check = async (qc) => {
   try {
     const now = new Date()
     const monthKey = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`
-    const tz = userTimeZone()
-    const res = await api.get(API_PATHS.BUDGET.LIST, {
-      params: { tz },
+    // Shares the cached/in-flight budgets request instead of fetching again.
+    const budgets = await qc.fetchQuery({
+      queryKey: keys.budgets,
+      queryFn: fetchBudgetList,
+      staleTime: 10_000,
     })
-    const { alerts, next } = evaluateAlerts(
-      res.data?.budgets ?? [],
-      read(),
-      monthKey
-    )
+    const { alerts, next } = evaluateAlerts(budgets, read(), monthKey)
     storage.set(KEY, JSON.stringify(next))
     if (!alerts.length) return
 
@@ -62,12 +61,13 @@ const check = async () => {
 
 // Mounted once in the shell: checks when the app opens and after each new expense.
 export const useBudgetAlerts = () => {
+  const qc = useQueryClient()
   useEffect(() => {
-    const first = setTimeout(check, 2500) // let the first screen settle
-    const off = onTx('settled', (e) => e.kind === 'expense' && check())
+    const first = setTimeout(() => check(qc), 2500) // let the first screen settle
+    const off = onTx('settled', (e) => e.kind === 'expense' && check(qc))
     return () => {
       clearTimeout(first)
       off()
     }
-  }, [])
+  }, [qc])
 }
