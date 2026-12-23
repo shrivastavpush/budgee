@@ -451,6 +451,33 @@
   }
 }
 
+/* Skeleton -> content (see shared/ui/Reveal): the content fades in while the skeleton
+   fades out over it. */
+@keyframes reveal-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes reveal-out {
+  to {
+    opacity: 0;
+  }
+}
+.reveal-in {
+  animation: reveal-in var(--dur-base, 220ms) var(--ease-out) both;
+}
+.reveal-out {
+  animation: reveal-out var(--dur-base, 220ms) var(--ease-out) both;
+}
+:root[data-motion='reduced'] {
+  .reveal-in {
+    animation: none;
+  }
+  .reveal-out {
+    display: none;
+  }
+}
+
 /* ---- Motion system: one easing + three durations used everywhere ---------- */
 :root {
   --ease-out: cubic-bezier(0.2, 0, 0, 1); /* Material 3 emphasized */
