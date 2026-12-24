@@ -210,16 +210,29 @@ const App = () => {
                       <Suspense fallback={<BootScreen />}>
                         <Routes>
                           <Route
+                            path="/"
                             element={
                               <PublicRoute>
                                 <Landing />
                               </PublicRoute>
                             }
-                          >
-                            <Route path="/" />
-                            <Route path="/login" />
-                            <Route path="/signup" />
-                          </Route>
+                          />
+                          <Route
+                            path="/login"
+                            element={
+                              <PublicRoute>
+                                <Landing />
+                              </PublicRoute>
+                            }
+                          />
+                          <Route
+                            path="/signup"
+                            element={
+                              <PublicRoute>
+                                <Landing />
+                              </PublicRoute>
+                            }
+                          />
                           <Route
                             element={
                               <PrivateRoute>

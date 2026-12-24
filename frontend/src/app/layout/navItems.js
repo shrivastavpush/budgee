@@ -11,12 +11,3 @@ export const TAB_ITEMS = [
   byId['/groups'],
   byId['/recurring'],
 ]
-
-export const TITLES = {
-  '/dashboard': 'Overview',
-  '/transactions': 'Transactions',
-  '/recurring': 'Recurring',
-  '/groups': 'Trips & groups',
-  '/categories': 'Categories',
-  '/settings': 'Settings',
-}

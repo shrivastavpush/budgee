@@ -7,14 +7,14 @@ import PrivacyToggle from '@/shared/privacy/PrivacyToggle'
 import ThemeControls from '@/features/theme/components/ThemeControls'
 import { useDevice } from '@/app/device/DeviceContext.js'
 import { ProfileMenu } from './ProfileMenu'
-import { TITLES } from './navItems'
+import { titleForPath } from './pageTitles.js'
 
 // Top bar. Sidebar layout (desktop): just the page name and the quick settings, since
 // the logo lives in the sidebar. Tabs layout (phones, installed app): logo + page name.
 const TopBar = () => {
   const { layout, isPwa } = useDevice()
   const { pathname } = useLocation()
-  const title = TITLES[pathname]
+  const title = titleForPath(pathname)
   // Material top app bar: flat at the top of the page, tonal + raised once content scrolls under it.
   const [scrolled, setScrolled] = useState(false)
   useEffect(() => {

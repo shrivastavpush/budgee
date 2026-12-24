@@ -1,22 +1,12 @@
 import { useEffect, useRef } from 'react'
-
-const TITLES = {
-  dashboard: 'Dashboard',
-  transactions: 'Transactions',
-  expense: 'Expenses',
-  income: 'Income',
-  groups: 'Trips & groups',
-  recurring: 'Recurring',
-  categories: 'Categories',
-  settings: 'Settings',
-}
+import { titleForPath } from '@/app/layout/pageTitles.js'
 
 // On client-side navigation: update the tab title and move focus to <main>, so screen
 // readers announce the new page and keyboard users start at its top. Skips first load.
 export const useRouteA11y = (pathname) => {
   const first = useRef(true)
   useEffect(() => {
-    const title = TITLES[pathname.split('/')[1]]
+    const title = titleForPath(pathname)
     document.title = title ? `${title} · Budgee` : 'Budgee'
     if (first.current) {
       first.current = false

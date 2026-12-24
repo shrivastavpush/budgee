@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react'
-import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
 import {
   IconArrowRight,
   IconGithub,
@@ -406,7 +406,6 @@ const Landing = () => {
           onClose={() => navigate('/', { replace: true })}
         />
       )}
-      <Outlet />
     </div>
   )
 }

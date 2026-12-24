@@ -37,7 +37,7 @@ const smooth = (pts, floor) =>
   }, '')
 
 // Responsive SVG area chart with a gradient fill (no chart library).
-// data: [{ label, amount }]. Same props and touch/keyboard behaviour as TrendBars.
+// data: [{ label, amount }]. Supports mouse, touch and keyboard interactions.
 const TrendArea = ({
   data = [],
   color = 'var(--accent)',
