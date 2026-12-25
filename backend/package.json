@@ -34,7 +34,7 @@
     "multer": "^2.5.0",
     "rate-limit-redis": "^6.0.2",
     "redis": "^6.4.0",
-    "web-push": "^3.6.7",
+    "web-push": "^4.0.0",
     "xlsx": "https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz",
     "zod": "^4.6.7"
   },
