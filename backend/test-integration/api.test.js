@@ -192,6 +192,30 @@ test('dashboard totals, Excel export and delete', async () => {
   )
 })
 
+test('Excel export honours the same filters as the list', async () => {
+  const xlsx = require('xlsx')
+  const date = day(50)
+  for (const [category, amount] of [
+    ['Exportcheck', 10],
+    ['Exportcheck', 20],
+    ['Exportother', 30],
+  ])
+    await api('POST', '/api/v1/expense/add', { category, amount, date })
+  const rows = async (qs) => {
+    const r = await fetch(base + `/api/v1/expense/downloadexcel?${qs}`, {
+      headers: { authorization: `Bearer ${token}` },
+    })
+    assert.equal(r.status, 200)
+    const wb = xlsx.read(Buffer.from(await r.arrayBuffer()))
+    return xlsx.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]])
+  }
+  const day50 = `from=${date}&to=${date}`
+  assert.equal((await rows(day50)).length, 3)
+  assert.equal((await rows(`${day50}&category=exportcheck`)).length, 2)
+  assert.equal((await rows(`${day50}&category=exportcheck&min=15`)).length, 1)
+  assert.equal((await rows(`${day50}&q=exportother`)).length, 1)
+})
+
 test('responses never include password or tokenVersion', async () => {
   const me = await api('GET', '/api/v1/auth/getUser')
   assert.equal(me.status, 200)
