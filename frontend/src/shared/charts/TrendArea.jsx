@@ -9,12 +9,26 @@ import { CHART_HEIGHT } from './chartConfig'
 const MARGIN = { top: 14, right: 10, bottom: 24, left: 52 }
 const Y_TICKS = 3
 
-const niceMax = (max) => {
-  if (max <= 0) return 1
-  const raw = max / Y_TICKS
+const niceStep = (span) => {
+  if (span <= 0) return 1 / Y_TICKS
+  const raw = span / Y_TICKS
   const pow = 10 ** Math.floor(Math.log10(raw))
-  const step = [1, 2, 2.5, 5, 10].map((m) => m * pow).find((s) => s >= raw)
-  return step * Y_TICKS
+  return [1, 2, 2.5, 5, 10].map((m) => m * pow).find((s) => s >= raw)
+}
+
+// The value range the chart shows: from 0 (or lower, for a series that dips below
+// it) to a rounded top, in whole steps so the grid lines fall on round numbers.
+const domainOf = (values) => {
+  const top = Math.max(0, ...values)
+  const bottom = Math.min(0, ...values)
+  if (bottom === 0)
+    return { lo: 0, hi: niceStep(top) * Y_TICKS, step: niceStep(top) }
+  const step = niceStep(top - bottom)
+  return {
+    lo: Math.floor(bottom / step) * step,
+    hi: Math.ceil(top / step) * step,
+    step,
+  }
 }
 
 // Smooth line through the points (Catmull-Rom converted to cubic Béziers).
@@ -75,14 +89,15 @@ const TrendArea = ({
   const L = useMemo(() => {
     const innerW = Math.max(width - MARGIN.left - MARGIN.right, 0)
     const innerH = height - MARGIN.top - MARGIN.bottom
-    const max = niceMax(Math.max(0, ...data.map((d) => d.amount)))
+    const { lo, hi, step: tick } = domainOf(data.map((d) => d.amount))
+    const range = hi - lo
     const step = data.length > 1 ? innerW / (data.length - 1) : 0
     const pts = data.map((d, i) => ({
       x: MARGIN.left + (data.length > 1 ? step * i : innerW / 2),
-      y: MARGIN.top + innerH - (d.amount / max) * innerH,
+      y: MARGIN.top + ((hi - d.amount) / range) * innerH,
     }))
     const every = Math.max(1, Math.ceil(64 / (step || 1)))
-    return { innerH, max, step, pts, every }
+    return { innerH, lo, hi, range, tick, step, pts, every }
   }, [width, height, data])
 
   if (hidden) return <ChartMask height={height} />
@@ -97,15 +112,15 @@ const TrendArea = ({
     )
   }
 
-  const { innerH, max, step, pts, every } = L
+  const { innerH, lo, hi, range, tick, step, pts, every } = L
   const base = MARGIN.top + innerH
   const line = smooth(pts, base)
   const area = `${line} L${pts.at(-1).x},${base} L${pts[0].x},${base} Z`
   const ticks = Array.from(
-    { length: Y_TICKS + 1 },
-    (_, i) => (max / Y_TICKS) * i
+    { length: Math.round(range / tick) + 1 },
+    (_, i) => lo + tick * i
   )
-  const y = (v) => MARGIN.top + innerH - (v / max) * innerH
+  const y = (v) => MARGIN.top + ((hi - v) / range) * innerH
 
   const indexAt = (clientX) => {
     const box = wrap.getBoundingClientRect()
