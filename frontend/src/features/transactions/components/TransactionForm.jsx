@@ -1,5 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { useQueryClient } from '@tanstack/react-query'
+import { keys } from '@/shared/query'
+import { findDuplicate } from '../duplicates'
+import { kindOfRow } from '../kinds'
 import { cn } from '@/shared/lib/utils'
 import Button from '@/shared/ui/Button.jsx'
 import Chip from '@/shared/ui/Chip.jsx'
@@ -97,6 +101,9 @@ const TransactionForm = ({
     )
   )
   const [submitting, setSubmitting] = useState(false)
+  const qc = useQueryClient()
+  // The matching saved entry, once found; a second tap on "Add anyway" goes through.
+  const [duplicate, setDuplicate] = useState(null)
   const [creatingGroup, setCreatingGroup] = useState(false)
   const [newGroup, setNewGroup] = useState({ name: '', kind: 'trip' })
   const frequent = useFrequentEntries(
@@ -105,7 +112,10 @@ const TransactionForm = ({
   )
   const recent = useRecentAmounts(kind, initialData ? '' : values.name)
   const navigate = useNavigate()
-  const set = (key, value) => setValues((v) => ({ ...v, [key]: value }))
+  const set = (key, value) => {
+    setDuplicate(null)
+    setValues((v) => ({ ...v, [key]: value }))
+  }
 
   useEffect(() => {
     if (!isTouch) amountRef.current?.focus({ preventScroll: true })
@@ -114,6 +124,17 @@ const TransactionForm = ({
   const handleSubmit = async (e) => {
     e.preventDefault()
     if (submitting) return
+    if (!initialData && !duplicate) {
+      const rows = qc
+        .getQueriesData({ queryKey: keys.txLists })
+        .flatMap(([, d]) => d?.pages?.flatMap((p) => p.items) ?? [])
+        .filter((r) => kindOfRow(r) === kind)
+      const found = findDuplicate(rows, values)
+      if (found) {
+        setDuplicate(found)
+        return
+      }
+    }
     setSubmitting(true)
     try {
       const payload = {
@@ -351,8 +372,21 @@ const TransactionForm = ({
         </AccordionItem>
       </Accordion>
 
+      {duplicate && (
+        <p
+          role="alert"
+          className="rounded-lg bg-warning/10 px-3 py-2 text-sm text-foreground"
+        >
+          You already have this {kind} for the same day. Add it again only if
+          it's a separate one.
+        </p>
+      )}
       <Button type="submit" isLoading={submitting}>
-        {initialData ? 'Save changes' : `Add ${kind}`}
+        {initialData
+          ? 'Save changes'
+          : duplicate
+            ? 'Add anyway'
+            : `Add ${kind}`}
       </Button>
       {initialData && (
         <Button
