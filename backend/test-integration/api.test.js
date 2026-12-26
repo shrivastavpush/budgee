@@ -771,6 +771,34 @@ test('dashboard months carry this month and last, and the month detail is gone',
   assert.equal(gone.status, 404)
 })
 
+test('the list filters the duplicate check relies on: name, amount and day', async () => {
+  const date = day(40)
+  const add = await api('POST', '/api/v1/expense/add', {
+    category: 'Dupcheck',
+    amount: 123.45,
+    date,
+  })
+  assert.equal(add.status, 201, JSON.stringify(add.data))
+  const ask = (over) => {
+    const q = new URLSearchParams({
+      type: 'expense',
+      category: 'dupcheck',
+      min: '123.45',
+      max: '123.45',
+      from: date,
+      to: date,
+      limit: '1',
+      ...over,
+    })
+    return api('GET', `/api/v1/transaction/get?${q}`)
+  }
+  assert.equal((await ask({})).data.pagination.total, 1)
+  assert.equal((await ask({ min: '123', max: '123' })).data.pagination.total, 0)
+  assert.equal((await ask({ category: 'other' })).data.pagination.total, 0)
+  const other = day(41)
+  assert.equal((await ask({ from: other, to: other })).data.pagination.total, 0)
+})
+
 test('a recurring rule tagged with a trip tags the entries it creates', async () => {
   const g = await api('POST', '/api/v1/group', {
     name: 'Rule Trip',
