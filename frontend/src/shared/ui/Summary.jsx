@@ -74,14 +74,6 @@ export const StatGrid = ({ income, expense, net }) => {
   )
 }
 
-// A titled block inside a detail view.
-export const DetailSection = ({ title, children }) => (
-  <section className="mt-6">
-    <h3 className="type-title mb-3">{title}</h3>
-    {children}
-  </section>
-)
-
 // One month or one trip/group as a card: header (icon, title, subtitle, badge),
 // income and expense rows, the spend bar and a one-line outcome. Pass `to` to make it
 // a link or `onClick` to make it a button.

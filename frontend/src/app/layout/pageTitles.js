@@ -1,4 +1,4 @@
-export const TITLES = {
+const TITLES = {
   '/dashboard': 'Overview',
   '/transactions': 'Transactions',
   '/recurring': 'Recurring',
