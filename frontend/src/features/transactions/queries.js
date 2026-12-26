@@ -47,3 +47,25 @@ export const overviewQuery = (range) => ({
   },
   meta: { failure: "Couldn't load the transactions chart" },
 })
+
+// Is there already an entry with this name, amount and day (anywhere in the history)?
+// Best-effort: offline, slow or failing answers "no" so adding is never blocked.
+export const hasDuplicate = async (kind, { name, amount, date }) => {
+  try {
+    const res = await api.get(API_PATHS.TRANSACTION.LIST, {
+      params: {
+        type: kind,
+        category: String(name).trim(),
+        min: Number(amount),
+        max: Number(amount),
+        from: date,
+        to: date,
+        limit: 1,
+      },
+      timeout: 2500,
+    })
+    return (res.data?.pagination?.total ?? 0) > 0
+  } catch {
+    return false
+  }
+}

@@ -4,6 +4,7 @@ import { useQueryClient } from '@tanstack/react-query'
 import { keys } from '@/shared/query'
 import { findDuplicate } from '../duplicates'
 import { kindOfRow } from '../kinds'
+import { hasDuplicate } from '../queries'
 import { cn } from '@/shared/lib/utils'
 import Button from '@/shared/ui/Button.jsx'
 import Chip from '@/shared/ui/Chip.jsx'
@@ -129,8 +130,13 @@ const TransactionForm = ({
         .getQueriesData({ queryKey: keys.txLists })
         .flatMap(([, d]) => d?.pages?.flatMap((p) => p.items) ?? [])
         .filter((r) => kindOfRow(r) === kind)
-      const found = findDuplicate(rows, values)
+      // Loaded rows first (instant, offline); then the whole history on the server.
+      setSubmitting(true)
+      const found =
+        findDuplicate(rows, values) ||
+        ((await hasDuplicate(kind, values)) ? values : null)
       if (found) {
+        setSubmitting(false)
         setDuplicate(found)
         return
       }
