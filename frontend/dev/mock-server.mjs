@@ -774,6 +774,20 @@ const routes = {
     return { count }
   },
   'GET /api/v1/account': () => accountList(),
+  // A series that dips below zero, so the net-worth chart's negative range can be seen.
+  'GET /api/v1/account/history': ({ query }) => {
+    const days = Math.min(Number(query.get('days')) || 90, 90)
+    const now = Date.now()
+    const net = accountList().netWorth
+    return {
+      items: Array.from({ length: days }, (_, i) => ({
+        date: new Date(now - (days - 1 - i) * 864e5).toISOString().slice(0, 10),
+        netWorth: Math.round(
+          net - 100000 + (i / (days - 1)) * 100000 + Math.sin(i / 5) * 9000
+        ),
+      })),
+    }
+  },
   'POST /api/v1/account': ({ body }) => {
     const a = {
       id: `a${seq++}`,

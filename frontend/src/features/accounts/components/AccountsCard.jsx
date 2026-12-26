@@ -93,7 +93,7 @@ const AccountsCard = ({
             <Money value={assets} plain /> owned ·{' '}
             <Money value={liabilities} plain /> owed
           </p>
-          {history.length >= 2 && history.every((p) => p.netWorth >= 0) && (
+          {history.length >= 2 && (
             <div className="mt-4">
               <TrendArea
                 data={history.map((p) => ({
