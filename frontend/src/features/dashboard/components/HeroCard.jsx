@@ -45,13 +45,24 @@ const HeroCard = ({
     <div className="relative tablet-wide:grid tablet-wide:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] tablet-wide:items-center tablet-wide:gap-12">
       <div>
         <p className="text-sm font-semibold tracking-wide uppercase opacity-70">
-          Spent this month
+          {budgetRoom ? 'Safe to spend today' : 'Spent this month'}
         </p>
         <p className="mt-3 text-5xl font-bold tracking-[-0.045em] text-[var(--dashboard-hero-highlight)] sm:text-6xl lg:text-7xl">
-          <Money value={expense} rollId="dashboard-expense" />
+          {budgetRoom ? (
+            <Money value={budgetRoom.perDay} rollId="dashboard-per-day" />
+          ) : (
+            <Money value={expense} rollId="dashboard-expense" />
+          )}
         </p>
-        <p className="mt-3 inline-block rounded-full bg-[var(--dashboard-hero-panel)] px-3 py-1 text-sm font-medium">
-          {period}
+        <p className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-2 text-sm font-medium">
+          <span className="rounded-full bg-[var(--dashboard-hero-panel)] px-3 py-1">
+            {period}
+          </span>
+          {budgetRoom && (
+            <span className="opacity-80">
+              Spent <Money value={expense} plain />
+            </span>
+          )}
         </p>
       </div>
 
@@ -81,14 +92,7 @@ const HeroCard = ({
 
         {budgetRoom && (
           <>
-            <div className="mt-4 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 border-t border-[var(--dashboard-hero-divider)] pt-4">
-              <p className="text-sm opacity-80">Daily budget pace</p>
-              <p className="font-display text-xl font-bold">
-                <Money value={budgetRoom.perDay} plain />
-                <span className="ml-2 text-xs font-normal opacity-75">
-                  per day · {budgetRoom.daysLeft} days left
-                </span>
-              </p>
+            <div className="mt-4 flex flex-wrap gap-y-2 border-t border-[var(--dashboard-hero-divider)] pt-4">
               <div
                 role="progressbar"
                 aria-label="Budget used this month"
@@ -126,11 +130,11 @@ const HeroCard = ({
                   ? 'left or over'
                   : budgetRoom.over
                     ? 'over budget'
-                    : 'remaining'}{' '}
-                across your set category budgets this month
+                    : 'left'}{' '}
+                · {budgetRoom.daysLeft} days to go
               </p>
               <p className="basis-full text-xs opacity-60">
-                Estimate only; excludes unbudgeted spending and upcoming bills.
+                From your category budgets; upcoming bills not included.
               </p>
             </div>
           </>

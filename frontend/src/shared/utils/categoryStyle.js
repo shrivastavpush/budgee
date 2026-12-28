@@ -12,6 +12,16 @@ export const CATEGORY_COLORS = [
   { token: 'slate', hue: null },
 ]
 
+const PALETTE_HUES = CATEGORY_COLORS.map((c) => c.hue).filter((h) => h !== null)
+
+// Stable palette hue per name, so uncoloured categories still get their own colour
+// without drifting outside the palette.
+export const hueOf = (text = '') =>
+  PALETTE_HUES[
+    [...text].reduce((h, c) => (h * 31 + c.charCodeAt(0)) % 9973, 7) %
+      PALETTE_HUES.length
+  ]
+
 // CSS colour for a token, or null when the category has none.
 export const categoryTint = (token) => {
   const entry = CATEGORY_COLORS.find((c) => c.token === token)

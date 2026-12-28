@@ -15,24 +15,24 @@ export const HeroMock = () => (
   >
     <div>
       <div>
-        <p className="text-sm font-medium opacity-80">All-time expenses</p>
+        <p className="text-sm font-semibold tracking-wide uppercase opacity-70">
+          Safe to spend today
+        </p>
         <p className="mt-1 font-display text-5xl font-bold tracking-[-0.04em] text-[var(--dashboard-hero-highlight)] tabular-nums">
-          ₹<span data-count>35,750</span>
+          ₹<span data-count>537</span>
         </p>
-        <p className="mt-2 text-sm opacity-80">
-          ₹12,400 of it in the last 30 days.
-        </p>
+        <p className="mt-2 text-sm opacity-80">Spent ₹12,400 · 12 days to go</p>
       </div>
 
       <div className="mt-5 grid grid-cols-2 gap-3 text-sm">
-        <div className="rounded-[1.25rem] bg-[var(--dashboard-hero-panel)] px-4 py-3">
-          <p className="text-xs font-medium opacity-80">All-time income</p>
+        <div className="rounded-tile bg-[var(--dashboard-hero-panel)] px-4 py-3">
+          <p className="text-xs font-medium opacity-80">Income</p>
           <p className="mt-1 font-display text-lg font-bold text-[var(--hero-gain)] tabular-nums">
             ₹1,20,000
           </p>
         </div>
-        <div className="rounded-[1.25rem] bg-[var(--dashboard-hero-panel)] px-4 py-3">
-          <p className="text-xs font-medium opacity-80">All-time net balance</p>
+        <div className="rounded-tile bg-[var(--dashboard-hero-panel)] px-4 py-3">
+          <p className="text-xs font-medium opacity-80">Net</p>
           <p className="mt-1 font-display text-lg font-bold text-[var(--hero-gain)] tabular-nums">
             ₹84,250
           </p>
