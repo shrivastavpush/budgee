@@ -28,6 +28,9 @@ const Bar = ({ ratio, name }) => {
       aria-valuemin={0}
       aria-valuemax={100}
       aria-valuenow={hidden ? undefined : Math.round(ratio * 100)}
+      aria-valuetext={
+        hidden ? 'Hidden' : `${Math.round(ratio * 100)} percent`
+      }
     >
       <div
         className="h-full rounded-full bg-[var(--income-color)]"

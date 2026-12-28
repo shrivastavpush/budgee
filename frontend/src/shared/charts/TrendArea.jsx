@@ -153,6 +153,8 @@ const TrendArea = ({
       <div
         ref={setWrap}
         tabIndex={0}
+        role="img"
+        aria-label={`Area chart of ${data.length} days. Use the arrow keys to read each day.`}
         className="relative w-full touch-pan-y rounded-control outline-none select-none focus-visible:ring-[3px] focus-visible:ring-ring/40"
         style={{ height }}
         onKeyDown={onKeyDown}
@@ -169,12 +171,7 @@ const TrendArea = ({
         }
       >
         {width > 0 && (
-          <svg
-            width={width}
-            height={height}
-            role="img"
-            aria-label={`Area chart of ${data.length} days. Use the arrow keys to read each day.`}
-          >
+          <svg width={width} height={height} aria-hidden="true">
             <defs>
               <linearGradient id={gid} x1="0" x2="0" y1="0" y2="1">
                 <stop offset="0%" stopColor={color} stopOpacity="0.38" />

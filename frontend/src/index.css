@@ -167,13 +167,16 @@
   --accent-strong: #066443;
   --accent-soft: #dff3e6;
   --accent-border: #b4dfc4;
-  --income-color: #0b7a50;
+  --income-color: #0a6e48;
   --income-soft: #e2f2e3;
-  --expense-color: #c8302a;
+  --expense-color: #b42b26;
   --warn-color: #7d5700;
   --expense-soft: #ffdad6;
-  --cat-s: 70%;
-  --cat-l: 50%;
+  /* Text: WCAG AA on page/surface/container. Fill: vivid charts/swatches at ≥3:1. */
+  --cat-s: 50%;
+  --cat-l: 28%;
+  --cat-fill-s: 65%;
+  --cat-fill-l: 35%;
   --overlay: rgb(22 19 15 / 45%);
   --shadow-pop:
     0 24px 56px -16px rgb(60 40 10 / 28%), 0 0 0 1px rgb(60 40 10 / 6%);
@@ -258,8 +261,11 @@
   --expense-color: #ff6b6b;
   --warn-color: #f6bf55;
   --expense-soft: color-mix(in srgb, #ff6b6b 16%, #151311);
+  /* Text lighter for AA on dark surfaces; fills a touch deeper for chart punch. */
   --cat-s: 68%;
-  --cat-l: 64%;
+  --cat-l: 70%;
+  --cat-fill-s: 68%;
+  --cat-fill-l: 64%;
   --surface-raised: #1d1a17;
   --overlay: rgb(0 0 0 / 58%);
   --shadow-pop:
@@ -1115,16 +1121,6 @@ input[type='date']::-webkit-datetime-edit {
 /* Anchored scrolling lands below the sticky top bar. */
 html {
   scroll-padding-top: 4.5rem;
-}
-
-/* Touch-only devices: no focus ring after a tap or when a menu returns focus (it showed
-   as a border around buttons). Keyboards and mice keep their rings. */
-@media (hover: none) and (pointer: coarse) {
-  :focus-visible {
-    outline: none !important;
-    --tw-ring-shadow: 0 0 #0000 !important;
-    --tw-ring-offset-shadow: 0 0 #0000 !important;
-  }
 }
 
 /* 30 fps mode: no overshoot (springs become a plain ease-out), shorter durations,

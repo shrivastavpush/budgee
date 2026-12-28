@@ -2,6 +2,7 @@ import { useState } from 'react'
 import Button from '@/shared/ui/Button'
 import { TextField } from '@/shared/ui/primitives/text-field'
 import { localDate } from '@/shared/utils/dateRange'
+import { useDevice } from '@/app/device/DeviceContext'
 
 // Create or edit a goal: a name, a target and an optional target date.
 export const GoalForm = ({ initial, onSubmit }) => {
@@ -61,6 +62,7 @@ export const GoalForm = ({ initial, onSubmit }) => {
 
 // Set money aside for a goal, or take some back.
 export const MoveForm = ({ action, onSubmit }) => {
+  const { isTouch } = useDevice()
   const [amount, setAmount] = useState('')
   const [saving, setSaving] = useState(false)
   const submit = async (e) => {
@@ -82,7 +84,7 @@ export const MoveForm = ({ action, onSubmit }) => {
         inputMode="decimal"
         min="0.01"
         step="0.01"
-        autoFocus
+        autoFocus={!isTouch}
         value={amount}
         onChange={(e) => setAmount(e.target.value)}
       />

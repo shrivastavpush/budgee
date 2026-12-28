@@ -74,7 +74,7 @@ const GetStarted = ({ done, onAdd }) => {
               className={cn(
                 'flex size-6 shrink-0 items-center justify-center rounded-full border',
                 done[s.key]
-                  ? 'border-transparent bg-[var(--income-color)] text-white'
+                  ? 'border-transparent bg-[var(--income-color)] text-primary-foreground'
                   : 'border-outline-variant'
               )}
             >

@@ -172,7 +172,7 @@ const GroupForm = ({ initial, onSubmit }) => {
               className={optionClass(values.color === token)}
             >
               <span
-                className="flex size-6 items-center justify-center rounded-full text-xs text-white"
+                className="flex size-6 items-center justify-center rounded-full text-xs text-primary-foreground"
                 style={{ background: categoryTint(token) }}
               >
                 {values.color === token && <IconCheck aria-hidden="true" />}

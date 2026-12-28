@@ -75,7 +75,7 @@ const CategoryForm = ({ initial, onSubmit }) => {
               className={optionClass(color === token)}
             >
               <span
-                className="flex size-6 items-center justify-center rounded-full text-xs text-white"
+                className="flex size-6 items-center justify-center rounded-full text-xs text-primary-foreground"
                 style={{ background: categoryTint(token) }}
               >
                 {color === token && <IconCheck aria-hidden="true" />}

@@ -151,13 +151,16 @@ const Landing = () => {
     >
       <header className="sticky top-0 z-40 bg-[color-mix(in_srgb,var(--page-bg)_80%,transparent)] backdrop-blur-xl">
         <div className="mx-auto flex h-14 max-w-6xl items-center gap-6 px-4 sm:px-6">
-          <Link to="/" className="flex items-center gap-2">
+          <Link
+            to="/"
+            className="flex items-center gap-2 rounded-full outline-none focus-visible:ring-[3px] focus-visible:ring-ring/40"
+          >
             <img src={Logo} alt="" className="h-7 w-7 object-contain" />
             <span className="font-display text-lg font-bold tracking-tight">
               Budgee
             </span>
           </Link>
-          <nav className="hidden items-center gap-1 md:flex">
+          <nav className="hidden items-center gap-1 md:flex" aria-label="Page">
             {navLinks.map((l) => (
               <a
                 key={l.href}
@@ -165,7 +168,7 @@ const Landing = () => {
                 onClick={(e) => scrollTo(e, l.href)}
                 aria-current={activeId === l.href ? 'true' : undefined}
                 className={cn(
-                  'rounded-full px-3 py-1.5 text-sm font-medium transition-colors hover:text-[var(--text-primary)]',
+                  'rounded-full px-3 py-1.5 text-sm font-medium outline-none transition-colors hover:text-[var(--text-primary)] focus-visible:ring-[3px] focus-visible:ring-ring/40',
                   activeId === l.href
                     ? 'bg-[var(--surface-muted)] text-[var(--text-primary)]'
                     : 'text-[var(--text-secondary)]'
@@ -188,9 +191,10 @@ const Landing = () => {
             </Link>
             <button
               type="button"
-              className="rounded-full p-2 text-xl md:hidden"
+              className="rounded-full p-2 text-xl outline-none focus-visible:ring-[3px] focus-visible:ring-ring/40 md:hidden"
               aria-label="Toggle menu"
               aria-expanded={menuOpen}
+              aria-controls="landing-menu"
               onClick={() => setMenuOpen((o) => !o)}
             >
               {menuOpen ? <IconX /> : <IconMenu />}
@@ -198,13 +202,17 @@ const Landing = () => {
           </div>
         </div>
         {menuOpen && (
-          <nav className="flex flex-col border-t border-[var(--border)] px-4 py-2 md:hidden">
+          <nav
+            id="landing-menu"
+            aria-label="Page"
+            className="flex flex-col border-t border-[var(--border)] px-4 py-2 md:hidden"
+          >
             {navLinks.map((l) => (
               <a
                 key={l.href}
                 href={l.href}
                 onClick={(e) => scrollTo(e, l.href)}
-                className="rounded-full px-3 py-2.5 text-sm font-medium"
+                className="rounded-full px-3 py-2.5 text-sm font-medium outline-none focus-visible:ring-[3px] focus-visible:ring-ring/40"
               >
                 {l.label}
               </a>
@@ -212,7 +220,7 @@ const Landing = () => {
             <Link
               to="/login"
               onClick={() => setMenuOpen(false)}
-              className="rounded-full px-3 py-2.5 text-sm font-medium"
+              className="rounded-full px-3 py-2.5 text-sm font-medium outline-none focus-visible:ring-[3px] focus-visible:ring-ring/40"
             >
               Sign in
             </Link>

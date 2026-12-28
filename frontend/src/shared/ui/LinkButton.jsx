@@ -5,7 +5,7 @@ const LinkButton = ({ className, ...props }) => (
   <button
     type="button"
     className={cn(
-      'cursor-pointer text-xs font-medium text-primary outline-none hover:underline focus-visible:underline',
+      'cursor-pointer rounded-sm text-xs font-medium text-primary outline-none hover:underline focus-visible:underline focus-visible:ring-[3px] focus-visible:ring-ring/40',
       className
     )}
     {...props}

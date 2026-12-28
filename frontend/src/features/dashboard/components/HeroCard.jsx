@@ -101,6 +101,11 @@ const HeroCard = ({
                 aria-valuenow={
                   hidden ? undefined : Math.round(budgetRoom.used * 100)
                 }
+                aria-valuetext={
+                  hidden
+                    ? 'Hidden'
+                    : `${Math.round(budgetRoom.used * 100)} percent`
+                }
                 className="h-2.5 w-full basis-full overflow-hidden rounded-full bg-[var(--dashboard-hero-track)]"
               >
                 {hidden ? (

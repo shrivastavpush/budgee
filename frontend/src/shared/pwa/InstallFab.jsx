@@ -55,7 +55,7 @@ const InstallFab = () => {
       <button
         type="button"
         onClick={handleInstall}
-        className="flex h-11 items-center gap-2 rounded-l-full pr-2 pl-4 text-sm font-semibold"
+        className="flex h-11 items-center gap-2 rounded-l-full pr-2 pl-4 text-sm font-semibold outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
       >
         <IconSmartphone className="size-5" aria-hidden="true" /> Install app
       </button>
@@ -63,7 +63,7 @@ const InstallFab = () => {
         type="button"
         onClick={dismiss}
         aria-label="Dismiss"
-        className="flex size-11 items-center justify-center rounded-r-full"
+        className="flex size-11 items-center justify-center rounded-r-full outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
       >
         <IconX className="size-4" aria-hidden="true" />
       </button>

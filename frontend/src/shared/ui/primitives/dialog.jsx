@@ -177,11 +177,20 @@ const DialogContent = ({
           ref={sheetRef}
           data-slot="dialog-content"
           onOpenAutoFocus={(e) => {
+            // Close is first in the DOM (matches top-right); skip it and land on the
+            // first real control so forms open ready to type.
             e.preventDefault()
-            sheetRef.current?.focus({ preventScroll: true })
+            const root = sheetRef.current
+            if (!root) return
+            const next = [
+              ...root.querySelectorAll(
+                'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+              ),
+            ].find((n) => n !== closeRef.current && n.offsetParent !== null)
+            ;(next ?? root).focus({ preventScroll: true })
           }}
           className={cn(
-            'pointer-events-auto relative w-full max-w-[28rem] rounded-t-sheet border border-border/40 bg-[var(--surface-raised)] p-6 pt-9 pb-[calc(1.5rem+env(safe-area-inset-bottom))] text-foreground shadow-float outline-none sm:my-auto sm:rounded-sheet sm:p-9',
+            'pointer-events-auto relative w-full max-w-[28rem] rounded-t-sheet border border-border/40 bg-[var(--surface-raised)] p-6 pt-9 pb-[calc(1.5rem+env(safe-area-inset-bottom))] text-foreground shadow-float outline-none focus-visible:ring-[3px] focus-visible:ring-ring/40 sm:my-auto sm:rounded-sheet sm:p-9',
             className
           )}
           {...props}
@@ -195,8 +204,6 @@ const DialogContent = ({
           >
             <span className="h-1.5 w-12 rounded-full bg-outline-variant" />
           </div>
-          {children}
-          {/* Always rendered (hidden when showClose is off) so a swipe can close the sheet. */}
           <DialogPrimitive.Close
             ref={closeRef}
             aria-label="Close"
@@ -208,6 +215,7 @@ const DialogContent = ({
           >
             <IconX />
           </DialogPrimitive.Close>
+          {children}
         </DialogPrimitive.Content>
       </div>
     </DialogPrimitive.Portal>

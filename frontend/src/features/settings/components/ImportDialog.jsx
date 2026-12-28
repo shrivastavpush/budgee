@@ -360,7 +360,7 @@ const ImportDialog = ({ onClose }) => {
                             type: r.type === 'income' ? 'expense' : 'income',
                           })
                         }
-                        className={`shrink-0 cursor-pointer rounded-control px-1.5 py-1 font-medium ${
+                        className={`shrink-0 cursor-pointer rounded-control px-1.5 py-1 font-medium outline-none focus-visible:ring-[3px] focus-visible:ring-ring/40 ${
                           r.type === 'income'
                             ? 'text-[var(--income-color)]'
                             : 'text-[var(--expense-color)]'

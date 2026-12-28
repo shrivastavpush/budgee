@@ -1,6 +1,7 @@
 // Palette tokens a category can carry (kept in sync with the API's allowed list).
-// Hue per token; lightness/saturation come from the theme so every colour stays
-// readable in light and dark.
+// Hue per token; lightness/saturation come from the theme:
+//   --cat-fill-*  charts, swatches, bars (≥3:1)
+//   --cat-s/l     text (WCAG AA)
 export const CATEGORY_COLORS = [
   { token: 'green', hue: 152 },
   { token: 'blue', hue: 215 },
@@ -22,11 +23,14 @@ export const hueOf = (text = '') =>
       PALETTE_HUES.length
   ]
 
-// CSS colour for a token, or null when the category has none.
-export const categoryTint = (token) => {
+const hslFor = (hue, role) =>
+  role === 'text'
+    ? `hsl(${hue} var(--cat-s) var(--cat-l))`
+    : `hsl(${hue} var(--cat-fill-s) var(--cat-fill-l))`
+
+// CSS colour for a token. role "fill" (default) for swatches/charts; "text" for labels.
+export const categoryTint = (token, role = 'fill') => {
   const entry = CATEGORY_COLORS.find((c) => c.token === token)
   if (!entry) return null
-  return entry.hue === null
-    ? 'var(--text-subtle)'
-    : `hsl(${entry.hue} var(--cat-s) var(--cat-l))`
+  return entry.hue === null ? 'var(--text-subtle)' : hslFor(entry.hue, role)
 }

@@ -73,6 +73,7 @@ const Fab = () => {
       {menu && (
         <div
           ref={menuRef}
+          id="fab-add-menu"
           data-fab-menu
           onKeyDown={onMenuKey}
           role="menu"
@@ -111,6 +112,7 @@ const Fab = () => {
         aria-label={fabAction?.label ?? 'Add transaction'}
         aria-haspopup={fabAction ? undefined : 'menu'}
         aria-expanded={fabAction ? undefined : menu}
+        aria-controls={fabAction || !menu ? undefined : 'fab-add-menu'}
         onPointerDown={startPress}
         onPointerUp={endPress}
         onPointerLeave={endPress}

@@ -21,7 +21,10 @@ const Row = ({ row, share, type }) => {
           <Money value={row.amount} plain />
         </span>
       </div>
-      <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-surface-container-high">
+      <div
+        aria-hidden="true"
+        className="mt-1.5 h-2 overflow-hidden rounded-full bg-surface-container-high"
+      >
         {hidden ? (
           <MaskedFill />
         ) : (

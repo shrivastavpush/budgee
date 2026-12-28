@@ -43,6 +43,11 @@ const BudgetRing = ({ category, ratio }) => {
       aria-valuenow={
         hidden ? undefined : Math.min(Math.round(ratio * 100), 100)
       }
+      aria-valuetext={
+        hidden
+          ? 'Hidden'
+          : `${Math.min(Math.round(ratio * 100), 100)} percent`
+      }
       aria-label={`${category} budget used`}
     >
       <svg viewBox="0 0 48 48" className="size-full -rotate-90">
