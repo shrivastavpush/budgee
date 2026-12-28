@@ -37,6 +37,7 @@ import { ShellContext } from './ShellContext'
 import { useStandaloneBackStack } from './useTabNavigation'
 import { useShortcuts } from './useShortcuts'
 import { useRouteA11y } from './useRouteA11y'
+import { isDockPath } from '@/app/layout/navItems.js'
 import { contentPad, mainClass } from './shellLayout'
 import { usePullToRefresh } from './usePullToRefresh'
 
@@ -144,6 +145,7 @@ const AppShell = () => {
 
   const sidebar = layout === 'sidebar'
   const rail = layout === 'rail'
+  const dock = !sidebar && !rail && isDockPath(pathname)
 
   return (
     <ShellContext.Provider value={ctx}>
@@ -162,14 +164,14 @@ const AppShell = () => {
         <div className={contentPad(layout)}>
           <TopBar />
           <OfflineBanner onReconnect={handleReconnect} />
-          <InstallFab />
+          <InstallFab dock={dock} />
 
           {(user || online) && (
             <main
               id="main"
               tabIndex={-1}
               style={{ outline: 'none' }}
-              className={mainClass(layout)}
+              className={mainClass(layout, { dock })}
             >
               {user ? (
                 <Suspense fallback={<PageSkeleton />}>
@@ -196,8 +198,8 @@ const AppShell = () => {
 
         {!sidebar && !rail && (
           <>
-            <TabBar />
-            <Fab />
+            {dock && <TabBar />}
+            <Fab dock={dock} />
           </>
         )}
 

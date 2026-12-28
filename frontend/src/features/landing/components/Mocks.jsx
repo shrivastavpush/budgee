@@ -1,4 +1,4 @@
-import { IconDownload } from '@/shared/utils/icons.jsx'
+import { IconDownload, IconSmartphone } from '@/shared/utils/icons.jsx'
 
 const Surface = ({ children, className = '' }) => (
   <div
@@ -42,6 +42,32 @@ export const HeroMock = () => (
   </div>
 )
 
+export const SpendMock = () => (
+  <Surface>
+    <p className="text-sm font-semibold">New expense</p>
+    <p className="mt-4 font-display text-5xl font-bold tracking-[-0.04em] tabular-nums">
+      ₹349
+    </p>
+    <div className="mt-4 flex flex-wrap gap-2">
+      {['Groceries', 'Food', 'Travel'].map((label, i) => (
+        <span
+          key={label}
+          className={`rounded-full px-3 py-1.5 text-xs font-medium ${
+            i === 0
+              ? 'bg-[var(--accent)] text-[var(--on-accent)]'
+              : 'bg-[var(--surface-muted)] text-[var(--text-secondary)]'
+          }`}
+        >
+          {label}
+        </span>
+      ))}
+    </div>
+    <div className="mt-5 rounded-full bg-[var(--accent)] px-4 py-3 text-center text-sm font-semibold text-[var(--on-accent)]">
+      Save ₹349
+    </div>
+  </Surface>
+)
+
 const txns = [
   { name: 'Salary', date: 'Today', amt: '+₹1,20,000', income: true },
   { name: 'Groceries', date: 'Yesterday', amt: '-₹2,450', income: false },
@@ -67,6 +93,37 @@ export const TransactionsMock = () => (
             }`}
           >
             {t.amt}
+          </span>
+        </li>
+      ))}
+    </ul>
+  </Surface>
+)
+
+const recurring = [
+  { name: 'Rent', when: '1st each month', amt: '₹18,000' },
+  { name: 'Netflix', when: '12th each month', amt: '₹649' },
+  { name: 'Salary', when: 'Last working day', amt: '+₹1,20,000' },
+]
+
+export const RecurringMock = () => (
+  <Surface>
+    <p className="text-sm font-semibold">Coming up</p>
+    <p className="mt-1 text-xs text-[var(--text-subtle)]">
+      Recorded automatically on the day
+    </p>
+    <ul className="mt-3 divide-y divide-[var(--border)]">
+      {recurring.map((r) => (
+        <li
+          key={r.name}
+          className="flex items-center justify-between gap-3 py-3"
+        >
+          <div className="min-w-0">
+            <p className="truncate text-sm font-medium">{r.name}</p>
+            <p className="text-xs text-[var(--text-subtle)]">{r.when}</p>
+          </div>
+          <span className="shrink-0 text-sm font-semibold tabular-nums">
+            {r.amt}
           </span>
         </li>
       ))}
@@ -104,6 +161,87 @@ export const BudgetsMock = () => (
           </div>
         </div>
       ))}
+    </div>
+  </Surface>
+)
+
+export const GroupsMock = () => (
+  <Surface>
+    <p className="text-sm font-semibold">Goa trip</p>
+    <p className="mt-1 text-xs text-[var(--text-subtle)]">
+      12 expenses · Dec 2026
+    </p>
+    <div className="mt-4 grid grid-cols-3 gap-2 text-center text-sm">
+      <div className="rounded-tile bg-[var(--surface-muted)] px-2 py-3">
+        <p className="text-xs text-[var(--text-subtle)]">Income</p>
+        <p className="mt-1 font-display text-sm font-bold text-[var(--income-color)] tabular-nums">
+          ₹8,000
+        </p>
+      </div>
+      <div className="rounded-tile bg-[var(--surface-muted)] px-2 py-3">
+        <p className="text-xs text-[var(--text-subtle)]">Spent</p>
+        <p className="mt-1 font-display text-sm font-bold text-[var(--expense-color)] tabular-nums">
+          ₹24,600
+        </p>
+      </div>
+      <div className="rounded-tile bg-[var(--surface-muted)] px-2 py-3">
+        <p className="text-xs text-[var(--text-subtle)]">Net</p>
+        <p className="mt-1 font-display text-sm font-bold tabular-nums">
+          −₹16,600
+        </p>
+      </div>
+    </div>
+  </Surface>
+)
+
+const goals = [
+  { name: 'Emergency fund', amount: '₹42,000 of ₹1,00,000', pct: 42 },
+  { name: 'New laptop', amount: '₹28,500 of ₹75,000', pct: 38 },
+]
+
+export const GoalsMock = () => (
+  <Surface>
+    <p className="text-sm font-semibold">Savings goals</p>
+    <div className="mt-4 space-y-4">
+      {goals.map((goal) => (
+        <div key={goal.name}>
+          <div className="flex items-center justify-between gap-3 text-sm">
+            <span className="font-medium">{goal.name}</span>
+            <span className="text-xs text-[var(--text-secondary)] tabular-nums">
+              {goal.amount}
+            </span>
+          </div>
+          <div className="mt-2 h-2 overflow-hidden rounded-full bg-[var(--surface-muted)]">
+            <div
+              className="h-full rounded-full bg-[var(--income-color)]"
+              style={{ width: `${goal.pct}%` }}
+            />
+          </div>
+        </div>
+      ))}
+    </div>
+  </Surface>
+)
+
+export const PwaMock = () => (
+  <Surface>
+    <div className="flex items-start gap-3">
+      <span className="flex size-11 shrink-0 items-center justify-center rounded-tile bg-[var(--accent-soft)] text-[var(--accent)]">
+        <IconSmartphone className="size-5" aria-hidden="true" />
+      </span>
+      <div className="min-w-0">
+        <p className="text-sm font-semibold">Install Budgee</p>
+        <p className="mt-1 text-xs leading-5 text-[var(--text-secondary)]">
+          Add to your home screen. Entries made offline sync when you are back.
+        </p>
+      </div>
+    </div>
+    <div className="mt-5 rounded-full bg-[var(--accent)] px-4 py-3 text-center text-sm font-semibold text-[var(--on-accent)]">
+      Add to Home Screen
+    </div>
+    <div className="mt-3 flex items-center justify-between rounded-tile bg-[var(--surface-muted)] px-3 py-2.5 text-xs text-[var(--text-secondary)]">
+      <span>Works on phone, tablet and desktop</span>
+      <IconDownload aria-hidden="true" />
     </div>
   </Surface>
 )

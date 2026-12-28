@@ -44,9 +44,7 @@ const BudgetRing = ({ category, ratio }) => {
         hidden ? undefined : Math.min(Math.round(ratio * 100), 100)
       }
       aria-valuetext={
-        hidden
-          ? 'Hidden'
-          : `${Math.min(Math.round(ratio * 100), 100)} percent`
+        hidden ? 'Hidden' : `${Math.min(Math.round(ratio * 100), 100)} percent`
       }
       aria-label={`${category} budget used`}
     >

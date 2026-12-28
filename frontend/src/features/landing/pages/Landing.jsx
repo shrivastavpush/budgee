@@ -3,15 +3,9 @@ import { Link, useLocation, useNavigate } from 'react-router-dom'
 import {
   IconArrowRight,
   IconGithub,
-  IconGoal,
-  IconLock,
   IconMenu,
-  IconRepeat,
-  IconSmartphone,
   IconX,
 } from '@/shared/utils/icons.jsx'
-import { Badge } from '@/shared/ui/primitives/badge'
-import { Card } from '@/shared/ui/primitives/card'
 import { cn } from '../components/cn'
 import { btn } from '../components/buttons'
 import { FaqList } from '../components/Ui'
@@ -23,65 +17,50 @@ import ThemeControls from '@/features/theme/components/ThemeControls.jsx'
 import AuthModal from '@/features/auth/components/AuthModal.jsx'
 import {
   BudgetsMock,
-  ExportMock,
+  GoalsMock,
+  GroupsMock,
   HeroMock,
-  TransactionsMock,
+  PwaMock,
+  RecurringMock,
+  SpendMock,
 } from '../components/Mocks'
 
 const navLinks = [
   { href: '#features', label: 'Features' },
-  { href: '#how', label: 'How it works' },
   { href: '#faq', label: 'FAQ' },
 ]
 const SECTION_IDS = navLinks.map((l) => l.href)
 
-const features = [
+const claims = [
   {
-    title: 'Every transaction, one clear list',
-    text: 'Log income and expenses with category, date and group details. Search, filter by category or date, and swipe to edit or delete with Undo.',
-    Mock: TransactionsMock,
+    headline: 'Log a spend before you forget.',
+    copy: 'Big amount, tap a category, save — done in a few taps.',
+    Mock: SpendMock,
   },
   {
-    title: 'See where your money actually goes',
-    text: 'See all-time expenses, income and net balance at a glance, then review month-by-month summaries and category budgets. Rename, recolour or merge categories anytime.',
+    headline: 'Bills that show up on schedule.',
+    copy: 'Rent, salary and subscriptions are recorded for you automatically.',
+    Mock: RecurringMock,
+  },
+  {
+    headline: 'Budgets that fill before you overspend.',
+    copy: 'Set a limit per category and get a nudge as it fills up.',
     Mock: BudgetsMock,
   },
   {
-    title: 'Your data stays portable',
-    text: 'Export income and expenses to Excel for any date range, or everything at once from Settings. No lock-in.',
-    Mock: ExportMock,
-  },
-]
-
-const highlights = [
-  {
-    Icon: IconGoal,
-    title: 'Monthly budgets',
-    text: 'Set a limit per category and watch it fill up, with a nudge before you overspend.',
+    headline: 'Trips and flats, one shared total.',
+    copy: 'Group the income and expenses for a trip or household and see the whole cost.',
+    Mock: GroupsMock,
   },
   {
-    Icon: IconRepeat,
-    title: 'Recurring items',
-    text: 'Salary, rent and subscriptions are added for you on schedule.',
+    headline: 'Save toward something that matters.',
+    copy: 'Set a target, add money as you go, and watch the goal fill.',
+    Mock: GoalsMock,
   },
   {
-    Icon: IconSmartphone,
-    title: 'Install and go offline',
-    text: 'Add Budgee to your home screen on any device. Entries made offline sync when you are back online.',
-  },
-  {
-    Icon: IconLock,
-    title: 'App lock and privacy',
-    text: 'Lock the app with a PIN or biometrics, hide amounts with one tap, and pick your own theme and accent colour.',
-  },
-]
-
-const steps = [
-  { title: 'Create your account', text: 'Sign up free in under a minute.' },
-  { title: 'Add income & expenses', text: 'Log transactions as they happen.' },
-  {
-    title: 'Review the picture',
-    text: 'Use trends to spend and save with confidence.',
+    headline: 'Phone, laptop, or home screen.',
+    copy: 'Install Budgee as a PWA. Offline entries sync when you reconnect.',
+    Mock: PwaMock,
   },
 ]
 
@@ -115,6 +94,45 @@ const faqs = [
     a: 'Amounts are tracked in Indian rupees (₹).',
   },
 ]
+
+const ClaimSection = ({ id, headline, copy, Mock, dark, flip }) => (
+  <section
+    id={id}
+    data-reveal
+    className={cn(
+      'scroll-mt-20',
+      dark &&
+        '[background:var(--dashboard-hero-bg)] text-[var(--dashboard-hero-fg)]'
+    )}
+  >
+    <div
+      data-item
+      className="mx-auto grid max-w-6xl items-center gap-10 px-4 py-16 sm:px-6 md:grid-cols-2 md:gap-14 lg:py-24"
+    >
+      <div className={cn(flip && 'md:order-2')}>
+        <h2 className="font-display text-4xl leading-[1.05] font-bold tracking-[-0.04em] sm:text-5xl lg:text-6xl">
+          {headline}
+        </h2>
+        <p
+          className={cn(
+            'mt-4 max-w-md text-base leading-7 sm:text-lg',
+            dark ? 'opacity-80' : 'text-[var(--text-secondary)]'
+          )}
+        >
+          {copy}
+        </p>
+      </div>
+      <div
+        className={cn(
+          'max-w-md',
+          flip ? 'md:order-1 md:justify-self-start' : 'md:justify-self-end'
+        )}
+      >
+        <Mock />
+      </div>
+    </div>
+  </section>
+)
 
 const Landing = () => {
   const root = useRef(null)
@@ -232,17 +250,14 @@ const Landing = () => {
         <section data-hero>
           <div className="mx-auto grid max-w-6xl items-center gap-12 px-4 py-16 sm:px-6 lg:grid-cols-[1.1fr_0.9fr] lg:py-24">
             <div>
-              <Badge variant="accent" className="mb-5 px-3 py-1 text-sm">
-                Free · Installable · Works offline
-              </Badge>
               <h1 className="font-display text-5xl leading-[0.95] font-bold tracking-[-0.045em] sm:text-7xl lg:text-7xl xl:text-8xl">
-                <span className="block">Know where</span>
-                <span className="block text-primary">your money goes.</span>
+                <span className="block">Know what's safe</span>
+                <span className="block text-primary">to spend today.</span>
               </h1>
               <div data-hero-sub>
                 <p className="mt-5 max-w-lg text-base leading-7 text-[var(--text-secondary)] sm:text-lg">
-                  Budgee tracks your income and expenses in one calm dashboard,
-                  so you can spot patterns and spend with confidence.
+                  One daily number from your budgets — so you spend with
+                  confidence, not guesswork.
                 </p>
                 <div className="mt-8 flex flex-wrap items-center gap-3">
                   <Link to="/signup" className={btn('default', 'lg')}>
@@ -268,84 +283,27 @@ const Landing = () => {
           </div>
         </section>
 
-        <section id="features" data-reveal className="scroll-mt-20">
-          <div className="mx-auto max-w-6xl space-y-20 px-4 py-10 sm:px-6">
-            <div data-item className="max-w-xl">
-              <p className="text-sm font-semibold tracking-wide text-[var(--accent)] uppercase">
-                Features
-              </p>
-              <h2 className="type-headline mt-2 sm:text-5xl">
-                Everything you need to stay in control.
-              </h2>
-            </div>
-            {features.map(({ title, text, Mock }, i) => (
-              <div
-                key={title}
-                data-item
-                className="grid items-center gap-10 md:grid-cols-2"
-              >
-                <div className={i % 2 ? 'md:order-2' : undefined}>
-                  <h3 className="type-title-lg sm:text-3xl">{title}</h3>
-                  <p className="mt-3 max-w-md leading-7 text-[var(--text-secondary)]">
-                    {text}
-                  </p>
-                </div>
-                <div className="max-w-md md:justify-self-center">
-                  <Mock />
-                </div>
-              </div>
-            ))}
-            <div data-item className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-              {highlights.map(({ Icon, title, text }) => (
-                <Card key={title} className="p-5">
-                  <span className="flex size-12 items-center justify-center rounded-full bg-accent-soft text-xl text-primary">
-                    <Icon aria-hidden="true" />
-                  </span>
-                  <h3 className="type-title mt-4">{title}</h3>
-                  <p className="mt-1.5 text-sm text-[var(--text-secondary)]">
-                    {text}
-                  </p>
-                </Card>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        <section
-          id="how"
-          data-reveal
-          className="scroll-mt-20 bg-[var(--surface-container)]"
-        >
-          <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
-            <h2 data-item className="type-headline sm:text-5xl">
-              Up and running in three steps
-            </h2>
-            <ol className="mt-10 grid gap-4 md:grid-cols-3">
-              {steps.map((s, i) => (
-                <li
-                  key={s.title}
-                  data-item
-                  className="rounded-card bg-[var(--surface)] p-6 shadow-card"
-                >
-                  <span className="flex size-10 items-center justify-center rounded-full bg-foreground font-display text-base font-bold text-background tabular-nums">
-                    {i + 1}
-                  </span>
-                  <h3 className="type-title mt-4">{s.title}</h3>
-                  <p className="mt-1.5 text-sm text-[var(--text-secondary)]">
-                    {s.text}
-                  </p>
-                </li>
-              ))}
-            </ol>
-          </div>
-        </section>
+        {claims.map(({ headline, copy, Mock }, i) => (
+          <ClaimSection
+            key={headline}
+            id={i === 0 ? 'features' : undefined}
+            headline={headline}
+            copy={copy}
+            Mock={Mock}
+            dark={i % 2 === 0}
+            flip={i % 2 === 1}
+          />
+        ))}
 
         <section
           id="faq"
           data-reveal
-          className="mx-auto max-w-3xl scroll-mt-20 px-4 py-10 sm:px-6"
+          className="mx-auto max-w-3xl scroll-mt-20 px-4 py-16 sm:px-6 lg:py-24"
         >
-          <h2 data-item className="type-headline sm:text-5xl">
+          <h2
+            data-item
+            className="font-display text-4xl font-bold tracking-[-0.04em] sm:text-5xl"
+          >
             Questions, answered.
           </h2>
           <FaqList faqs={faqs} />

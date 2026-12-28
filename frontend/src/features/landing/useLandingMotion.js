@@ -90,7 +90,7 @@ export const useLandingMotion = (
         const tick = (now) => {
           const t = Math.min(Math.max((now - start) / 1600, 0), 1)
           count.textContent = Math.round(
-            35750 * (1 - (1 - t) ** 3)
+            537 * (1 - (1 - t) ** 3)
           ).toLocaleString(LOCALE)
           if (t < 1) raf = requestAnimationFrame(tick)
         }

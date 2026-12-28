@@ -11,7 +11,7 @@ const HIDDEN_ON = ['/settings']
 // screen is about: the page's own action if it registered one (a recurring rule, a
 // category, a trip), else a transaction of the page's kind, tagged to the trip when
 // on one. Holding it offers expense or income.
-const Fab = () => {
+const Fab = ({ dock = true }) => {
   const { pathname } = useLocation()
   const { openQuickAdd, fabAction } = useShell()
   const [menu, setMenu] = useState(false)
@@ -69,7 +69,13 @@ const Fab = () => {
   }
 
   return (
-    <div className="fixed right-4 bottom-[calc(6.25rem+env(safe-area-inset-bottom))] z-40">
+    <div
+      className={
+        dock
+          ? 'fixed right-4 bottom-[calc(6.25rem+env(safe-area-inset-bottom))] z-40'
+          : 'fixed right-4 bottom-[calc(1.25rem+env(safe-area-inset-bottom))] z-40'
+      }
+    >
       {menu && (
         <div
           ref={menuRef}

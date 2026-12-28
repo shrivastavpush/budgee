@@ -18,7 +18,7 @@ const recentlyDismissed = () => {
 
 // Floating "Install app" pill, bottom right, until the app is installed (or dismissed).
 // The profile menu keeps an "Install app" entry for later.
-const InstallFab = () => {
+const InstallFab = ({ dock = true }) => {
   const { canInstall, showIosHint, install } = usePwaInstall()
   const { layout, isPwa } = useDevice()
   const [hidden, setHidden] = useState(recentlyDismissed)
@@ -44,13 +44,14 @@ const InstallFab = () => {
     }
   }
 
+  const bottom =
+    layout === 'tabs' && dock
+      ? 'bottom-[calc(10.5rem+env(safe-area-inset-bottom))]'
+      : 'bottom-6 sm:right-6'
+
   return (
     <div
-      className={`fixed right-4 z-30 flex items-center rounded-full bg-foreground text-background shadow-float ${
-        layout === 'tabs'
-          ? 'bottom-[calc(10.5rem+env(safe-area-inset-bottom))]'
-          : 'bottom-6 sm:right-6'
-      }`}
+      className={`fixed right-4 z-30 flex items-center rounded-full bg-foreground text-background shadow-float ${bottom}`}
     >
       <button
         type="button"

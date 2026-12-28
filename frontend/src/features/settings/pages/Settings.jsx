@@ -22,6 +22,7 @@ import {
   IconSell,
   IconUpload,
 } from '@/shared/utils/icons'
+import { BackLink } from '@/shared/ui/NavLinks'
 import PageHeader from '@/shared/ui/PageHeader'
 import SwitchRow from '@/shared/ui/SwitchRow'
 import CharAvatar from '@/shared/ui/cards/CharAvatar'
@@ -88,6 +89,7 @@ const Settings = () => {
 
   return (
     <div className={STACK}>
+      <BackLink to="/dashboard">Overview</BackLink>
       <PageHeader
         title="Settings"
         description="Your account, look and feel, and data."
