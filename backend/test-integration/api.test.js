@@ -216,43 +216,6 @@ test('Excel export honours the same filters as the list', async () => {
   assert.equal((await rows(`${day50}&q=exportother`)).length, 1)
 })
 
-test("allowance: set a period, read today's limit, validate, clear", async () => {
-  const today = day(0)
-  assert.equal(
-    (await api('GET', '/api/v1/allowance?tz=UTC')).data.configured,
-    false
-  )
-
-  const bad = await api('PUT', '/api/v1/allowance', {
-    amount: 1000,
-    startDate: day(0),
-    endDate: day(5),
-  })
-  assert.equal(bad.status, 400) // the end must not be before the start
-
-  const set = await api('PUT', '/api/v1/allowance?tz=UTC', {
-    amount: 100000,
-    startDate: today,
-    endDate: day(-9),
-  })
-  assert.equal(set.status, 200, JSON.stringify(set.data))
-  assert.equal(set.data.configured, true)
-  assert.equal(set.data.budget, 100000)
-  assert.equal(set.data.daysLeft, 10)
-  assert.equal(set.data.todayLimit, 10000)
-  assert.ok(set.data.spent >= 0)
-
-  const zero = await api('PUT', '/api/v1/allowance?tz=UTC', {
-    amount: 0,
-    startDate: today,
-    endDate: day(-9),
-  })
-  assert.equal(zero.status, 400)
-
-  assert.equal((await api('DELETE', '/api/v1/allowance')).status, 200)
-  assert.equal((await api('GET', '/api/v1/allowance')).data.configured, false)
-})
-
 test('responses never include password or tokenVersion', async () => {
   const me = await api('GET', '/api/v1/auth/getUser')
   assert.equal(me.status, 200)

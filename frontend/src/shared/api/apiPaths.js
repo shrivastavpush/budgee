@@ -57,7 +57,6 @@ export const API_PATHS = {
     UPDATE: (id) => `/api/v1/account/${id}`,
     DELETE: (id) => `/api/v1/account/${id}`,
   },
-  ALLOWANCE: '/api/v1/allowance',
   DASHBOARD: {
     GET_DATA: '/api/v1/dashboard',
   },

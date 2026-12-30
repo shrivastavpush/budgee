@@ -1,5 +1,5 @@
 import { lazy, Suspense, useContext, useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link } from 'react-router-dom'
 import { UserContext } from '@/features/auth/context/UserContextValue'
 import { useLogout } from '@/features/auth/hooks/useLogout'
 import EditProfileDialog from '@/features/auth/components/EditProfileDialog'
@@ -10,11 +10,6 @@ import ImportDialog from '../components/ImportDialog'
 import FeelSettings from '../components/FeelSettings'
 import RemindersSettings from '../components/RemindersSettings'
 import { useLock } from '@/features/lock/LockContext'
-import {
-  homePath,
-  setSimple,
-  useSimpleMode,
-} from '@/features/simple/simpleMode'
 import { usePrivacy } from '@/shared/privacy/usePrivacy'
 import { API_PATHS, downloadFile } from '@/shared/api'
 import {
@@ -82,8 +77,6 @@ const Settings = () => {
   const { hidden, toggle } = usePrivacy()
   const lock = useLock()
   const logout = useLogout()
-  const simple = useSimpleMode()
-  const navigate = useNavigate()
   const [lockOpen, setLockOpen] = useState(false)
   const [dialog, setDialog] = useState(null) // 'profile' | 'password'
   const [exporting, setExporting] = useState(null)
@@ -96,7 +89,7 @@ const Settings = () => {
 
   return (
     <div className={STACK}>
-      <BackLink to={homePath(simple)}>{simple ? 'Today' : 'Overview'}</BackLink>
+      <BackLink to="/dashboard">Overview</BackLink>
       <PageHeader
         title="Settings"
         description="Your account, look and feel, and data."
@@ -137,21 +130,6 @@ const Settings = () => {
               </Button>
             </CardContent>
           </Card>
-
-          <Section
-            title="Simple mode"
-            description="A calmer app on this device"
-          >
-            <SwitchRow
-              title="Simple mode"
-              description="Just today's budget, a keypad and your history. Everything else is one switch away."
-              checked={simple}
-              onCheckedChange={(on) => {
-                setSimple(on)
-                if (on) navigate('/today')
-              }}
-            />
-          </Section>
 
           <Section title="Appearance" description="Theme and accent colour">
             <Appearance />

@@ -4,8 +4,7 @@ import Logo from '@/shared/assets/Budgee.webp'
 import { cn } from '@/shared/lib/utils'
 import { useShell } from '@/app/shell/ShellContext.js'
 import { useTabNavigation } from '@/app/shell/useTabNavigation.js'
-import { useSimpleMode } from '@/features/simple/simpleMode'
-import { navItemsFor } from './navItems'
+import { SIDEBAR_ITEMS } from './navItems'
 
 // Material navigation rail for tablets (768 to 1023px): a slim column with the Add
 // button on top and icon + label destinations below. Phones use the TabBar and
@@ -13,7 +12,6 @@ import { navItemsFor } from './navItems'
 const Rail = () => {
   const { openQuickAdd } = useShell()
   const tabClick = useTabNavigation()
-  const simple = useSimpleMode()
 
   return (
     <aside
@@ -32,7 +30,7 @@ const Rail = () => {
       </button>
 
       <nav aria-label="Main navigation" className="flex flex-col gap-3">
-        {navItemsFor(simple).map(({ id, label, icon: Icon, path }) => (
+        {SIDEBAR_ITEMS.map(({ id, label, icon: Icon, path }) => (
           <NavLink
             key={id}
             to={path}

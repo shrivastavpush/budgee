@@ -5,7 +5,7 @@ import { haptic } from '@/shared/motion'
 import { useShell } from '@/app/shell/ShellContext.js'
 
 // Pages with nothing to add.
-const HIDDEN_ON = ['/settings', '/today'] // Today has its own keypad
+const HIDDEN_ON = ['/settings']
 
 // The floating + (bottom right, above the tab bar). It adds whatever the current
 // screen is about: the page's own action if it registered one (a recurring rule, a
