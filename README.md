@@ -62,10 +62,10 @@ Budgee is a comprehensive personal finance management application designed to he
   - Expense analytics
 - 📊 **Dashboard**
   - All-time expenses and income, plus net balance from recorded transactions
+  - Summaries for the last three months
   - Category budget progress and a daily pace estimate based only on set budgets
   - Recurring expenses due soon
   - Trips and groups overview
-- 🌾 **Simple mode** (Settings → Simple mode, per device): a calm home with today's allowance, a keypad and category chips; just Today, History and Settings in the navigation. Set one budget for a period (an amount and dates) and the app shows what you can spend today; unspent or overspent money rolls into the days left. Switch it off to get the full app back. API: `GET/PUT/DELETE /api/v1/allowance`
 - 🔎 **One Transactions screen** for income and expenses: an All / Expenses / Income switch, one search, one date range (month stepper and presets), category and sort dropdowns, and a running total for whatever matches. Old `/income` and `/expense` links redirect to it. Trips is its own tab
 - 🔖 **Saved filters**: keep a search, category, type, trip, amount range or sort as a one-tap chip (on this device, per account; dates aren't saved)
 - 🏦 **Accounts & net worth**: add cash, bank, wallet, investment balances and credit-card/loan amounts owed; Home shows net worth (owned − owed). Balances are kept by hand and don't touch income, expenses or budgets; a trend chart appears after a couple of days of use

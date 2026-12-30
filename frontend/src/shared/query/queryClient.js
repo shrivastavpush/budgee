@@ -8,7 +8,6 @@ export const keys = {
   groups: ['groups'],
   group: (id) => ['groups', id],
   budgets: ['budgets'],
-  allowance: ['allowance'],
   goals: ['goals'],
   accounts: ['accounts'],
   accountHistory: ['accounts', 'history'], // under accounts: refreshed with it
@@ -69,13 +68,9 @@ export const invalidateAll = () => queryClient.invalidateQueries()
 // A transaction was added, edited or deleted: everything derived from them is stale.
 export const invalidateTransactionData = () =>
   Promise.all(
-    [
-      keys.transactions,
-      keys.dashboard,
-      keys.groups,
-      keys.budgets,
-      keys.allowance,
-    ].map((queryKey) => queryClient.invalidateQueries({ queryKey }))
+    [keys.transactions, keys.dashboard, keys.groups, keys.budgets].map(
+      (queryKey) => queryClient.invalidateQueries({ queryKey })
+    )
   )
 // Account switch or sign-out: drop every cached copy.
 export const resetClientData = () => queryClient.clear()

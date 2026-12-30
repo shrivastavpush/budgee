@@ -2,8 +2,7 @@ import { NavLink, useLocation } from 'react-router-dom'
 import { cn } from '@/shared/lib/utils'
 import { haptic } from '@/shared/motion'
 import { useTabNavigation } from '@/app/shell/useTabNavigation.js'
-import { useSimpleMode } from '@/features/simple/simpleMode'
-import { tabItemsFor } from './navItems'
+import { TAB_ITEMS } from './navItems'
 
 const Tab = ({ item, onNavigate }) => {
   const { icon: Icon, label, path } = item
@@ -42,7 +41,6 @@ const Tab = ({ item, onNavigate }) => {
 const TabBar = () => {
   const { pathname } = useLocation()
   const tabClick = useTabNavigation()
-  const items = tabItemsFor(useSimpleMode())
 
   const onNavigate = (path) => {
     const go = tabClick(path)
@@ -58,13 +56,8 @@ const TabBar = () => {
       style={{ viewTransitionName: 'tabbar' }}
       className="fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-40 mx-auto max-w-md rounded-full border border-border/60 bg-surface/95 shadow-float backdrop-blur-2xl backdrop-saturate-150 [box-shadow:var(--elev-float),inset_0_1px_0_rgb(255_255_255/40%)]"
     >
-      <div
-        className={cn(
-          'grid items-center px-2 py-1.5',
-          items.length === 3 ? 'grid-cols-3' : 'grid-cols-4'
-        )}
-      >
-        {items.map((item) => (
+      <div className="grid grid-cols-4 items-center px-2 py-1.5">
+        {TAB_ITEMS.map((item) => (
           <Tab key={item.path} item={item} onNavigate={onNavigate} />
         ))}
       </div>
