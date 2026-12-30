@@ -5,6 +5,7 @@ import {
   Route,
   Navigate,
   Link,
+  useLocation,
 } from 'react-router-dom'
 import UserProvider from '@/features/auth/context/UserContext.jsx'
 import { UserContext } from '@/features/auth/context/UserContextValue.js'
@@ -27,11 +28,13 @@ import { ThemeProvider } from '@/features/theme/context/ThemeProvider.jsx'
 import { DeviceProvider } from '@/app/device/DeviceProvider.jsx'
 import { LockProvider } from '@/features/lock/LockProvider.jsx'
 import { PrivacyProvider } from '@/shared/privacy/PrivacyProvider.jsx'
+import { homePath, isSimple, useSimpleMode } from '@/features/simple/simpleMode'
 
 const pages = {
   AppShell: () => import('@/app/shell/AppShell.jsx'),
   Landing: () => import('@/features/landing/pages/Landing.jsx'),
   Home: () => import('@/features/dashboard/pages/Home.jsx'),
+  Today: () => import('@/features/simple/pages/Today.jsx'),
   Transactions: () => import('@/features/transactions/pages/Transactions.jsx'),
   Recurring: () => import('@/features/recurring/pages/Recurring.jsx'),
   Categories: () => import('@/features/category/pages/Categories.jsx'),
@@ -42,6 +45,7 @@ const pages = {
 const AppShell = lazy(pages.AppShell)
 const Landing = lazy(pages.Landing)
 const Home = lazy(pages.Home)
+const Today = lazy(pages.Today)
 const Transactions = lazy(pages.Transactions)
 const Recurring = lazy(pages.Recurring)
 const Categories = lazy(pages.Categories)
@@ -53,6 +57,7 @@ const GroupDetail = lazy(pages.GroupDetail)
 // refresh, instead of after it (avoids a request waterfall on cold loads).
 const PRELOAD = {
   '/dashboard': pages.Home,
+  '/today': pages.Today,
   '/transactions': pages.Transactions,
   '/recurring': pages.Recurring,
   '/categories': pages.Categories,
@@ -81,6 +86,15 @@ if (hasToken() || hasSessionHint()) {
   else setTimeout(warm, 1500)
 }
 
+// Simple mode has no dashboard: links to it (sign-in, shortcuts, share target) land on
+// Today with their query intact. Today sends everyone else back to the dashboard.
+const ModeGate = ({ simple, children }) => {
+  const on = useSimpleMode()
+  const { search } = useLocation()
+  if (on === simple) return children
+  return <Navigate to={homePath(on) + search} replace />
+}
+
 const PrivateRoute = ({ children }) => {
   return hasToken() ? children : <Navigate to="/login" replace />
 }
@@ -97,7 +111,7 @@ const NotFound = () => (
       text="The link may be broken, or the page has moved."
       action={
         <LinkButton asChild size="sm">
-          <Link to={hasToken() ? '/dashboard' : '/'}>
+          <Link to={hasToken() ? homePath(isSimple()) : '/'}>
             {hasToken() ? 'Back to dashboard' : 'Back to home'}
           </Link>
         </LinkButton>
@@ -240,7 +254,22 @@ const App = () => {
                               </PrivateRoute>
                             }
                           >
-                            <Route path="/dashboard" element={<Home />} />
+                            <Route
+                              path="/dashboard"
+                              element={
+                                <ModeGate simple={false}>
+                                  <Home />
+                                </ModeGate>
+                              }
+                            />
+                            <Route
+                              path="/today"
+                              element={
+                                <ModeGate simple>
+                                  <Today />
+                                </ModeGate>
+                              }
+                            />
                             <Route
                               path="/transactions"
                               element={<Transactions />}

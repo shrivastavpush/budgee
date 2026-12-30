@@ -2,8 +2,7 @@ import { useCallback, useEffect } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { notify } from '@/shared/utils/notify'
 import { useDevice } from '@/app/device/DeviceContext.js'
-
-const HOME = '/dashboard'
+import { homePath, useSimpleMode } from '@/features/simple/simpleMode'
 
 // Installed app: Back should behave like a native app, not retrace every tab.
 //   Dashboard -> tab        push     (history: dashboard, tab)
@@ -13,6 +12,7 @@ const HOME = '/dashboard'
 // In a normal browser tab this does nothing, so Back keeps working as usual.
 export const useTabNavigation = () => {
   const { isPwa } = useDevice()
+  const HOME = homePath(useSimpleMode())
   const navigate = useNavigate()
   const { pathname } = useLocation()
 
@@ -32,7 +32,7 @@ export const useTabNavigation = () => {
         })
       }
     },
-    [navigate, pathname, isPwa]
+    [navigate, pathname, isPwa, HOME]
   )
 }
 
@@ -44,6 +44,7 @@ let exitArmedUntil = 0
 // the first Back has something to pop instead of closing the app.
 const useExitConfirm = () => {
   const { isPwa } = useDevice()
+  const HOME = homePath(useSimpleMode())
   const { pathname } = useLocation()
 
   useEffect(() => {
@@ -71,7 +72,7 @@ const useExitConfirm = () => {
     }
     window.addEventListener('popstate', onPop)
     return () => window.removeEventListener('popstate', onPop)
-  }, [pathname, isPwa])
+  }, [pathname, isPwa, HOME])
 }
 
 // Call once in the shell. Opened straight onto a tab (shortcut, deep link)? Put the
@@ -79,6 +80,7 @@ const useExitConfirm = () => {
 export const useStandaloneBackStack = () => {
   useExitConfirm()
   const { isPwa } = useDevice()
+  const HOME = homePath(useSimpleMode())
   const navigate = useNavigate()
   const { pathname } = useLocation()
 
