@@ -38,6 +38,7 @@ import { useStandaloneBackStack } from './useTabNavigation'
 import { useShortcuts } from './useShortcuts'
 import { useRouteA11y } from './useRouteA11y'
 import { isDockPath } from '@/app/layout/navItems.js'
+import { useSimpleMode } from '@/features/simple/simpleMode'
 import { contentPad, mainClass } from './shellLayout'
 import { usePullToRefresh } from './usePullToRefresh'
 
@@ -145,7 +146,8 @@ const AppShell = () => {
 
   const sidebar = layout === 'sidebar'
   const rail = layout === 'rail'
-  const dock = !sidebar && !rail && isDockPath(pathname)
+  const simple = useSimpleMode()
+  const dock = !sidebar && !rail && isDockPath(pathname, simple)
 
   return (
     <ShellContext.Provider value={ctx}>

@@ -188,6 +188,45 @@ const accountList = () => {
   }
 }
 
+// Simple mode's period budget (the real API computes this in the user's zone).
+let allowanceRow = null
+const allowanceView = () => {
+  if (!allowanceRow) return { configured: false }
+  const { amount, startDate, endDate } = allowanceRow
+  const today = new Date().toISOString().slice(0, 10)
+  const span = (a, b) => Math.round((Date.parse(b) - Date.parse(a)) / 864e5)
+  const totalDays = span(startDate, endDate) + 1
+  const state =
+    today < startDate ? 'upcoming' : today > endDate ? 'ended' : 'active'
+  const daysLeft =
+    state === 'ended'
+      ? 0
+      : state === 'upcoming'
+        ? totalDays
+        : span(today, endDate) + 1
+  const inPeriod = expenses.filter(
+    (t) => dayKey(t.date) >= startDate && dayKey(t.date) <= endDate
+  )
+  const spent = sum(inPeriod)
+  const before = sum(inPeriod.filter((t) => dayKey(t.date) < today))
+  const todaySpent = sum(inPeriod.filter((t) => dayKey(t.date) === today))
+  const todayLimit = daysLeft ? Math.floor((amount - before) / daysLeft) : 0
+  return {
+    configured: true,
+    state,
+    budget: amount,
+    startDate,
+    endDate,
+    totalDays,
+    daysLeft,
+    spent,
+    left: amount - spent,
+    todayLimit,
+    todaySpent,
+    todayLeft: todayLimit - todaySpent,
+  }
+}
+
 // In-memory recurring rules. The mock only lists/edits them; it doesn't create
 // transactions when they come due (the real API does that on read).
 const nextMonthFirst = () => {
@@ -772,6 +811,21 @@ const routes = {
       count++
     }
     return { count }
+  },
+  'GET /api/v1/allowance': () => allowanceView(),
+  'PUT /api/v1/allowance': ({ body }) => {
+    if (!(Number(body.amount) > 0) || !body.startDate || !body.endDate)
+      return { __status: 400, message: 'Enter the budget' }
+    allowanceRow = {
+      amount: Number(body.amount),
+      startDate: body.startDate,
+      endDate: body.endDate,
+    }
+    return allowanceView()
+  },
+  'DELETE /api/v1/allowance': () => {
+    allowanceRow = null
+    return { message: 'Budget removed' }
   },
   'GET /api/v1/account': () => accountList(),
   // A series that dips below zero, so the net-worth chart's negative range can be seen.
